@@ -75,7 +75,7 @@ test('독립 강남을 포함한 모든 구역이 유일한 주소를 가진다'
  assert.equal(new Set(regions.map(t=>[t.x,t.z].join(','))).size,regions.length)
 })
 test('외곽 구역의 건물과 가로수 수 일치',()=>{
- for(const [r,b,h,s] of [[2,63457,23770,32678],[3,96720,36618,38860]]){
+ for(const [r,b,h,s] of [[2,63457,23771,32678],[3,96720,36618,38860]]){
   const ring=tiles.filter(t=>Math.max(Math.abs(t.x),Math.abs(t.z))===r*2000)
   assert.equal(ring.length,8*r);assert.deepEqual(sum(ring).slice(0,3),[b,h,s])
  }
@@ -91,4 +91,10 @@ test('잠실의 123층 건물은 월드타워동 한 동에만 연결된다',()=
  assert.equal(tall.length,1)
  assert.equal(tall[0][3],555)
  assert.ok(inside(p.slice(2),tall[0][0]))
+})
+
+test('목동과 도곡에서 단지 최고 층수를 다른 동에 반복하지 않는다',()=>{
+ const complex=(id,name)=>data(id).buildings.filter(b=>b[5]?.startsWith(name)).map(b=>b[1]).sort((a,b)=>a-b)
+ assert.deepEqual(complex('x-1z2','목동 하이페리온'),[54,63,69])
+ assert.deepEqual(complex('x7z4','타워팰리스 1차'),[3,42,59,59,66])
 })

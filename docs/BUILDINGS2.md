@@ -20,11 +20,11 @@
 | x-2z1 | 8,581 | 5,682 | 2,592 | 307 | 0 | 0 |
 | x2z1 | 4,251 | 1,714 | 2,141 | 396 | 0 | 0 |
 | x-2z2 | 4,551 | 2,300 | 2,123 | 128 | 0 | 0 |
-| x-1z2 | 3,478 | 956 | 2,315 | 207 | 0 | 0 |
+| x-1z2 | 3,478 | 957 | 2,314 | 207 | 0 | 0 |
 | x0z2 | 7,314 | 1,822 | 4,547 | 945 | 0 | 0 |
 | x1z2 | 2,883 | 823 | 1,784 | 276 | 0 | 0 |
 | x2z2 | 2,328 | 508 | 1,443 | 377 | 0 | 0 |
-| **합계** | 63,457 | 23,770 | 32,293 | 7,394 | 1,115 | 345 |
+| **합계** | 63,457 | 23,771 | 32,292 | 7,394 | 1,115 | 345 |
 
 ## 대조 기준과 검사
 
@@ -41,3 +41,12 @@
 ## 여의도 복합시설
 
 여의도 x1z2에서 같은 필지의 여러 동에 대표 건물의 층수가 반복된 문제가 있었다. 도로명주소와 대장 동명을 [파크원 타워1](https://www.openstreetmap.org/way/874639189), [타워2](https://www.openstreetmap.org/way/874639190), [더현대 서울](https://www.openstreetmap.org/way/874639191), [호텔](https://www.openstreetmap.org/way/874639192), [One IFC](https://www.openstreetmap.org/way/621752526), [Two IFC](https://www.openstreetmap.org/way/621752527), [Three IFC](https://www.openstreetmap.org/way/621752528), [콘래드 서울](https://www.openstreetmap.org/way/500362301)의 각각 대응하는 외곽과 비교했다. 여의대로 108과 국제금융로 10의 대장 동별 기록으로 높이 8개를 정정했다. 파크원 타워1은 69층 317.7m, 타워2는 53층 245.7m다. IFC몰 남북 출입 시설에는 몰의 지상 1층을 적용하고 높이는 추정으로 남겼다. 다른 복합시설에서도 필지별 대표 층수가 반복될 수 있다.
+
+## 목동동로 257과 63로 50
+
+목동 x-1z2에는 지상 69층이 네 도형에 반복돼 있었다. [서울시 건축물대장 표제부](https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do)에는 목동 916의 주건축물이 69층, 250.73m인 하나의 레코드로 남아 있다. [CTBUH 구조 연구](https://global.ctbuh.org/resources/papers/download/1152-structural-quantity-analysis-of-tall-buildings.pdf#page=3)에 나타나는 3개 타워의 층수와 [A동](https://www.openstreetmap.org/way/254298829), [B동](https://www.openstreetmap.org/way/254298828), [C동](https://www.openstreetmap.org/way/254298830)의 외곽과 층수를 비교했다.
+
+- 530번 A동만 대장의 최고 높이 250.73m와 69층을 적용했다. 532번 B동은 63층, 3449번 C동은 54층으로 구분했다. 두 동의 개별 대장 높이는 확인되지 않아 층수로 추정했다.
+- 531번은 [백화점 외곽](https://www.openstreetmap.org/way/254292805)과 약 91% 겹친다. [현대백화점 목동점 안내](https://home.ehyundai.com/newPortal/DP/FG/FG000000_V.do?branchCd=B00142000&n=2)와 [개점 보도](https://www.hankyung.com/article/2002082987341)를 기준으로 영업층 7개를 반영했다. 공용 기단이나 기계실이 있는 실제 지붕 높이는 다를 수 있다.
+
+여의도 x2z2의 262번 63빌딩 도형은 [고층부](https://www.openstreetmap.org/way/64989671)와 [저층부](https://www.openstreetmap.org/way/385228664)를 함께 감싼다. 대장에 기재된 60층, 249.58m는 최고층 기준이다. 연면적도 외곽 자료와 대장 사이에 차이가 있어 한 도형 전체에 최고 높이를 부여하지 않았다. 외곽 자료의 60층을 유지하고 높이 추정으로 분류했다.
