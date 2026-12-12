@@ -4,9 +4,11 @@ export function promenade(p,h,box,tree){
  const [x0,z0]=p.at(-2),[x1,z1]=p.at(-3)
  const a=Math.atan2(z1-z0,x1-x0),u=Math.cos(a),v=Math.sin(a)
  const at=(t,w)=>[x0+u*t-v*w,z0+v*t+u*w]
+ // Keep court stripes on one horizontal plane with the playing surface.
+ let courtY
  function plank(t,w,y,len,depth,height,c,rot=0){
   const [x,z]=at(t,w)
-  box(x,h(x,z)+y,z,len,height,depth,c,a+rot)
+  box(x,(courtY??h(x,z))+y,z,len,height,depth,c,a+rot)
  }
  for(let i=1;i<380;i+=2){
   const green=i>142&&i<340
@@ -23,6 +25,7 @@ export function promenade(p,h,box,tree){
  }
  for(let i=0;i<4;i++){
   const t=19+i*34
+  courtY=Math.max(...[-16,0,16].flatMap(dt=>[1.5,9,16.5].map(w=>h(...at(t+dt,w)))))
   plank(t,9,.5,33,15,.18,0x9eac88)
   plank(t,9,.61,23.77,10.97,.08,0x719986)
   for(const sign of [-1,1]){

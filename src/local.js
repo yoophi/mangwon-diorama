@@ -1,8 +1,9 @@
-import {species} from './botany.js'
+import {species,streetIndex,seasonalSwatches} from './botany.js'
 import {meters,heightText} from './heights.js'
 import {parks} from './parks.js'
-export function neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camera,T,span}){
+export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T,span}){
  let selected=null,mode='shops'
+ const treeIndex=streetIndex(street,canopy)
  const groups=['주요 명소','동네 가게','공원','가로수','화장실','편의점','교통','자전거','공공시설']
  const enabled=new Set(groups.slice(0,3))
  const bread=[3,11,12,13,4].map(i=>shops[i])
@@ -60,7 +61,7 @@ export function neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camer
   action(panelInfo,'빵집 투어 시작 →',()=>choose(bread[0],true),'startBread')
  }
  function menu(){
-  panel.innerHTML='<h2>동네 정보</h2><p>시장 먹거리와 포은로의 가게를 골랐습니다. 상호를 누르면 주소에 해당하는 건물로 이동합니다. 영업 여부와 재고는 방문 전에 확인하세요.</p><div class="quick"></div><section id="shopList"></section><h3>서울 가로수</h3><p><a href="'+treeUrl+'" target="_blank">서울시 위치정보</a>에 수록된 2,405개 지점입니다. 수관과 계절색은 수종을 구별하기 위한 표현입니다.</p><div id="botany"></div>'
+  panel.innerHTML='<h2>동네 정보</h2><p>시장 먹거리와 포은로의 가게를 골랐습니다. 상호를 누르면 주소에 해당하는 건물로 이동합니다. 영업 여부와 재고는 방문 전에 확인하세요.</p><div class="quick"></div><section id="shopList"></section><h3>서울 가로수</h3><p><a href="'+treeUrl+'" target="_blank">서울시 위치정보</a>에 수록된 2,405개 지점입니다. 수관과 계절색은 수종을 구별하기 위한 표현입니다. 색상은 왼쪽부터 봄·여름·가을·겨울 순입니다.</p><div id="botany"></div>'
   const bar=$('.quick')
   action(bar,'망원 빵지도',breadMap,'breadMap')
   action(bar,'생활시설',()=>directory('화장실'),'facilities')
@@ -69,9 +70,15 @@ export function neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camer
    const b=action($('#shopList'),'',()=>choose(s),'shop'+shops.indexOf(s))
    b.innerHTML='<small style="color:'+colors[s.kind]+'">'+s.kind+'</small><b>'+s.name+'</b><span>'+s.addr+'</span>'
   }
-  for(const [name,[desc,,,,,color]] of Object.entries(species)){
-   const tree=street.find(t=>t[2]===name)
-   if(tree)action($('#botany'),name+' · '+desc,()=>{dlg.close();reset();enabled.add('가로수');mode='tree';go(-1,marker(tree[0],tree[1],-.5,.89,70,5))}).style.borderLeft='7px solid #'+color.toString(16)
+  for(const [name,[desc]] of Object.entries(species)){
+   const {count,candidates:[tree]}=treeIndex.get(name)
+   if(tree){const button=action($('#botany'),name+' '+count+'곳 · '+desc,()=>{dlg.close();reset();enabled.add('가로수');mode='tree';go(-1,marker(tree[0],tree[1],-.5,.89,70,5))})
+    const row=document.createElement('span');row.className='swatches';row.ariaHidden='true'
+    for(const color of seasonalSwatches(name)){
+     const dot=document.createElement('i');dot.style.background=color;row.append(dot)
+    }
+    button.append(row)
+   }
   }
   if(!dlg.open)dlg.showModal()
  }
@@ -169,7 +176,9 @@ export function neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camer
    let j=0
    for(const [x,z,s] of street){
     const b=badges[j]
-    if(place(b,x,z,8,90)){b.textContent=s;if(++j===badges.length)break}
+    if(place(b,x,z,8,90)){b.textContent=s
+     b.style.borderBottom='3px solid '+seasonalSwatches(s)[[0,1,2,3].find(k=>$('#s'+k).getAttribute('aria-pressed')==='true')??0]
+     if(++j===badges.length)break}
    }
   }
   if(enabled.has('동네 가게')&&(scale<960||mode==='bread')){

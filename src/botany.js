@@ -9,3 +9,18 @@ export const species={
  '복자기':['작고 둥근 수관',1.45,1.7,1.16,4.45,0x9fbd61,0x628439,0xbe352a,0xcebbb8],
  '기타':['미분류',1.95,2,1.4,4.9,0x799e4c,0x477946,0xb88b4a,0xb2bfc2]
 }
+export function streetIndex(rows,canopy){
+ const index=new Map()
+ rows.forEach(([x,z,name],i)=>{
+  if(!index.has(name))index.set(name,{count:0,candidates:[]})
+  const record=index.get(name)
+  record.count++
+  if((canopy[i]??6)>=3&&Math.max(Math.abs(x),Math.abs(z))<965)record.candidates.push(rows[i])
+ })
+ for(const {candidates} of index.values()){
+  const distance=([x,z])=>Math.hypot(x-584,z+81)
+  candidates.sort((a,b)=>distance(a)-distance(b))
+ }
+ return index
+}
+export const seasonalSwatches=name=>species[name].slice(5).map(c=>'#'+c.toString(16).padStart(6,'0'))

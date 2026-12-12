@@ -1,7 +1,8 @@
+import {exitStops,marketAxis,tourSpan} from './locations.js'
 import {elevation,coordinates,fits,landAt} from './geography.js'
 import {promenade} from './deck.js'
 import {species as trees} from './botany.js'
-import {sensor,setDemand} from './mobility.js'
+import {stationStep,advanceWalker,sensor,setDemand,demandByHour,isStationSegment} from './mobility.js'
 import {meters,heightText,provenance} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
@@ -268,7 +269,7 @@ for(const side of [1,-1]){
 }
 // Covered market, along its mapped centre line
 
-const market=path([[264,-6],[248,-70],[219,-177],[185,-315],[171,-351],[143,-405]])
+const market=path(marketAxis)
 for(let t=0;t<market.length;t+=4){
  const [x,z,a]=market.at(t),{b,sign}=local(x,z,a)
  for(let k of [-1,1]){
@@ -580,14 +581,14 @@ $('#save').onclick=()=>{
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
- const more=[['망원역 1번 출구',600,-90,43,-1.3],['망원역 2번 출구',582,-82,40,1.55],['시장 아케이드',244,-82,100,.23],['포은로',106,-140,180,-.45],['망원유수지',-555,-298,410,-.55],['망원초록길',-106,448,280,.1],['성미산',745,-735,530,-.65],['합정역 일대',846,635,540,-.7]]
+ const more=[...exitStops(guide),['시장 아케이드',244,-82,100,.23],['포은로',106,-140,180,-.45],['망원유수지',-555,-298,410,-.55],['망원초록길',-106,448,280,.1],['성미산',745,-735,530,-.65],['합정역 일대',846,635,540,-.7]]
  more.push(['한강 수변',-465,304,370,-.67],['강변북로',-228,365,335,-.75],['망원로',-120,-176,300,-.38],['월드컵로',418,-317,295,1.3],nadulmok)
  const tabs=[...document.querySelectorAll('#district button')]
  tabs.forEach((btn,k)=>btn.onclick=()=>{
   tabs.forEach((b,j)=>press(b,k===j));$('#places').replaceChildren()
   for(const j of [[0,1,2,3],[4,5,8,9,12],[6,7,10,11]][k]){
    const [n,x,z,w,a]=more[j]
-   const b=button('#places',n,()=>{dlg.close();neighborhoodUI.clear();go(-1,marker(x,z,a,j<2?.9:1.04,w))},'spot'+j)
+   const b=button('#places',n,()=>{dlg.close();neighborhoodUI.clear();go(-1,marker(x,z,a,j<2?.9:1.04,tourSpan(w,innerWidth,innerHeight)))},'spot'+j)
    b.insertAdjacentHTML('beforeend','<small>표고 약 '+round(h(x,z))+' m</small>')
   }
  })
@@ -650,10 +651,15 @@ const center=path([[386.8,-372.1],[426.1,-317.5],[592.54,-83.99],[603.12,-69.2],
 const paints=[0xfaf7ed,0x39434c,0xdddfe3,0xf2f3f1,0x94a5ab,0x435d76,0xc74f38]
 const coats=[0x246b6b,0xf49949,0x965961,0x313b48,0xe3d7ac,0xf5d5be,0x4893bb]
 $('#volume').onclick=()=>{
+ day=false;playback()
  const hour=Math.floor(clock/60)
- panel.innerHTML='<h2>'+hour+'시대 교통량</h2><p>'+flow.period+' 서울시 TOPIS · 양방향 일평균, 대/시간</p>'+
- Object.entries(flow.stations).map(([k,d])=>'<p><b>'+d.name+'</b>　'+d.rate[hour].toLocaleString()+'대 · '+d.samples[hour]+'일</p>').join('')+
+ panel.innerHTML='<h2>'+hour+'시 교통량</h2><p>'+flow.period+' 서울시 TOPIS · 양방향 시간당 평균</p><h3>모형 차량 수 · 시각 선택</h3><div id="hours"></div><h3>지점별 관측값</h3>'+
+ Object.entries(flow.stations).map(([k,d])=>'<p><b>'+d.name+'</b>　'+d.rate[hour].toLocaleString()+'대/시간 · '+d.samples[hour]+'일</p>').join('')+
  '<p>강변북로는 난지 지점, 서부간선로·선유로는 성산대교, 농수산시장로는 월드컵대교, 월드컵로 등은 성산로의 시간별 패턴을 빌렸습니다. 시각을 바꾸면 각 지점의 최대 교통량 대비 비율로 차량 수가 달라집니다. 추적용 버스와 택시는 유지합니다.</p><p>화면의 대수는 전체 모형에 배치된 수입니다. 실시간 차량 수나 골목별 관측값과 다릅니다.</p><a target="_blank" href="'+flow.source+'">서울시 교통량 조사자료</a>'
+ demandByHour(traffic,flow.stations).forEach((total,i)=>{
+  const btn=button('#hours',i+'시',()=>{clock=i*60;lighting();dlg.close()},'hour'+i)
+  btn.insertAdjacentHTML('beforeend','<small>'+total+'대</small>');press(btn,i===hour)
+ })
  dlg.showModal()
 }
 function vehicle(line,t,v,lane,key=0,name='월드컵로'){
@@ -664,8 +670,9 @@ for(let k=0;k<4;k++){
  const dir=k<2?1:-1
  for(let j=0;j<14;j++)vehicle(center,(stationD+[0,-17,6,21][k]+j*center.length/14)%center.length,dir*(7+k%2*2),dir*(k%2?1.6:4.72),!j&&k===0?5:!j&&k===2?6:0)
 }
+const stationCars=traffic.slice()
 for(const [p,w,n,one] of D.roads){
- if(w<7||n==='월드컵로')continue
+ if(w<7||isStationSegment(p,n))continue
  const road=path(p);if(road.length<46)continue
  for(let j=15;j<road.length-9;j+=34+rand()*38){
   let dir=one||rand()>.5?1:-1
@@ -695,17 +702,12 @@ animate=dt=>{
   if(!car.active)continue
   const {line,v,lane,key,c}=car,dir=Math.sign(v),bus=key===5
   const stop=stationD+8-dir*(bus?9:6)
-  let wait=false
-  if(line===center&&red){
-   const dist=(stop-car.t)*dir
-   if(dist>=0&&dist<Math.abs(v)*dt+.1)wait=true
-   if(dist>=0&&dist<58&&traffic.some(q=>q.active&&q!==car&&q.line===line&&q.lane===lane&&(q.t-car.t)*dir>0&&(q.t-car.t)*dir<(q.key===5||bus?10:6)))wait=true
-  }
-  if(follow&&id===key&&(car.t+dt*v>=line.length-4||car.t+dt*v<=4)){
+  const step=line===center?stationStep(car,stationCars,stop,red,dt):v*dt
+  if(follow&&id===key&&(car.t+step>=line.length-4||car.t+step<=4)){
    follow=false;group()
    $('#tip span').textContent='구간 끝 · '+views[id][0]
   }
-  if(!wait)car.t=(car.t+dt*v+line.length)%line.length
+  car.t=(car.t+step+line.length)%line.length
   let [x,z,a]=line.at(car.t,lane);if(key)targets[key]=[x,z]
   if(dir<0)a+=PI
   if(hypot(x-view[0],z-view[2])>range+60&&range>250&&innerWidth>=innerHeight)continue
@@ -734,11 +736,10 @@ animate=dt=>{
   }
  }
  for(const ped of walkers){
-  ped.t+=ped.v*dt
-  if(ped.t<0||ped.t>ped.line.length){ped.v*=-1;ped.t=clamp(ped.t,0,ped.line.length)}
+  advanceWalker(ped,dt)
   const [x,z,a]=ped.line.at(ped.t,ped.lane)
   if(range<390&&hypot(x-view[0],z-view[2])>max(150,span()*2))continue
-  const add=part(movers,x,z,a),swing=sin(seconds*6+ped.t)*.17
+  const add=part(movers,x,z,a+(ped.v<0?PI:0)),swing=sin(seconds*6+ped.t)*.17
   add(0,0,1.11,.42,.74,.54,ped.c);add(0,0,1.62,.36,.39,.36,0xf3c29b);add(-.02,0,1.81,.41,.19,.39,0x42342c)
   for(let j of [-1,1]){add(swing*j,j*.13,.44,.18,.75,.2,0x373d49);add(-swing*j,j*.33,1.06,.18,.57,.13,ped.c)}
  }
@@ -784,11 +785,11 @@ render=()=>{
 }
 
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='한 손가락으로 회전 · 두 손가락으로 확대 및 이동'
-const neighborhoodUI=neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
+const neighborhoodUI=neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
 function openScene(){
  if(location.hash==='#mangwon-deck'){
   const [,x,z,w,a]=nadulmok
-  go(-1,marker(x,z,a,1.04,Math.max(w,innerWidth/innerHeight*343)))
+  go(-1,marker(x,z,a,1.04,tourSpan(w,innerWidth,innerHeight)))
  }
  if(location.hash==='#timelapse')day=true
 }
