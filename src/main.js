@@ -304,13 +304,24 @@ function fly(v){
 }
 const reliefScene=new T.Scene()
 reliefScene.add(makeRelief(T,ground))
-let relief=false,reliefBefore
-function elevationMode(on){
- relief=on;$('#profilePoints').hidden=!on;press($('#heightMode'),on);body.classList.toggle('relief',on);$('#reliefKey').hidden=!on;dirty=true
+const land=await fetch('./land.json').then(response=>response.json())
+for(const [name,c] of land.classes){
+ const item=document.createElement('span');item.textContent=name
+ const swatch=document.createElement('i');swatch.style.backgroundColor=c;item.prepend(swatch);$('#landList').append(item)
 }
-$('#heightMode').onclick=()=>{
+const landScene=new T.Scene()
+landScene.add(new T.Mesh(ground,new T.MeshBasicMaterial({map:tex})))
+let landMode=false,relief=false,reliefBefore
+function elevationMode(on,isLand=false){
+ landMode=on&&isLand;press($("#landMode"),landMode);$("#landKey").hidden=!landMode
+ relief=on;$('#profilePoints').hidden=!on||landMode;press($('#heightMode'),on&&!landMode);body.classList.toggle('relief',on);$('#reliefKey').hidden=!on||landMode;dirty=true
+}
+$('#heightMode').onclick=()=>toggleLayer(false)
+$('#landMode').onclick=()=>toggleLayer(true)
+function toggleLayer(isLand){
+ if(relief&&isLand!==landMode){elevationMode(true,isLand);return}
  if(!map.hidden){map.hidden=true;id=before.id;view=before.v.slice();group()}
- if(!relief){reliefBefore={v:view.slice(),id};follow=false;id=7;elevationMode(true);fly(top())}
+ if(!relief){reliefBefore={v:view.slice(),id};follow=false;id=7;elevationMode(true,isLand);fly(top())}
  else{elevationMode(false);id=reliefBefore.id;fly(reliefBefore.v)}
  group()
 }
@@ -333,7 +344,7 @@ function point(x,z){
  const p=new T.Vector3(x,h(x,z)+.1,z).project(camera);return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
 }
 function roadLayer(){
- if(map.hidden&&!relief)return
+ if(landMode||map.hidden&&!relief)return
  map.width=cv.width;map.height=cv.height
  const canvas=relief?$('#profilePoints'):map
  canvas.width=cv.width;canvas.height=cv.height
@@ -471,14 +482,14 @@ onkeydown=e=>{
  if(e.code==='KeyT')$('#dayPlay').click()
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){e.preventDefault();$('#play').click()}
  if(e.key==='Home'||e.key==='0')go(0)
- if(e.key==='Escape'){if(relief)$('#heightMode').click();else if(!map.hidden)$('#roads').click();else stop(true)}
+ if(e.key==='Escape'){if(relief)toggleLayer(landMode);else if(!map.hidden)$('#roads').click();else stop(true)}
  if('+=-'.includes(e.key))zoom(e.key==='-'?1.28:.78)
  if(e.key.startsWith('Arrow')){stop(true);shift(({ArrowLeft:-30,ArrowRight:30})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0)}
 }
 $('#save').onclick=()=>{
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const ctx=c.getContext('2d')
  const g=ctx.createLinearGradient(0,0,0,c.height);g.addColorStop(0,body.classList.contains('night')?'#101929':'#c6d6d9');g.addColorStop(1,body.classList.contains('night')?'#263551':'#f2eee5');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height)
- render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(relief)ctx.drawImage($("#profilePoints"),0,0)
+ render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(relief&&!landMode)ctx.drawImage($("#profilePoints"),0,0)
  if(!relief&&map.hidden){
   ctx.save();ctx.scale(cv.width/innerWidth,cv.height/innerHeight)
   for(const node of document.querySelectorAll('#labels>*:not([hidden])')){
@@ -488,7 +499,7 @@ $('#save').onclick=()=>{
   }
   ctx.restore()
  }
- c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(relief?'지형':!map.hidden?'도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(landMode?'용지':relief?'지형':!map.hidden?'도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
@@ -510,7 +521,7 @@ $('#about').onclick=()=>{
  <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
  <h3>제작 기준</h3><p>지도 건물 4,346개와 추정 건물 453개를 모델링했습니다. 표고 격자는 약 15.6 m 간격입니다. 건물 층수는 자료가 없는 곳이 많아 대부분 추정했습니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
- <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요.</p>
+ <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
  <p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://overturemaps.org/attribution/" target="_blank">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a> · <a href="map.json" download>가공 지도 데이터(ODbL)</a></p>`
  dlg.showModal()
 }
@@ -661,7 +672,7 @@ backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
 let stamp='',shadowZone=null
 render=()=>{
  pose()
- const W=cv.width,H=cv.height,stamp2=[relief,...view,W,H,quarter,clock|0].join('/')
+ const W=cv.width,H=cv.height,stamp2=[landMode,relief,...view,W,H,quarter,clock|0].join('/')
  const size=span()<280?210:span()<940?750:1500
  if(!shadowZone||shadowZone.size!==size||size<1500&&hypot(shadowZone.x-view[0],shadowZone.z-view[2])>size*.38){
   shadowZone={x:view[0],z:view[2],size}
@@ -673,7 +684,7 @@ render=()=>{
   sun.position.add(sun.target.position);r.shadowMap.needsUpdate=true
  }
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
-  nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(relief?reliefScene:scene,camera);r.setRenderTarget(null)
+  nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(landMode?landScene:relief?reliefScene:scene,camera);r.setRenderTarget(null)
   copy.uniforms.depth.value=cache.depthTexture
   stamp=stamp2;sync()
  }

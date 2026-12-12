@@ -71,6 +71,9 @@ body.relief .tools{margin-left:auto}
 @media(max-width:620px){#parks{min-height:34px;font-size:12px;padding:0 11px}#localInfo{bottom:150px}#localInfo span{font-size:12px}#labels .parkPin{font-size:11px;padding:4px 7px}}
 @media(max-width:570px){header>.row{position:absolute;right:0;top:0}#clock{gap:4px}#seasons{position:fixed;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 47px)}}
 @media(max-width:365px){#time{width:100%}label{width:61px}.row{gap:5px}#clock{padding:3px 5px}#seasons button{padding:0 7px}}
+#landMode{padding:0;min-height:40px}#landKey{display:block;position:fixed;left:var(--pad);top:110px;padding:14px 18px;border-radius:18px;font-size:14px}#landList{display:grid;gap:5px;margin:7px 0}#landList span{display:flex;gap:8px;align-items:center;white-space:nowrap}#landList i{border-radius:3px;width:17px;height:13px}#landKey small{letter-spacing:0;font-weight:450}
+@media(max-width:800px){#landKey{top:106px;padding:6px 10px;font-size:12px}#landKey b,#landKey small{display:none}#landList{grid-template-columns:repeat(3,1fr);margin:0}#landList i{width:12px;height:10px}#landList span{gap:4px}#landMode{min-height:34px;font-size:12px}}
+@media(max-height:530px){#landKey{top:66px;max-width:180px}#landList{grid-template-columns:repeat(2,1fr)}.rail{gap:4px;bottom:85px}}
 </style></head>
 <body>
 <img class="photo" id="poster" alt="" src="shots/0-0.webp"><canvas id="scene" tabindex="0" aria-label="망원역 3D 모형. 드래그로 회전하고 휠로 확대합니다."></canvas><canvas id="profilePoints" hidden></canvas><canvas id="map" hidden></canvas>
@@ -79,7 +82,7 @@ body.relief .tools{margin-left:auto}
 <div class="row"><div id="seasons" class="glass pill"></div>
 <div id="clock" class="glass"><button id="dayPlay" class="circle" aria-label="타임랩스 재생"></button><output>14:30</output><label><input aria-label="서울 시각" id="time" type="range" min="0" max="1439" value="870"><span><b>00</b><b>06</b><b>12</b><b>18</b><b>24</b></span></label><button id="speed" title="하루 재생 시간"><span>하루</span>2분</button></div>
 <button class="glass circle" id="about" aria-label="작품 정보와 조작법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1M11 16h1M12 7.5v.3"/></svg></button></div></header>
-<div class="rail"><button class="glass circle" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke-width="1.3"/><path d="M16 10L10 20H22Z" fill="#e9613f" stroke="none"/><path d="M10 20L16 30L22 20Z" fill="currentColor" stroke="none"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
+<div class="rail"><button class="glass circle" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke-width="1.3"/><path d="M16 10L10 20H22Z" fill="#e9613f" stroke="none"/><path d="M10 20L16 30L22 20Z" fill="currentColor" stroke="none"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div><button class="glass" id="landMode" aria-pressed="false">용지</button></div><aside id="landKey" class="glass" hidden><b>토지 이용</b><div id="landList"></div><small>지도에 기록된 이용 현황<br>법정 용도지역과 다를 수 있습니다.</small></aside>
 <div class="glass" id="scale"><span></span><div id="bar"></div><div id="elevation" hidden></div></div>
 <footer><div class="transport glass pill"><button id="play" aria-label="이동 일시정지"></button><button id="rate" title="이동 속도">1×</button></div>
 <nav id="views" class="glass pill" aria-label="시점"></nav>
