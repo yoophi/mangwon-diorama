@@ -1,3 +1,4 @@
+import {promenade} from './deck.js'
 import {species as trees} from './botany.js'
 import {sensor,setDemand} from './mobility.js'
 import {meters,heightText} from './heights.js'
@@ -42,7 +43,7 @@ function put(o,x,y,z,w,b,d,c,a=0,tilt=0){
  dummy.position.set(x,y,z);dummy.scale.set(w,b,d);dummy.rotation.set(tilt,-a,0,'YXZ');dummy.updateMatrix()
  o.setMatrixAt(o.count,dummy.matrix);o.setColorAt(o.count++,color.set(c))
 }
-const blocks=inst(unit,mat(),40000)
+const blocks=inst(unit,mat(),110000)
 function box(x,y,z,w,b,d,c,a=0){put(blocks,x,y,z,w,b,d,c,a)}
 box(0,-28,0,2000,56,2000,0xab8065);box(0,-57,0,2001,13,2001,0x433c39);box(0,-67,0,2003,9,2003,0x22363f)
 
@@ -53,7 +54,7 @@ shade.position.set(16,-74,21)
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
 function wall(a,b,bottom,top,c,n=0){
- const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/2.8)
+ const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/(surface>=5?3.9:surface>=4?3.45:2.95))
  for(const [p,y,u,v] of [[a,bottom,0,0],[a,top,0,n],[b,top,w,n],[b,bottom,w,0]])vert(p[0],y,p[1],c,n?u:-1,v,y===top?1:.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
 }
@@ -69,7 +70,7 @@ for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
 const night={value:0},snow={value:0}
-const roofs=[0x739b8e,0x5e9f8e,0xc58665,0xbb6446,0x9b6857,0x76a6ac,0xcac6ba,0x979b99]
+const roofs=[0x749384,0x599181,0xbe846c,0x928e87,0xa99586,0x79a29e,0xceccc3,0x979b99,0x638978,0xb6afa2,0xb5b9b1,0xa86958]
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
@@ -82,12 +83,22 @@ for(const house of D.buildings){
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
  const brick=k.includes('벽돌')
- surface=(brick?1:k.includes('철근')?2:3)+rand()*.96
- const tall=f>7,b=y+meters(house)-.32,c=brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
- cap(p,b,roof)
+ surface=(f>7?5:house[4].includes('근린생활')?4:brick?1:k.includes('철근')?2:3)+rand()*.96
+ const gym=house[5]==='망원나들목체육관'
+ const tall=f>7,b=y+meters(house)-.32,c=gym?0x687666:brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
+ cap(p,b,gym?0xb3bdc1:roof)
+ if(gym){
+  // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
+  const angle=Math.atan2(28.87,31.72)
+  for(let u=-15;u<=15;u+=1.5)for(const v of [2.2,4.4]){
+   box(x+cos(angle)*u-sin(angle)*v,b+.21,z+sin(angle)*u+cos(angle)*v,1.42,.18,2.05,0x284963,angle)
+  }
+ }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  wall(u,v,y-.35,b,c,f);wall(u,v,b,b+.32,0xe4dace)
+  wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
+  const len=hypot(v[0]-u[0],v[1]-u[1])
+  if(len>2.8)box((u[0]+v[0])/2,b+.16,(u[1]+v[1])/2,len+.1,.32,.23,0xd7d3c9,Math.atan2(v[1]-u[1],v[0]-u[0]))
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
  ends.push(idx.length/3)
@@ -113,7 +124,11 @@ cityMat.onBeforeCompile=s=>{
    float detail=wallID<2.?1.-smoothstep(.006,.026,aa):nearFade;
    diffuseColor.rgb*=1.+detail*((tone-.5)*.21+grout*(wallID<2.?.42:-.21));
    vec2 d=abs(f-vec2(.5,.54));
-   vec2 edge=vec2(.24+.15*style,.25+.045*style)-d;
+   bool shop=wallID>=4.&&wallID<5.&&tile.y<1.;
+   bool apartment=wallID>=5.;
+   vec2 edge=(shop?vec2(.43,.38):apartment?vec2(.38,.29):vec2(.23+.15*style,.225+.08*style))-d;
+   if(apartment&&mod(floor(tile.x),3.)<1.)edge.x-=.15;
+   if(shop&&f.y>.88)diffuseColor.rgb*=vec3(.53,.68,.63);
    float rim=min(edge.x,edge.y);
    float frame=smoothstep(-.038-aa,-.038+aa,rim);
    windowPane=smoothstep(-aa,aa,rim);
@@ -124,6 +139,8 @@ cityMat.onBeforeCompile=s=>{
    if(variation>.69 && f.y>.49+.25*style)glass=mix(glass,vec3(.57,.56,.46),.58*nearFade);
    float mullion=1.-smoothstep(.009,.012+aa,min(d.x,abs(f.y-.68)));
    glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
+   if(apartment&&f.y<.39)glass=mix(glass,vec3(.78,.76,.72),.46);
+   if(shop)glass*=vec3(.72,.87,.76);
    vec3 trim=mix(vec3(.075,.08,.08),vec3(.74,.71,.65),step(.5,style));
    diffuseColor.rgb=mix(diffuseColor.rgb,trim,nearFade*frame);
    diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*.94);
@@ -137,8 +154,9 @@ for(const [k,v,n] of [['finish',styles,1],['position',pos,3],['color',tint,3],['
 geo.setIndex(idx);geo.computeVertexNormals();const city=mesh(geo,cityMat)
 styles=pos=tint=uv=idx=null
 const leaves=inst(new T.IcosahedronGeometry(1,0),mat({flatShading:true}),58000),forest=[]
-function tree(x,z,size=1,species=null){
- const y=h(x,z),s=size*(.8+rand()*.4),kind=species||pick(['느티나무','기타','회화나무','복자기'])
+function tree(x,z,size=1,species=null,limit=Infinity){
+ if(limit<.6)return
+ const y=h(x,z),s=min(size*(.8+rand()*.4),limit/4.85),kind=species||pick(['느티나무','기타','회화나무','복자기'])
  const profile=trees[kind]||trees['기타'],[,w,d,rise,top]=profile
  const a0=rand()*PI*2, hue=.91+rand()*.16,lean=(rand()-.5)*.58,cone=kind==='은행나무'
  box(x,y+2.15*s,z,.36*s,4.35*s,.36*s,kind==='양버즘나무'?0x988771:0x694c39)
@@ -164,9 +182,10 @@ function path(p){
   const {x,z,a,start}=q;return [x+cos(a)*(t-start)-side*sin(a),z+sin(a)*(t-start)+side*cos(a),a]
  }}
 }
-const [street,shops,flow,walking,guide]=await Promise.all(['trees','places','flow','walks','guide'].map(name=>fetch(name+'.json').then(r=>r.json())))
-for(const [x,z,species] of street){
- tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species)
+const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
+promenade(deck,h,box,tree)
+for(const [i,[x,z,species]] of street.entries()){
+ tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species,canopy[i])
 }
 function season(k){
  forest.forEach(([id,v],i)=>leaves.setColorAt(i,color.set(id[k+5]).multiplyScalar(v)))
@@ -496,8 +515,9 @@ function describe(e){
  card.replaceChildren()
  const putText=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;card.append(el);return el}
  const dismiss=putText('button','×');dismiss.id='dismiss';dismiss.ariaLabel='닫기';dismiss.onclick=()=>card.hidden=true
- putText('b',names.join(' · ')||b[4]||'건물 정보')
+ putText('b',names.join(' · ')||b[5]||b[4]||'건물 정보')
  putText('span',heightText(b));putText('small',b[2]||'구조 미상')
+ if(b[5])putText('small','운동시설 대장과 주소·면적을 대조한 높이')
  const a=putText('a',b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
  a.href=b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
  a.target='_blank';card.hidden=false
@@ -541,11 +561,11 @@ $('#save').onclick=()=>{
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
  const more=[['망원역 1번 출구',600,-90,43,-1.3],['망원역 2번 출구',582,-82,40,1.55],['시장 아케이드',244,-82,100,.23],['포은로',106,-140,180,-.45],['망원유수지',-555,-298,410,-.55],['망원초록길',-106,448,280,.1],['성미산',745,-735,530,-.65],['합정역 일대',846,635,540,-.7]]
- more.push(['한강 수변',-465,304,370,-.67],['강변북로',-228,365,335,-.75],['망원로',-120,-176,300,-.38],['월드컵로',418,-317,295,1.3])
+ more.push(['한강 수변',-465,304,370,-.67],['강변북로',-228,365,335,-.75],['망원로',-120,-176,300,-.38],['월드컵로',418,-317,295,1.3],['망원나들목',-383,121,500,-.52])
  const tabs=[...document.querySelectorAll('#district button')]
  tabs.forEach((btn,k)=>btn.onclick=()=>{
   tabs.forEach((b,j)=>press(b,k===j));$('#places').replaceChildren()
-  for(const j of [[0,1,2,3],[4,5,8,9],[6,7,10,11]][k]){
+  for(const j of [[0,1,2,3],[4,5,8,9,12],[6,7,10,11]][k]){
    const [n,x,z,w,a]=more[j]
    const b=button('#places',n,()=>{dlg.close();neighborhoodUI.clear();go(-1,marker(x,z,a,j<2?.9:1.04,w))},'spot'+j)
    b.insertAdjacentHTML('beforeend','<small>표고 약 '+round(h(x,z))+' m</small>')
@@ -557,8 +577,8 @@ $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
  <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
- <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,812개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,178개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 210개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
- <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
+ <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,811개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,180개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 209개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
+ <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 건물에 겹치는 7개 지점은 수관을 생략했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
  <p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://overturemaps.org/attribution/" target="_blank">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a> · <a href="map.json" download>가공 지도 데이터(ODbL)</a></p>`
  dlg.showModal()
 }
@@ -604,6 +624,7 @@ const wheels=inst(new T.CylinderGeometry(.5,.5,1,12).rotateX(PI/2),mat(),3000,fa
 actors.add(movers,lights,wheels)
 const fill=new T.HemisphereLight(),beam=new T.DirectionalLight()
 actors.add(fill,beam)
+seed=11317 // Changing roofs or trees must not change the traffic sample.
 const traffic=[],walkers=[]
 const center=path([[386.8,-372.1],[426.1,-317.5],[592.54,-83.99],[603.12,-69.2],[727.6,103.6]])
 const paints=[0xfaf7ed,0x39434c,0xdddfe3,0xf2f3f1,0x94a5ab,0x435d76,0xc74f38]

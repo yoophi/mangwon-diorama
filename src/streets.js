@@ -18,9 +18,12 @@ export function roads(T,D,h){
    const [x,z]=p[i-1],[X,Z]=p[i],n=Math.ceil(Math.hypot(X-x,Z-z)/4.5),dx=(X-x)/n,dz=(Z-z)/n
    for(let j=0;j<n;j++){
     const a=x+j*dx,b=z+j*dz
-    if(Math.hypot(a-592,b+84)>640)continue
+
     const draw=(...args)=>strip(a,b,a+dx,b+dz,...args)
     const y=width>7?.089:.057
+    if(width>=6){
+     for(const sign of [-1,1])draw((width*.5+.14)*sign,.28,y+.006,0xbfbdb3)
+    }
     draw(0,width,y,width>=6?0x59616a:0x838483)
     if(width>=6){
      if(!one)draw(0,.135,y+.023,0xfbc462)
