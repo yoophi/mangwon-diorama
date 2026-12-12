@@ -1,0 +1,311 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {regions,gangnam,neighbors} from './regions.js'
+import {tile} from './tile.js'
+import {inside} from './geography.js'
+import {heightText,provenance,meters} from './heights.js'
+
+const $=s=>document.querySelector(s),canvas=$('canvas'),dialog=$('dialog'),body=$('#body')
+const {min,max,abs,PI,sin,cos}=Math
+const solo=new URLSearchParams(location.search).has('gangnam'),all=solo?[gangnam]:regions
+const home=solo?gangnam:regions[4],extent=1000
+document.title=(solo?'강남대로 374 · 2 × 2 km':'망원 일대 · 2 × 2 km')+' | 서울 3D'
+if(solo){$('h1').textContent=home.name;$('#area').innerHTML='GANGNAM<br>2 × 2 km';$('#grid').hidden=true}
+function add(parent,tag,text,fn){
+ const el=document.createElement(tag);el.textContent=text
+ if(fn)el.onclick=fn
+ parent.append(el);return el
+}
+const btn=(sel,text,fn)=>add($(sel),'button',text,fn)
+function link(el,name,url){
+ const a=add(el,'a',name)
+ a.href=url;return a
+}
+for(const b of document.querySelectorAll('[data-to]'))b.onclick=()=>$('#'+b.dataset.to).click()
+const press=(el,on)=>el.setAttribute('aria-pressed',on)
+function modal(title){body.replaceChildren();$('h2').textContent=title;dialog.showModal();dialog.scrollTop=0}
+$('#close').onclick=()=>dialog.close()
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,32000)
+const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
+r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFShadowMap
+const sky=new T.HemisphereLight(0xf3faff,0xe1c9b9,1.9),sun=new T.DirectionalLight(0xffeed9,2.1)
+scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth>700?2048:1024)
+sun.shadow.bias=-.00012;sun.shadow.normalBias=.26
+const ctl=new OrbitControls(camera,canvas)
+ctl.screenSpacePanning=false;ctl.minZoom=.12;ctl.maxZoom=27;ctl.maxPolarAngle=1.33;ctl.minPolarAngle=.001
+const tiles=[],pins=$('#pins'),card=$('#card')
+let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,flat=false,show=true
+let focus=home,chosen=null,minutes=870,last=0
+let browsing=false,loading=false
+const span=()=>2000/camera.zoom
+function resize(){
+ r.setPixelRatio(min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight,false)
+ const height=1000*innerHeight/innerWidth
+ Object.assign(camera,{left:-1000,right:1000,top:height,bottom:-height})
+ camera.updateProjectionMatrix();dirty=true
+}
+window.onresize=()=>{resize();if(browsing)overview()}
+resize()
+function move(x,z,w,y=20,angle=-.38,tilt=.74){
+ ctl.target.set(x,y,z)
+ camera.position.copy(ctl.target).add(new T.Vector3().setFromSphericalCoords(14500,tilt,angle))
+ camera.zoom=max(.12,min(27,2000/w));camera.updateProjectionMatrix();ctl.update()
+ shadow=dirty=true
+}
+function reset(){card.hidden=true;chosen=null;dirty=true}
+function expand(){
+ if(!browsing)return
+ browsing=false;document.body.classList.remove('browsing')
+ $('#grid').hidden=true
+ dirty=true
+}
+function overview(){
+ reset()
+ if(solo){move(0,0,2000*max(1.4,1.16*innerWidth/innerHeight));return}
+ browsing=true
+ document.body.classList.add('browsing')
+ const grid=$('#grid')
+ grid.hidden=false;grid.replaceChildren()
+ const small=innerWidth<660
+ const width=min(innerWidth*(small?.70:.73),innerHeight*.84)
+ const height=min(width*.82,innerHeight*(small?.44:.51))
+ grid.style.setProperty('--mw',width+'px');grid.style.setProperty('--mh',height+'px')
+ for(const {target,direction,center} of neighbors(focus)){
+  if(center){add(grid,'div','');continue}
+  const el=add(grid,'button','',target?()=>navigate(target):null)
+  el.disabled=!target
+  el.setAttribute('aria-label',direction+' · '+(target?target.name+' 이동':'준비중입니다'))
+  if(target)el.id=target.id
+  const label=add(el,'span',target?target.name:'준비중입니다')
+  if(target)add(label,'small',({북서:'↖',북:'↑',북동:'↗',서:'←',동:'→',남서:'↙',남:'↓',남동:'↘'})[direction])
+ }
+ move(focus.x,focus.z,2000*innerWidth/width,25,0,Math.acos(height/width))
+}
+function navigate(q){
+ if(loading)return
+ if(focus.id===q.id)overview()
+ else location.hash=q.id
+}
+function release(old){
+ scene.remove(old.group)
+ old.group.traverse(o=>{
+  if(o.isInstancedMesh)o.dispose()
+  o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()
+ })
+}
+async function select(){
+ const q=all.find(t=>t.id===location.hash.slice(1))||home
+ const ticket=++revision
+ loading=true;$('#load').hidden=false
+ $('#load').textContent=q.name+' · 지도를 불러오는 중'
+ try{
+  const t=await tile(q)
+  if(ticket!==revision){release(t);return}
+  for(const old of tiles)release(old)
+  tiles.length=0;focus=t;tiles.push(t);sides(t);scene.add(t.group)
+  base.position.set(t.x,-60,t.z)
+  $('h1').textContent=q.name
+  document.title=q.name+' · 2 × 2 km | 서울 3D'
+  if(!solo)$('#area').innerHTML='SEOUL · '+String(regions.indexOf(q)+1).padStart(2,'0')+' / 09<br>2 × 2 km'
+  overview()
+  if(solo)move(0,0,905,45,-.52,.93)
+  lighting()
+  document.body.dataset.ready=q.id
+  $('#load').hidden=true;loading=false
+ }catch(error){
+  if(ticket!==revision)return
+  loading=false;$('#load').textContent='지도를 불러오지 못했습니다. 눌러서 다시 시도'
+  $('#load').onclick=select;console.error(error)
+ }
+}
+function details(name,lines,url){
+ card.replaceChildren();card.hidden=false
+ add(card,'button','×',reset).ariaLabel='닫기'
+ add(card,'b',name)
+ for(const t of lines.filter(Boolean))add(card,'div',t)
+ if(url&&/^https?:/.test(url)){const a=link(card,'자료 출처 ↗',url);a.target='_blank';a.rel='noopener'}
+ dirty=true
+}
+function place(tile,p){
+ const [kind,name,x,z,addr,info,url]=p
+ const b=tile.D.buildings.find(row=>inside([x,z],row[0]))
+ dialog.close();expand();chosen=p;focus=tile
+ const height=b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
+ move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
+ details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
+}
+const groupNames=['주요 명소','교통','공원','공공시설','편의점','화장실','자전거','가로수','가게']
+const enabled=new Set(groupNames.slice(0,3))
+function category(v){return groupNames.includes(v)?v:'가게'}
+function refreshLabels(){
+ pins.replaceChildren()
+ if(!show||flat||span()>4800&&!browsing)return
+ camera.updateMatrixWorld()
+ const marks=[],limit=innerWidth<660?5:16
+ function pin(t,p){
+  const [kind,name,x,z]=p
+  if(marks.length>=limit||!name)return
+  const high=kind==='주요 명소'?t.D.buildings.find(b=>inside([x,z],b[0])):null
+  const v=new T.Vector3(t.x+x,t.h(x,z)+(high?meters(high):10),t.z+z).project(camera)
+  const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
+  if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
+  if(a<55||a>innerWidth-55||b<130||b>innerHeight-130||a<195&&b<145||marks.some(([i,j])=>abs(a-i)<145&&abs(b-j)<46))return
+  marks.push([a,b]);const el=add(pins,'button',name,()=>place(t,p))
+  el.style.left=a+'px';el.style.top=b+'px'
+ }
+ for(const t of tiles){
+  if(!t.group.visible)continue
+  if(chosen&&t===focus)pin(t,chosen)
+  for(const kind of groupNames){
+   if(!enabled.has(kind)||marks.length>=limit)continue
+   if(kind==='가로수'){
+    if(span()<1100)for(const [x,z,s,road] of t.D.street){pin(t,[kind,s,x,z,road,'서울시 가로수','https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do']);if(marks.length>=limit)break}
+   }else for(const p of t.D.guide)if(p!==chosen&&category(p[0])===kind&&(kind==='주요 명소'||span()<1800))pin(t,p)
+  }
+ }
+}
+function lighting(){
+ const a=(minutes-752)*PI/720,d=[9,23,-10,-23][quarter]*PI/180,l=.6555
+ const elevation=sin(l)*sin(d)+cos(l)*cos(d)*cos(a),v=max(0,min(1,(elevation+.1)*4))
+ sun.position.set(-sin(a)*cos(d),max(.16,elevation),sin(l)*cos(d)*cos(a)-cos(l)*sin(d)).normalize().multiplyScalar(9000)
+ sun.intensity=2.2*v;sky.intensity=.36+1.48*v;sky.color.set(v<.45?0x86a4df:0xf3faff)
+ document.body.classList.toggle('night',v<.45)
+ for(const t of tiles){
+  t.model.night.value=1-v
+  if(t.seasonIndex!==quarter){t.season(quarter);t.seasonIndex=quarter}
+ }
+ $('#time').value=minutes;$('output').value=[Math.floor(minutes/60),Math.floor(minutes%60)].map(x=>String(x).padStart(2,'0')).join(':')
+ shadow=dirty=true
+}
+const base=new T.Mesh(new T.BoxGeometry(2*extent,60,2*extent),new T.MeshLambertMaterial({color:0x957962}))
+base.position.y=-60;scene.add(base)
+function sides(t){
+ const v=[]
+ for(const sign of [-1,1])for(const side of [0,1]){
+  const q=i=>side?[i,sign*1000]:[sign*1000,i]
+  for(let i=-1000;i<1000;i+=15.625)for(const k of [0,1,2,2,1,3]){
+   const [x,z]=q(i+(k%2)*15.625)
+   v.push(x,k<2?-30:t.h(x,z),z)
+  }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
+ t.group.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xba9576,side:T.DoubleSide})))
+}
+function render(now){
+ requestAnimationFrame(render)
+ if(document.hidden||dialog.open||!tiles.length)return
+ const dt=min(.25,(now-last)/1000)
+ if(!dirty&&(!day&&(!playing||flat)||now-last<66))return
+ last=now
+ if(day){minutes=(minutes+dt*12)%1440;lighting()}
+ const target=ctl.target,range=span()
+ camera.updateMatrixWorld()
+
+ let count=0
+ for(const t of tiles){
+  t.detail.visible=!flat
+  if(!flat)count+=t.move(playing?dt*speed:0,minutes)
+ }
+ $('#volume').textContent=flat?'교통량':'차량 '+count+'대'
+ if(shadow){
+  const w=min(extent*1.45,max(280,range*.85))
+  sun.position.sub(sun.target.position).add(target);sun.target.position.copy(target)
+  Object.assign(sun.shadow.camera,{left:-w,right:w,top:w,bottom:-w,near:1,far:17000})
+  sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true;shadow=false
+ }
+ r.render(scene,camera)
+ if(dirty)refreshLabels()
+ dirty=false
+}
+ctl.addEventListener('change',()=>{
+ const v=ctl.target,x=v.x-focus.x,z=v.z-focus.z,dx=x-max(-extent,min(extent,x)),dz=z-max(-extent,min(extent,z))
+ camera.position.x-=dx;v.x-=dx;camera.position.z-=dz;v.z-=dz;dirty=true
+})
+ctl.addEventListener('end',()=>{dirty=shadow=true})
+canvas.addEventListener('wheel',expand,{passive:true})
+canvas.addEventListener('pointermove',e=>{if(e.buttons&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)expand()})
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)expand()})
+btn('#views',solo?'전경':'구역 이동',overview)
+btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
+link($('#views'),'망원 상세','./')
+link($('#views'),solo?'망원 9구역 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
+;['봄','여름','가을','겨울'].forEach((name,i)=>{
+ const b=btn('#seasons',name,()=>{quarter=i;[...$('#seasons').children].forEach((q,j)=>press(q,i===j));lighting()})
+ press(b,!i)
+})
+$('#time').oninput=e=>{minutes=+e.target.value;day=false;$('#day').textContent='▶';lighting()}
+$('#day').onclick=e=>{day=!day;e.currentTarget.textContent=day?'Ⅱ':'▶'}
+$('#play').textContent=playing?'Ⅱ':'▶'
+$('#play').onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?'Ⅱ':'▶'}
+$('#speed').onclick=e=>{speed=speed===4?1:speed*2;e.currentTarget.textContent=speed+'×'}
+for(const [id,k] of [['plus',.69],['minus',1.45],['north',1],['top',1]])$('#'+id).onclick=()=>{
+ expand();const {x,y,z}=ctl.target
+ move(x,z,span()*k,y,id==='north'||id==='top'?0:ctl.getAzimuthalAngle(),id==='top'?.002:ctl.getPolarAngle())
+}
+$('#flat').onclick=e=>{flat=!flat;press(e.currentTarget,flat);reset();shadow=true}
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL();a.download=document.title+'.png';a.click()}
+$('#labels').onclick=()=>{
+ modal('지도 라벨')
+ const master=add(body,'button','전체 표시 전환',()=>{show=!show;press(master,show);dirty=true})
+ press(master,show);add(body,'p','가로수는 확대하면 나타납니다. 겹치는 이름은 숨깁니다.')
+ for(const kind of groupNames){
+  const b=add(body,'button',kind,()=>{if(enabled.has(kind))enabled.delete(kind);else enabled.add(kind);press(b,enabled.has(kind));show=true;press(master,true);dirty=true})
+  press(b,enabled.has(kind))
+ }
+}
+$('#find').onclick=()=>{
+ modal('동네 정보')
+ const field=add(body,'input','');field.placeholder='구역 · 공원 · 역 · 명소 · 편의점 · 화장실';field.ariaLabel=field.placeholder
+ const list=add(body,'div','');list.id='list'
+ function rows(){
+  list.replaceChildren()
+  const term=field.value.replace(/\s/g,'')
+  for(const t of tiles){
+
+   const seen=new Set()
+   for(const p of t.D.guide){
+    if(!(t.name+p[0]+p[1]+p[4]).replace(/\s/g,'').includes(term))continue
+    const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
+    if(seen.has(id))continue
+    seen.add(id)
+    const b=add(list,'button','',()=>place(t,p));add(b,'small',p[0]);add(b,'span',p[1])
+   }
+  }
+ }
+ field.oninput=rows;rows()
+}
+$('#about').onclick=()=>{
+ modal('자료와 조작법')
+ for(const s of ['드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
+ '서울시 건물 윤곽과 건축물대장을 대조했습니다. 일치하지 않는 건물은 층수로 추정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
+ '지표는 AWS Terrain Tiles의 보정값입니다. 도로·토지·시설은 © OpenStreetMap 기여자, 서울시 가로수와 화장실 자료를 사용했습니다.','지도의 가장자리는 잘린 건물 일부를 포함합니다. 입구·실시간 영업 여부·정확한 길 안내는 제공하지 않습니다.'])add(body,'p',s)
+ link(body,'출처와 정확도 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md')
+ link(body,'© OpenStreetMap ↗','https://www.openstreetmap.org/copyright')
+}
+$('#volume').onclick=()=>{
+ modal(Math.floor(minutes/60)+'시 교통량')
+ add(body,'p','서울 TOPIS 양방향 시간당 평균입니다. 도로별로 가까운 관측 지점의 시간대별 비율을 적용합니다. 화면 대수는 활성 구역에 배치한 모형입니다.')
+ const used=new Set()
+ for(const t of tiles)for(const [k,v] of Object.entries(t.D.flow.stations)){
+  if(used.has(k))continue
+  used.add(k);add(body,'p',v.name+' · '+v.rate[Math.floor(minutes/60)].toLocaleString()+'대/시간')
+ }
+ link(body,'교통량 자료 ↗',tiles[0].D.flow.source)
+}
+let down
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
+canvas.addEventListener('pointerup',e=>{
+ if(flat||e.button||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+ const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+ const candidates=tiles.filter(t=>t.group.visible)
+ const hit=ray.intersectObjects(candidates.map(t=>t.model.city),false)[0]
+ if(!hit)return reset()
+ const t=candidates.find(t=>t.model.city===hit.object)
+ const row=t.D.buildings[t.model.ends.findIndex(v=>v>hit.faceIndex)]
+ details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),t.name+' 구역'])
+})
+let revision=0
+if(solo)$('#grid').hidden=true
+if(!solo)window.addEventListener('hashchange',select)
+requestAnimationFrame(render)
+select()

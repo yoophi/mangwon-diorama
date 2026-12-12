@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서울 입체지도 · 망원과 강남</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#173334;background:radial-gradient(ellipse at top,#fbf5e6,#c5dadc);font:600 14px/1.45 system-ui,sans-serif;letter-spacing:-.035em;--plate:#fffef7f5;--active:#743e50;--pad:22px}body.night{background:linear-gradient(#122136,#405671);color:#fcf3df;--plate:#1f3446f5;--active:#a34d59}
+canvas{width:100%;height:100%;position:fixed;touch-action:none}header,footer,aside,nav,#load,#caption,#card,#pins{position:fixed;pointer-events:none}header,footer{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;left:var(--pad);right:var(--pad);top:var(--pad)}footer{align-items:flex-end;top:auto;bottom:var(--pad)}
+button,input,a,.plate,dialog{pointer-events:auto}button,input,a{cursor:pointer;accent-color:var(--active);font:inherit;letter-spacing:inherit;color:inherit}button,a{border:none;padding:9px 13px;border-radius:25px;background:none;white-space:nowrap;text-decoration:none}button:hover,a:hover{background:#92947a30}button[aria-pressed=true]{background:var(--active);color:white}.plate,dialog,#pins button{background:var(--plate);box-shadow:0 4px 24px #25364125;border-radius:26px;padding:5px;display:flex;align-items:center}h1{font-size:24px;letter-spacing:-.06em;line-height:1.2;margin:0}.brand{padding:10px 19px;gap:14px}.brand small{font-size:11px;line-height:1.3;letter-spacing:.07em}aside{top:103px;left:var(--pad);display:grid;gap:10px;justify-items:start}nav{bottom:90px;right:var(--pad);display:grid;gap:9px}nav .plate{flex-direction:column}nav button{font-size:18px;width:40px;padding:7px 0}#grid{display:grid;border-radius:18px;grid-template-columns:repeat(3,1fr);gap:3px}#grid button{border-radius:13px;padding:8px 6px;font-size:12px}#grid button:disabled{opacity:.45}#clock{padding-right:16px}output{font-size:18px;font-variant-numeric:tabular-nums;margin:0 10px}#time{max-width:13vw}#caption,#load{left:50%;bottom:86px;transform:translateX(-50%);padding:7px 15px;font-size:12px;white-space:nowrap}#load{bottom:48%;padding:12px 20px;font-size:15px}#pins{inset:0}#pins button{position:absolute;transform:translate(-50%,-100%);padding:5px 10px;font-size:12px;line-height:1.3;border-radius:10px;border-bottom:3px solid #397966}#pins button:after{content:"";position:absolute;top:100%;left:50%;height:14px;border-left:2px solid white}#pins button:first-child{border-color:#bb613d}#card{left:var(--pad);top:332px;max-width:280px;display:block;padding:16px;border-radius:16px;font-weight:500;overflow:auto;max-height:calc(100% - 415px)}#card button{float:right;padding:0 5px}#card b{font-size:17px;display:block}#card a,dialog a{display:inline-block;text-decoration:underline;padding:4px}dialog{display:block;color:inherit;width:min(480px,92vw);padding:20px;border:0;max-height:78dvh}dialog::backdrop{background:#192c3680}dialog h2{margin:6px 0}dialog input{padding:10px;width:100%;background:transparent;border:1px solid #98999d;border-radius:12px;cursor:text}#list button{display:block;text-align:left;white-space:normal;border-bottom:1px solid #8884;border-radius:0;width:100%}#list small{opacity:.8;margin-right:12px}#close{float:right}#keys{padding:10px 15px;font-size:12px}.tiny{font-size:12px}#views{max-width:55vw;overflow:auto}dialog:not([open]),[hidden]{display:none!important}
+@media(max-width:970px){body{--pad:12px}header{flex-wrap:wrap;justify-content:start}aside{top:131px}#card{top:auto;bottom:130px;max-height:31vh}#caption{display:none}.brand{padding:9px 13px}h1{font-size:20px}button,a{font-size:13px;padding:8px 10px}#keys{display:none}#views{max-width:52vw}#grid button{font-size:11px}#clock{padding:2px 9px}#time{max-width:30vw}}
+@media(max-width:660px){#atlasName{width:100%}header{gap:6px}#seasons button{padding:7px}#clock{margin-left:auto}#time{max-width:21vw}output{font-size:14px;margin:0 5px}#clock button{padding:7px}#grid{display:none}aside{top:120px;gap:5px}#views{position:fixed;left:12px;bottom:66px;max-width:calc(100vw - 24px)}nav{bottom:120px}#card{max-width:70vw}#tools button{padding:8px}#keys{display:none}#pins button{font-size:11px}#speed{display:none}.brand small{font-size:10px}}
+
+#grid{position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mw) 1fr;grid-template-rows:1fr var(--mh) 1fr;padding:0;gap:0;pointer-events:none;border-radius:0}
+#grid>button{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;border-radius:0;border:1.4px dashed #64887aab;background:#c0d9c883;color:#28534a;padding:0;font-size:14px}
+#grid>button:not(:disabled):hover,#grid>button:focus-visible{background:#9cc6adbe}
+#grid>button:disabled{background:#cdd4d482;color:#5e716f;cursor:default;opacity:1}
+#grid span{border-radius:13px;padding:5px 9px;background:#fffefaab;white-space:normal;word-break:keep-all}
+#grid small{font-size:13px}
+#grid>button:nth-child(-n+3){align-items:end;padding-bottom:min(3vh,26px)}
+#grid>button:nth-child(n+7){align-items:start;padding-top:min(3vh,26px)}
+.browsing #caption{display:none}.browsing aside{top:85px}.browsing nav{bottom:auto;top:50%;transform:translateY(-50%);right:8px}
+.browsing nav .plate:first-child{display:none}.browsing nav button{width:33px}
+.browsing #grid button:nth-child(6){padding-right:38px}
+#views button:first-child{background:var(--active);color:white}
+#area{white-space:nowrap}.night #grid>button{background:#53878b52;color:#e7ffed}.night #grid>button:disabled{background:#65718457;color:#d9dae0}.night #grid span{background:#183338aa}
+@media(max-width:970px){.browsing aside{top:75px}.browsing #grid button{font-size:12px}}
+@media(max-width:660px){.browsing aside{top:108px}.browsing #grid button{font-size:11px}.browsing #grid span{padding:4px;word-break:break-all;text-wrap:balance;max-width:95%}.browsing #grid button:nth-child(6){padding-right:0}.browsing nav{top:61%}#grid small{display:none}.browsing #views{max-width:calc(100vw - 24px)}#grid button:nth-child(-n+3){padding-bottom:14px}}
+@media(max-height:600px){.browsing aside{top:62px}.browsing #grid button:nth-child(-n+3){padding-bottom:4px}.browsing #grid button:nth-child(n+7){padding-top:4px}}
+
+header,footer,aside,nav,#card,#load{z-index:4}
+#pins{z-index:2}
+#grid{z-index:1}
+#grid button{outline-offset:-4px}
+#grid>button{background:#c4dcca69;border-color:#5482739c}
+#grid>button:disabled{background:#d5dcdd72}
+#grid span{display:flex;align-items:center;gap:6px;padding:6px 12px}
+#grid button:not(:disabled) span{box-shadow:0 1px 6px #355d4921}
+#grid button:not(:disabled) small{font-size:16px;line-height:1}
+.browsing aside{top:auto;bottom:calc(50% + 27vh);left:var(--pad);display:none}
+.browsing header{align-items:center}
+.browsing #grid button:nth-child(n+7){padding-top:min(5vh,50px)}
+#browseTools{display:none}.browsing #browseTools{display:flex}
+@media(max-width:1150px){.browsing #browseTools{position:fixed;right:12px;top:74px}.browsing #grid button:nth-child(-n+3){padding-bottom:12px}}
+@media(max-width:660px){.browsing #browseTools{right:12px;top:10px}#browseTools button{font-size:12px;padding:7px 8px}.browsing .brand small{display:none}.browsing h1{font-size:17px}#grid span{font-size:11px}.browsing #grid button:nth-child(n+7){padding-top:20px}}
+@media(max-height:660px) and (min-width:661px){.browsing #browseTools{top:unset;bottom:29vh;right:6px}.browsing #grid button:nth-child(n+7){padding-top:7px}}
+</style>
+<canvas aria-label="서울 3D 지도"></canvas><div id="pins"></div>
+<header><div id="atlasName"><div class="plate brand" style="width:max-content"><h1>망원 일대</h1><small id="area">SEOUL<br>2 × 2 km</small></div></div>
+<div id="browseTools" class="plate"><button data-to="find">동네 정보</button><button data-to="labels">라벨</button><button data-to="about" aria-label="자료와 조작법">ⓘ</button></div><div class="plate" id="seasons"></div><div class="plate" id="clock"><button id="day" aria-label="하루 재생">▶</button><output>14:30</output><input id="time" type="range" min="0" max="1439" value="870" aria-label="서울 시각"></div></header>
+<div id="grid" hidden></div><aside><div class="plate"><button id="find">동네 정보</button><button id="labels">라벨</button><button id="about" aria-label="자료와 조작법">ⓘ</button></div></aside>
+<div class="plate" id="card" hidden></div><nav><div class="plate"><button id="north" aria-label="북쪽 정렬">N</button></div><div class="plate"><button id="plus">＋</button><button id="minus">−</button></div></nav>
+<div class="plate" id="caption">드래그로 회전 · 우클릭으로 이동 · 휠로 확대 · 건물 선택</div>
+<footer><div class="plate"><button id="play" aria-label="거리 애니메이션">Ⅱ</button><button id="speed">1×</button><button id="volume">교통량</button></div>
+<div id="views" class="plate"></div><div id="tools" class="plate"><button id="flat">지형</button><button id="top">위에서</button><button id="save">저장</button></div></footer>
+<div id="load" class="plate" role="status">서울의 지형을 불러오는 중</div>
+<dialog><button id="close">닫기</button><h2></h2><div id="body"></div></dialog>
+<script type="module" src="atlas.js"></script></html>

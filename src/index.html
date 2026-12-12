@@ -80,11 +80,14 @@ body.relief .tools{margin-left:auto}
 #lotInfo{white-space:pre-line;font-size:12px;padding-top:5px;margin:4px 0;border-top:1px solid #8886;font-weight:650}
 .swatches{display:flex;gap:3px}.swatches i{width:13px;height:13px;border-radius:100%;border:1px solid #24423a33}
 #hours{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#hours button{flex-direction:column;gap:0;border:1px solid #8884;border-radius:10px;padding:5px}#hours small{font-size:11px;letter-spacing:0;font-weight:500}@media(max-width:400px){#hours{grid-template-columns:repeat(4,1fr)}}
-#shopSearch{width:100%;font:inherit;color:inherit;border:1px solid #838b8c;border-radius:11px;background:transparent;padding:10px;margin-bottom:6px}</style></head>
+#shopSearch{width:100%;font:inherit;color:inherit;border:1px solid #838b8c;border-radius:11px;background:transparent;padding:10px;margin-bottom:6px}.tourRow{display:flex;align-items:end;gap:6px}#expandMap{min-height:36px;font-size:13px;text-decoration:none;color:inherit;padding:0 12px}
+.flat #expandMap,.relief #expandMap,body:has(#legend:not([hidden])) #expandMap{display:none}
+@media(max-width:660px){#expandMap{position:fixed;right:12px;top:99px;font-size:11px;padding:0 8px;min-height:31px}}
+</style></head>
 <body>
 <img class="photo" id="poster" alt="" src="shots/0-0.webp"><canvas id="scene" tabindex="0" aria-label="망원역 3D 모형. 드래그로 회전하고 휠로 확대합니다."></canvas><canvas id="profilePoints" hidden></canvas><canvas id="map" hidden></canvas>
 <div id="labels"></div><div class="glass" id="localInfo" hidden></div><header><div><div class="brand"><h1>망원역</h1><span>MANGWON · SEOUL<br><small>2 km × 2 km</small></span></div>
-<button class="glass" id="tour"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V7l9-4v18m0-14 7 3v11M7 10v1m3-2v1m-3 4v1m3-2v1m6 0h1m-1 3h1"/></svg>건축 산책</button><div class="row more"><button id="near" class="glass">동네 정보</button><button class="glass" id="parks">공원</button><button class="glass" id="layers">라벨</button></div></div>
+<div class="tourRow"><button class="glass" id="tour"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V7l9-4v18m0-14 7 3v11M7 10v1m3-2v1m-3 4v1m3-2v1m6 0h1m-1 3h1"/></svg>건축 산책</button><a class="glass" id="expandMap" href="./atlas.html">9구역 · 강남 ↗</a></div><div class="row more"><button id="near" class="glass">동네 정보</button><button class="glass" id="parks">공원</button><button class="glass" id="layers">라벨</button></div></div>
 <div class="row"><div id="seasons" class="glass pill"></div>
 <div id="clock" class="glass"><button id="dayPlay" class="circle" aria-label="타임랩스 재생"></button><output>14:30</output><label><input aria-label="서울 시각" id="time" type="range" min="0" max="1439" value="870"><span><b>00</b><b>06</b><b>12</b><b>18</b><b>24</b></span></label><button id="speed" title="하루 재생 시간"><span>하루</span>2분</button></div>
 <button class="glass circle" id="about" aria-label="작품 정보와 조작법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1M11 16h1M12 7.5v.3"/></svg></button></div></header>
