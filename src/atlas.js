@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {neighborPlane} from './neighbor-plane.js'
-import {regions,gangnam} from './regions.js'
+import {regions,gangnam,radius} from './regions.js'
 import {tile} from './tile.js'
 import {inside} from './geography.js'
 import {heightText,provenance,meters} from './heights.js'
@@ -96,12 +96,14 @@ async function select(){
   adjacent?.reset(t)
   $('h1').textContent=q.name
   document.title=q.name+' · 2 × 2 km | 서울 3D'
-  if(!solo)$('#area').innerHTML='SEOUL · '+String(regions.indexOf(q)+1).padStart(2,'0')+' / 09<br>2 × 2 km'
+  if(!solo)$('#area').innerHTML='SEOUL · '+regions.length+'구역<br>2 × 2 km'
   overview()
   if(solo)move(0,0,905,45,-.52,.93)
   lighting()
   document.body.dataset.ready=q.id
   $('#load').hidden=true;loading=false
+  if(tiles[0].D.street.length===0&&!solo)$('#caption').textContent='서울시 가로수 자료 없음 · 녹지 수목은 모형입니다.'
+  else $('#caption').textContent='드래그로 회전 · 우클릭으로 이동 · 휠로 확대 · 건물 선택'
  }catch(error){
   if(ticket!==revision)return
   loading=false;$('#load').textContent='지도를 불러오지 못했습니다. 눌러서 다시 시도'
@@ -116,13 +118,17 @@ function details(name,lines,url){
  if(url&&/^https?:/.test(url)){const a=link(card,'자료 출처 ↗',url);a.target='_blank';a.rel='noopener'}
  dirty=true
 }
+function sourceOf(t,row){
+ const origin=t.D.origins?.[t.D.buildings.indexOf(row)]
+ return '건물 윤곽 · '+(origin==='OSM'?'OpenStreetMap':origin||'서울시')
+}
 function place(tile,p){
  const [kind,name,x,z,addr,info,url]=p
  const b=tile.D.buildings.find(row=>inside([x,z],row[0]))
  dialog.close();expand();chosen=p;focus=tile
  const height=b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
- details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
+ details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
 }
 const groupNames=['주요 명소','교통','공원','공공시설','편의점','화장실','자전거','가로수','가게']
 const enabled=new Set(groupNames.slice(0,3))
@@ -216,10 +222,20 @@ ctl.addEventListener('end',()=>{dirty=shadow=true})
 canvas.addEventListener('wheel',expand,{passive:true})
 canvas.addEventListener('pointermove',e=>{if(e.buttons&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)expand()})
 canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)expand()})
-btn('#views',solo?'전경':'구역 이동',overview)
+btn('#views',solo?'전경':'시야 복원',overview)
+if(!solo)btn('#views','구역표',()=>{
+ modal('망원 중심 · '+regions.length+'구역')
+ add(body,'p','한 칸은 2 × 2 km입니다. 위쪽이 북쪽입니다. 이동할 이름을 선택하세요.')
+ const chooser=add(body,'div','');chooser.className='chooser'
+ chooser.style.gridTemplateColumns='repeat('+(2*radius+1)+', minmax(0,1fr))'
+ for(const q of [...regions].sort((a,b)=>a.z-b.z||a.x-b.x)){
+  const el=add(chooser,'button',q.name,()=>{dialog.close();navigate(q)})
+  press(el,q.id===focus.id)
+ }
+})
 btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
 link($('#views'),'망원 상세','./')
-link($('#views'),solo?'망원 9구역 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
+link($('#views'),solo?'망원권 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
 ;['봄','여름','가을','겨울'].forEach((name,i)=>{
  const b=btn('#seasons',name,()=>{quarter=i;[...$('#seasons').children].forEach((q,j)=>press(q,i===j));lighting()})
  press(b,!i)
@@ -237,6 +253,7 @@ $('#flat').onclick=e=>{flat=!flat;press(e.currentTarget,flat);reset();shadow=tru
 $('#save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL();a.download=document.title+'.png';a.click()}
 $('#labels').onclick=()=>{
  modal('지도 라벨')
+ if(!tiles[0]?.D.street.length)add(body,'p','서울시 가로수 자료가 없는 구역입니다.')
  const master=add(body,'button','전체 표시 전환',()=>{show=!show;press(master,show);dirty=true})
  press(master,show);add(body,'p','가로수는 확대하면 나타납니다. 겹치는 이름은 숨깁니다.')
  for(const kind of groupNames){
@@ -268,9 +285,10 @@ $('#find').onclick=()=>{
 $('#about').onclick=()=>{
  modal('자료와 조작법')
  for(const s of [solo?'강남대로 374 중심의 독립된 2 × 2 km 지도입니다.':'점선 바닥을 누르면 이웃 구역으로 이동합니다. 확대 중에는 화면 가장자리의 이름으로도 이동할 수 있습니다.', '드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
- '서울시 건물 윤곽과 건축물대장을 대조했습니다. 일치하지 않는 건물은 층수로 추정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
+ '서울시 건물 윤곽과 건축물대장을 대조하고 시계 밖은 OSM과 Overture로 보완했습니다. 일치하지 않는 건물은 층수로 추정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
  '지표는 AWS Terrain Tiles의 보정값입니다. 도로·토지·시설은 © OpenStreetMap 기여자, 서울시 가로수와 화장실 자료를 사용했습니다.','지도의 가장자리는 잘린 건물 일부를 포함합니다. 입구·실시간 영업 여부·정확한 길 안내는 제공하지 않습니다.'])add(body,'p',s)
  link(body,'출처와 정확도 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md')
+ link(body,'Overture Maps ↗','https://overturemaps.org/attribution/')
  link(body,'© OpenStreetMap ↗','https://www.openstreetmap.org/copyright')
 }
 $('#volume').onclick=()=>{
@@ -296,7 +314,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!hit){if(!adjacent?.click(e,camera))reset();return}
  const t=candidates.find(t=>t.model.city===hit.object)
  const row=t.D.buildings[t.model.ends.findIndex(v=>v>hit.faceIndex)]
- details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),t.name+' 구역'])
+ details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),sourceOf(t,row),t.name+' 구역'])
 })
 let revision=0
 if(solo)$('#grid').hidden=true

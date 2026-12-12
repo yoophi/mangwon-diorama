@@ -26,12 +26,15 @@ def pack(key):
  read=lambda n:json.loads((root/(n+'.json')).read_text())
  d=read('base')
  d.update(buildings=read('buildings'),street=read('trees'),canopy=read('canopy'),flow=read('flow'),guide=read('extra')+read('guide'))
+ if (root/'origins.json').exists():d['origins']=read('origins')
  index=STRtree([Polygon(row[0]).buffer(3) for row in d['buildings']])
  from shapely.geometry import Point
  d['trees']=[p for p in d['trees'] if not len(index.query(Point(*p[:2]),predicate='intersects'))]
  d['walks']=paths(d)
  out=Path('public/tiles');out.mkdir(exist_ok=True)
- (out/(key+'.json')).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
+ tmp=out/(key+'.tmp.json')
+ tmp.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
+ tmp.replace(out/(key+'.json'))
  print(key,len(d['buildings']),len(d['walks']),flush=True)
  # Use the same surface renderer with the available land-use polygons.
  from subprocess import run

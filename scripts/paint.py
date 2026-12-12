@@ -62,4 +62,6 @@ if not land:
   r=min(8,round(limit*s))
   i,j=xy([(x,y)])[0];m.ellipse((i-r,j-r,i+r,j+r),95)
 a.paste((60,55,57),(0,0,*a.size),mask.filter(ImageFilter.GaussianBlur(s*2)))
-a.resize((2048,2048) if tile else (4096,4096),Image.Resampling.LANCZOS).save(out,quality=89 if tile else 92)
+temp=out.with_suffix(".tmp")
+a.resize((2048,2048) if tile else (4096,4096),Image.Resampling.LANCZOS).save(temp,format='WEBP',quality=89 if tile else 92)
+temp.replace(out)

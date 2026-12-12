@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     assert.equal(await page.locator('#grid button:enabled').count(),8)
     await page.click('#n',{timeout:60000})
     await page.waitForSelector('body[data-ready="n"]',{state:'attached',timeout:90000})
-    assert.equal(await page.locator('#grid button:disabled').count(),3)
+    assert.equal(await page.locator('#grid button').count(),8)
     await snap('north')
    }else{
     await page.locator('#views button').nth(1).click()

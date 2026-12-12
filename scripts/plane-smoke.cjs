@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   console.log('center from rotated, zoomed map')
   await page.goBack()
   await ready('w')
-  assert.equal(await page.locator('#grid button:disabled').count(),3)
+  assert.equal(await page.locator('#grid button').count(),8)
   assert.deepEqual(errors,[])
   console.log('history OK')
  }finally{await b.close()}
