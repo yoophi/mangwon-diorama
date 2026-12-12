@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {regions,gangnam,neighbors} from './regions.js'
+import {neighborPlane} from './neighbor-plane.js'
+import {regions,gangnam} from './regions.js'
 import {tile} from './tile.js'
 import {inside} from './geography.js'
 import {heightText,provenance,meters} from './heights.js'
@@ -37,6 +38,7 @@ const tiles=[],pins=$('#pins'),card=$('#card')
 let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,flat=false,show=true
 let focus=home,chosen=null,minutes=870,last=0
 let browsing=false,loading=false
+const adjacent=solo?null:neighborPlane(scene,$('#grid'),navigate,()=>{dirty=true})
 const span=()=>2000/camera.zoom
 function resize(){
  r.setPixelRatio(min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight,false)
@@ -56,7 +58,6 @@ function reset(){card.hidden=true;chosen=null;dirty=true}
 function expand(){
  if(!browsing)return
  browsing=false;document.body.classList.remove('browsing')
- $('#grid').hidden=true
  dirty=true
 }
 function overview(){
@@ -64,22 +65,10 @@ function overview(){
  if(solo){move(0,0,2000*max(1.4,1.16*innerWidth/innerHeight));return}
  browsing=true
  document.body.classList.add('browsing')
- const grid=$('#grid')
- grid.hidden=false;grid.replaceChildren()
  const small=innerWidth<660
- const width=min(innerWidth*(small?.70:.73),innerHeight*.84)
- const height=min(width*.82,innerHeight*(small?.44:.51))
- grid.style.setProperty('--mw',width+'px');grid.style.setProperty('--mh',height+'px')
- for(const {target,direction,center} of neighbors(focus)){
-  if(center){add(grid,'div','');continue}
-  const el=add(grid,'button','',target?()=>navigate(target):null)
-  el.disabled=!target
-  el.setAttribute('aria-label',direction+' · '+(target?target.name+' 이동':'준비중입니다'))
-  if(target)el.id=target.id
-  const label=add(el,'span',target?target.name:'준비중입니다')
-  if(target)add(label,'small',({북서:'↖',북:'↑',북동:'↗',서:'←',동:'→',남서:'↙',남:'↓',남동:'↘'})[direction])
- }
- move(focus.x,focus.z,2000*innerWidth/width,25,0,Math.acos(height/width))
+ const width=min(innerWidth*(small?.68:.69),innerHeight*.8)
+ const height=min(width*.78,innerHeight*(small?.44:.48))
+ move(focus.x,focus.z,2000*innerWidth/width,10,small?-.09:-.16,Math.acos(height/width))
 }
 function navigate(q){
  if(loading)return
@@ -104,6 +93,7 @@ async function select(){
   for(const old of tiles)release(old)
   tiles.length=0;focus=t;tiles.push(t);sides(t);scene.add(t.group)
   base.position.set(t.x,-60,t.z)
+  adjacent?.reset(t)
   $('h1').textContent=q.name
   document.title=q.name+' · 2 × 2 km | 서울 3D'
   if(!solo)$('#area').innerHTML='SEOUL · '+String(regions.indexOf(q)+1).padStart(2,'0')+' / 09<br>2 × 2 km'
@@ -213,6 +203,7 @@ function render(now){
   Object.assign(sun.shadow.camera,{left:-w,right:w,top:w,bottom:-w,near:1,far:17000})
   sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true;shadow=false
  }
+ if(dirty)adjacent?.update(camera,tiles[0].model.night.value,browsing)
  r.render(scene,camera)
  if(dirty)refreshLabels()
  dirty=false
@@ -276,7 +267,7 @@ $('#find').onclick=()=>{
 }
 $('#about').onclick=()=>{
  modal('자료와 조작법')
- for(const s of ['드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
+ for(const s of [solo?'강남대로 374 중심의 독립된 2 × 2 km 지도입니다.':'점선 바닥을 누르면 이웃 구역으로 이동합니다. 확대 중에는 화면 가장자리의 이름으로도 이동할 수 있습니다.', '드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
  '서울시 건물 윤곽과 건축물대장을 대조했습니다. 일치하지 않는 건물은 층수로 추정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
  '지표는 AWS Terrain Tiles의 보정값입니다. 도로·토지·시설은 © OpenStreetMap 기여자, 서울시 가로수와 화장실 자료를 사용했습니다.','지도의 가장자리는 잘린 건물 일부를 포함합니다. 입구·실시간 영업 여부·정확한 길 안내는 제공하지 않습니다.'])add(body,'p',s)
  link(body,'출처와 정확도 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md')
@@ -293,13 +284,16 @@ $('#volume').onclick=()=>{
  link(body,'교통량 자료 ↗',tiles[0].D.flow.source)
 }
 let down
+canvas.addEventListener('pointermove',e=>adjacent?.pointer(e,camera))
+canvas.addEventListener('pointerleave',()=>adjacent?.clear())
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
 canvas.addEventListener('pointerup',e=>{
- if(flat||e.button||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+ if(e.button||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+ if(flat){adjacent?.click(e,camera);return}
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)
  const hit=ray.intersectObjects(candidates.map(t=>t.model.city),false)[0]
- if(!hit)return reset()
+ if(!hit){if(!adjacent?.click(e,camera))reset();return}
  const t=candidates.find(t=>t.model.city===hit.object)
  const row=t.D.buildings[t.model.ends.findIndex(v=>v>hit.faceIndex)]
  details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),t.name+' 구역'])

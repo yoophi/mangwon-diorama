@@ -6,39 +6,26 @@ button,input,a,.plate,dialog{pointer-events:auto}button,input,a{cursor:pointer;a
 @media(max-width:970px){body{--pad:12px}header{flex-wrap:wrap;justify-content:start}aside{top:131px}#card{top:auto;bottom:130px;max-height:31vh}#caption{display:none}.brand{padding:9px 13px}h1{font-size:20px}button,a{font-size:13px;padding:8px 10px}#keys{display:none}#views{max-width:52vw}#grid button{font-size:11px}#clock{padding:2px 9px}#time{max-width:30vw}}
 @media(max-width:660px){#atlasName{width:100%}header{gap:6px}#seasons button{padding:7px}#clock{margin-left:auto}#time{max-width:21vw}output{font-size:14px;margin:0 5px}#clock button{padding:7px}#grid{display:none}aside{top:120px;gap:5px}#views{position:fixed;left:12px;bottom:66px;max-width:calc(100vw - 24px)}nav{bottom:120px}#card{max-width:70vw}#tools button{padding:8px}#keys{display:none}#pins button{font-size:11px}#speed{display:none}.brand small{font-size:10px}}
 
-#grid{position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mw) 1fr;grid-template-rows:1fr var(--mh) 1fr;padding:0;gap:0;pointer-events:none;border-radius:0}
-#grid>button{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;border-radius:0;border:1.4px dashed #64887aab;background:#c0d9c883;color:#28534a;padding:0;font-size:14px}
-#grid>button:not(:disabled):hover,#grid>button:focus-visible{background:#9cc6adbe}
-#grid>button:disabled{background:#cdd4d482;color:#5e716f;cursor:default;opacity:1}
-#grid span{border-radius:13px;padding:5px 9px;background:#fffefaab;white-space:normal;word-break:keep-all}
-#grid small{font-size:13px}
-#grid>button:nth-child(-n+3){align-items:end;padding-bottom:min(3vh,26px)}
-#grid>button:nth-child(n+7){align-items:start;padding-top:min(3vh,26px)}
-.browsing #caption{display:none}.browsing aside{top:85px}.browsing nav{bottom:auto;top:50%;transform:translateY(-50%);right:8px}
-.browsing nav .plate:first-child{display:none}.browsing nav button{width:33px}
-.browsing #grid button:nth-child(6){padding-right:38px}
-#views button:first-child{background:var(--active);color:white}
-#area{white-space:nowrap}.night #grid>button{background:#53878b52;color:#e7ffed}.night #grid>button:disabled{background:#65718457;color:#d9dae0}.night #grid span{background:#183338aa}
-@media(max-width:970px){.browsing aside{top:75px}.browsing #grid button{font-size:12px}}
-@media(max-width:660px){.browsing aside{top:108px}.browsing #grid button{font-size:11px}.browsing #grid span{padding:4px;word-break:break-all;text-wrap:balance;max-width:95%}.browsing #grid button:nth-child(6){padding-right:0}.browsing nav{top:61%}#grid small{display:none}.browsing #views{max-width:calc(100vw - 24px)}#grid button:nth-child(-n+3){padding-bottom:14px}}
-@media(max-height:600px){.browsing aside{top:62px}.browsing #grid button:nth-child(-n+3){padding-bottom:4px}.browsing #grid button:nth-child(n+7){padding-top:4px}}
-
 header,footer,aside,nav,#card,#load{z-index:4}
-#pins{z-index:2}
-#grid{z-index:1}
-#grid button{outline-offset:-4px}
-#grid>button{background:#c4dcca69;border-color:#5482739c}
-#grid>button:disabled{background:#d5dcdd72}
-#grid span{display:flex;align-items:center;gap:6px;padding:6px 12px}
-#grid button:not(:disabled) span{box-shadow:0 1px 6px #355d4921}
-#grid button:not(:disabled) small{font-size:16px;line-height:1}
-.browsing aside{top:auto;bottom:calc(50% + 27vh);left:var(--pad);display:none}
-.browsing header{align-items:center}
-.browsing #grid button:nth-child(n+7){padding-top:min(5vh,50px)}
-#browseTools{display:none}.browsing #browseTools{display:flex}
-@media(max-width:1150px){.browsing #browseTools{position:fixed;right:12px;top:74px}.browsing #grid button:nth-child(-n+3){padding-bottom:12px}}
-@media(max-width:660px){.browsing #browseTools{right:12px;top:10px}#browseTools button{font-size:12px;padding:7px 8px}.browsing .brand small{display:none}.browsing h1{font-size:17px}#grid span{font-size:11px}.browsing #grid button:nth-child(n+7){padding-top:20px}}
-@media(max-height:660px) and (min-width:661px){.browsing #browseTools{top:unset;bottom:29vh;right:6px}.browsing #grid button:nth-child(n+7){padding-top:7px}}
+#pins{z-index:1}#area{white-space:nowrap}
+#grid{position:fixed;inset:0;display:block;border-radius:0;padding:0;pointer-events:none;z-index:2}
+#grid button{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#245245;background:#fffef5e8;box-shadow:0 2px 9px #2b494529;display:flex;align-items:center;gap:7px;padding:7px 12px}
+#grid button span{display:inline-block;transform:rotate(var(--bearing));font-size:17px;font-weight:800;line-height:1}
+#grid button.over,#grid button:focus-visible,#grid button:hover:not(:disabled){background:#234f48;color:#fff}
+#grid button:disabled{opacity:1;color:#586964;background:#ecf2eecc;box-shadow:none;font-weight:500;cursor:default}
+#views button:first-child{background:var(--active);color:white}
+.browsing #caption,.browsing aside,.browsing nav .plate:first-child{display:none}
+.browsing nav{bottom:auto;top:50%;transform:translateY(-50%);right:8px}
+.browsing nav button{width:33px}
+#browseTools{display:none}.browsing #browseTools{display:flex}.browsing header{align-items:center}
+@media(max-width:1150px){.browsing #browseTools{position:fixed;right:12px;top:74px}}
+@media(max-width:660px){
+ .browsing #browseTools{right:12px;top:10px}#browseTools button{font-size:12px;padding:7px 8px}.browsing .brand small{display:none}.browsing h1{font-size:17px}
+ #grid button{font-size:11px;padding:6px;gap:3px}#grid button span{font-size:12px}
+ .browsing nav{top:61%}#caption{display:none}
+}
+@media(max-height:660px) and (min-width:661px){.browsing #browseTools{top:unset;bottom:29vh;right:6px}}
+
 </style>
 <canvas aria-label="서울 3D 지도"></canvas><div id="pins"></div>
 <header><div id="atlasName"><div class="plate brand" style="width:max-content"><h1>망원 일대</h1><small id="area">SEOUL<br>2 × 2 km</small></div></div>

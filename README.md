@@ -44,6 +44,6 @@ main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성�
 
 [망원과 이웃 8구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
 
-점선 칸을 눌러 이동한다. 현재 2 × 2 km 구역 한 개만 입체로 보인다. 가장자리 ‘준비중입니다’는 아직 데이터가 없는 방향이다. 확대 후 ‘구역 이동’으로 주변 칸을 복원한다. 강남은 독립된 2 × 2 km 지도다.
+3D 점선 바닥 또는 가장자리의 지명을 눌러 이동한다. 현재 2 × 2 km 구역 한 개만 입체로 보인다. 가장자리 ‘준비중입니다’는 아직 데이터가 없는 방향이다. 회전과 확대 중에도 방향 버튼은 유지되며 ‘구역 이동’으로 시야를 복원한다. 강남은 독립된 2 × 2 km 지도다.
 
 구역판은 scripts/atlas-smoke.cjs로 시각과 시설, scripts/regions-smoke.cjs로 데스크톱과 모바일 구역 이동을 검사한다. 첫 인자는 정적 사이트의 루트 URL이며 끝에 /를 붙인다. 제작 중간 파일은 배포 데이터에 통합했고 개별 구역을 다시 조사할 때 필요한 자료 종류는 [확장 기록](EXPANSION.md)에 적었다.

@@ -1,0 +1,31 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+ try{
+  const page=await b.newPage({viewport:{width:980,height:750},reducedMotion:'reduce'})
+  const errors=[]
+  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+  const ready=id=>page.waitForSelector('body[data-ready="'+id+'"]',{state:'attached',timeout:90000})
+  await page.goto((process.argv[2]||'http://127.0.0.1:4177/')+'atlas.html')
+  await ready('c')
+  // A blank patch in the western plane, outside the HTML label.
+  assert.equal(await page.evaluate(()=>document.elementFromPoint(67,310).tagName),'CANVAS')
+  await page.mouse.click(67,310)
+  await ready('w')
+  console.log('west from ground click')
+  await page.mouse.move(490,380);await page.mouse.down()
+  await page.mouse.move(675,410,{steps:3});await page.mouse.up()
+  await page.waitForFunction(()=>!document.body.classList.contains('browsing'))
+  assert.equal(await page.locator('#grid button:visible').count(),8)
+  await page.click('#plus')
+  await page.click('#plus')
+  await page.click('#c')
+  await ready('c')
+  console.log('center from rotated, zoomed map')
+  await page.goBack()
+  await ready('w')
+  assert.equal(await page.locator('#grid button:disabled').count(),3)
+  assert.deepEqual(errors,[])
+  console.log('history OK')
+ }finally{await b.close()}
+})()
