@@ -1,3 +1,4 @@
+import {meters,heightText} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
 import {neighborhood} from './local.js'
@@ -68,7 +69,9 @@ for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
 const night={value:0},snow={value:0}
 const roofs=[0x739b8e,0x5e9f8e,0xc58665,0xbb6446,0x9b6857,0x76a6ac,0xcac6ba,0x979b99]
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
-for(const [p,f,k] of D.buildings){
+const ends=[],firstFace=idx.length/3
+for(const house of D.buildings){
+ const [p,floors,k,height]=house,f=floors||2
  let x=0,z=0,l=0,a=0,y=0
  for(let j=0;j<p.length;j++){
   const [u,v]=p[j],[X,Z]=p[(j+1)%p.length];x+=u;z+=v;y+=h(u,v)
@@ -76,15 +79,16 @@ for(const [p,f,k] of D.buildings){
  }
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
- const tall=f>7,b=y+f*3.18+.5,c=tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
+ const tall=f>7,b=y+meters(house)-.32,c=tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
  cap(p,b,roof)
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  wall(u,v,y-.35,b,c,f);wall(u,v,b,b+.42,0xe4dace)
+  wall(u,v,y-.35,b,c,f);wall(u,v,b,b+.32,0xe4dace)
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
- if(rand()<.84)box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
- if(rand()<.65)box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
+ ends.push(idx.length/3)
+ if(!height&&l>8&&rand()<.7)box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
+ if(!height&&l>10&&rand()<.4)box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
 }
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
@@ -109,7 +113,7 @@ cityMat.onBeforeCompile=s=>{
 }
 const geo=new T.BufferGeometry()
 for(const [k,v,n] of [['position',pos,3],['color',tint,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
-geo.setIndex(idx);geo.computeVertexNormals();mesh(geo,cityMat)
+geo.setIndex(idx);geo.computeVertexNormals();const city=mesh(geo,cityMat)
 pos=tint=uv=idx=null
 const leaves=inst(new T.IcosahedronGeometry(1,0),mat({flatShading:true}),42000),forest=[]
 const palettes=[[0x90b445,0x508844,0xffbac9,0xeaf1ac,0x72a345,0xffd7e1],[0x508331,0x306b42,0x669f36,0x42863a,0x477946,0x6b9839],[0xeb9c27,0xb64b29,0x879036,0xf1bf3c,0xc74a29,0xd56b2c],[0xd5e1e5,0x8f9d9d,0xe2edef,0xaab7bf,0x79928b,0xffffff]]
@@ -213,12 +217,6 @@ for(const side of [1,-1]){
  }
  for(let j=3;j<=12;j+=1.5)b(j,side*6.82,.81,.14,.94,.15,0x484c52)
 }
-for(const [u,v,w] of [[-3.7,13.49,7.7],[-14.1,11.79,12],[-8,-14,11]]){
- const dir=Math.sign(v)
- b(u,v,2.4,w,4.15,.35,0x28424a)
- for(let x=-w/2;x<=w/2;x+=1.35)b(x+u,v-dir*.22,2,.09,3.4,.09,0xe1dfcf)
- b(u,v-dir*.5,3.15,w,.19,1.15,0xe0af6d)
-}
 // Covered market, along its mapped centre line
 
 const market=path([[264,-6],[248,-70],[219,-177],[185,-315],[171,-351],[143,-405]])
@@ -234,9 +232,6 @@ for(let t=0;t<market.length;t+=4){
   b(0,j*1.03,7.23-.14*j*j,4.2,.12,1.22,j===0?0xb9d7db:0x669998,0,j*.21)
   b(0,j*1.03,7.32-.14*j*j,.13,.14,1.25,cream,0,j*.21)
  }
- if(t<60)for(let side of [-1,1]){
-  b(0,side*6.4,2.67,4.1,5.25,5.4,pick(facades));b(0,side*6.4,5.32,4.03,.35,5.54,pick(roofs))
- }
  if(t===0||t===68||t===220){
   b(-2,0,5.75,.59,2.22,8,0xd77631)
   sign(-2.32,0,5.86,7.95,2,'망 원 시 장','#d56824','white',-PI/2)
@@ -249,12 +244,6 @@ for(let i=0;i<2600;i++){
   const y=h(x,z)
   if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
-}
-for(let x=-566;x<-513;x+=2)box(x,h(x,201)+.24,201,1.98,.43,7,0xb6845e)
-for(let [x,z,w,d,a] of [[-556,-396,106,58,-.49],[-525,-265,78,50,1.31]]){
- const {b}=local(x,z,a);b(0,0,.35,w,.4,d,0x67995a)
- for(let k of [-1,1]){b(0,k*(d/2-.6),.58,w,.06,.4,cream);b(k*(w/2-.6),0,.58,.4,.06,d,cream);b(k*(w/2-1),0,2,.4,3,8,cream)}
- b(0,0,.58,.4,.06,d,cream)
 }
 blocks.instanceMatrix.needsUpdate=leaves.instanceMatrix.needsUpdate=true
 blocks.instanceColor.needsUpdate=leaves.instanceColor.needsUpdate=true
@@ -310,7 +299,9 @@ for(const [name,c] of land.classes){
  const swatch=document.createElement('i');swatch.style.backgroundColor=c;item.prepend(swatch);$('#landList').append(item)
 }
 const landScene=new T.Scene()
-landScene.add(new T.Mesh(ground,new T.MeshBasicMaterial({map:tex})))
+const zoning=await new T.TextureLoader().loadAsync('./land.webp')
+zoning.colorSpace=T.SRGBColorSpace;zoning.anisotropy=8
+landScene.add(new T.Mesh(ground,new T.MeshBasicMaterial({map:zoning})))
 let landMode=false,relief=false,reliefBefore
 function elevationMode(on,isLand=false){
  landMode=on&&isLand;press($("#landMode"),landMode);$("#landKey").hidden=!landMode
@@ -466,8 +457,26 @@ cv.onpointermove=e=>{
  else if(p.pan||!map.hidden){stop(true);shift(-dx,-dy)}
  else {stop();view[3]-=dx*.006;view[4]=clamp(view[4]+dy*.005,.16,PI/2-.0001)}
 }
+const ray=new T.Raycaster()
+function describe(e){
+ if(relief||!map.hidden||span()>880)return
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+ const hit=ray.intersectObject(city,false)[0]
+ if(!hit||hit.faceIndex<firstFace)return
+ const i=ends.findIndex(end=>hit.faceIndex<end),b=D.buildings[i],card=$('#localInfo')
+ const names=shops.filter(s=>s.index===i).map(s=>s.name)
+ card.replaceChildren()
+ const putText=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;card.append(el);return el}
+ const dismiss=putText('button','×');dismiss.id='dismiss';dismiss.ariaLabel='닫기';dismiss.onclick=()=>card.hidden=true
+ putText('b',names.join(' · ')||b[4]||'건물 정보')
+ putText('span',heightText(b));putText('small',b[2]||'구조 미상')
+ const a=putText('a',b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
+ a.href=b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
+ a.target='_blank';card.hidden=false
+}
 cv.onpointerup=e=>{
  const p=pointers.get(e.pointerId);pointers.delete(e.pointerId)
+ if(p&&!p.moved&&!p.pan&&!pointers.size)describe(e)
  if(p&&!p.moved&&e.pointerType==='touch'){const now=performance.now()
  if(lastTap&&now-lastTap.t<330&&hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<26){inspect(e);lastTap=null}
  else lastTap={x:e.clientX,y:e.clientY,t:now}}
@@ -520,7 +529,7 @@ $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
  <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
- <h3>제작 기준</h3><p>지도 건물 4,346개와 추정 건물 453개를 모델링했습니다. 표고 격자는 약 15.6 m 간격입니다. 건물 층수는 자료가 없는 곳이 많아 대부분 추정했습니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
+ <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,816개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,178개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 214개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
  <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
  <p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://overturemaps.org/attribution/" target="_blank">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a> · <a href="map.json" download>가공 지도 데이터(ODbL)</a></p>`
  dlg.showModal()

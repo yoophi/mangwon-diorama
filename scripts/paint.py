@@ -1,14 +1,28 @@
-import json,math
+import json,math,sys
+import numpy as np
+land="--land" in sys.argv
 from PIL import Image,ImageDraw,ImageFilter
 D=json.load(open('public/map.json'))
 L=json.load(open('public/land.json'))
 s=3
-a=Image.new('RGB',(s*2000,)*2,L['classes'][-1][1])
+parcels=json.load(open('public/parcels.json'))
+palette=['#c8c0b1','#c9b6a5','#bdb8ad','#8ea875','#799d68','#969593','#babaaf','#477d83','#b6b4a4'] if not land else [q[1] for q in L['classes']]
+a=Image.new('RGB',(s*2000,)*2,palette[-1])
 d=ImageDraw.Draw(a)
 def xy(p):return [(round((x+1000)*s),round((y+1000)*s)) for x,y in p]
 def draw(p,c,w=1):d.line(xy(p),c,max(1,round(s*w)),joint='curve')
 for i,p in L['polygons']:
- d.polygon(xy(p),L['classes'][i][1])
+ d.polygon(xy(p),palette[i])
+for k,p in parcels:
+ if land:
+  if k!='천':draw(p+[p[0]],'#93867c',.32)
+ elif k in ['도','임','공','차','학','전','답','제']:
+  d.polygon(xy(p),{'도':'#a9a7a1','임':'#739261','공':'#91ad79','차':'#999792','학':'#c8c0ad','전':'#a2ad7d','답':'#9da977','제':'#a4ab82'}[k])
+if not land:
+ rng=np.random.default_rng(11)
+ for size,strength in [(95,5),(310,3),(1100,3),(3000,3)]:
+  mask=Image.fromarray(np.clip(rng.normal(0, strength,(size,size)),0,255).astype('uint8')).resize(a.size,Image.Resampling.BILINEAR)
+  a.paste((47,64,44),(0,0,*a.size),mask)
 draw(D['water'][:-1],'#e0d7b1',3)
 for i in range(2):
  for p,w,n,ow,k in sorted(D['roads'],key=lambda x:x[1]):
@@ -26,8 +40,8 @@ for p,w,n,ow,k in D['roads']:
     for j in range(1,int(l),8):stroke(j,min(l,j+3.6),t*w/4,'#eee7de')
 # ambient occlusion under eaves
 mask=Image.new('L',a.size); m=ImageDraw.Draw(mask)
-for p,f,k in D['buildings']:m.polygon(xy(p),150)
+for p,*_ in D['buildings']:m.polygon(xy(p),130 if not land else 40)
 for x,y,*_ in D['trees']+json.load(open('public/trees.json')):
  i,j=xy([(x,y)])[0];m.ellipse((i-8,j-8,i+8,j+8),95)
 a.paste((60,55,57),(0,0,*a.size),mask.filter(ImageFilter.GaussianBlur(6)))
-a.resize((4096,4096),Image.Resampling.LANCZOS).save('public/ground.webp',quality=93)
+a.resize((4096,4096),Image.Resampling.LANCZOS).save('public/land.webp' if land else 'public/ground.webp',quality=92)

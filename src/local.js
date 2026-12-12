@@ -1,3 +1,4 @@
+import {meters,heightText} from './heights.js'
 import {parks} from './parks.js'
 export function neighborhood({$,shops,street,D,go,marker,dlg,panel,h,camera,T,span}){
  let selected=null,mode='shops'
@@ -27,7 +28,7 @@ export function neighborhood({$,shops,street,D,go,marker,dlg,panel,h,camera,T,sp
   dlg.close();selected=s;mode='shops'
   go(-1,marker(s.x,s.z,-.43,1.13,innerWidth<620?83:125,7))
   panelInfo.hidden=false
-  panelInfo.innerHTML='<button aria-label="닫기" id="dismiss">×</button><small>'+s.kind+'</small><b>'+s.name+'</b>서울 마포구 '+s.addr+'<small>지면 약 '+Math.round(h(s.x,s.z))+' m · 모형 높이 '+Math.round(D.buildings[s.index][1]*3.18+.5)+' m</small><a target="_blank" rel="noopener" href="'+s.source+'">상호와 주소 출처</a>'
+  panelInfo.innerHTML='<button aria-label="닫기" id="dismiss">×</button><small>'+s.kind+'</small><b>'+s.name+'</b>서울 마포구 '+s.addr+'<small>지면 약 '+Math.round(h(s.x,s.z))+' m · '+heightText(D.buildings[s.index])+'</small><a target="_blank" rel="noopener" href="'+s.source+'">상호와 주소 출처</a>'
   $('#dismiss').onclick=()=>{selected=null;panelInfo.hidden=true;update()}
  }
  const pins=shops.map(s=>{
@@ -69,8 +70,8 @@ export function neighborhood({$,shops,street,D,go,marker,dlg,panel,h,camera,T,sp
    }
   }else for(const s of [selected,...shops.filter(q=>q!==selected)]){
    if(!s)continue
-   const b=pins[shops.indexOf(s)],f=D.buildings[s.index][1]
-   place(b,s.x,s.z,f*3.18+1,34+s.name.length*13)
+   const b=pins[shops.indexOf(s)],f=meters(D.buildings[s.index])
+   place(b,s.x,s.z,f+.5,34+s.name.length*13)
   }
  }
  return {update,clear(i){mode=i===4?'parks':'shops';selected=null;panelInfo.hidden=true}}

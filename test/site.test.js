@@ -11,7 +11,7 @@ test('지형 격자와 표고차',()=>{
 })
 test('좌표 범위와 주소별 건물 연결',()=>{
  const shops=read('places'),trees=read('trees')
- assert.equal(shops.length,11);assert.equal(parks.length,4)
+ assert.equal(shops.length,14);assert.equal(parks.length,4)
  for(const {x,z,source} of [...shops,...parks]){
   assert.ok(Math.abs(x)<1000&&Math.abs(z)<1000)
   assert.equal(new URL(source).protocol,'https:')
