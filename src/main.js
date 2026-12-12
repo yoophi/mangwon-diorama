@@ -1,3 +1,4 @@
+import {sensor,setDemand} from './mobility.js'
 import {meters,heightText} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
@@ -139,7 +140,7 @@ function path(p){
   const {x,z,a,start}=q;return [x+cos(a)*(t-start)-side*sin(a),z+sin(a)*(t-start)+side*cos(a),a]
  }}
 }
-const [street,shops]=await Promise.all(['trees','places'].map(name=>fetch(name+'.json').then(r=>r.json())))
+const [street,shops,flow,walking,guide]=await Promise.all(['trees','places','flow','walks','guide'].map(name=>fetch(name+'.json').then(r=>r.json())))
 for(const [x,z,species] of street){
  tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species)
 }
@@ -402,6 +403,9 @@ $('#speed').onclick=()=>{
  $('#speed').innerHTML='<span>하루</span>'+(duration<60?'30초':duration/60+'분')
 }
 function lighting(){
+ const total=setDemand(traffic,flow.stations,clock)
+ $('#volume').textContent='차량 '+total+'대'
+ $('#volume').title=flow.period+' 기준 모형 내 차량 수 · 출처 보기'
  const time=clock|0,lat=.6555,dec=[9,23,-10,-23][quarter]*PI/180,a=(time-752)*PI/720
  const arc=Math.acos(-Math.tan(lat)*Math.tan(dec))*720/PI
  const dawn=(752-arc)/14.4,dusk=(752+arc)/14.4
@@ -529,7 +533,7 @@ $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
  <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
- <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,816개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,178개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 214개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
+ <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,812개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,178개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 210개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
  <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
  <p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://overturemaps.org/attribution/" target="_blank">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a> · <a href="map.json" download>가공 지도 데이터(ODbL)</a></p>`
  dlg.showModal()
@@ -555,7 +559,7 @@ function frame(t){
 }
 addEventListener('resize',()=>{if(!map.hidden||id===7)view=top();dirty=true})
 // Moving vehicles share a road curve and a distance along it. Positions are in metres.
-const movers=inst(unit,mat(),14500,false),lights=inst(unit,new T.MeshBasicMaterial(),3400,false)
+const movers=inst(unit,mat(),30000,false),lights=inst(unit,new T.MeshBasicMaterial(),3400,false)
 const wheels=inst(new T.CylinderGeometry(.5,.5,1,12).rotateX(PI/2),mat(),3000,false)
  const actors=new T.Scene()
  const glowMat=new T.MeshBasicMaterial({color:0xffc476,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
@@ -580,8 +584,15 @@ const traffic=[],walkers=[]
 const center=path([[386.8,-372.1],[426.1,-317.5],[592.54,-83.99],[603.12,-69.2],[727.6,103.6]])
 const paints=[0xfaf7ed,0x39434c,0xdddfe3,0xf2f3f1,0x94a5ab,0x435d76,0xc74f38]
 const coats=[0x246b6b,0xf49949,0x965961,0x313b48,0xe3d7ac,0xf5d5be,0x4893bb]
-function vehicle(line,t,v,lane,key=0){
- traffic.push({line,t,v,lane,key,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
+$('#volume').onclick=()=>{
+ const hour=Math.floor(clock/60)
+ panel.innerHTML='<h2>'+hour+'시대 교통량</h2><p>'+flow.period+' 서울시 TOPIS · 양방향 일평균, 대/시간</p>'+
+ Object.entries(flow.stations).map(([k,d])=>'<p><b>'+d.name+'</b>　'+d.rate[hour].toLocaleString()+'대 · '+d.samples[hour]+'일</p>').join('')+
+ '<p>강변북로는 난지 지점, 서부간선로·선유로는 성산대교, 농수산시장로는 월드컵대교, 월드컵로 등은 성산로의 시간별 패턴을 빌렸습니다. 시각을 바꾸면 각 지점의 최대 교통량 대비 비율로 차량 수가 달라집니다. 추적용 버스와 택시는 유지합니다.</p><p>화면의 대수는 전체 모형에 배치된 수입니다. 실시간 차량 수나 골목별 관측값과 다릅니다.</p><a target="_blank" href="'+flow.source+'">서울시 교통량 조사자료</a>'
+ dlg.showModal()
+}
+function vehicle(line,t,v,lane,key=0,name='월드컵로'){
+ traffic.push({line,t,v,lane,key,station:sensor(name),rank:(traffic.length*.61803398875+.31)%1,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
 }
 const stationD=hypot(426.1-386.8,317.5-372.1)+hypot(592.54-426.1,83.99-317.5)
 for(let k=0;k<4;k++){
@@ -593,14 +604,18 @@ for(const [p,w,n,one] of D.roads){
  const road=path(p);if(road.length<46)continue
  for(let j=15;j<road.length-9;j+=34+rand()*38){
   let dir=one||rand()>.5?1:-1
-  vehicle(road,j,(w>=11?13:6)*dir,one?(rand()-.5)*w*.6:dir*w*.25)
+  vehicle(road,j,(w>=11?13:6)*dir,one?(rand()-.5)*w*.6:dir*w*.25,0,n)
  }
 }
 function person(line,t,lane){walkers.push({line,t,v:rand()>.5?1.12:-1.27,lane,c:pick(coats)})}
-for(let j=0;j<62;j++)person(center,stationD-53+rand()*113,(j%2?1:-1)*(7.12+rand()*.81))
-for(let j=0;j<110;j++)person(market,rand()*235,rand()*4-2)
-const walk=path([[586,-62],[535,-48],[485,-39],[360,-16],[265,1],[150,31]])
-for(let j=0;j<96;j++)person(walk,rand()*walk.length,(j%2?1:-1)*(2.1+rand()))
+for(const [kind,points] of walking){
+ const line=path(points),direct=kind==='station'||kind==='market'
+ const spacing=kind==='station'?9:kind==='market'?4:kind==='edge'?105:37
+ for(let t=rand()*spacing;t<line.length;t+=spacing*(.75+rand()*.5)){
+  person(line,t,(rand()-.5)*(kind==='market'?2.8:direct?.45:.25))
+ }
+}
+setDemand(traffic,flow.stations,clock)
 let seconds=0
 function part(o,x,z,a){
  const rise=(h(x+cos(a)*1.8,z+sin(a)*1.8)-h(x-cos(a)*1.8,z-sin(a)*1.8))/3.6
@@ -612,13 +627,14 @@ animate=dt=>{
  const amber=seconds%28>15&&seconds%28<=18,red=seconds%28>18,range=span()*.85
  movers.count=lights.count=wheels.count=0
  for(const car of traffic){
+  if(!car.active)continue
   const {line,v,lane,key,c}=car,dir=Math.sign(v),bus=key===5
   const stop=stationD+8-dir*(bus?9:6)
   let wait=false
   if(line===center&&red){
    const dist=(stop-car.t)*dir
    if(dist>=0&&dist<Math.abs(v)*dt+.1)wait=true
-   if(dist>=0&&dist<58&&traffic.some(q=>q!==car&&q.line===line&&q.lane===lane&&(q.t-car.t)*dir>0&&(q.t-car.t)*dir<(q.key===5||bus?10:6)))wait=true
+   if(dist>=0&&dist<58&&traffic.some(q=>q.active&&q!==car&&q.line===line&&q.lane===lane&&(q.t-car.t)*dir>0&&(q.t-car.t)*dir<(q.key===5||bus?10:6)))wait=true
   }
   if(follow&&id===key&&(car.t+dt*v>=line.length-4||car.t+dt*v<=4)){
    follow=false;group()
@@ -653,7 +669,8 @@ animate=dt=>{
   }
  }
  for(const ped of walkers){
-  ped.t=(ped.t+ped.v*dt+ped.line.length)%ped.line.length
+  ped.t+=ped.v*dt
+  if(ped.t<0||ped.t>ped.line.length){ped.v*=-1;ped.t=clamp(ped.t,0,ped.line.length)}
   const [x,z,a]=ped.line.at(ped.t,ped.lane)
   if(range<390&&hypot(x-view[0],z-view[2])>max(150,span()*2))continue
   const add=part(movers,x,z,a),swing=sin(seconds*6+ped.t)*.17
@@ -702,6 +719,6 @@ render=()=>{
 }
 
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='한 손가락으로 회전 · 두 손가락으로 확대 및 이동'
-const neighborhoodUI=neighborhood({$,shops,street,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
+const neighborhoodUI=neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
 if(location.hash==='#timelapse')day=true
 group();lighting();playback();render();$('#poster').hidden=true;$('#loading').hidden=true;requestAnimationFrame(frame)
