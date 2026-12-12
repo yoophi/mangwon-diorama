@@ -141,19 +141,27 @@ function place(tile,p){
 const groupNames=['주요 명소','교통','공원','공공시설','편의점','화장실','자전거','가로수','가게']
 const enabled=new Set(groupNames.slice(0,3))
 function category(v){return groupNames.includes(v)?v:'가게'}
+// Dataset links can describe thousands of features. Deduplicate only object URLs.
+function objectUrl(p){return p[6]?.match(/openstreetmap\.org\/(?:node|way|relation)\/\d+/)?.[0]}
 function refreshLabels(){
  pins.replaceChildren()
  if(!show||flat||span()>4800&&!browsing)return
  camera.updateMatrixWorld()
+ const marked=new Set()
+ const controls=[...document.querySelectorAll('#grid button,#card:not([hidden]),nav button')].map(b=>b.getBoundingClientRect()).filter(b=>b.width)
  const marks=[],limit=innerWidth<660?5:16
  function pin(t,p){
   const [kind,name,x,z]=p
-  if(marks.length>=limit||!name)return
+  const url=objectUrl(p)
+  if(marks.length>=limit||!name||url&&marked.has(url))return
   const high=kind==='주요 명소'?t.D.buildings.find(b=>inside([x,z],b[0])):null
   const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?towerHeight:high?meters(high):10),t.z+z).project(camera)
   const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
   if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
   if(a<55||a>innerWidth-55||b<130||b>innerHeight-130||a<195&&b<145||marks.some(([i,j])=>abs(a-i)<145&&abs(b-j)<46))return
+  const w=Math.min(82,12+name.length*6.2)
+  if(controls.some(r=>a+w>r.left-3&&a-w<r.right+3&&b+12>r.top&&b-31<r.bottom))return
+  if(url)marked.add(url)
   marks.push([a,b]);const el=add(pins,'button',name,()=>place(t,p))
   el.style.left=a+'px';el.style.top=b+'px'
  }
@@ -298,8 +306,10 @@ $('#find').onclick=()=>{
    for(const p of t.D.guide){
     if(!(t.name+p[0]+p[1]+p[4]).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
-    if(seen.has(id))continue
+    const url=objectUrl(p)
+    if(seen.has(id)||url&&seen.has(url))continue
     seen.add(id)
+    if(url)seen.add(url)
     const b=add(list,'button','',()=>place(t,p));add(b,'small',p[0]);add(b,'span',p[1])
    }
   }
