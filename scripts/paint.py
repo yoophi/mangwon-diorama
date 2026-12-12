@@ -6,11 +6,13 @@ D=json.load(open('public/map.json'))
 L=json.load(open('public/land.json'))
 s=3
 parcels=json.load(open('public/parcels.json'))
-palette=['#c8c0b1','#c9b6a5','#bdb8ad','#8ea875','#799d68','#969593','#babaaf','#477d83','#b6b4a4'] if not land else [q[1] for q in L['classes']]
-a=Image.new('RGB',(s*2000,)*2,palette[-1])
+palette=['#c8c0b1','#c9b6a5','#bdb8ad','#8ea875','#799d68','#969593','#babaaf','#477d83','#b6b4a4','#c5b5a5'] if not land else [q[1] for q in L['classes']]
+a=Image.new('RGB',(s*2000,)*2,palette[8])
 d=ImageDraw.Draw(a)
 def xy(p):return [(round((x+1000)*s),round((y+1000)*s)) for x,y in p]
 def draw(p,c,w=1):d.line(xy(p),c,max(1,round(s*w)),joint='curve')
+for index,use in L['lots'].items():
+ d.polygon(xy(parcels[int(index)][1]),palette[use])
 for i,p in L['polygons']:
  d.polygon(xy(p),palette[i])
 for k,p in parcels:

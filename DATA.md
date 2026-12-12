@@ -1,9 +1,47 @@
-# 망원동 지도 데이터
+# 망원동 모형의 데이터와 한계
 
-가공 지도 데이터 public/map.json은 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)와 [Overture Maps](https://overturemaps.org/attribution/) 자료에 기반하며 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. 지도 위 건물 4,799개 가운데 453개는 보완용 추정 모형이다. 바닥 지도가 실측을 대체하지 않는다.
+기준점은 북위 37.5552°, 동경 126.9035°다. 지역 평면좌표 x는 동쪽, z는 남쪽을 향한다. 경도 1도당 88,360 m, 위도 1도당 111,000 m로 환산했다. 한강까지 포함하기 위해 모형 중심을 역 서쪽에 두었다. 좌표와 높이는 미터 단위다. 경계 측량이나 층별 길 찾기에 사용할 수 없다.
 
-기준점은 북위 37.5552°, 동경 126.9035°다. 좌표는 동쪽 x, 남쪽 z이고 단위는 미터다. terrain은 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)를 재표본화한 북쪽부터 남쪽 순의 129 × 129 표고 배열이다. 건물 테이블은 윤곽, 모형 층수, 분류 순으로 기록한다.
+## 지표와 건물
 
-public/land.json은 OSM에 기록된 토지 이용 및 시설 경계와 모형의 한강 수면을 합친 112개 다각형을 담는다. ODbL 1.0이 적용된다. 주거, 상업·시장, 학교, 공원·녹지, 체육·놀이, 주차장, 공공시설, 수면으로 구분한다. 나머지는 미분류다. 이 구분은 실제 법정 용도지역을 나타내지 않는다.
+- [서울도시공간포털](https://urban.seoul.go.kr/view/map/main.html)의 건물 레이어 THEME_SHP_BLDG에서 수평 윤곽, 방향, 구조, 지상층수, 용도를 가져왔다. 범위 경계에 걸친 것은 잘랐다. 지하역 도형 4개를 지상 건물에서 제외했다. public/map.json의 buildings는 외곽선, 지상층수, 구조, 대장 높이 또는 null, 주 용도 순서다.
+- [마포구 연속지적도](https://www.data.go.kr/data/15162460/fileData.do)에서 2026년 8월 28일 기준 지목과 필지선 8,224개 부분을 추렸다. public/parcels.json에는 지번과 소유 정보가 없다. EPSG 5174에서 위경도로 변환한 뒤 상점 지번과 대조했다. 건물 대표점 5,527개가 동일 지번 안에 놓였다. 경계에 걸린 건물은 실제로 여러 필지를 점할 수 있어 지적선으로 쪼개지 않았다. 도로 필지에 놓인 12개 대표점 등 불일치는 남아 있다.
+- [서울시 건축물대장 표제부](https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do)의 주건축물에서 법정동·본번·부번으로 필지를 연결했다. 지상층, 사용연도(있을 때), 연면적 차이 0.15 ㎡ 미만을 대조했다. 양쪽에서 후보가 유일하고 층수 n에 대해 2.2n 이상 6n+2 이하인 대장 높이 3,178개만 사용했다. 2,424개는 층당 3.18 m에 0.5 m를 더했다. 층수 미상 210개는 2층으로 가정했다. 지붕과 창호, 외장재, 옥상 설비는 시각화다.
+- [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) Terrarium 14레벨을 129 × 129로 다시 표본화했다. 표시 간격 15.625 m가 원자료의 측량 정밀도를 뜻하지 않는다. 등고선은 같은 높이장을 보간했다. [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)는 누락 검토에만 쓰고 공개 산출물에 사진을 넣지 않았다.
+- 도로, 공원, 지하철, 수면과 토지 이용은 [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) 자료를 사용했다. OSM 파생 데이터는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. 초기 비교에 사용한 [Overture](https://overturemaps.org/attribution/) 건물은 서울시 윤곽으로 교체했다. public/land.json은 토지 이용 다각형 112개와 미분류를 포함한 10색 범례다. 지적 경계 안의 건물 대표점과 지번이 같고 주용도 분류가 일치하는 대지 5,016개 부분을 보완했다. 주거 3,857개, 근린생활 1,156개, 판매시설 3개다. 기존 시설 경계가 있으면 그 색을 우선한다. 법정 용도지역과 다르다.
 
-Python 3과 Pillow를 설치한 환경에서 프로젝트 루트의 `python3 scripts/paint.py`로 지형 바탕색을 다시 그린 뒤 빌드할 수 있다.
+## 거리와 생활 정보
+
+- [서울시 가로수 위치정보](https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do)에서 공분 17개를 빼고 2,405개 좌표와 수종을 public/trees.json에 담았다. 양버즘나무 932, 느티나무 598, 은행나무 373, 이팝나무 214, 벚나무류 155, 회화나무 92, 복자기 12, 기타 29개다. 수관과 단풍색은 수종을 구별하기 위한 표현이다. 별도의 공원·산림 수목은 개별 조사목이 아니다.
+- [서울시 공중화장실](https://data.seoul.go.kr/dataList/OA-22586/S/1/datasetView.do) 34곳에는 민간 개방 시설도 포함된다. 나머지 편의점 29곳, 공공시설 4곳, 자전거 대여 지점 15곳, 망원역 출구 2곳은 OSM 지점이다. public/guide.json에는 각 지점의 출처가 있다.
+- public/places.json의 14개 가게는 상호별 자료와 도로명주소, 지번 및 건물 외곽선을 대조했다. 입구나 점포가 있는 층을 특정하지 않는다. [망원동 빵집 투어](https://tea-book-writing.tistory.com/entry/망원동-망원동-빵집-투어-10곳｜웨이팅부터-방문-순서-추천-메뉴까지)와 개별 가게 자료를 대조해 다섯 곳을 골랐다. 코스는 제안 순서이며 순위나 도보 내비게이션이 아니다. 공원별 출처는 src/parks.js에 있다.
+- public/walks.json은 보도, 보행자 도로, 산책로, 시장과 역 앞 보도, 도로 가장자리 경로다. 건물 윤곽에 0.52 m 여유를 두고 겹치는 구간을 제외했다. 보행자 밀도는 모형 연출이다.
+
+## 차량 수
+
+[서울 TOPIS 교통량 조사자료](https://topis.seoul.go.kr/refRoom/openRefRoom_2.do)의 2026년 11월 엑셀에서 같은 날짜·시각에 유입과 유출이 모두 양수인 두 값을 더하고 날짜별로 평균했다. public/flow.json의 rate는 자정부터 23시까지의 시간당 평균 통행 대수, samples는 표본 일수다. 네 지점의 모든 시간에 각각 30일의 값이 있다. 양화대교는 이 기준을 충족하지 않아 제외했다.
+
+| 측정 지점 | 모형에 적용한 도로 |
+|---|---|
+| B-36 강변북로 난지한강공원 | 강변북로 |
+| C-04 성산대교 | 선유로, 서부간선로, 성산대교 |
+| C-02 월드컵대교 | 농수산시장로, 월드컵대교 |
+| D-16 성산로 연희IC | 월드컵로를 포함한 나머지 차도 |
+
+각 지점 시간 평균을 해당 지점의 최대 시간 평균으로 나눈다. 이 비율이 차량마다 고정한 0부터 1 사이 순번보다 크면 표시한다. 추적용 버스·택시는 유지한다. 센서 통과 대수와 화면에 동시에 보이는 차량 수는 단위가 다르다. 직접 관측점이 없는 구간은 시간 변화의 대리값이다. 속도, 신호 주기와 정체는 실측값이 아니다.
+
+## 바탕 지도 재생성
+
+Python 3, Pillow, NumPy를 설치한 뒤 프로젝트 루트에서 실행한다. 첫 번째는 기본 모형, 두 번째는 토지 이용도다.
+
+```sh
+python3 scripts/paint.py
+python3 scripts/paint.py --land
+```
+
+서버에서 수시로 바뀌는 원본을 자동으로 내려받지 않는다. 2026년 11월 TOPIS 자료를 준비한 경우 openpyxl로 월간 통계를 다시 계산할 수 있다. 경로 재생성에는 Shapely 2가 필요하다.
+
+```sh
+python3 scripts/traffic.py traffic.xlsx
+python3 scripts/walks.py
+```

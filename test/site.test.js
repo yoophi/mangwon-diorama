@@ -29,10 +29,16 @@ test('브라우저 번들과 계절별 대체 화면',()=>{
  assert.match(readFileSync('dist/index.html','utf8'),/src="viewer.js"/)
 })
 test('용지의 색상과 분류가 범례와 일치한다',()=>{
- const {classes,polygons}=read('land')
- assert.equal(classes.length,9)
+ const {classes,polygons,lots}=read('land')
+ assert.equal(classes.length,10)
  assert.equal(polygons.length,112)
- assert.equal(new Set(classes.map(([,color])=>color)).size,9)
+ assert.equal(Object.keys(lots).length,5016)
+ const parcels=read('parcels')
+ for(const [i,c] of Object.entries(lots)){
+  assert.equal(parcels[i][0],'대')
+  assert.ok([0,1,9].includes(c))
+ }
+ assert.equal(new Set(classes.map(([,color])=>color)).size,10)
  for(const [i,points] of polygons){
   assert.ok(classes[i] && points.length>=3)
   assert.ok(points.every(([x,z])=>Math.abs(x)<=1000 && Math.abs(z)<=1000))
