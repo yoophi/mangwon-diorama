@@ -1,3 +1,4 @@
+import {fromStation,byStation,tourSpan} from './locations.js'
 import {species,streetIndex,seasonalSwatches} from './botany.js'
 import {meters,heightText} from './heights.js'
 import {parks} from './parks.js'
@@ -5,13 +6,16 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
  let selected=null,mode='shops'
  const treeIndex=streetIndex(street,canopy)
  const groups=['주요 명소','동네 가게','공원','가로수','화장실','편의점','교통','자전거','공공시설']
- const enabled=new Set(groups.slice(0,3))
- const bread=[3,11,12,13,4].map(i=>shops[i])
+ const storageKey='mangwon-labels-v1'
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
+ const enabled=new Set(Array.isArray(saved)?groups.filter(g=>saved.includes(g)):groups.slice(0,3))
+ const bread=shops.filter(s=>s.tourOrder).sort((a,b)=>a.tourOrder-b.tourOrder)
  function reset(){selected=null;panelInfo.hidden=true}
  const parkButton=$('#parks')
  function visit(p){
   dlg.close();mode='parks';enabled.add('공원');selected=p
-  go(-1,marker(p.x,p.z,-.57,.86,p.w))
+  go(-1,marker(p.x,p.z,-.57,.86,tourSpan(p.w,innerWidth,innerHeight)))
   panelInfo.hidden=false
   panelInfo.innerHTML='<button aria-label="닫기" id="dismiss">×</button><b>'+p.name+'</b><span>'+p.desc+'</span><small>표시 지점 표고 약 '+Math.round(h(p.x,p.z))+' m</small><a target="_blank" rel="noopener" href="'+p.source+'">'+p.by+' 안내</a>'
   $('#dismiss').onclick=()=>{panelInfo.hidden=true;selected=null;update()}
@@ -20,7 +24,7 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   panel.innerHTML='<h2>공원과 녹지</h2><p>한강변에서 성미산까지, 모형 안의 공원과 생활체육 공간입니다.</p><div id="parkList"></div>'
   parks.forEach((p,i)=>{
    const b=document.createElement('button');b.id='park'+i
-   b.innerHTML='<strong>'+p.name+'</strong><span>'+p.desc+'</span>'
+   b.innerHTML='<strong>'+p.name+'</strong><span>망원역에서 표시점까지 직선 약 '+Math.round(fromStation(p.x,p.z))+' m · '+p.desc+'</span>'
    b.onclick=()=>visit(p);$('#parkList').append(b)
   });dlg.showModal()
  }
@@ -35,12 +39,13 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   go(-1,marker(s.x,s.z,-.43,1.13,innerWidth<620?83:125,7))
   panelInfo.hidden=false
   panelInfo.innerHTML='<button aria-label="닫기" id="dismiss">×</button><small>'+s.kind+'</small><b>'+s.name+'</b>서울 마포구 '+s.addr+'<small>지면 약 '+Math.round(h(s.x,s.z))+' m · '+heightText(D.buildings[s.index])+'</small><a target="_blank" rel="noopener" href="'+s.source+'">상호와 주소 출처</a>'
-  $('#dismiss').onclick=()=>{selected=null;panelInfo.hidden=true;update()}
+  $('#dismiss').onclick=()=>{mode='shops';reset();update()}
   if(s.tip){const tip=document.createElement('span');tip.textContent=s.tip;panelInfo.querySelector('b').after(tip)}
   if(tour){
    const j=bread.indexOf(s),next=document.createElement('button')
    next.id='nextBread';next.textContent=(j+1)+' / '+bread.length+'　'+(j===bread.length-1?'빵지도 다시 보기':'다음 빵집 →')
    next.onclick=()=>j===bread.length-1?breadMap():choose(bread[j+1],true)
+   if(j)action(panelInfo,'← 이전 빵집',()=>choose(bread[j-1],true),'prevBread')
    panelInfo.append(next)
   }
  }
@@ -66,6 +71,20 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   action(bar,'망원 빵지도',breadMap,'breadMap')
   action(bar,'생활시설',()=>directory('화장실'),'facilities')
   action(bar,'가로수 보기',()=>{dlg.close();reset();enabled.add('가로수');mode='tree';go(-1,marker(587,-90,1.12,1.25,113))},'showTree')
+  const field=document.createElement('input')
+  field.type='search';field.id='shopSearch';field.placeholder='상호 · 업종 · 도로명 검색';field.ariaLabel=field.placeholder
+  const result=document.createElement('small');result.setAttribute('role','status')
+  $('#shopList').before(field,result)
+  field.oninput=()=>{
+   const term=field.value.replace(/\s/g,'')
+   let count=0
+   shops.forEach((s,i)=>{
+    const match=[s.name,s.addr,s.kind].some(v=>v.replace(/\s/g,'').includes(term))
+    $('#shop'+i).hidden=!match
+    if(match)count++
+   })
+   result.textContent=count?'검색 결과 '+count+'곳':'일치하는 가게가 없습니다.'
+  }
   for(const s of [shops[0],...bread,...shops.filter((q,i)=>i&&!bread.includes(q))]){
    const b=action($('#shopList'),'',()=>choose(s),'shop'+shops.indexOf(s))
    b.innerHTML='<small style="color:'+colors[s.kind]+'">'+s.kind+'</small><b>'+s.name+'</b><span>'+s.addr+'</span>'
@@ -98,16 +117,16 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   action(panelInfo,'목록으로',()=>directory(kind),'returnList')
  }
  function directory(kind){
-  panel.innerHTML='<h2>생활시설</h2><p>서울시 공중·개방화장실과 OpenStreetMap 등록 지점입니다. 개방시간은 등록 기준이며 현장 상황에 따라 달라집니다.</p><div class="quick"></div><div id="guideRows"></div>'
+  panel.innerHTML='<h2>생활시설</h2><p>서울시 공중·개방화장실과 OpenStreetMap 등록 지점입니다. 개방시간은 등록 기준이며 현장 상황에 따라 달라집니다. 망원역 표시점에서 직선거리 순입니다.</p><div class="quick"></div><div id="guideRows"></div>'
   for(const cat of groups.slice(4)){
    const rows=guide.filter(r=>r[0]===cat)
    action($('.quick'),cat+' '+rows.length,()=>directory(cat),'group'+groups.indexOf(cat)).setAttribute('aria-pressed',cat===kind)
   }
-  const rows=guide.filter(r=>r[0]===kind)
+  const rows=guide.filter(r=>r[0]===kind).sort(byStation)
   action($('#guideRows'),kind+' 지도에서 보기',()=>{dlg.close();reset();mode='guide';enabled.add(kind);go(-1,marker(130,-20,0,1.43,innerWidth<620?940:1520))},'allPoints')
   rows.forEach((r,i)=>{
    const b=action($('#guideRows'),r[1],()=>showFacility(r),'point'+i)
-   const note=document.createElement('small');note.textContent=r[4]||r[0];b.append(note)
+   const note=document.createElement('small');note.textContent='약 '+Math.round(fromStation(r[2],r[3]))+' m · '+(r[4]||r[0]);b.append(note)
   })
   if(!dlg.open)dlg.showModal()
   dlg.scrollTop=0
@@ -117,14 +136,19 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   const controls=groups.map((kind,i)=>action($('#switches'),kind,()=>{
    if(enabled.has(kind))enabled.delete(kind)
    else enabled.add(kind)
-   reset();mode='shops';reflect()
+   reset();mode='shops';persist()
   },'layer'+i))
+ function persist(){
+  try{localStorage.setItem(storageKey,JSON.stringify([...enabled]))}catch{}
+  reflect()
+ }
+
   function reflect(){
    controls.forEach((b,i)=>{b.setAttribute('aria-pressed',enabled.has(groups[i]));b.textContent=groups[i]+(enabled.has(groups[i])?' ✓':'')})
    update()
   }
-  action($('.quick'),'모두 끄기',()=>{enabled.clear();reset();mode='shops';reflect()},'none')
-  action($('.quick'),'기본값',()=>{enabled.clear();groups.slice(0,3).forEach(k=>enabled.add(k));reset();mode='shops';reflect()},'defaults')
+  action($('.quick'),'모두 끄기',()=>{enabled.clear();reset();mode='shops';persist()},'none')
+  action($('.quick'),'기본값',()=>{enabled.clear();groups.slice(0,3).forEach(k=>enabled.add(k));reset();mode='shops';persist()},'defaults')
   action($('.quick'),'지도 보기',()=>dlg.close(),'apply')
   reflect();dlg.showModal()
  }
@@ -165,7 +189,7 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   }
   function guidePin(r){
    const b=facilities[guide.indexOf(r)]
-   place(b,r[2],r[3],9,24+b.textContent.length*13)
+   place(b,r[2],r[3],9,24+b.textContent.length*13,r===selected)
   }
   if(guide.includes(selected)&&enabled.has(selected[0]))guidePin(selected)
   if(shops.includes(selected)&&enabled.has('동네 가게'))shopPin(selected)

@@ -116,3 +116,30 @@ test('역 앞 신호와 버스 뒤 간격은 양쪽 진행 방향 모두 지킨�
   assert.equal(stationStep(car,[bus],50+dir,false,1),9*dir)
  }
 })
+import {mapKey} from '../src/locations.js'
+test('브라우저 확대와 입력 컨트롤의 기본 단축키를 가로채지 않는다',()=>{
+ const target={matches:()=>false}
+ assert.ok(mapKey({target,key:'+'}))
+ for(const e of [{metaKey:true},{ctrlKey:true},{isComposing:true},{target:{matches:()=>true}}])assert.ok(!mapKey({target,...e}))
+})
+test('가게마다 유일한 이름과 출처와 주소가 있다',()=>{
+ const shops=data('places')
+ assert.equal(new Set(shops.map(s=>s.name)).size,14)
+ for(const s of shops)assert.ok(s.addr&&new URL(s.source).protocol==='https:')
+})
+test('빵집 코스 순서는 가게 데이터 수록 순서와 독립이다',()=>{
+ const list=data('places').reverse().filter(s=>s.tourOrder).sort((a,b)=>a.tourOrder-b.tourOrder)
+ assert.deepEqual(list.map(s=>s.name),['브릭베이글','어글리베이커리','이웃집통통이 망원점','투떰즈업','코토베이커리'])
+})
+import {byStation,fromStation} from '../src/locations.js'
+test('역 기준 생활시설 직선거리',()=>{
+ const rows=data('guide').sort(byStation)
+ assert.equal(rows.length,84)
+ rows.forEach((r,i)=>assert.ok(byStation(rows[i?i-1:0],r)<=0))
+ assert.equal(fromStation(588,-82),5)
+})
+import {parks as green} from '../src/parks.js'
+test('네 공원 표시점과 시야 범위',()=>{
+ assert.equal(green.length,4)
+ for(const p of green)assert.ok(Math.max(Math.abs(p.x),Math.abs(p.z))<=1000&&tourSpan(p.w,1600,700)>p.w)
+})

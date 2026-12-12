@@ -6,7 +6,7 @@ import {stationStep,advanceWalker,sensor,setDemand,demandByHour,isStationSegment
 import {meters,heightText,provenance} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
-import {neighborhood} from './local.js'
+import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const $=s=>document.querySelector(s),cv=$('#scene'),D=await fetch('./map.json').then(r=>r.json())
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
@@ -533,15 +533,20 @@ function describe(e){
  if(!hit||hit.faceIndex<firstFace)return
  const i=ends.findIndex(end=>hit.faceIndex<end),b=D.buildings[i],card=$('#localInfo')
  const names=shops.filter(s=>s.index===i).map(s=>s.name)
+ neighborhoodUI.clear();neighborhoodUI.update()
  card.replaceChildren()
  const putText=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;card.append(el);return el}
- const dismiss=putText('button','×');dismiss.id='dismiss';dismiss.ariaLabel='닫기';dismiss.onclick=()=>card.hidden=true
+ const dismiss=putText('button','×');dismiss.id='dismiss';dismiss.ariaLabel='닫기';dismiss.onclick=()=>{card.hidden=true;neighborhoodUI.update()}
  putText('b',names.join(' · ')||b[5]||b[4]||'건물 정보')
  putText('span',heightText(b));putText('small',b[2]||'구조 미상')
  putText('small',provenance(b))
  const a=putText('a',b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
  a.href=b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
  a.target='_blank';card.hidden=false
+ const [lat,lon]=coordinates(hit.point.x,hit.point.z).map(n=>n.toFixed(6))
+ const pin=putText('a','선택 위치 · '+lat+', '+lon)
+ pin.target='_blank';pin.rel='noopener';pin.href='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=19/'+lat+'/'+lon
+ neighborhoodUI.update()
 }
 cv.onpointerup=e=>{
  const p=pointers.get(e.pointerId);pointers.delete(e.pointerId)
@@ -556,11 +561,11 @@ function inspect(e){
 }
 cv.ondblclick=e=>{if(!e.sourceCapabilities?.firesTouchEvents)inspect(e)}
 onkeydown=e=>{
- if(dlg.open||e.target.matches('input')&&e.key.startsWith('Arrow'))return
+ if(dlg.open||!mapKey(e))return
  if(e.code==='KeyT')$('#dayPlay').click()
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){e.preventDefault();$('#play').click()}
  if(e.key==='Home'||e.key==='0')go(0)
- if(e.key==='Escape'){if(relief)toggleLayer(landMode);else if(!map.hidden)$('#roads').click();else stop(true)}
+ if(e.key==='Escape'){if(relief)toggleLayer(landMode);else if(!map.hidden)$('#roads').click();else if(!$('#localInfo').hidden)$('#dismiss')?.click();else stop(true)}
  if('+=-'.includes(e.key))zoom(e.key==='-'?1.28:.78)
  if(e.key.startsWith('Arrow')){stop(true);shift(({ArrowLeft:-30,ArrowRight:30})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0)}
 }
@@ -571,7 +576,11 @@ $('#save').onclick=()=>{
  if(!relief&&map.hidden){
   ctx.save();ctx.scale(cv.width/innerWidth,cv.height/innerHeight)
   for(const node of document.querySelectorAll('#labels>*:not([hidden])')){
-   const b=node.getBoundingClientRect()
+   const b=node.getBoundingClientRect(),style=getComputedStyle(node)
+   const len=parseFloat(style.getPropertyValue('--line'))||0,angle=parseFloat(style.getPropertyValue('--angle'))||0
+   const cx=b.left+b.width/2
+   ctx.beginPath();ctx.moveTo(cx,b.bottom);ctx.lineTo(cx-Math.sin(angle)*len,b.bottom+Math.cos(angle)*len)
+   ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
    ctx.fillStyle=getComputedStyle(node).backgroundColor;ctx.beginPath();ctx.roundRect(b.left,b.top,b.width,b.height,8);ctx.fill()
    ctx.fillStyle='white';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(node.textContent,b.left+b.width/2,b.top+b.height/2+4)
   }
