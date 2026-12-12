@@ -319,8 +319,23 @@ $('#find').onclick=()=>{
 }
 $('#about').onclick=()=>{
  modal('자료와 조작법')
+ const t=tiles[0]
+ if(t){
+  const d=t.D,b=d.buildings
+  const levels=b.filter(q=>q[3]>0).length
+  const missing=b.filter(q=>!q[1]&&!q[3]).length
+  const fmt=n=>n.toLocaleString('ko-KR')
+  const terrain=d.terrain.flat()
+  const region=add(body,'section','');region.className='facts'
+  add(region,'b',t.name+' · 2 × 2 km')
+  add(region,'div','지표 약 '+min(...terrain).toFixed(1)+'~'+max(...terrain).toFixed(1)+' m')
+  add(region,'div','건물 윤곽 '+fmt(b.length)+'개 · 대장 높이 '+fmt(levels)+'개')
+  add(region,'div','층수로 추정 '+fmt(b.length-levels-missing)+'개 · 층수 미상 '+fmt(missing)+'개')
+  add(region,'div',d.street.length?'서울시 가로수 좌표 '+fmt(d.street.length)+'개':'서울시 가로수 기록 없음')
+  if(!solo)link(region,'구역별 자료 비교 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md')
+ }
  for(const s of [solo?'강남대로 374 중심의 독립된 2 × 2 km 지도입니다.':'점선 바닥을 누르면 이웃 구역으로 이동합니다. 확대 중에는 화면 가장자리의 이름으로도 이동할 수 있습니다.', '드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
- '서울시 건물 윤곽과 건축물대장을 대조하고 시계 밖은 OSM과 Overture로 보완했습니다. 일치하지 않는 건물은 층수로 추정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
+ '서울시 건물 윤곽과 건축물대장을 대조하고 시계 밖은 OSM과 Overture로 보완했습니다. 대장 높이가 없으면 층수로 추정하고 층수도 모르면 2층을 가정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
  '지표는 AWS Terrain Tiles의 보정값입니다. 도로·토지·시설은 © OpenStreetMap 기여자, 서울시 가로수와 화장실 자료를 사용했습니다.','지도의 가장자리는 잘린 건물 일부를 포함합니다. 입구·실시간 영업 여부·정확한 길 안내는 제공하지 않습니다.'])add(body,'p',s)
  link(body,'출처와 정확도 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md')
  link(body,'Overture Maps ↗','https://overturemaps.org/attribution/')
@@ -328,11 +343,11 @@ $('#about').onclick=()=>{
 }
 $('#volume').onclick=()=>{
  modal(Math.floor(minutes/60)+'시 교통량')
- add(body,'p','서울 TOPIS 양방향 시간당 평균입니다. 도로별로 가까운 관측 지점의 시간대별 비율을 적용합니다. 화면 대수는 활성 구역에 배치한 모형입니다.')
+ add(body,'p','서울 TOPIS 양방향 시간당 평균입니다. 도로별 관측 자료가 없는 곳에는 공통 관측소의 시간대별 비율을 적용합니다. 화면 대수는 현재 구역에 배치한 모형입니다.')
  const used=new Set()
  for(const t of tiles)for(const [k,v] of Object.entries(t.D.flow.stations)){
   if(used.has(k))continue
-  used.add(k);add(body,'p',v.name+' · '+v.rate[Math.floor(minutes/60)].toLocaleString()+'대/시간')
+  used.add(k);add(body,'p',(t.D.flow.fallback===k?'공통 기준 · ':'')+v.name+' · '+v.rate[Math.floor(minutes/60)].toLocaleString()+'대/시간')
  }
  link(body,'교통량 자료 ↗',tiles[0].D.flow.source)
 }
