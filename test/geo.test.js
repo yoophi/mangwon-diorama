@@ -31,3 +31,12 @@ test('보행 경로는 보도, 보행로, 가로변을 따른다',()=>{
  assert.ok(routes.some(([k])=>k==='station')&&routes.some(([k])=>k==='market'))
  assert.ok(routes.every(([k,p])=>['edge','footway','path','pedestrian','market','station'].includes(k)&&p.length>=2))
 })
+import {species} from '../src/botany.js'
+test('가로수와 생활시설 분류 및 출처',()=>{
+ const guide=read('guide')
+ assert.equal(guide.filter(p=>p[0]==='화장실').length,34)
+ assert.equal(guide.filter(p=>p[0]==='편의점').length,29)
+ assert.ok(guide.every(p=>new URL(p[6]).protocol==='https:'&&Math.max(Math.abs(p[2]),Math.abs(p[3]))<1000))
+ assert.ok(read('trees').every(([x,z,s])=>species[s]?.length===9))
+ assert.equal(read('places').filter(s=>s.kind==='빵집').length,5)
+})
