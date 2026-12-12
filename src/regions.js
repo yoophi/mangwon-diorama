@@ -18,3 +18,17 @@ export function neighbors(current){
   return {target,direction:['북서','북','북동','서','중앙','동','남서','남','남동'][i],center:i===4}
  })
 }
+
+// The Seoul rectangle is asymmetric because the origin remains in Mangwon.
+export function bounds(r){
+ const west=Math.min(6,r),east=Math.min(12,r),north=Math.min(8,r),south=Math.min(7,r)
+ return {west,east,north,south,cols:west+east+1,rows:north+south+1}
+}
+export function perimeter(r){
+ const {west,east,north,south}=bounds(r)
+ const result=[]
+ for(let z=-north;z<=south;z++)for(let x=-west;x<=east;x++){
+  if(Math.max(Math.abs(x),Math.abs(z))===r)result.push({x,z,id:'x'+x+'z'+z})
+ }
+ return result
+}

@@ -1,7 +1,8 @@
+import {towerHeight,towerSource} from './tower.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {neighborPlane} from './neighbor-plane.js'
-import {regions,gangnam,radius} from './regions.js'
+import {regions,gangnam,radius,bounds} from './regions.js'
 import {tile} from './tile.js'
 import {inside} from './geography.js'
 import {heightText,provenance,meters} from './heights.js'
@@ -68,7 +69,10 @@ function overview(){
  const small=innerWidth<660
  const width=min(innerWidth*(small?.68:.69),innerHeight*.8)
  const height=min(width*.78,innerHeight*(small?.44:.48))
- move(focus.x,focus.z,2000*innerWidth/width,10,small?-.09:-.16,Math.acos(height/width))
+ const ground=focus.D?.terrain
+ const peak=ground?max(...ground.map(row=>max(...row))):0
+ const rise=max(0,peak-120)
+ move(focus.x,focus.z,(2000+rise*.38)*innerWidth/width,10+rise*.42,small?-.09:-.16,Math.acos(height/width))
 }
 function navigate(q){
  if(loading)return
@@ -126,8 +130,12 @@ function place(tile,p){
  const [kind,name,x,z,addr,info,url]=p
  const b=tile.D.buildings.find(row=>inside([x,z],row[0]))
  dialog.close();expand();chosen=p;focus=tile
- const height=b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
+ const height=p===tile.landmark?towerHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
+ if(p===tile.landmark){
+  details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
+  return
+ }
  details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
 }
 const groupNames=['주요 명소','교통','공원','공공시설','편의점','화장실','자전거','가로수','가게']
@@ -142,7 +150,7 @@ function refreshLabels(){
   const [kind,name,x,z]=p
   if(marks.length>=limit||!name)return
   const high=kind==='주요 명소'?t.D.buildings.find(b=>inside([x,z],b[0])):null
-  const v=new T.Vector3(t.x+x,t.h(x,z)+(high?meters(high):10),t.z+z).project(camera)
+  const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?towerHeight:high?meters(high):10),t.z+z).project(camera)
   const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
   if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
   if(a<55||a>innerWidth-55||b<130||b>innerHeight-130||a<195&&b<145||marks.some(([i,j])=>abs(a-i)<145&&abs(b-j)<46))return
@@ -152,6 +160,7 @@ function refreshLabels(){
  for(const t of tiles){
   if(!t.group.visible)continue
   if(chosen&&t===focus)pin(t,chosen)
+  if(t.landmark&&enabled.has('주요 명소')&&chosen!==t.landmark)pin(t,t.landmark)
   for(const kind of groupNames){
    if(!enabled.has(kind)||marks.length>=limit)continue
    if(kind==='가로수'){
@@ -225,13 +234,28 @@ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)expand()})
 btn('#views',solo?'전경':'시야 복원',overview)
 if(!solo)btn('#views','구역표',()=>{
  modal('망원 중심 · '+regions.length+'구역')
- add(body,'p','한 칸은 2 × 2 km입니다. 위쪽이 북쪽입니다. 이동할 이름을 선택하세요.')
+ const field=add(body,'input','')
+ field.placeholder='구역 이름 검색';field.ariaLabel=field.placeholder
+ const hint=add(body,'p','')
+ const update=()=>{
+  const q=field.value.replace(/\s/g,'')
+  const buttons=[...chooser.children]
+  const hits=buttons.filter(b=>b.textContent.replace(/\s/g,'').includes(q))
+  for(const b of buttons)b.classList.toggle('dim',!hits.includes(b))
+  hint.textContent=q?hits.length+'개 구역 · Enter로 첫 결과 이동':'북쪽 ↑ · 한 칸 2 × 2 km · 상하좌우로 스크롤'
+  const first=q?hits[0]:chooser.querySelector('[aria-pressed=true]')
+  first?.scrollIntoView({block:'center',inline:'center'})
+  return first
+ }
+ field.oninput=update
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&field.value.trim()){e.preventDefault();update()?.click()}}
  const chooser=add(body,'div','');chooser.className='chooser'
- chooser.style.gridTemplateColumns='repeat('+(2*radius+1)+', minmax(0,1fr))'
+ chooser.style.gridTemplateColumns='repeat('+bounds(radius).cols+', minmax(68px,1fr))'
  for(const q of [...regions].sort((a,b)=>a.z-b.z||a.x-b.x)){
   const el=add(chooser,'button',q.name,()=>{dialog.close();navigate(q)})
   press(el,q.id===focus.id)
  }
+ update()
 })
 btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
 link($('#views'),'망원 상세','./')
@@ -311,6 +335,10 @@ canvas.addEventListener('pointerup',e=>{
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)
  const hit=ray.intersectObjects(candidates.map(t=>t.model.city),false)[0]
+ for(const t of candidates)if(t.tower){
+  const top=ray.intersectObject(t.tower,true)[0]
+  if(top&&(!hit||top.distance<hit.distance)){place(t,t.landmark);return}
+ }
  if(!hit){if(!adjacent?.click(e,camera))reset();return}
  const t=candidates.find(t=>t.model.city===hit.object)
  const row=t.D.buildings[t.model.ends.findIndex(v=>v>hit.faceIndex)]
