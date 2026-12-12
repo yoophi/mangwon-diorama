@@ -98,3 +98,11 @@ test('목동과 도곡에서 단지 최고 층수를 다른 동에 반복하지 
  assert.deepEqual(complex('x-1z2','목동 하이페리온'),[54,63,69])
  assert.deepEqual(complex('x7z4','타워팰리스 1차'),[3,42,59,59,66])
 })
+test('서울 외곽 포함 304칸의 자료와 강남 독립 구역을 구분한다',()=>{
+ assert.equal(tiles.length,304)
+ const [n,h,trees]=sum(tiles)
+ const center=JSON.parse(readFileSync('dist/trees.json'))
+ assert.deepEqual([n,h,trees+center.length],[716468,258337,281710])
+ assert.equal(new Set(regions.map(t=>t.name)).size,304)
+ assert.equal(regions.reduce((n,t)=>n+neighbors(t).filter(q=>!q.center&&q.target).length,0),2226)
+})

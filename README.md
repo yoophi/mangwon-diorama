@@ -1,4 +1,12 @@
-# 망원역 · 골목과 한강
+# 서울 3D 지도 · 망원역에서 시작하는 304구역
+
+[서울 지도 열기](https://yoophi.github.io/mangwon-diorama/atlas.html) · [남산](https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0) · [잠실](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam)
+
+한 번에 2 × 2 km를 표시한다. 구역표에서 지명을 검색하거나 이웃의 점선 바닥을 누르면 이동한다. 망원을 기준으로 서쪽 6칸, 동쪽 12칸, 북쪽 8칸, 남쪽 7칸까지 펼쳤다. 19 × 16칸의 직사각형에는 서울 경계 밖도 포함된다.
+
+[자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
+
+## 망원역 · 골목과 한강
 
 [3D 디오라마 열기](https://yoophi.github.io/mangwon-diorama/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md)
 
@@ -44,7 +52,7 @@ main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성�
 
 [구역별 높이 자료와 지표·도로·가로수 집계](COVERAGE.md)
 
-[망원 중심 288구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
+[망원 중심 304구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
 
 3D 점선 바닥 또는 가장자리의 지명을 눌러 이동한다. 현재 2 × 2 km 구역 한 개만 입체로 보인다. 가장자리 ‘준비중입니다’는 아직 데이터가 없는 방향이다. 회전과 확대 중에도 방향 버튼은 유지되며 ‘시야 복원’으로 시야를 복원한다. 구역표에서는 위치를 직접 고를 수 있다. 강남은 독립된 2 × 2 km 지도다.
 

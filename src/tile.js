@@ -1,5 +1,5 @@
 import {inside} from './geography.js'
-import {seoulTower,lotteTower,towerHeight} from './tower.js'
+import {seoulTower,lotteTower,towerHeight,site63,sixtyThree} from './tower.js'
 import * as T from 'three'
 import {cityModel} from './city.js'
 import {elevation} from './geography.js'
@@ -45,11 +45,13 @@ export async function tile(region){
  const box=(...a)=>put(roof,...a)
  const namsan=id==='x4z0'?D.guide.find(p=>p[6]==='https://www.openstreetmap.org/relation/16474080'):null
  const jamsil=id==='x9z2'?D.guide.find(p=>p[1]==='롯데월드타워'):null
- const custom=jamsil&&D.buildings.find(b=>b[1]===123&&b[3]===555&&inside(jamsil.slice(2),b[0]))
+ const golden=id==='x2z2'&&D.buildings.find(b=>b[1]===60&&inside(site63.slice(2),b[0]))
+ if(golden)D.guide.unshift(site63)
+ const custom=golden||jamsil&&D.buildings.find(b=>b[1]===123&&b[3]===555&&inside(jamsil.slice(2),b[0]))
  const model=cityModel({D,h,box,mat,mesh,rand,pick,compact:true,custom})
- const landmark=custom?jamsil:namsan
- const tower=custom?lotteTower(detail,h,custom):namsan?seoulTower(detail,h,namsan):null
- const landmarkHeight=custom?custom[3]:towerHeight
+ const landmark=golden?site63:custom?jamsil:namsan
+ const tower=golden?sixtyThree(detail,h):custom?lotteTower(detail,h,custom):namsan?seoulTower(detail,h,namsan):null
+ const landmarkHeight=golden?249.58:custom?custom[3]:towerHeight
  const arena=D.buildings.find(b=>b[5]==='서울월드컵경기장')
  if(arena)stadium(T,detail,h,arena)
  const profiles={...species,...extraSpecies},colors=[]
@@ -108,5 +110,5 @@ export async function tile(region){
   if(motion.instanceColor)motion.instanceColor.needsUpdate=true
   return count
  }
- return {...region,D,group,detail,h,model,landmark,landmarkHeight,tower,season,move,motion}
+ return {...region,D,group,detail,h,model,landmark,landmarkHeight,golden,tower,season,move,motion}
 }

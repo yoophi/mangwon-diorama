@@ -22,6 +22,8 @@ header,footer,aside,nav,#card,#load{z-index:4}
 @media(max-width:660px){
  .browsing #browseTools{right:12px;top:10px}#browseTools button{font-size:12px;padding:7px 8px}.browsing .brand small{display:none}.browsing h1{font-size:17px}
  #grid button{font-size:11px;max-width:31vw;text-wrap:balance;white-space:normal;padding:6px;gap:3px}#grid button span{font-size:12px}
+ body:not(.browsing):has(#grid:not([hidden])) nav{bottom:194px;right:6px;gap:5px}
+ body:not(.browsing):has(#grid:not([hidden])) nav button{padding:4px 0;width:32px}
  .browsing nav{top:61%}#caption{display:none}
 }
 @media(max-height:660px) and (min-width:661px){.browsing #browseTools{top:unset;bottom:29vh;right:6px}}

@@ -90,8 +90,9 @@ export function neighborPlane(scene,grid,go,invalidate){
    const sx=Math.round(Math.cos(sector)),sy=Math.round(Math.sin(sector))
    const side=Math.min(width*.17,small?53:90)
    const top=Math.min(height*.33,small?164:width<=1150?142:121)
-   const bottom=Math.min(height*.31,small?159:110)
-   const padX=side+(!sy&&sx>0&&!small?27:0)
+   const bottom=Math.min(height*.31,small?159:overview?110:153)
+   const navSpace=!small&&sx>0&&(!sy||(!overview&&sy>0))
+   const padX=navSpace?Math.max(side,Math.min(width*.21,148)):side
    let x=sx<0?padX:sx>0?width-padX:midX
    let y=sy<0?top:sy>0?height-bottom:midY
    if(!overview&&!small&&sx<0&&sy<0)y=Math.max(y,172)

@@ -1,16 +1,16 @@
 # 서울 입체지도 자료 범위
 
-망원 기준 288칸을 북서쪽에서 동쪽으로 한 줄씩 정리했다. 동쪽은 x, 남쪽은 z가 증가한다. 한 칸은 2 × 2 km이며 [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam)는 집계에서 제외했다. 구역명은 찾기 쉬운 대표 지명이며 행정경계와 일치하지 않는다.
+망원 기준 304칸을 북서쪽에서 동쪽으로 한 줄씩 정리했다. 동쪽은 x, 남쪽은 z가 증가한다. 한 칸은 2 × 2 km이며 [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam)는 집계에서 제외했다. 구역명은 찾기 쉬운 대표 지명이며 행정경계와 일치하지 않는다.
 
-건물 704,305조각 중 대장 높이가 있는 비율은 36.6%다. 나머지는 층수로 추정하거나 층수가 없을 때 두 층으로 가정했다. 경계를 넘은 건물은 양쪽에서 집계한다. 도로와 보행로는 잘린 선 묶음 수다. 모형의 차량 수와 시간대별 통행량은 서로 다른 값이다.
+건물 716,468조각 중 대장 높이가 있는 비율은 36.1%다. 나머지는 층수로 추정하거나 층수가 없을 때 두 층으로 가정했다. 경계를 넘은 건물은 양쪽에서 집계한다. 도로와 보행로는 잘린 선 묶음 수다. 모형의 차량 수와 시간대별 통행량은 서로 다른 값이다.
 
-서울시 가로수 기록이 없는 곳은 121칸, 건물 윤곽이 없는 곳은 0칸이다. 자료가 비었다고 현장에 시설이나 나무가 없다고 볼 수 없다. 녹지 연출용 나무는 가로수 좌표에서 제외했다. 지표는 보정된 격자의 최솟값과 최댓값이다.
+서울시 가로수 기록이 없는 곳은 134칸, 건물 윤곽이 없는 곳은 0칸이다. 자료가 비었다고 현장에 시설이나 나무가 없다고 볼 수 없다. 녹지 연출용 나무는 가로수 좌표에서 제외했다. 지표는 보정된 격자의 최솟값과 최댓값이다.
 
-이동 가능한 방향은 왕복을 따로 세어 2,104개다. [자료 출처와 한계](EXPANSION.md)를 함께 확인할 수 있다.
+이동 가능한 방향은 왕복을 따로 세어 2,226개다. [자료 출처와 한계](EXPANSION.md)를 함께 확인할 수 있다.
 
 | 구역 열기 | x | z | 건물 조각 | 대장 높이 | 층수 추정 | 층수 미상 | 가로수 | 도로 | 보행로 | 지표 m |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 전체 | | | 704,305 | 257,886 | 299,155 | 147,264 | 278,087 | 195,549 | 152,594 | 0~810.4 |
+| 전체 | | | 716,468 | 258,337 | 301,813 | 156,318 | 281,710 | 202,500 | 156,361 | 0~810.4 |
 | [황룡산공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-8) | -6 | -8 | 1,277 | 0 | 243 | 1,034 | 0 | 1,292 | 681 | 9.5~111.9 |
 | [고봉산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-8) | -5 | -8 | 580 | 0 | 101 | 479 | 0 | 382 | 132 | 23.7~210 |
 | [견달산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-8) | -4 | -8 | 852 | 0 | 0 | 852 | 0 | 166 | 36 | 18.2~129.5 |
@@ -29,6 +29,7 @@
 | [국사봉](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-8) | 9 | -8 | 95 | 0 | 1 | 94 | 0 | 124 | 53 | 72.3~329.2 |
 | [옛성산](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-8) | 10 | -8 | 188 | 0 | 9 | 179 | 0 | 130 | 41 | 54.8~296.6 |
 | [퇴뫼산](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-8) | 11 | -8 | 260 | 0 | 1 | 259 | 0 | 119 | 92 | 37.2~365.7 |
+| [연평리](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-8) | 12 | -8 | 658 | 0 | 18 | 640 | 0 | 264 | 141 | 36~167.3 |
 | [일산시장](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-7) | -6 | -7 | 2,554 | 0 | 658 | 1,896 | 0 | 2,162 | 1,035 | 8.2~54.1 |
 | [개나리공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-7) | -5 | -7 | 1,786 | 0 | 166 | 1,620 | 0 | 1,160 | 704 | 14.9~166.3 |
 | [식사동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-7) | -4 | -7 | 1,092 | 0 | 145 | 947 | 0 | 720 | 433 | 11.2~77.8 |
@@ -47,6 +48,7 @@
 | [별내동](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-7) | 9 | -7 | 86 | 0 | 0 | 86 | 0 | 112 | 48 | 45~338.1 |
 | [별내면](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-7) | 10 | -7 | 137 | 0 | 0 | 137 | 0 | 144 | 17 | 42.4~306.6 |
 | [곱돌산](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-7) | 11 | -7 | 321 | 0 | 0 | 321 | 0 | 138 | 31 | 28.1~228.9 |
+| [용정리](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-7) | 12 | -7 | 294 | 0 | 0 | 294 | 0 | 113 | 64 | 30.2~136.2 |
 | [정발산역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-6) | -6 | -6 | 1,761 | 0 | 423 | 1,338 | 0 | 1,771 | 1,127 | 0.3~82.5 |
 | [풍동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-6) | -5 | -6 | 2,283 | 0 | 305 | 1,978 | 0 | 1,613 | 886 | 6.9~82.5 |
 | [금봉산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-6) | -4 | -6 | 518 | 0 | 38 | 480 | 0 | 456 | 283 | 3.1~84 |
@@ -65,6 +67,7 @@
 | [별내별가람](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-6) | 9 | -6 | 456 | 0 | 82 | 374 | 0 | 322 | 148 | 38~454.4 |
 | [별내체육공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-6) | 10 | -6 | 597 | 0 | 109 | 488 | 0 | 635 | 352 | 33.6~169.9 |
 | [신월리](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-6) | 11 | -6 | 719 | 0 | 36 | 683 | 0 | 257 | 89 | 25~214.3 |
+| [신월4리](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-6) | 12 | -6 | 1,086 | 0 | 42 | 1,044 | 0 | 257 | 161 | 30.3~129.6 |
 | [마두역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-5) | -6 | -5 | 1,905 | 0 | 97 | 1,808 | 0 | 534 | 249 | 1~47.9 |
 | [백석역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-5) | -5 | -5 | 1,554 | 0 | 297 | 1,257 | 0 | 1,317 | 698 | 3.3~42.7 |
 | [영주산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-5) | -4 | -5 | 289 | 0 | 1 | 288 | 0 | 205 | 143 | 0.2~60 |
@@ -83,6 +86,7 @@
 | [삼육대](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-5) | 9 | -5 | 727 | 20 | 346 | 361 | 124 | 399 | 180 | 33.3~231.5 |
 | [별내역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-5) | 10 | -5 | 780 | 0 | 330 | 450 | 0 | 677 | 353 | 23.9~139.2 |
 | [퇴계원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-5) | 11 | -5 | 1,439 | 0 | 59 | 1,380 | 0 | 305 | 137 | 14.4~77.4 |
+| [문령산](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-5) | 12 | -5 | 476 | 0 | 2 | 474 | 0 | 207 | 115 | 31.9~154.9 |
 | [수변도로공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-4) | -6 | -4 | 317 | 0 | 0 | 317 | 0 | 55 | 7 | 0.5~33.2 |
 | [신평동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-4) | -5 | -4 | 280 | 0 | 0 | 280 | 0 | 225 | 52 | 0.5~23.7 |
 | [토당동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-4) | -4 | -4 | 1,104 | 0 | 91 | 1,013 | 0 | 630 | 406 | 0.4~33.1 |
@@ -101,6 +105,7 @@
 | [마골공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-4) | 9 | -4 | 324 | 26 | 192 | 106 | 537 | 304 | 164 | 28.3~174.8 |
 | [산마루공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-4) | 10 | -4 | 360 | 0 | 85 | 275 | 0 | 235 | 130 | 22.6~155 |
 | [다산역](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-4) | 11 | -4 | 600 | 0 | 197 | 403 | 0 | 940 | 573 | 5~98.4 |
+| [일패봉](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-4) | 12 | -4 | 824 | 0 | 17 | 807 | 0 | 196 | 84 | 20~109.4 |
 | [고촌역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-3) | -6 | -3 | 740 | 0 | 90 | 650 | 0 | 232 | 75 | 1.6~81.9 |
 | [전호산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-3) | -5 | -3 | 176 | 0 | 1 | 175 | 0 | 183 | 52 | 1.6~66.6 |
 | [행주외동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-3) | -4 | -3 | 370 | 0 | 2 | 368 | 0 | 271 | 105 | 1.4~33.6 |
@@ -119,6 +124,7 @@
 | [신내역](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-3) | 9 | -3 | 2,128 | 704 | 1,044 | 380 | 1,821 | 1,120 | 795 | 24~172.7 |
 | [동구릉역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-3) | 10 | -3 | 935 | 0 | 179 | 756 | 0 | 605 | 260 | 19.1~163.9 |
 | [도농체육공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-3) | 11 | -3 | 1,521 | 0 | 217 | 1,304 | 0 | 1,216 | 526 | 5~120.5 |
+| [다산신도시](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-3) | 12 | -3 | 899 | 0 | 70 | 829 | 0 | 753 | 402 | 12.9~121 |
 | [역마산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-2) | -6 | -2 | 366 | 0 | 59 | 307 | 0 | 248 | 65 | 2.4~74.3 |
 | [전호리](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-2) | -5 | -2 | 248 | 31 | 58 | 159 | 85 | 444 | 151 | 0.5~77.6 |
 | [개화동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-2) | -4 | -2 | 240 | 15 | 93 | 132 | 541 | 263 | 134 | 2.3~116.6 |
@@ -137,6 +143,7 @@
 | [용마공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-2) | 9 | -2 | 3,407 | 1,313 | 1,957 | 137 | 457 | 755 | 639 | 25.1~275.9 |
 | [장자호수공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-2) | 10 | -2 | 1,408 | 0 | 127 | 1,281 | 0 | 780 | 350 | 12.2~223.4 |
 | [토평공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-2) | 11 | -2 | 1,677 | 0 | 87 | 1,590 | 0 | 771 | 315 | 3.5~79.4 |
+| [미음나루](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-2) | 12 | -2 | 742 | 0 | 38 | 704 | 0 | 510 | 250 | 5~84.2 |
 | [상야동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z-1) | -6 | -1 | 112 | 0 | 0 | 112 | 0 | 157 | 29 | 0.1~23.2 |
 | [개화역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z-1) | -5 | -1 | 287 | 53 | 95 | 139 | 167 | 219 | 69 | 0.5~77.6 |
 | [개화산역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z-1) | -4 | -1 | 3,768 | 1,781 | 1,622 | 365 | 2,556 | 721 | 613 | 4.6~122.6 |
@@ -155,6 +162,7 @@
 | [아차산](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z-1) | 9 | -1 | 141 | 6 | 10 | 125 | 0 | 176 | 91 | 15.3~338.9 |
 | [가족동산](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z-1) | 10 | -1 | 192 | 5 | 5 | 182 | 62 | 429 | 147 | 5~168.7 |
 | [고덕수변공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z-1) | 11 | -1 | 280 | 5 | 5 | 270 | 635 | 387 | 97 | 5~82.9 |
+| [강빛숲공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z-1) | 12 | -1 | 680 | 25 | 263 | 392 | 934 | 1,459 | 792 | 0.8~139.2 |
 | [동양동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z0) | -6 | 0 | 176 | 5 | 28 | 143 | 0 | 152 | 63 | 0.7~33.9 |
 | [김포공항](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z0) | -5 | 0 | 59 | 1 | 7 | 51 | 0 | 201 | 10 | 0.9~32.6 |
 | [공항시장](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z0) | -4 | 0 | 2,510 | 1,414 | 804 | 292 | 2,075 | 738 | 553 | 0.6~42.4 |
@@ -173,6 +181,7 @@
 | [광장동](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z0) | 9 | 0 | 759 | 294 | 412 | 53 | 532 | 352 | 213 | 5~278.4 |
 | [암사역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z0) | 10 | 0 | 4,295 | 2,743 | 1,355 | 197 | 1,816 | 559 | 814 | 5~66.7 |
 | [고덕역](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z0) | 11 | 0 | 2,244 | 888 | 1,110 | 246 | 4,537 | 757 | 681 | 17.2~90.3 |
+| [강일역](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z0) | 12 | 0 | 1,502 | 393 | 614 | 495 | 2,444 | 1,294 | 643 | 15.1~69.5 |
 | [봉오대로](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z1) | -6 | 1 | 197 | 0 | 0 | 197 | 0 | 194 | 83 | 0~32.9 |
 | [오쇠동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z1) | -5 | 1 | 394 | 2 | 32 | 360 | 0 | 491 | 148 | 0.5~24.7 |
 | [고강동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z1) | -4 | 1 | 614 | 30 | 117 | 467 | 496 | 395 | 147 | 0.9~48.4 |
@@ -191,6 +200,7 @@
 | [광나루역](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z1) | 9 | 1 | 1,282 | 544 | 676 | 62 | 1,657 | 674 | 338 | 5~94.3 |
 | [천호·강동](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z1) | 10 | 1 | 8,999 | 5,670 | 2,900 | 429 | 2,256 | 979 | 1,601 | 9.7~51.5 |
 | [길동](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z1) | 11 | 1 | 2,507 | 1,457 | 762 | 288 | 1,786 | 427 | 473 | 23~127.2 |
+| [초이동](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z1) | 12 | 1 | 978 | 33 | 28 | 917 | 245 | 452 | 185 | 24.1~179.2 |
 | [삼정동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z2) | -6 | 2 | 1,223 | 0 | 284 | 939 | 0 | 593 | 377 | 0~34.4 |
 | [도당동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z2) | -5 | 2 | 1,485 | 0 | 78 | 1,407 | 0 | 494 | 324 | 1.8~100.9 |
 | [작동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z2) | -4 | 2 | 1,580 | 0 | 95 | 1,485 | 0 | 436 | 277 | 15.4~123.6 |
@@ -209,6 +219,7 @@
 | [잠실나루](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z2) | 9 | 2 | 1,783 | 1,072 | 571 | 140 | 2,836 | 1,248 | 754 | 1~75.9 |
 | [올림픽공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z2) | 10 | 2 | 1,864 | 1,075 | 528 | 261 | 2,756 | 794 | 484 | 6.9~55.9 |
 | [감북동](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z2) | 11 | 2 | 910 | 78 | 99 | 733 | 569 | 418 | 159 | 15.7~119.7 |
+| [이성산](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z2) | 12 | 2 | 412 | 0 | 2 | 410 | 0 | 196 | 53 | 32.2~267.8 |
 | [신중동역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z3) | -6 | 3 | 1,440 | 0 | 694 | 746 | 0 | 1,058 | 855 | 6.1~39.6 |
 | [춘의역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z3) | -5 | 3 | 1,496 | 0 | 158 | 1,338 | 0 | 571 | 577 | 12~158.5 |
 | [까치울역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z3) | -4 | 3 | 526 | 125 | 162 | 239 | 33 | 215 | 198 | 18.9~148.6 |
@@ -227,6 +238,7 @@
 | [석촌역](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z3) | 9 | 3 | 4,860 | 3,265 | 1,271 | 324 | 2,420 | 1,156 | 1,287 | 1.7~51.4 |
 | [오금역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z3) | 10 | 3 | 3,874 | 2,139 | 1,509 | 226 | 5,002 | 1,114 | 1,207 | 6.9~61.6 |
 | [마천역](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z3) | 11 | 3 | 4,058 | 1,469 | 2,101 | 488 | 1,200 | 1,067 | 766 | 24.7~133.2 |
+| [감이동](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z3) | 12 | 3 | 72 | 0 | 19 | 53 | 0 | 94 | 47 | 37.4~337.9 |
 | [중동역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z4) | -6 | 4 | 1,406 | 0 | 488 | 918 | 0 | 618 | 722 | 11.9~168.2 |
 | [소사역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z4) | -5 | 4 | 1,831 | 0 | 420 | 1,411 | 0 | 711 | 575 | 15.9~161.8 |
 | [역곡역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z4) | -4 | 4 | 1,785 | 41 | 436 | 1,308 | 699 | 782 | 579 | 12.2~98.5 |
@@ -245,6 +257,7 @@
 | [수서역](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z4) | 9 | 4 | 639 | 226 | 260 | 153 | 2,366 | 542 | 371 | 12.3~144.3 |
 | [문정역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z4) | 10 | 4 | 1,978 | 1,014 | 647 | 317 | 3,681 | 1,590 | 1,085 | 11.5~65.5 |
 | [위례호수공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z4) | 11 | 4 | 1,085 | 209 | 501 | 375 | 1,459 | 1,516 | 897 | 26.1~305.9 |
+| [남한산성](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z4) | 12 | 4 | 115 | 0 | 0 | 115 | 0 | 103 | 67 | 97.7~498.7 |
 | [거마산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z5) | -6 | 5 | 49 | 0 | 0 | 49 | 0 | 149 | 88 | 20.8~208 |
 | [봉매산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z5) | -5 | 5 | 504 | 0 | 56 | 448 | 0 | 250 | 110 | 30.7~201.7 |
 | [범박동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z5) | -4 | 5 | 509 | 0 | 215 | 294 | 0 | 447 | 334 | 12.3~152.6 |
@@ -263,6 +276,7 @@
 | [세곡동](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z5) | 9 | 5 | 1,057 | 363 | 174 | 520 | 1,428 | 449 | 327 | 1.2~177.9 |
 | [복정역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z5) | 10 | 5 | 950 | 10 | 143 | 797 | 224 | 835 | 426 | 11.1~121.6 |
 | [산성역](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z5) | 11 | 5 | 990 | 0 | 258 | 732 | 0 | 749 | 495 | 26.6~288 |
+| [은행동](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z5) | 12 | 5 | 719 | 0 | 40 | 679 | 0 | 329 | 198 | 86~530.1 |
 | [운연역](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z6) | -6 | 6 | 236 | 0 | 0 | 236 | 0 | 240 | 201 | 13~283.6 |
 | [대야동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z6) | -5 | 6 | 2,616 | 0 | 211 | 2,405 | 0 | 1,219 | 839 | 8.2~283.6 |
 | [계수동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z6) | -4 | 6 | 383 | 0 | 49 | 334 | 0 | 266 | 114 | 0.7~109.1 |
@@ -281,6 +295,7 @@
 | [오야동](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z6) | 9 | 6 | 642 | 0 | 0 | 642 | 0 | 186 | 124 | 1.2~168.1 |
 | [태평동](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z6) | 10 | 6 | 10,508 | 0 | 5,042 | 5,466 | 0 | 1,020 | 759 | 2.9~190.8 |
 | [단대오거리](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z6) | 11 | 6 | 5,085 | 0 | 2,433 | 2,652 | 0 | 810 | 690 | 40.2~179.6 |
+| [황송공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z6) | 12 | 6 | 1,921 | 0 | 1,383 | 538 | 0 | 507 | 403 | 75.7~466.2 |
 | [범배산](https://yoophi.github.io/mangwon-diorama/atlas.html#x-6z7) | -6 | 7 | 304 | 0 | 17 | 287 | 0 | 279 | 138 | 1.7~91.8 |
 | [신천공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x-5z7) | -5 | 7 | 845 | 0 | 83 | 762 | 0 | 316 | 263 | 0.9~73.1 |
 | [안현동](https://yoophi.github.io/mangwon-diorama/atlas.html#x-4z7) | -4 | 7 | 259 | 0 | 30 | 229 | 0 | 288 | 57 | 0.5~110.8 |
@@ -299,3 +314,4 @@
 | [고등동](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z7) | 9 | 7 | 511 | 0 | 102 | 409 | 0 | 311 | 173 | 8.8~129.1 |
 | [모란역](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z7) | 10 | 7 | 3,366 | 0 | 187 | 3,179 | 0 | 784 | 527 | 11.2~136 |
 | [대원공원](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z7) | 11 | 7 | 2,092 | 0 | 166 | 1,926 | 0 | 356 | 318 | 39.4~162.8 |
+| [갈현동](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z7) | 12 | 7 | 785 | 0 | 122 | 663 | 0 | 217 | 162 | 69.6~271 |
