@@ -1,7 +1,8 @@
+import {elevation,coordinates,fits,landAt} from './geography.js'
 import {promenade} from './deck.js'
 import {species as trees} from './botany.js'
 import {sensor,setDemand} from './mobility.js'
-import {meters,heightText} from './heights.js'
+import {meters,heightText,provenance} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
 import {neighborhood} from './local.js'
@@ -10,11 +11,7 @@ const $=s=>document.querySelector(s),cv=$('#scene'),D=await fetch('./map.json').
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
-function h(x,z){
- const u=clamp((x+1000)*.064,0,127.999),v=clamp((z+1000)*.064,0,127.999),i=u|0,j=v|0
- const f=k=>mix(D.terrain[k][i],D.terrain[k][i+1],u-i)
- return mix(f(j),f(j+1),v-j)
-}
+const h=(x,z)=>elevation(D.terrain,x,z)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
 const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true})
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false
@@ -102,8 +99,8 @@ for(const house of D.buildings){
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
  ends.push(idx.length/3)
- if(!height&&l>8&&rand()<.7)box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
- if(!height&&l>10&&rand()<.4)box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
+ if(!height&&l>8&&rand()<.7&&fits(p,x,z,min(5,l*.35),tall?4:2.5,a))box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
+ if(!height&&l>10&&rand()<.4&&fits(p,x+cos(a)*2.6,z+sin(a)*2.6,1.5,1,a))box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
 }
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
@@ -132,7 +129,8 @@ cityMat.onBeforeCompile=s=>{
    float rim=min(edge.x,edge.y);
    float frame=smoothstep(-.038-aa,-.038+aa,rim);
    windowPane=smoothstep(-aa,aa,rim);
-   float variation=fract(sin(dot(floor(tile)+style,vec2(44.1,38.3)))*253.2);
+   vec2 wallDirection=abs(normalize(cross(dFdx(wp),dFdy(wp))).xz);
+   float variation=fract(sin(dot(floor(tile)+style+wallDirection,vec2(44.1,38.3)))*253.2);
    lightOn=step(.58,variation);
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
    glass*=1.-.42*nearFade*smoothstep(.65,.8,f.y);
@@ -141,6 +139,13 @@ cityMat.onBeforeCompile=s=>{
    glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
    if(apartment&&f.y<.39)glass=mix(glass,vec3(.78,.76,.72),.46);
    if(shop)glass*=vec3(.72,.87,.76);
+   if(apartment){
+    float rail=1.-smoothstep(.012,.017+aa,abs(f.y-.36));
+    float bars=(1.-smoothstep(.02,.06+aa*4.,abs(fract(f.x*10.)-.5)))*step(f.y,.36);
+    glass=mix(glass,vec3(.105,.122,.14),max(rail,bars)*nearFade);
+   }
+   float recess=(1.-smoothstep(0.,.085,max(rim,0.)))*nearFade;
+   glass*=1.-.42*recess;
    vec3 trim=mix(vec3(.075,.08,.08),vec3(.74,.71,.65),step(.5,style));
    diffuseColor.rgb=mix(diffuseColor.rgb,trim,nearFade*frame);
    diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*.94);
@@ -284,7 +289,7 @@ for(let t=0;t<market.length;t+=4){
 // River ripples, riverside deck and pitches
 for(let i=0;i<2600;i++){
  const x=-997+rand()*1240,z=rand()*995
- if(z>x*.89+802&&x>-975){
+ if(fits(D.water,x,z,10,1,-.22)){
   const y=h(x,z)
   if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
@@ -506,7 +511,21 @@ cv.onpointermove=e=>{
  else {stop();view[3]-=dx*.006;view[4]=clamp(view[4]+dy*.005,.16,PI/2-.0001)}
 }
 const ray=new T.Raycaster()
+let lots,selection=0
+async function readLot(e){
+ const request=++selection,out=$('#lotInfo')
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+ const hit=ray.intersectObject(terrain,false)[0]
+ if(!hit){out.textContent='모형 안의 위치를 눌러 보세요';return}
+ out.textContent='필지를 확인하고 있습니다'
+ try{
+  lots??=fetch('./parcels.json').then(r=>r.json())
+  const {x,z}=hit.point,result=landAt([x,z],land,await lots)
+  if(request===selection)out.textContent=result.name+' · '+result.source+'\n지목 '+result.lot+' · 표고 약 '+round(h(x,z))+' m'
+ }catch{lots=null;out.textContent='필지를 다시 눌러 주세요'}
+}
 function describe(e){
+ if(landMode)return readLot(e)
  if(relief||!map.hidden||span()>880)return
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const hit=ray.intersectObject(city,false)[0]
@@ -518,7 +537,7 @@ function describe(e){
  const dismiss=putText('button','×');dismiss.id='dismiss';dismiss.ariaLabel='닫기';dismiss.onclick=()=>card.hidden=true
  putText('b',names.join(' · ')||b[5]||b[4]||'건물 정보')
  putText('span',heightText(b));putText('small',b[2]||'구조 미상')
- if(b[5])putText('small','운동시설 대장과 주소·면적을 대조한 높이')
+ putText('small',provenance(b))
  const a=putText('a',b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
  a.href=b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
  a.target='_blank';card.hidden=false

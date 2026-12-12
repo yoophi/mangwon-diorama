@@ -15,12 +15,15 @@ for index,use in L['lots'].items():
  d.polygon(xy(parcels[int(index)][1]),palette[use])
 for i,p in L['polygons']:
  d.polygon(xy(p),palette[i])
+# Keep mapped water and sports surfaces visible over a broader parcel.
 for k,p in parcels:
  if land:
   if k!='천':draw(p+[p[0]],'#93867c',.32)
  elif k in ['도','임','공','차','학','전','답','제']:
   d.polygon(xy(p),{'도':'#a9a7a1','임':'#739261','공':'#91ad79','차':'#999792','학':'#c8c0ad','전':'#a2ad7d','답':'#9da977','제':'#a4ab82'}[k])
 if not land:
+ for i,p in L['polygons']:
+  if i in (4,7):d.polygon(xy(p),palette[i])
  rng=np.random.default_rng(11)
  for size,strength in [(95,5),(310,3),(1100,3),(3000,3)]:
   mask=Image.fromarray(np.clip(rng.normal(0, strength,(size,size)),0,255).astype('uint8')).resize(a.size,Image.Resampling.BILINEAR)
@@ -43,7 +46,12 @@ for p,w,n,ow,k in D['roads']:
 # ambient occlusion under eaves
 mask=Image.new('L',a.size); m=ImageDraw.Draw(mask)
 for p,*_ in D['buildings']:m.polygon(xy(p),130 if not land else 40)
-for x,y,*_ in D['trees']+json.load(open('public/trees.json')):
- i,j=xy([(x,y)])[0];m.ellipse((i-8,j-8,i+8,j+8),95)
+caps=json.load(open('public/canopy.json'))
+if not land:
+ for index,(x,y,*_) in enumerate(json.load(open('public/trees.json'))+D['trees']):
+  limit=caps.get(str(index),3)
+  if limit<.6:continue
+  r=min(8,round(limit*s))
+  i,j=xy([(x,y)])[0];m.ellipse((i-r,j-r,i+r,j+r),95)
 a.paste((60,55,57),(0,0,*a.size),mask.filter(ImageFilter.GaussianBlur(6)))
 a.resize((4096,4096),Image.Resampling.LANCZOS).save('public/land.webp' if land else 'public/ground.webp',quality=92)
