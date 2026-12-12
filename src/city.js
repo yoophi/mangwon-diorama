@@ -2,7 +2,7 @@ import * as T from 'three'
 import {meters} from './heights.js'
 import {fits} from './geography.js'
 const {round,hypot,sin,cos,min}=Math
-export function cityModel({D,h,box,mat,mesh,rand,pick,compact=false}){
+export function cityModel({D,h,box,mat,mesh,rand,pick,compact=false,custom=null}){
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
@@ -27,7 +27,7 @@ const roofs=[0x749384,0x599181,0xbe846c,0x928e87,0xa99586,0x79a29e,0xceccc3,0x97
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
- if(compact&&house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
+ if(house===custom||compact&&house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const [p,floors,k,height]=house,f=floors||2
  let x=0,z=0,l=0,a=0,y=0
  for(let j=0;j<p.length;j++){

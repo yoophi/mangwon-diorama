@@ -1,4 +1,4 @@
-import {towerHeight,towerSource} from './tower.js'
+import {lotteSource,towerSource} from './tower.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {neighborPlane} from './neighbor-plane.js'
@@ -130,10 +130,11 @@ function place(tile,p){
  const [kind,name,x,z,addr,info,url]=p
  const b=tile.D.buildings.find(row=>inside([x,z],row[0]))
  dialog.close();expand();chosen=p;focus=tile
- const height=p===tile.landmark?towerHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
+ const height=p===tile.landmark?tile.landmarkHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
  if(p===tile.landmark){
-  details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
+  if(tile.id==='x9z2')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
+  else details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
   return
  }
  details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
@@ -155,7 +156,7 @@ function refreshLabels(){
   const url=objectUrl(p)
   if(marks.length>=limit||!name||url&&marked.has(url))return
   const high=kind==='주요 명소'?t.D.buildings.find(b=>inside([x,z],b[0])):null
-  const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?towerHeight:high?meters(high):10),t.z+z).project(camera)
+  const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?t.landmarkHeight:high?meters(high):10),t.z+z).project(camera)
   const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
   if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
   if(a<55||a>innerWidth-55||b<130||b>innerHeight-130||a<195&&b<145||marks.some(([i,j])=>abs(a-i)<145&&abs(b-j)<46))return

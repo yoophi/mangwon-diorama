@@ -85,3 +85,10 @@ test('망원 중심에서 확장하는 서울 격자는 304칸으로 마감된�
  assert.deepEqual(rings.map(q=>q.length),[16,24,32,40,48,41,30,16,16,16,16])
  assert.equal(new Set(rings.flat().map(q=>q.id)).size+9,304)
 })
+test('잠실의 123층 건물은 월드타워동 한 동에만 연결된다',()=>{
+ const t=data('x9z2'),tall=t.buildings.filter(b=>b[1]===123)
+ const p=t.guide.find(p=>p[1]==='롯데월드타워')
+ assert.equal(tall.length,1)
+ assert.equal(tall[0][3],555)
+ assert.ok(inside(p.slice(2),tall[0][0]))
+})
