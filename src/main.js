@@ -1,3 +1,4 @@
+import {species as trees} from './botany.js'
 import {sensor,setDemand} from './mobility.js'
 import {meters,heightText} from './heights.js'
 import {roads as streetMesh} from './streets.js'
@@ -49,8 +50,8 @@ const sh=document.createElement('canvas');sh.width=sh.height=512
 const ctx=sh.getContext('2d');ctx.filter='blur(11px)';ctx.fillStyle='#19242b';ctx.fillRect(33,33,446,446)
 const shade=mesh(new T.PlaneGeometry(2280,2280).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x151a1b,map:new T.CanvasTexture(sh),transparent:true,opacity:.47,depthWrite:false}),false)
 shade.position.set(16,-74,21)
-let pos=[],tint=[],uv=[],idx=[]
-function vert(x,y,z,c,u=-1,v=-1,s=1){pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
+let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
+function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
 function wall(a,b,bottom,top,c,n=0){
  const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/2.8)
  for(const [p,y,u,v] of [[a,bottom,0,0],[a,top,0,n],[b,top,w,n],[b,bottom,w,0]])vert(p[0],y,p[1],c,n?u:-1,v,y===top?1:.64)
@@ -80,7 +81,9 @@ for(const house of D.buildings){
  }
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
- const tall=f>7,b=y+meters(house)-.32,c=tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
+ const brick=k.includes('벽돌')
+ surface=(brick?1:k.includes('철근')?2:3)+rand()*.96
+ const tall=f>7,b=y+meters(house)-.32,c=brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
  cap(p,b,roof)
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
@@ -94,37 +97,58 @@ for(const house of D.buildings){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow})
- s.vertexShader='varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=dot(position.xz,vec2(.034,.017));')
+ s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
  s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
  float windowPane=0.,lightOn=0.;
  if(tile.x>=0.){
-   float style=fract(sin(floor(wp.y-tile.y*3.18+.01)*2.3)*534.);
+   float style=fract(wallID);
+   float aa=clamp(max(fwidth(tile.x),fwidth(tile.y)),.002,.48);
+   float nearFade=1.-smoothstep(.018,.115,aa);
+   vec2 grid=tile*(wallID<2.?vec2(11.,38.):vec2(4.,5.));
+   if(wallID<2.)grid.x+=mod(floor(grid.y),2.)*.5;
+   vec2 joint=abs(fract(grid)-.5);
+   float grout=smoothstep(.44,.5,max(joint.x,joint.y));
+   float tone=fract(sin(dot(floor(grid),vec2(12.9,78.2)))*5432.);
+   float detail=wallID<2.?1.-smoothstep(.006,.026,aa):nearFade;
+   diffuseColor.rgb*=1.+detail*((tone-.5)*.21+grout*(wallID<2.?.42:-.21));
    vec2 d=abs(f-vec2(.5,.54));
-   vec2 edge=vec2(.33,.28)-d;
-   float aa=clamp(fwidth(tile.x)+fwidth(tile.y),.007,.49);
-   windowPane=smoothstep(-aa,aa,min(edge.x,edge.y));
-   lightOn=step(.57,fract(sin(dot(floor(tile)+floor((wp.y-tile.y*3.18)*.08)*.077,vec2(44.1,38.3)))*253.2));
-   vec3 glass=mix(vec3(.045,.098,.135),vec3(.24,.36,.4),style+f.y*.23);
-   diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane);
-   if(aa<.12 && d.x<.014)diffuseColor.rgb*=1.8;
-   diffuseColor.rgb*=.87+.13*smoothstep(.0,.08,f.y);
+   vec2 edge=vec2(.24+.15*style,.25+.045*style)-d;
+   float rim=min(edge.x,edge.y);
+   float frame=smoothstep(-.038-aa,-.038+aa,rim);
+   windowPane=smoothstep(-aa,aa,rim);
+   float variation=fract(sin(dot(floor(tile)+style,vec2(44.1,38.3)))*253.2);
+   lightOn=step(.58,variation);
+   vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
+   glass*=1.-.42*nearFade*smoothstep(.65,.8,f.y);
+   if(variation>.69 && f.y>.49+.25*style)glass=mix(glass,vec3(.57,.56,.46),.58*nearFade);
+   float mullion=1.-smoothstep(.009,.012+aa,min(d.x,abs(f.y-.68)));
+   glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
+   vec3 trim=mix(vec3(.075,.08,.08),vec3(.74,.71,.65),step(.5,style));
+   diffuseColor.rgb=mix(diffuseColor.rgb,trim,nearFade*frame);
+   diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*.94);
+   diffuseColor.rgb*=.84+.16*smoothstep(.0,.095,f.y);
+   if(edge.x>-.05&&edge.y<0.&&f.y<.5)diffuseColor.rgb*=1.+.33*nearFade*(1.-smoothstep(.02,.07,-edge.y));
  }else if(abs(normalize(cross(dFdx(wp),dFdy(wp))).y)>.8)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.98,1.),snow);`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
  #include <opaque_fragment>`)
 }
 const geo=new T.BufferGeometry()
-for(const [k,v,n] of [['position',pos,3],['color',tint,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
+for(const [k,v,n] of [['finish',styles,1],['position',pos,3],['color',tint,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
 geo.setIndex(idx);geo.computeVertexNormals();const city=mesh(geo,cityMat)
-pos=tint=uv=idx=null
-const leaves=inst(new T.IcosahedronGeometry(1,0),mat({flatShading:true}),42000),forest=[]
-const palettes=[[0x90b445,0x508844,0xffbac9,0xeaf1ac,0x72a345,0xffd7e1],[0x508331,0x306b42,0x669f36,0x42863a,0x477946,0x6b9839],[0xeb9c27,0xb64b29,0x879036,0xf1bf3c,0xc74a29,0xd56b2c],[0xd5e1e5,0x8f9d9d,0xe2edef,0xaab7bf,0x79928b,0xffffff]]
+styles=pos=tint=uv=idx=null
+const leaves=inst(new T.IcosahedronGeometry(1,0),mat({flatShading:true}),58000),forest=[]
 function tree(x,z,size=1,species=null){
- const y=h(x,z),s=size*(.78+rand()*.57),id=species==='벚나무류'?pick([2,5]):species==='은행나무'?0:species==='이팝나무'?3:pick([0,1,3,4])
- box(x,y+2*s,z,.38*s,4.2*s,.38*s,0x684e3a)
- for(let i=0;i<(hypot(x-589,z+85)<80?20:4);i++){
-  const a=i*2.095+Math.floor(i/4)*.42,b=i?1:0,rad=s*(i>3?.75+rand()*.96:1.9+rand()*.7)
-  forest.push([id,.77+rand()*.37])
-  put(leaves,x+sin(a)*s*b*(i>3?2.2:1.4),y+(i>3?3.7+rand()*2.9:i?4.6:6)*s,z+cos(a)*s*b*(i>3?2.2:1.4),rad,rad*1.16,rad,palettes[0][id],a,rand())
+ const y=h(x,z),s=size*(.8+rand()*.4),kind=species||pick(['느티나무','기타','회화나무','복자기'])
+ const profile=trees[kind]||trees['기타'],[,w,d,rise,top]=profile
+ const a0=rand()*PI*2, hue=.91+rand()*.16,lean=(rand()-.5)*.58,cone=kind==='은행나무'
+ box(x,y+2.15*s,z,.36*s,4.35*s,.36*s,kind==='양버즘나무'?0x988771:0x694c39)
+ const count=species?6+Math.floor(rand()*3):4
+ for(let i=0;i<count;i++){
+  const a=a0+i*2.4,b=i?1:0,dist=b*rise*s*(.76+rand()*.38)
+  const height=i?top+rand()*.9-(cone?i*.19:0):top+(cone?2.55:1)
+  const rad=s*(.76+rand()*.34)*(i>4?.72:1)
+  forest.push([profile,hue*(.81+rand()*.28)])
+  put(leaves,x+sin(a)*dist+lean,y+height*s,z+cos(a)*dist,rad*w*(cone&&!i?.76:1),rad*d,rad*w*(.8+rand()*.35),profile[5],a,lean)
  }
 }
 D.trees.forEach(([x,z])=>tree(x,z,1.18))
@@ -145,7 +169,7 @@ for(const [x,z,species] of street){
  tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species)
 }
 function season(k){
- forest.forEach(([id,v],i)=>leaves.setColorAt(i,color.set(palettes[k][id]).multiplyScalar(v)))
+ forest.forEach(([id,v],i)=>leaves.setColorAt(i,color.set(id[k+5]).multiplyScalar(v)))
  leaves.instanceColor.needsUpdate=true;snow.value=k===3?.85:0
  terrain.material.color.set([0xffffff,0xd9f3cb,0xffdfba,0xeaf6ff][k])
  terrain.material.emissive.set(k===3?0x79828b:0);terrain.material.emissiveIntensity=k===3?.7:0
