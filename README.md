@@ -42,7 +42,7 @@ main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성�
 
 ### 구역별 지도
 
-[망원 중심 81구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
+[망원 중심 121구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
 
 3D 점선 바닥 또는 가장자리의 지명을 눌러 이동한다. 현재 2 × 2 km 구역 한 개만 입체로 보인다. 가장자리 ‘준비중입니다’는 아직 데이터가 없는 방향이다. 회전과 확대 중에도 방향 버튼은 유지되며 ‘시야 복원’으로 시야를 복원한다. 구역표에서는 위치를 직접 고를 수 있다. 강남은 독립된 2 × 2 km 지도다.
 
