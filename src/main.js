@@ -312,6 +312,7 @@ addEventListener('resize',()=>{resize();render()})
 const body=document.body,map=$('#map'),panel=$('#panel'),dlg=$('dialog')
 const marker=(x,z,a,e,width,y=3)=>[x,h(x,z)+y,z,a,e,width]
 const home=()=>[0,7,0,-.56,.63,1],top=()=>[0,0,0,0,PI/2-.0001,max(2230,2600*innerWidth/innerHeight)]
+const nadulmok=['망원나들목',-383,121,500,-.52]
 const views=[
  ['전경',home],['망원역',()=>marker(584,-81,1.34,.86,51)],['망원시장',()=>marker(264,-12,.22,.7,55)],['망리단길',()=>marker(121,-70,-.39,1.23,innerWidth<620?320:487)],['한강공원',()=>marker(-275,399,-.6,.66,650)],['시내버스',()=>marker(590,-86,1,.93,103)],['서울 택시',()=>marker(543,-156,-1,.99,100)],['위에서',top]]
 let id=0,travel,follow=false,before,clock=870,day=false,paused=false,speed=1,duration=120,quarter=0,dirty=true
@@ -561,7 +562,7 @@ $('#save').onclick=()=>{
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
  const more=[['망원역 1번 출구',600,-90,43,-1.3],['망원역 2번 출구',582,-82,40,1.55],['시장 아케이드',244,-82,100,.23],['포은로',106,-140,180,-.45],['망원유수지',-555,-298,410,-.55],['망원초록길',-106,448,280,.1],['성미산',745,-735,530,-.65],['합정역 일대',846,635,540,-.7]]
- more.push(['한강 수변',-465,304,370,-.67],['강변북로',-228,365,335,-.75],['망원로',-120,-176,300,-.38],['월드컵로',418,-317,295,1.3],['망원나들목',-383,121,500,-.52])
+ more.push(['한강 수변',-465,304,370,-.67],['강변북로',-228,365,335,-.75],['망원로',-120,-176,300,-.38],['월드컵로',418,-317,295,1.3],nadulmok)
  const tabs=[...document.querySelectorAll('#district button')]
  tabs.forEach((btn,k)=>btn.onclick=()=>{
   tabs.forEach((b,j)=>press(b,k===j));$('#places').replaceChildren()
@@ -765,5 +766,12 @@ render=()=>{
 
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='한 손가락으로 회전 · 두 손가락으로 확대 및 이동'
 const neighborhoodUI=neighborhood({$,shops,guide,street,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
-if(location.hash==='#timelapse')day=true
+function openScene(){
+ if(location.hash==='#mangwon-deck'){
+  const [,x,z,w,a]=nadulmok
+  go(-1,marker(x,z,a,1.04,Math.max(w,innerWidth/innerHeight*343)))
+ }
+ if(location.hash==='#timelapse')day=true
+}
+addEventListener('hashchange',openScene);openScene()
 group();lighting();playback();render();$('#poster').hidden=true;$('#loading').hidden=true;requestAnimationFrame(frame)
