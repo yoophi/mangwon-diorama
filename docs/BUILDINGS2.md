@@ -36,7 +36,7 @@
 
 ## 서울시 외곽의 보완과 한계
 
-서울시 외곽의 자료 공백은 서울시 경계 밖에 대표점이 있는 건물 중 기존 외곽과 겹치지 않는 [OSM](https://www.openstreetmap.org/copyright) 도형으로 우선 보완했다. 북서쪽 일대에서는 [Overture Maps](https://overturemaps.org/attribution/) 2026-11-18.0의 [Shi 등, 동아시아 건물 데이터](https://doi.org/10.5281/zenodo.8174931)도 대조했다. 이 자료는 원도형 30㎡ 이상이며 건물·주요 차도·수면과 겹치지 않는 후보만 포함했다. 위성영상에서 추출한 이 도형들은 실제와 다를 수 있고 전체 지역을 덮지 않는다. 위치와 제작 시점이 달라 누락·중복·철거 건물이 있을 수 있다. 서울시 밖은 서울시 대장 높이를 적용하지 않았다. OSM 파생 자료는 © OpenStreetMap 기여자, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 따른다.
+서울시 외곽의 자료 공백은 서울시 경계 밖에 대표점이 있는 건물 중 기존 외곽과 겹치지 않는 [OSM](https://www.openstreetmap.org/copyright) 도형으로 우선 보완했다. 북서쪽 일대에서는 [Overture Maps](https://overturemaps.org/attribution/) 2026-11-18.0의 [Shi 등, 동아시아 건물 데이터](https://doi.org/10.5281/zenodo.8174931)도 대조했다. 이 자료는 원도형 30㎡ 이상이며 건물·주요 차도·수면과 겹치지 않는 후보만 포함했다. 해당 원자료는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 공개됐다. 좌표 변환, 범위 자르기 및 중복 제거를 거쳤다. 위성영상에서 추출한 이 도형들은 실제와 다를 수 있고 전체 지역을 덮지 않는다. 위치와 제작 시점이 달라 누락·중복·철거 건물이 있을 수 있다. 서울시 밖은 서울시 대장 높이를 적용하지 않았다. OSM 파생 자료는 © OpenStreetMap 기여자, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 따른다.
 
 ## 여의도 복합시설
 
