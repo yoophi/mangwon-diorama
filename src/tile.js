@@ -7,7 +7,7 @@ import {tileMarkings,roofTexture,tilePaint} from './tile-surfaces.js'
 import {elevation} from './geography.js'
 import {stadium} from './stadium.js'
 import {path} from './path.js'
-import {density,sensor,advanceWalker} from './mobility.js'
+import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
@@ -89,5 +89,5 @@ export async function tile(region){
   motion.finish()
   return count
  }
- return {...region,D,group,detail,h,model,landmark,landmarkHeight,golden,tower,towerLayer,select,move}
+ return {...region,D,group,detail,h,model,plane,tex,hourly:()=>demandByHour(cars,D.flow.stations),landmark,landmarkHeight,golden,tower,towerLayer,select,move}
 }

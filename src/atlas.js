@@ -1,3 +1,8 @@
+import {seasons,seasonButtons,showPlayback,nextDayDuration,updateTime,mapScale,saveScene,groups as groupNames,labelSelection,labelDialog} from './map-ui.js'
+import {atlasMaps} from './atlas-maps.js'
+import {homeSpan} from './overview.js'
+import {lineHitsLabel} from './local.js'
+import {mapKey} from './locations.js'
 import {layerPanel,layerSelection,preset} from './model-layers.js'
 import {spacePan} from './space-pan.js'
 import {lotteSource,towerSource} from './tower.js'
@@ -13,8 +18,10 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),dialog=$('dialog'),body=
 const {min,max,abs,PI,sin,cos}=Math
 const solo=new URLSearchParams(location.search).has('gangnam'),all=solo?[gangnam]:regions
 const home=solo?gangnam:regions[4],extent=1000
-document.title=(solo?'강남대로 374 · 2 × 2 km':'망원 일대 · 2 × 2 km')+' | 서울 3D'
-if(solo){$('h1').textContent=home.name;$('#area').innerHTML='GANGNAM<br>2 × 2 km';$('#grid').hidden=true}
+const initial=all.find(t=>t.id===location.hash.slice(1))||home
+document.title=initial.name+' · 2 × 2 km | 서울 3D'
+$('h1').textContent=initial.name
+$('#area').innerHTML=(solo?'GANGNAM':'SEOUL · '+regions.length+'구역')+'<br><small>2 km × 2 km</small>'
 function add(parent,tag,text,fn){
  const el=document.createElement(tag);el.textContent=text
  if(fn)el.onclick=fn
@@ -25,9 +32,9 @@ function link(el,name,url){
  const a=add(el,'a',name)
  a.href=url;return a
 }
-for(const b of document.querySelectorAll('[data-to]'))b.onclick=()=>$('#'+b.dataset.to).click()
+
 const press=(el,on)=>el.setAttribute('aria-pressed',on)
-function modal(title){body.replaceChildren();$('h2').textContent=title;dialog.showModal();dialog.scrollTop=0}
+function modal(title){body.replaceChildren();add(body,'h2',title);dialog.showModal();dialog.scrollTop=0}
 $('#close').onclick=()=>dialog.close()
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,32000)
 const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -37,13 +44,14 @@ scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(i
 sun.shadow.bias=-.00012;sun.shadow.normalBias=.26
 const ctl=new OrbitControls(camera,canvas)
 const spaceHeld=spacePan(canvas,dialog,{
+ tap:()=>$('#play').click(),
  change:held=>{ctl.mouseButtons.LEFT=held?T.MOUSE.PAN:T.MOUSE.ROTATE}
 })
 ctl.screenSpacePanning=false;ctl.minZoom=.12;ctl.maxZoom=27;ctl.maxPolarAngle=1.33;ctl.minPolarAngle=.001
-const tiles=[],pins=$('#pins'),card=$('#card')
-let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,show=true
+const tiles=[],pins=$('#labels'),card=$('#card')
+let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,duration=120
 let focus=home,chosen=null,minutes=870,last=0
-let browsing=false,loading=false
+let browsing=false,loading=false,maps,mode=null,before=null,modeTicket=0
 const layers=layerSelection()
 const adjacent=solo?null:neighborPlane(scene,$('#grid'),navigate,()=>{dirty=true})
 const span=()=>2000/camera.zoom
@@ -53,10 +61,10 @@ function resize(){
  Object.assign(camera,{left:-1000,right:1000,top:height,bottom:-height})
  camera.updateProjectionMatrix();dirty=true
 }
-window.onresize=()=>{resize();if(browsing)overview()}
+window.onresize=()=>{resize();if(browsing&&!mode)overview()}
 resize()
 function move(x,z,w,y=20,angle=-.38,tilt=.74){
- if(!layers.ground)y=0
+ if(!mode&&!layers.ground||mode==='plane'||mode==='roads')y=0
  ctl.target.set(x,y,z)
  camera.position.copy(ctl.target).add(new T.Vector3().setFromSphericalCoords(14500,tilt,angle))
  camera.zoom=max(.12,min(27,2000/w));camera.updateProjectionMatrix();ctl.update()
@@ -66,22 +74,16 @@ function reset(){card.hidden=true;chosen=null;dirty=true}
 function expand(){
  if(!browsing)return
  browsing=false;document.body.classList.remove('browsing')
- // Reserve space for the newly visible controls before the next animation frame.
- adjacent?.update(camera,tiles[0].model.night.value,browsing)
+ press($('#overview'),false)
  dirty=true
 }
 function overview(){
- reset()
- if(solo){move(0,0,2000*max(1.4,1.16*innerWidth/innerHeight));return}
- browsing=true
+ closeMode(false);reset()
+ browsing=true;press($('#overview'),true)
  document.body.classList.add('browsing')
- const small=innerWidth<660
- const width=min(innerWidth*(small?.68:.69),innerHeight*.8)
- const height=min(width*.78,innerHeight*(small?.44:.48))
- const ground=layers.ground&&focus.D?.terrain
- const peak=ground?max(...ground.map(row=>max(...row))):0
+ const peak=layers.ground&&focus.D?Math.max(...focus.D.terrain.flat()):0
  const rise=max(0,peak-120)
- move(focus.x,focus.z,(2000+rise*.38)*innerWidth/width,10+rise*.42,small?-.09:-.16,Math.acos(height/width))
+ move(focus.x,focus.z,homeSpan(innerWidth/innerHeight)+rise*.6,rise*.4,-PI/4,PI/3)
 }
 function navigate(q){
  if(loading)return
@@ -99,12 +101,14 @@ function release(old){
 async function select(){
  const q=all.find(t=>t.id===location.hash.slice(1))||home
  const ticket=++revision
- loading=true;$('#load').hidden=false
- $('#load').textContent=q.name+' · 지도를 불러오는 중'
+ loading=true;$('#loading').hidden=false
+ $('#loading').textContent=q.name+' · 지도를 불러오는 중'
  try{
   const t=await tile(q)
   if(ticket!==revision){release(t);return}
+  closeMode(false);maps?.dispose()
   for(const old of tiles)release(old)
+  maps=atlasMaps(t)
   tiles.length=0;focus=t;tiles.push(t);sides(t);scene.add(t.group)
   base.position.set(t.x,-60,t.z)
   applyLayers()
@@ -112,19 +116,19 @@ async function select(){
   // The independent Gangnam model's centre lies in the Yeoksam cell (EXPANSION.md).
   cityLink.href='./seoul.html#'+(solo?'x6z3':q.id)
   $('h1').textContent=q.name
+  $('.brand').classList.toggle('long',q.name.length>4)
   document.title=q.name+' · 2 × 2 km | 서울 3D'
-  if(!solo)$('#area').innerHTML='SEOUL · '+regions.length+'구역<br>2 × 2 km'
   overview()
-  if(solo)move(0,0,905,45,-.52,.93)
+  if(solo){expand();move(0,0,905,45,-.52,.93)}
   lighting()
   document.body.dataset.ready=q.id
-  $('#load').hidden=true;loading=false
-  if(tiles[0].D.street.length===0&&!solo)$('#caption').textContent='서울시 가로수 자료 없음 · 녹지 수목은 모형입니다.'
-  else $('#caption').textContent='드래그로 회전 · 스페이스 + 드래그로 이동 · 휠로 확대 · 건물 선택'
+  $('#loading').hidden=true;loading=false
+  if(tiles[0].D.street.length===0&&!solo)$('#hint').textContent='서울시 가로수 자료 없음 · 녹지 수목은 모형입니다.'
+  else $('#hint').textContent='드래그로 회전 · 스페이스 + 드래그로 이동 · 휠로 확대 · 건물 선택'
  }catch(error){
   if(ticket!==revision)return
-  loading=false;$('#load').textContent='지도를 불러오지 못했습니다. 눌러서 다시 시도'
-  $('#load').onclick=select;console.error(error)
+  loading=false;$('#loading').textContent='지도를 불러오지 못했습니다. 눌러서 다시 시도'
+  $('#loading').onclick=select;console.error(error)
  }
 }
 function details(name,lines,url){
@@ -142,7 +146,7 @@ function sourceOf(t,row){
 function place(tile,p){
  const [kind,name,x,z,addr,info,url]=p
  const b=tile.D.buildings.find(row=>row!==tile.golden&&inside([x,z],row[0]))
- dialog.close();expand();chosen=p;focus=tile
+ dialog.close();closeMode(true);expand();chosen=p;focus=tile
  const height=p===tile.landmark?tile.landmarkHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
  if(!layers.ground||onlyTerrain()||p===tile.landmark&&!layers[tile.towerLayer]){reset();return}
@@ -154,17 +158,18 @@ function place(tile,p){
  }
  details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
 }
-const groupNames=['주요 명소','교통','공원','공공시설','편의점','화장실','자전거','가로수','가게']
-const enabled=new Set(groupNames.slice(0,3))
-function category(v){return groupNames.includes(v)?v:'가게'}
+const enabled=labelSelection()
+const offsets=[[0,0],[-70,-18],[70,-18],[-96,-19],[96,-19],[0,-43],[-40,-57],[40,-57]]
+const priority=['주요 명소','공원',...groupNames.filter(k=>k!=='공원'&&k!=='주요 명소')]
+function category(v){return groupNames.includes(v)?v:'동네 가게'}
 // Dataset links can describe thousands of features. Deduplicate only object URLs.
 function objectUrl(p){return p[6]?.match(/openstreetmap\.org\/(?:node|way|relation)\/\d+/)?.[0]}
 function refreshLabels(){
  pins.replaceChildren()
- if(!show||!layers.ground||onlyTerrain()||span()>4800&&!browsing)return
+ if(mode||!layers.ground||onlyTerrain()||span()>4800&&!browsing)return
  camera.updateMatrixWorld()
  const marked=new Set()
- const controls=[...document.querySelectorAll('#grid button,#card:not([hidden]),nav button')].map(b=>b.getBoundingClientRect()).filter(b=>b.width)
+ const controls=[...document.querySelectorAll('#grid button,#card:not([hidden]),.rail button,header .glass,.brand,footer .glass,#scale,#hint')].map(b=>b.getBoundingClientRect()).filter(b=>b.width)
  const marks=[],limit=innerWidth<660?5:16
  function pin(t,p){
   const [kind,name,x,z]=p
@@ -172,29 +177,45 @@ function refreshLabels(){
   if(marks.length>=limit||!name||url&&marked.has(url))return
   if(p===t.landmark&&!layers[t.towerLayer])return
   if(!layers.roads&&(kind==='교통'||kind==='자전거'))return
-  const i=kind==='주요 명소'||category(kind)==='가게'?t.D.buildings.findIndex(b=>inside([x,z],b[0])):-1
+  const i=kind==='주요 명소'||category(kind)==='동네 가게'?t.D.buildings.findIndex(b=>inside([x,z],b[0])):-1
   if(i>=0&&p!==t.landmark&&!layers[t.model.buildingTypes[i]])return
   const high=t.D.buildings[i]
   const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?t.landmarkHeight:high?meters(high):10),t.z+z).project(camera)
-  const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
-  if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
-  if(a<55||a>innerWidth-55||b<130||b>innerHeight-130||a<195&&b<145||marks.some(([i,j])=>abs(a-i)<145&&abs(b-j)<46))return
-  const w=Math.min(82,12+name.length*6.2)
-  if(controls.some(r=>a+w>r.left-3&&a-w<r.right+3&&b+12>r.top&&b-31<r.bottom))return
-  if(url)marked.add(url)
-  marks.push([a,b]);const el=add(pins,'button',name,()=>place(t,p))
-  el.style.left=a+'px';el.style.top=b+'px'
+  const x0=(v.x+1)*innerWidth/2,y0=(1-v.y)*innerHeight/2
+  if(x0<0||x0>innerWidth||y0<0||y0>innerHeight)return
+  const maxChars=Math.floor(Math.min(innerWidth*.76-28,286)/13)
+  const text=name.length<=maxChars?name:name.slice(0,maxChars-1)+'…'
+  const w=14+text.length*6.6
+  const main=kind==='주요 명소'||kind==='공원'||p===chosen
+  for(const [dx,dy] of main?offsets:[[0,0]]){
+   const a=x0+dx,b=y0+dy-15
+   if(a<w+6||a>innerWidth-w-6||b<42||b>innerHeight-10)continue
+   const box=[a,b+15,2*w,x0,y0]
+   if(marks.some(other=>abs(a-other[0])<other[2]/2+w+6&&abs(b+15-other[1])<40||lineHitsLabel(other,box)||lineHitsLabel(box,other)))continue
+   if(controls.some(r=>a+w>r.left-4&&a-w<r.right+4&&b+4>r.top&&b-36<r.bottom||
+     Math.max(a,x0)>r.left&&Math.min(a,x0)<r.right&&y0>r.top&&b<r.bottom))continue
+   if(url)marked.add(url)
+   marks.push(box)
+   const el=add(pins,'button',text,()=>place(t,p))
+   if(text!==name){el.title=name;el.ariaLabel=name}
+   el.style.left=a+'px';el.style.top=(b+15)+'px'
+   const color=kind==='공원'?'#205644e8':kind==='교통'||name.endsWith('역')?'#a45120':kind==='주요 명소'?'#7d4637':category(kind)==='동네 가게'?'#924954':'#1d706d'
+   el.style.setProperty('--pin',color)
+   el.style.setProperty('--angle',Math.atan2(dx,15-dy)+'rad')
+   el.style.setProperty('--line',Math.hypot(dx,15-dy)+'px')
+   break
+  }
  }
  for(const t of tiles){
   if(!t.group.visible)continue
   if(chosen&&t===focus)pin(t,chosen)
   if(t.landmark&&enabled.has('주요 명소')&&chosen!==t.landmark)pin(t,t.landmark)
-  for(const kind of groupNames){
+  for(const kind of priority){
    if(!enabled.has(kind)||marks.length>=limit)continue
    if(kind==='가로수'){
     if(!layers.trees)continue
     if(span()<1100)for(const [x,z,s,road] of t.D.street){pin(t,[kind,s,x,z,road,'서울시 가로수','https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do']);if(marks.length>=limit)break}
-   }else for(const p of t.D.guide)if(p!==chosen&&category(p[0])===kind&&(kind==='주요 명소'||span()<1800))pin(t,p)
+   }else for(const p of t.D.guide)if(p!==chosen&&category(p[0])===kind&&(kind==='주요 명소'||kind==='공원'||span()<1800))pin(t,p)
   }
  }
 }
@@ -208,7 +229,7 @@ function lighting(){
   t.model.night.value=1-v
   t.model.season(quarter,v)
  }
- $('#time').value=minutes;$('output').value=[Math.floor(minutes/60),Math.floor(minutes%60)].map(x=>String(x).padStart(2,'0')).join(':')
+ updateTime(Math.floor(minutes),l,d)
  shadow=dirty=true
 }
 const base=new T.Mesh(new T.BoxGeometry(2*extent,60,2*extent),new T.MeshLambertMaterial({color:0x957962}))
@@ -229,25 +250,36 @@ function render(now){
  requestAnimationFrame(render)
  if(document.hidden||dialog.open||!tiles.length)return
  const dt=min(.25,(now-last)/1000)
+ if(mode&&!dirty)return
  if(!dirty&&(!day&&(!playing||!layers.traffic)||now-last<66))return
  last=now
- if(day){minutes=(minutes+dt*12)%1440;lighting()}
+ if(day&&!mode){minutes=(minutes+dt*1440/duration)%1440;lighting()}
  const target=ctl.target,range=span()
  camera.updateMatrixWorld()
 
+ if(dirty){
+  mapScale(range,ctl.getAzimuthalAngle(),PI/2-ctl.getPolarAngle())
+  $('#elevation').hidden=mode==='plane'||mode==='roads'||!mode&&(!layers.ground||browsing)
+  $('#elevation').textContent='중심 표고 약 '+Math.round(focus.h(target.x-focus.x,target.z-focus.z))+' m'
+  document.body.classList.toggle('detail',range<2040)
+  press($('#top'),ctl.getPolarAngle()<.01)
+ }
+ if(mode){
+  maps.draw(mode,camera,canvas);r.render(maps.scene,camera);dirty=false;return
+ }
  let count=0
  for(const t of tiles){
   if(dirty&&t.model.update(layers,target.x-t.x,target.z-t.z,range,quarter))shadow=true
   if(layers.traffic)count+=t.move(playing?dt*speed:0,minutes,range)
  }
- $('#volume').textContent=!layers.traffic?'교통량':'차량 '+count+'대'
+ $('#volume').textContent='차량 '+count+'대'
  if(shadow){
   const w=min(extent*1.45,max(280,range*.85))
   sun.position.sub(sun.target.position).add(target);sun.target.position.copy(target)
   Object.assign(sun.shadow.camera,{left:-w,right:w,top:w,bottom:-w,near:1,far:17000})
   sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true;shadow=false
  }
- if(dirty)adjacent?.update(camera,tiles[0].model.night.value,browsing)
+ if(dirty)adjacent?.update(camera,tiles[0].model.night.value)
  r.render(scene,camera)
  if(dirty)refreshLabels()
  dirty=false
@@ -260,9 +292,13 @@ ctl.addEventListener('end',()=>{dirty=shadow=true})
 canvas.addEventListener('wheel',expand,{passive:true})
 canvas.addEventListener('pointermove',e=>{if(e.buttons&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)expand()})
 canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)expand()})
-const cityLink=link($('#views'),'서울 전체','./seoul.html')
-btn('#views',solo?'전경':'시야 복원',overview)
-if(!solo)btn('#views','구역표',()=>{
+const cityLink=$('#expandMap')
+const areaButton=$('#tour')
+areaButton.lastChild.textContent=solo?'주요 명소':'구역표'
+if(!solo)areaButton.querySelector('path').setAttribute('d','M3 3h18v18H3ZM9 3v18M15 3v18M3 9h18M3 15h18')
+$('#volume').title='현재 구역에 배치한 모형 차량 수 · 시간대별 교통량'
+btn('#views','전경',overview).id='overview'
+if(!solo)areaButton.onclick=()=>{
  modal('망원 중심 · '+regions.length+'구역')
  const field=add(body,'input','')
  field.placeholder='구역 이름 검색';field.ariaLabel=field.placeholder
@@ -286,34 +322,32 @@ if(!solo)btn('#views','구역표',()=>{
   press(el,q.id===focus.id)
  }
  update()
-})
-const homeButton=btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
+}
+else areaButton.onclick=()=>find('주요 명소')
+btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
 link($('#views'),'망원 상세','./')
 link($('#views'),solo?'망원권 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
-;['봄','여름','가을','겨울'].forEach((name,i)=>{
- const b=btn('#seasons',name,()=>{quarter=i;[...$('#seasons').children].forEach((q,j)=>press(q,i===j));lighting()})
- press(b,!i)
-})
-$('#time').oninput=e=>{minutes=+e.target.value;day=false;$('#day').textContent='▶';lighting()}
-$('#day').onclick=e=>{day=!day;e.currentTarget.textContent=day?'Ⅱ':'▶'}
-$('#play').textContent=playing?'Ⅱ':'▶'
-$('#play').onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?'Ⅱ':'▶'}
-$('#speed').onclick=e=>{speed=speed===4?1:speed*2;e.currentTarget.textContent=speed+'×'}
+btn('#views','지형만').id='flat'
+btn('#views','위에서').id='top'
+seasonButtons(i=>{quarter=i;lighting()})
+function playback(){showPlayback(playing,day,speed)}
+$('#time').oninput=e=>{minutes=+e.target.value;day=false;lighting();playback()}
+$('#dayPlay').onclick=()=>{day=!day;playback()}
+$('#play').onclick=()=>{playing=!playing;playback()}
+$('#rate').onclick=()=>{speed=speed===4?.5:speed*2;playback()}
+$('#speed').onclick=()=>{duration=nextDayDuration(duration)}
+playback()
 for(const [id,k] of [['plus',.69],['minus',1.45],['north',1],['top',1]])$('#'+id).onclick=()=>{
  expand();const {x,y,z}=ctl.target
  move(x,z,span()*k,y,id==='north'||id==='top'?0:ctl.getAzimuthalAngle(),id==='top'?.002:ctl.getPolarAngle())
 }
-const layerButton=btn('#views','레이어',null)
-layerButton.id='modelLayers'
-if(solo)homeButton.after(layerButton)
-else cityLink.after(layerButton)
 const changeLayers=layerPanel($,layers,applyLayers)
 let previous
 function onlyTerrain(){
  return layers.ground&&Object.values(layers).filter(Boolean).length===1
 }
 function applyLayers(){
- reset()
+ closeMode(true);reset()
  if(base.visible!==layers.ground&&tiles.length){
   const v=ctl.target,y=layers.ground?focus.h(v.x-focus.x,v.z-focus.z)+2:0
   camera.position.y+=y-v.y;v.y=y;ctl.update()
@@ -323,7 +357,7 @@ function applyLayers(){
   t.select(layers)
   t.model.season(quarter,1-t.model.night.value)
  }
- $('#play').hidden=$('#speed').hidden=!layers.traffic
+ document.body.classList.toggle('noTraffic',!layers.traffic)
  press($('#flat'),onlyTerrain())
  shadow=dirty=true
 }
@@ -334,20 +368,61 @@ $('#flat').onclick=()=>{
   changeLayers(preset('ground'))
  }
 }
-$('#save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL();a.download=document.title+'.png';a.click()}
-$('#labels').onclick=()=>{
- modal('지도 라벨')
- if(!tiles[0]?.D.street.length)add(body,'p','서울시 가로수 자료가 없는 구역입니다.')
- const master=add(body,'button','전체 표시 전환',()=>{show=!show;press(master,show);dirty=true})
- press(master,show);add(body,'p','가로수는 확대하면 나타납니다. 겹치는 이름은 숨깁니다.')
- for(const kind of groupNames){
-  const b=add(body,'button',kind,()=>{if(enabled.has(kind))enabled.delete(kind);else enabled.add(kind);press(b,enabled.has(kind));show=true;press(master,true);dirty=true})
-  press(b,enabled.has(kind))
+const modes={height:['heightMode','reliefKey','표고'],plane:['planeMode','planeKey','평면'],land:['landMode','landKey','용지'],roads:['roads','legend','도로망']}
+function displayMode(next){
+ mode=next
+ for(const [name,[button,key]] of Object.entries(modes)){
+  press($('#'+button),name===mode);$('#'+key).hidden=name!==mode
  }
+ document.body.classList.toggle('relief',!!mode)
+ $('#grid').hidden=solo||!!mode
+ $('#profilePoints').hidden=!mode||mode==='land'
+ $('#dayPlay').disabled=!!mode
+ reset();pins.replaceChildren()
 }
-$('#find').onclick=()=>{
- modal('동네 정보')
+function closeMode(restore){
+ modeTicket++
+ if(!mode)return
+ displayMode(null)
+ if(restore&&before){
+  move(...before.pose)
+  browsing=before.browsing
+  document.body.classList.toggle('browsing',browsing)
+  press($('#overview'),browsing)
+ }
+ before=null
+}
+async function toggleMode(next){
+ if(!maps||loading)return
+ if(next===mode){closeMode(true);return}
+ const ticket=++modeTicket
+ try{await maps.prepare(next)}catch{
+  if(ticket===modeTicket){modal('지도 자료 오류');add(body,'p','자료를 불러오지 못했습니다. 다시 선택해 주세요.')}
+  return
+ }
+ if(ticket!==modeTicket)return
+ const {x,y,z}=ctl.target
+ if(!mode)before={pose:[x,z,span(),y,ctl.getAzimuthalAngle(),ctl.getPolarAngle()],browsing}
+ const compare=next==='plane'&&!mode&&span()>=2000
+ expand();displayMode(next)
+ if(compare)move(x,z,span(),0,ctl.getAzimuthalAngle(),ctl.getPolarAngle())
+ else if(next==='plane')move(focus.x,focus.z,homeSpan(innerWidth/innerHeight),0,-PI/4,PI/3)
+ else move(focus.x,focus.z,Math.max(2240,2000*innerWidth/Math.max(200,innerHeight-270)),0,0,.002)
+}
+for(const [key,[id]] of Object.entries(modes))$('#'+id).onclick=()=>toggleMode(key)
+$('#save').onclick=()=>{
+ if(!maps)return
+ saveScene(canvas,focus.name+'-'+seasons[quarter]+'-'+(modes[mode]?.[2]||(!layers.ground?'평면도로':browsing?'전경':'지도')),[$('#profilePoints')],!mode&&layers.ground)
+}
+$('#layers').onclick=()=>{
+ labelDialog(body,enabled,reset)
+}
+$('#near').onclick=()=>find()
+$('#parks').onclick=()=>find('공원')
+function find(group){
+ modal(group||'동네 정보')
  const field=add(body,'input','');field.placeholder='구역 · 공원 · 역 · 명소 · 편의점 · 화장실';field.ariaLabel=field.placeholder
+ if(group)field.placeholder=field.ariaLabel=group+' 이름 검색'
  const list=add(body,'div','');list.id='list'
  function rows(){
   list.replaceChildren()
@@ -356,6 +431,7 @@ $('#find').onclick=()=>{
 
    const seen=new Set()
    for(const p of t.D.guide){
+    if(group&&p[0]!==group)continue
     if(!(t.name+p[0]+p[1]+p[4]).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)
@@ -365,11 +441,14 @@ $('#find').onclick=()=>{
     const b=add(list,'button','',()=>place(t,p));add(b,'small',p[0]);add(b,'span',p[1])
    }
   }
+  if(!list.childElementCount)add(list,'p','이 구역에 일치하는 장소가 없습니다.')
  }
  field.oninput=rows;rows()
 }
 $('#about').onclick=()=>{
  modal('자료와 조작법')
+ add(body,'p','스페이스를 누른 채 드래그하면 화면이 이동합니다. 지도에서 스페이스는 이동 재생, T는 하루 재생, 방향키는 이동, +와 −는 확대와 축소, Home 또는 0은 전경, Esc는 분석 화면 닫기입니다.')
+ add(body,'p','용지는 지도에 기록된 토지 이용과 건물 용도를 보여 줍니다. 평면은 높이 0 m에서 500 m 간격의 격자를 투영합니다. 도로망은 기록된 도로와 보행로, 지하철 일부를 표시합니다.')
  add(body,'p','레이어에서 지형, 도로, 주택, 상업·업무 건물, 기타 건물, 나무, 차량·보행자를 선택합니다. 지형을 꺼도 도로는 높이 0 m 평면에서 볼 수 있습니다. 같은 탭에서 구역을 바꿔도 선택을 유지합니다.')
  const t=tiles[0]
  if(t){
@@ -394,7 +473,16 @@ $('#about').onclick=()=>{
  link(body,'© OpenStreetMap ↗','https://www.openstreetmap.org/copyright')
 }
 $('#volume').onclick=()=>{
+ if(!tiles.length)return
+ day=false;playback()
  modal(Math.floor(minutes/60)+'시 교통량')
+ add(body,'h3','모형 차량 수 · 시각 선택')
+ const hours=add(body,'div','');hours.id='hours'
+ focus.hourly().forEach((n,i)=>{
+  const b=add(hours,'button',i+'시',()=>{minutes=i*60;lighting();dialog.close()})
+  b.id='hour'+i;add(b,'small',n+'대');press(b,i===Math.floor(minutes/60))
+ })
+ add(body,'h3','지점별 관측값')
  add(body,'p','서울 TOPIS 양방향 시간당 평균입니다. 도로별 관측 자료가 없는 곳에는 공통 관측소의 시간대별 비율을 적용합니다. 화면 대수는 현재 구역에 배치한 모형입니다.')
  const used=new Set()
  for(const t of tiles)for(const [k,v] of Object.entries(t.D.flow.stations)){
@@ -404,11 +492,12 @@ $('#volume').onclick=()=>{
  link(body,'교통량 자료 ↗',tiles[0].D.flow.source)
 }
 let down
-canvas.addEventListener('pointermove',e=>adjacent?.pointer(e,camera))
+canvas.addEventListener('pointermove',e=>{if(!mode)adjacent?.pointer(e,camera)})
 canvas.addEventListener('pointerleave',()=>adjacent?.clear())
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY,spaceHeld()])
 canvas.addEventListener('pointerup',e=>{
  if(e.button||!down||down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+ if(mode){if(mode==='land')maps.inspect(e,camera);return}
  if(!layers.ground||onlyTerrain()){adjacent?.click(e,camera);return}
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)
@@ -422,6 +511,22 @@ canvas.addEventListener('pointerup',e=>{
  const row=t.D.buildings[t.model.buildings.pick(hit.faceIndex)]
  if(!row)return
  details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),sourceOf(t,row),t.name+' 구역'])
+})
+window.addEventListener('keydown',e=>{
+ if(!mapKey(e)||dialog.open||!tiles.length)return
+ const actions={Home:'overview','0':'overview','+':'plus','=':'plus','-':'minus'}
+ if(e.code==='KeyT')$('#dayPlay').click()
+ else if(e.key==='Escape'){if(mode)closeMode(true);else reset()}
+ else if(Object.hasOwn(actions,e.key))$('#'+actions[e.key]).click()
+ else if(e.key.startsWith('Arrow')){
+  expand()
+  const a=ctl.getAzimuthalAngle(),m=span()/innerWidth
+  const dx=({ArrowRight:30,ArrowLeft:-30}[e.key]||0)*m
+  const dz=({ArrowDown:30,ArrowUp:-30}[e.key]||0)*m/Math.cos(ctl.getPolarAngle())
+  const d=new T.Vector3(dx*cos(a)+dz*sin(a),0,dz*cos(a)-dx*sin(a))
+  ctl.target.add(d);camera.position.add(d);ctl.update();shadow=dirty=true
+ }else return
+ e.preventDefault()
 })
 let revision=0
 if(solo)$('#grid').hidden=true

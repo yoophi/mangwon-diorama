@@ -15,9 +15,9 @@ export function pose(camera,[x,y,z,a,e],width,height){
 }
 
 // Measure each of the four edges independently in CSS pixels, in N/E/S/W order.
-export function projectedSquare(camera,width,height){
+export function projectedSquare(camera,width,height,origin={x:0,z:0}){
  const corners=[[-1000,-1000],[1000,-1000],[1000,1000],[-1000,1000]].map(([x,z])=>{
-  const p=new Vector3(x,0,z).project(camera)
+  const p=new Vector3(origin.x+x,0,origin.z+z).project(camera)
   return [(p.x+1)*width/2,(1-p.y)*height/2]
  })
  const lengths=corners.map(([x,y],i)=>{

@@ -38,7 +38,7 @@ export function neighborPlane(scene,grid,go,invalidate){
       vec3 day=mix(vec3(.79,.82,.82),vec3(.68,.81,.74),available);
       vec3 fill=mix(day,vec3(.24,.37,.40),night);
       vec3 ink=mix(vec3(.29,.49,.44),vec3(.64,.84,.82),night);
-      gl_FragColor=vec4(mix(fill,ink,max(line,.34*hover)),.48+.35*line+.15*hover);
+      gl_FragColor=vec4(mix(fill,ink,max(line,.34*hover)),.15+.28*line+.12*hover);
      }`
    })
    const mesh=new T.Mesh(geometry,material)
@@ -78,8 +78,8 @@ export function neighborPlane(scene,grid,go,invalidate){
   if(next)go(next.target)
   return !!next
  }
- function update(camera,night,overview){
-  const width=innerWidth,height=innerHeight,small=width<660
+ function update(camera,night){
+  const width=innerWidth,height=innerHeight,small=width<=800
   const midX=width/2,midY=height/2
   const angle=Math.atan2(camera.matrixWorld.elements[8],camera.matrixWorld.elements[10])
   // Move the screen-edge shortcuts with the same bearing, even when zoom hides the planes.
@@ -88,15 +88,13 @@ export function neighborPlane(scene,grid,go,invalidate){
    const bearing=Math.atan2(dz,dx)+angle
    const sector=Math.round(bearing*4/Math.PI)*Math.PI/4
    const sx=Math.round(Math.cos(sector)),sy=Math.round(Math.sin(sector))
-   const side=Math.min(width*.17,small?53:90)
-   const top=Math.min(height*.33,small?164:width<=1150?142:121)
-   const bottom=Math.min(height*.31,small?159:overview?110:153)
-   const navSpace=!small&&sx>0&&(!sy||(!overview&&sy>0))
-   const padX=navSpace?Math.max(side,Math.min(width*.21,148)):side
-   let x=sx<0?padX:sx>0?width-padX:midX
-   let y=sy<0?top:sy>0?height-bottom:midY
-   if(!overview&&!small&&sx<0&&sy<0)y=Math.max(y,172)
-   if(!overview&&small&&sy<0)y=Math.max(y,181)
+   const side=Math.min(width*.15,small?85:110)
+   const top=small?166:sx<0?220:Math.min(146,height*.19)
+   const bottom=width<=570?228:width<=920?222:sx<0?204:166
+   // Keep the right rail clear without crowding the middle button on narrow phones.
+   const inset=sy<0?0:small?54:!sy||height<780?73:0
+   const x=sx<0?side:sx>0?width-side-inset:midX-(small?inset/2:0)
+   const y=sy<0?top:sy>0?height-bottom:Math.min(midY,height-bottom-52)
    button.style.left=x+'px';button.style.top=y+'px'
    button.style.setProperty('--bearing',(bearing+Math.PI/2)+'rad')
   }
