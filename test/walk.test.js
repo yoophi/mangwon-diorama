@@ -120,7 +120,7 @@ test('경로 선을 누르면 가장 가까운 구간에서 삽입 순서와 위
 })
 
 import {giantModel,sizes,walkingSpeed} from '../src/walk-giant.js'
-test('괴물 모델의 발부터 뿔 끝까지 선택한 키와 일치하고 보행 속도는 키의 제곱근에 비례한다',()=>{
+test('사람형 거인 모델의 밑창부터 모자까지 선택한 키와 일치하고 보행 속도는 키의 제곱근에 비례한다',()=>{
  const giant=giantModel()
  assert.equal(walkingSpeed(0),1.35)
  for(const h of sizes){
@@ -149,7 +149,7 @@ test('키에 맞춰 눈높이와 후방 추적 거리를 바꾸고 사람으로 
   const place=()=>rig.place({x:0,z:0,heading:0},0,false,floors,0,[],1.5)
   assert.ok(place())
   const y=rig.camera.position.y-20
-  assert.ok(Math.abs(y-(h?h*giantModel().eyeRatio:1.6))<.001)
+  assert.ok(Math.abs(y-(h?h*.84:1.6))<.001)
   assert.equal(rig.caster,null)
   rig.mode='rear'
   assert.ok(place())
@@ -159,4 +159,21 @@ test('키에 맞춰 눈높이와 후방 추적 거리를 바꾸고 사람으로 
  }
  rig.exit()
  assert.equal(scene.children.length,0)
+})
+
+test('사람형 거인은 직육면체만 사용하고 키가 달라도 한 걸음의 상대 자세를 유지한다',()=>{
+ const g=giantModel()
+ function pose(height){
+  g.resize(height);g.move(height*.18,true)
+  const parts=[]
+  g.body.traverse(o=>{
+   if(!o.isMesh)return
+   assert.equal(o.geometry.type,'BoxGeometry')
+   parts.push(o.parent.rotation.x)
+  })
+  return parts
+ }
+ const small=pose(10),big=pose(150)
+ assert.ok(small.some(a=>Math.abs(a)>.1))
+ assert.ok(small.every((a,i)=>Math.abs(a-big[i])<1e-6))
 })
