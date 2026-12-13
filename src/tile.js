@@ -63,7 +63,7 @@ export async function tile(region){
   obj.position.x-=region.x;obj.position.z-=region.z
   groups[s.layer].add(obj)
   const old=D.guide.find(p=>p[1]===s.name)
-  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md#'+s.id]
+  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/mangwon-diorama/blob/main/docs/'+(s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(old)D.guide.splice(D.guide.indexOf(old),1)
   D.guide.unshift(pin)
   monuments.set(pin,{s,obj})

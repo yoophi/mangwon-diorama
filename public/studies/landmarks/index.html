@@ -30,7 +30,7 @@ footer{border-top:1px solid #cdd3c8;padding:13px 0;font-size:12px;color:#50665f}
 
 <main>
 <header><span>서울 3D　/　변경 전후</span><a href="../../metro.html">서울 지도 열기 ↗</a></header>
-<h1>서울의 랜드마크와 건물 그림자</h1>
+<h1>서울의 고궁과 랜드마크, 건물 그림자</h1>
 <p>같은 위치에서 촬영한 두 화면입니다. 경계선을 좌우로 움직여 보세요.</p>
 <div class="row"><label>장면 선택　<select style="font:inherit;padding:8px;color:inherit;border:1px solid #a8b6a9;border-radius:8px;background:white"></select></label>
 <div><button id="prev">← 이전</button> <button id="next">다음 →</button></div></div>
@@ -43,10 +43,21 @@ footer{border-top:1px solid #cdd3c8;padding:13px 0;font-size:12px;color:#50665f}
 </figure>
 <div class="row"><div><button data-pos="100">기준만</button> <button data-pos="50">반씩</button> <button data-pos="0">적용 후만</button></div><span id="meta"></span></div>
 <section id="notes" aria-live="polite"><h2></h2><a id="visit">이 시점으로 이동 ↗</a><p id="comment"></p></section>
-<footer>축척과 지형을 바탕으로 단순화한 모형입니다. 세부 치수와 조명은 실제와 다를 수 있습니다.<br>기준 버전 5afbc42 · 적용 e3f1c9d · Chrome 1,050 × 715의 중앙부 · 봄<br>서울 3D 지도 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md">공간 자료와 출처</a></footer>
+<footer>축척과 지형을 바탕으로 단순화한 모형입니다. 세부 치수와 조명은 실제와 다를 수 있습니다.<br>고궁 10장면 541c78e → 874edb3 · 기존 21장면 5afbc42 → e3f1c9d · Chrome 1,050 × 715의 중앙부 · 봄<br>서울 3D 지도 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md">공간 자료와 출처</a></footer>
 </main>
 <script>
 const scenes=[
+ ["gb","경복궁","광화문에서 흥례문과 근정문을 지나 근정전에 닿는 축, 서쪽 연못 위 경회루와 북쪽 침전 권역을 함께 보세요."],
+ ["cd","창덕궁","인정전의 겹지붕과 행각, 동쪽의 청기와 선정전과 낙선재 일대를 서로 다른 방향으로 배치했습니다."],
+ ["cg","창경궁","동향인 홍화문과 명정문을 지나 단층의 명정전으로 이어집니다. 회랑 사이에 옥천교와 물길을 넣었습니다."],
+ ["ds","덕수궁","중화전의 기와지붕과 석조전의 열주가 서로 다른 양식을 보여줍니다. 분수 주변의 대칭 정원도 비교해 보세요."],
+ ["gh","경희궁","한 덩어리였던 건물을 숭정전과 회랑, 숭정문으로 분리해 안쪽의 박석 마당과 어도가 드러납니다."],
+ ["close","경복궁 근정전 월대","두 단의 월대, 중앙 계단과 양옆 난간, 품계석과 기와의 세로선을 가까이에서 비교해 보세요."],
+ ["lake","경복궁 경회루","연못의 기존 섬 위에 돌기둥 48개가 받치는 누각을 세우고 동쪽에 다리 세 곳을 연결했습니다."],
+ ["hyang","경복궁 향원정","향원지 한가운데 육각 정자를 놓고 북쪽으로 취향교를 연결했습니다. 두 구역에서 연못 높이를 맞췄습니다."],
+ ["buyong","창덕궁 부용지","물가의 부용정과 북쪽 단 위의 주합루를 구분하고 섬과 주변 숲을 남겼습니다."],
+ ["glass","창경궁 대온실","대온실의 밝은 골조와 유리 지붕, 전면 화단과 춘당지 쪽 산책로를 함께 볼 수 있습니다."],
+
  [
   "assembly",
   "국회의사당",
@@ -153,7 +164,7 @@ const scenes=[
   "밤 9시의 모습입니다. 층별로 창을 묶고 업무시설에는 차가운 빛을 배치했습니다. 지도에서는 시간 조절을 열어 21시로 맞춰 보세요."
  ]
 ]
-const poses={"assembly":[939,82,2590,0.24,0.52,580],"lotte":[17600,295,4734,0.7,0.43,1180],"namsan":[7493,380,436,-0.4,0.5,695],"sung":[6350,64,-525,-0.78,0.68,139],"ddp":[9380,52,-1318,0.89,0.72,585],"gate":[18718,34,4100,1.96,0.68,157],"olympic":[19781,50,3991,0.5,0.61,436],"palace":[6480,53,-2298,0.25,0.39,194],"hall":[6494,60,-2591,0.36,0.56,235],"parc":[2120,166,3150,0.35,0.48,841],"dome":[-3216,45,6327,-0.43,0.65,516],"museum":[6788,55,3474,0.18,0.44,720],"raim":[12894,43,-11138,0.46,0.53,154],"east":[9384,40,-1772,0.05,0.53,156],"station":[6023,52,-88,1.57,0.83,355],"banpo":[8105,20,4778,-0.39,0.56,720],"tank":[-845,49,-1830,0.15,0.63,545],"garden":[-6049,23,-1579,-0.38,0.57,300],"market":[264,26,-110,-0.42,0.55,370],"train":[735,23,245,0,0.995,1320],"night":[11002,46,6414,0.46,0.57,507]}
+const poses={"gb":[6460,48,-2590,0.37,0.785,810],"cd":[7785,51,-2664,0.4,0.74,443],"cg":[8105,42,-2620,1.27,0.72,381],"ds":[6330,48,-1187,0.17,0.78,424],"gh":[5715,56,-1780,0.87,0.63,246],"lake":[6390,48,-2720,0.45,0.54,220],"hyang":[6499,58,-3015,-0.4,0.59,186],"glass":[8010,42,-3076,0.25,0.64,206],"buyong":[7891,54,-2958,0.54,0.67,173],"close":[6494,51,-2575,0.32,0.44,146],"assembly":[939,82,2590,0.24,0.52,580],"lotte":[17600,295,4734,0.7,0.43,1180],"namsan":[7493,380,436,-0.4,0.5,695],"sung":[6350,64,-525,-0.78,0.68,139],"ddp":[9380,52,-1318,0.89,0.72,585],"gate":[18718,34,4100,1.96,0.68,157],"olympic":[19781,50,3991,0.5,0.61,436],"palace":[6480,53,-2298,0.25,0.39,194],"hall":[6494,60,-2591,0.36,0.56,235],"parc":[2120,166,3150,0.35,0.48,841],"dome":[-3216,45,6327,-0.43,0.65,516],"museum":[6788,55,3474,0.18,0.44,720],"raim":[12894,43,-11138,0.46,0.53,154],"east":[9384,40,-1772,0.05,0.53,156],"station":[6023,52,-88,1.57,0.83,355],"banpo":[8105,20,4778,-0.39,0.56,720],"tank":[-845,49,-1830,0.15,0.63,545],"garden":[-6049,23,-1579,-0.38,0.57,300],"market":[264,26,-110,-0.42,0.55,370],"train":[735,23,245,0,0.995,1320],"night":[11002,46,6414,0.46,0.57,507]}
 const $=s=>document.querySelector(s)
 const slider=$('input')
 function split(n){
@@ -183,7 +194,7 @@ function show(i){
 }
 scenes.forEach(([key,title],i)=>{
  menu.add(new Option(title,key))
- if(!['assembly','sung','ddp','parc','garden','market','night'].includes(key))return
+ if(!['gb','cd','cg','ds','gh','assembly','ddp','market','night'].includes(key))return
  const b=document.createElement('button')
  b.textContent=title;b.dataset.scene=key;b.onclick=()=>show(i)
  $('nav').append(b)
@@ -191,5 +202,5 @@ scenes.forEach(([key,title],i)=>{
 menu.onchange=()=>show(menu.selectedIndex)
 $('#next').onclick=()=>show(current+1)
 $('#prev').onclick=()=>show(current-1)
-show(Math.max(0,scenes.findIndex(s=>s[0]===location.hash.slice(1))))
+show(Math.max(0,scenes.findIndex(s=>s[0]===(location.hash.slice(1)||'assembly'))))
 </script></html>

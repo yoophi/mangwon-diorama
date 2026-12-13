@@ -18,11 +18,11 @@
 - 구역 이름을 검색하면 일치하는 칸이 강조된다. Enter로 첫 결과를 연다. 지도에 키보드 초점을 두면 방향키로 칸을 옮기고 Enter로 이동할 수 있다.
 - 구역 화면에서 **서울 전체 → 2D 구역표**를 열면 현재 구역을 자주색으로 표시한다. 강남대로 374 독립 모형에서는 그 중심을 포함하는 역삼역 칸을 표시한다. 기존 구역표와 이웃 구역의 점선 바닥으로도 이동할 수 있다.
 
-[랜드마크·건물 21장면 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/mangwon-diorama/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
+[5대 궁궐 조사와 적용](docs/PALACES.md) · [고궁·랜드마크·건물 31장면 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/mangwon-diorama/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
 
 [개발 이력과 연구 자료](research/README.md) · [FluffyDAG 계획과 검토 순서](research/fluffy-dag/README.md) · [구현·배포 커밋 대조표](research/COMMITS.md)
 
-서울 전체 지도에서 **검색 → 랜드마크**를 누르면 16곳에 속한 20개 시설을 선택할 수 있다. 각 장소에서 방향과 높이를 맞춰 이동한다. 건물과 그림자는 지형과 해당 용도 레이어를 켜야 보인다.
+서울 전체 지도에서 **검색 → 랜드마크**를 누르면 35개 지점을 선택할 수 있다. **검색 → 고궁**으로 다섯 궁궐의 정전에 바로 이동할 수 있다. 각 장소에서 방향과 높이를 맞춰 이동한다. 건물과 그림자는 지형과 해당 용도 레이어를 켜야 보인다.
 
 ## 줌과 모델 로딩 기준
 

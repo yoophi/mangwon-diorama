@@ -2,6 +2,12 @@
 
 [서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html) · [기준 버전 bde54a9](https://github.com/yoophi/mangwon-diorama/tree/bde54a9) · [일반 건물 개선 전략](BUILDING-RENDERING.md) · [확대와 축소 설계](LOD_TRANSITION.md)
 
+## 5대 궁궐 확장
+
+[고궁 조사와 적용 결과](PALACES.md) · [고궁 10장면 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#gb)
+
+기존 근정전을 다시 만들고 고궁 15개 지점을 추가해 전체 검색 지점이 35개로 늘었다. 아래는 첫 20개 지점 작업 당시 기록이다.
+
 ## 2026-12-14 적용 결과
 
 **기본 6곳과 추가 10곳을 모두 적용했다.** [서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html)에서 검색 창의 **랜드마크**를 누르면 개별 시설 20개가 나온다. 올림픽공원, 광화문·근정전, 파크원, 세빛섬·반포대교는 두 지점씩 제공한다. [변경 전후 21개 장면](https://yoophi.github.io/mangwon-diorama/studies/landmarks/)에서 좌우로 비교하거나 해당 위치의 지도로 바로 이동할 수 있다. [FluffyDAG 작업 기록](landmarks.dag.json)에는 일반 건물 개선을 포함한 작업 27개와 연결 29개가 있다.
