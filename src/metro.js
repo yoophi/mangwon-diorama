@@ -1,10 +1,12 @@
+import {navigation} from './metro-nav.js'
 import * as T from 'three'
 import {regions} from './regions.js'
 import {width,depth,left,north,cx,cz,fit,clamp} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
-const view={x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
+let nav
+const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
 const sun=new T.DirectionalLight(0xfff6e8,1.65)
@@ -26,7 +28,10 @@ const project=(x,y,z)=>{
  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
 }
 function height(x,z){
- return heights[Math.round((z-north)/125)*(width/125+1)+Math.round((x-left)/125)]/10
+ const u=clamp((x-left)/125,0,width/125-.00001),v=clamp((z-north)/125,0,depth/125-.00001)
+ const i=Math.floor(u),j=Math.floor(v),stride=width/125+1
+ const sample=row=>heights[row*stride+i]*(1-u+i)+heights[row*stride+i+1]*(u-i)
+ return (sample(j)*(1-v+j)+sample(j+1)*(v-j))/10
 }
 function paint(){
  const w=textureCanvas.width,h=textureCanvas.height
@@ -54,13 +59,13 @@ function drawLabels(){
  const root=$('#labels');root.replaceChildren()
  if(!pins||!layers.ground)return
  const used=[]
- for(const id of important){
+ for(const id of view.span<18000?[...new Set([...important,...regions.map(q=>q.id)])]:important){
   const q=regions.find(q=>q.id===id)
   const [x,y]=project(q.x,height(q.x,q.z),q.z),w=13+q.name.length*6
   if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73||used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
   const el=document.createElement('button');el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
-  el.onclick=()=>location.href='./atlas.html#'+id
+  el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q)
   root.append(el);used.push([x,y,w])
  }
 }
@@ -71,11 +76,11 @@ function update(){
   pending=false
   const {x,z,a,e,span}=view,h=span*innerHeight/innerWidth
   Object.assign(camera,{left:-span/2,right:span/2,top:h/2,bottom:-h/2})
-  const y=layers.ground?height(x,z):0
+  const y=layers.ground?view.y:0
   camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   renderer.render(scene,camera)
-  drawLabels()
+  nav.sync();drawLabels()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#scale span').textContent=n>=1000?n/1000+' km':n+' m'
   $('#bar').style.width=n/m+'px'
@@ -87,22 +92,17 @@ function update(){
 }
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight,false)
- view.span=fit(innerWidth,innerHeight,view.a,view.e);update()
+ if(view.span>=30000)view.span=fit(innerWidth,innerHeight,view.a,view.e)
+ update()
 }
 window.addEventListener('resize',resize)
-$('#home').onclick=()=>{Object.assign(view,{a:0,e:.79,x:cx,z:cz});resize()}
-$('#top').onclick=()=>{view.e=1.5707;resize()}
-$('#north').onclick=()=>{view.a=0;resize()}
-function zoom(k){view.span=clamp(view.span*k,7000,fit(innerWidth,innerHeight,view.a,view.e)*1.3);update()}
-$('#plus').onclick=()=>zoom(.7)
-$('#minus').onclick=()=>zoom(1/.7)
 $('#pins').onclick=e=>{pins=!pins;e.currentTarget.setAttribute('aria-pressed',pins);update()}
 $('#grid').onclick=e=>{grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
-canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-160,160)*.002))}
-canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
-canvas.onpointermove=e=>{
- if(!canvas.hasPointerCapture(e.pointerId))return
- view.a-=e.movementX*.006;view.e=clamp(view.e+e.movementY*.005,.24,1.5707);update()
+const ray=new T.Raycaster()
+function pick(x,y){
+ ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
+ if(!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
+ return ray.intersectObject(ground)[0]?.point
 }
 async function start(){
  const [raw,image,...masks]=await Promise.all([load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
@@ -118,6 +118,6 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- base=image;layerPanel($,layers,paint);resize();paint();status.hidden=true
+ base=image;layerPanel($,layers,paint);resize();nav=navigation(view,update,pick,height);paint();status.hidden=true
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

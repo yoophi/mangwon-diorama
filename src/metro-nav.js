@@ -1,0 +1,169 @@
+import {regions} from './regions.js'
+import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
+import {spacePan} from './space-pan.js'
+import {mapKey} from './locations.js'
+const $=q=>document.querySelector(q)
+export function navigation(view,update,pick,height){
+ const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
+ const pan=spacePan(canvas,dialog,{tap:()=>$('#play')?.click()})
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const historyStack=[],pointers=new Map()
+ let frame,timer,start,lastTap,pinch,selected
+ const overview=()=>({x:cx,y:0,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)})
+ const changed=()=>{update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)}
+ function stop(){
+  cancelAnimationFrame(frame);clearTimeout(timer)
+ }
+ function fly(goal,remember=true){
+  stop()
+  const from={...view},end={...view,...goal}
+  if(remember){
+   if(historyStack.length>=30)historyStack.shift()
+   historyStack.push(from)
+   history.replaceState(null,'',encodePose(from))
+   history.pushState(null,'',encodePose(end))
+  }
+  $('#back').disabled=!historyStack.length
+  const d=end.a-from.a,arc=Math.atan2(Math.sin(d),Math.cos(d))
+  const time=performance.now(),ms=remember&&Math.abs(from.span-end.span)<.01?560:780
+  function tick(now){
+   const t=reduced.matches?1:clamp((now-time)/ms,0,1),f=t*t*(3-2*t)
+   for(const k of ['x','y','z','e'])view[k]=from[k]+(end[k]-from[k])*f
+   view.a=from.a+arc*f
+   view.span=from.span*Math.pow(end.span/from.span,f)
+   if(t===1)Object.assign(view,end)
+   update()
+   if(t<1)frame=requestAnimationFrame(tick)
+   else history.replaceState(null,'',encodePose(view))
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ function focus(q,animate=true){
+  selected=null;$('#selection').hidden=true
+  const goal={x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
+  if(animate)fly(goal)
+  else Object.assign(view,goal)
+ }
+ function home(){selected=null;$('#selection').hidden=true;fly(overview())}
+ $('#home').onclick=home
+ $('#back').onclick=()=>{if(historyStack.length)fly(historyStack.pop(),false)}
+ $('#top').onclick=()=>fly({e:1.5707})
+ $('#north').onclick=()=>fly({a:0})
+ $('#fit').onclick=()=>focus(selected||at(view.x,view.z))
+ function zoom(f,x=innerWidth/2,y=innerHeight/2){
+  stop()
+  const span=clamp(view.span*f,55,Math.max(58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
+  Object.assign(view,shift(view,x-innerWidth/2,y-innerHeight/2,(view.span-span)/innerWidth),{span})
+  changed()
+ }
+ $('#plus').onclick=()=>zoom(.68)
+ $('#minus').onclick=()=>zoom(1/.68)
+ canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-190,190)*.002),e.clientX,e.clientY)}
+ canvas.oncontextmenu=e=>e.preventDefault()
+ canvas.addEventListener('lostpointercapture',e=>pointers.delete(e.pointerId))
+ function center(x,y){
+  const point=pick(x,y)
+  if(!point)return
+  selected=null;$('#selection').hidden=true
+  fly({x:point.x,y:point.y,z:point.z})
+ }
+ function select(x,y){
+  const point=pick(x,y)
+  if(!point){selected=null;$('#selection').hidden=true;return}
+  selected=at(point.x,point.z)
+  $('#selection').hidden=false;$('#selected').textContent=selected.name
+  $('#openTile').href='./atlas.html#'+selected.id
+  update()
+ }
+ $('#go').onclick=()=>focus(selected)
+ $('#cancel').onclick=()=>{selected=null;$('#selection').hidden=true;update()}
+ canvas.ondblclick=e=>{if(!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
+ const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+ canvas.onpointerdown=e=>{
+  stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false}
+  else{pinch=distance();start.moved=true}
+ }
+ canvas.onpointermove=e=>{
+  const prev=pointers.get(e.pointerId)
+  if(!prev)return
+  const dx=e.clientX-prev.x,dy=e.clientY-prev.y
+  if(!start.moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<4)return
+  start.moved=true;prev.x=e.clientX;prev.y=e.clientY
+  if(pointers.size===2){
+   const [a,b]=pointers.values(),d=Math.max(2,distance())
+   zoom(pinch/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d
+   Object.assign(view,shift(view,-dx/2,-dy/2,view.span/innerWidth))
+  }else if(start.pan)Object.assign(view,shift(view,-dx,-dy,view.span/innerWidth))
+  else{view.a-=dx*.006;view.e=clamp(view.e+dy*.005,.24,1.5707)}
+  changed()
+ }
+ canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+ canvas.onpointerup=e=>{
+  pointers.delete(e.pointerId)
+  if(start.moved||start.pan)return
+  const x=e.clientX,y=e.clientY,time=performance.now()
+  if(e.pointerType==='touch'){
+   if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<25){
+    lastTap=null;center(x,y);return
+   }
+   lastTap={x,y,time}
+  }
+  select(x,y)
+ }
+ function search(){
+  const term=field.value.replace(/\s/g,'').toLowerCase()
+  list.replaceChildren()
+  for(const q of regions.filter(q=>(q.name+q.id).replace(/\s/g,'').toLowerCase().includes(term))){
+   const b=document.createElement('button');b.textContent=q.name;b.onclick=()=>{dialog.close();focus(q)}
+   list.append(b)
+  }
+  if(!list.childElementCount)list.textContent='일치하는 구역이 없습니다.'
+ }
+ $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
+ field.oninput=search
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button')?.click()}}
+ $('#close').onclick=()=>dialog.close()
+ window.addEventListener('keydown',e=>{
+  if(dialog.open||!mapKey(e))return
+  const actions={Home:home,'0':()=>$('#fit').click(),'+':()=>zoom(.68),'=':()=>zoom(.68),'-':()=>zoom(1/.68),Escape:()=>$('#cancel').click(),'/':()=>$('#search').click()}
+  if(Object.hasOwn(actions,e.key))actions[e.key]()
+  else if(e.key.startsWith('Arrow')){
+   stop()
+   Object.assign(view,shift(view,({ArrowLeft:-30,ArrowRight:30})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0,view.span/innerWidth))
+   changed()
+  }else return
+  e.preventDefault()
+ })
+ function restore(){
+  stop();const q=regions.find(r=>r.id===location.hash.slice(1))
+  if(q)focus(q,false)
+  else Object.assign(view,readPose(location.hash)||overview())
+  changed()
+ }
+ window.addEventListener('popstate',restore)
+ restore()
+ const mini=$('#mini')
+ mini.onclick=e=>{
+  const r=mini.getBoundingClientRect()
+  const x=left+width*(e.clientX-r.left)/r.width,z=north+depth*(e.clientY-r.top)/r.height
+  fly({x,z,y:height(x,z)})
+ }
+ function sync(){
+  const q=at(view.x,view.z)
+  const whole=view.span>=30000
+  $('h1').textContent=whole?'서울':q.name
+  $('#focus').href='./atlas.html#'+q.id
+  mini.hidden=whole
+  const ctx=mini.getContext('2d')
+  ctx.clearRect(0,0,mini.width,mini.height);ctx.beginPath()
+  for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const p=shift(view,u*innerWidth/2,v*innerHeight/2,view.span/innerWidth)
+   ctx.lineTo((p.x-left)*mini.width/width,(p.z-north)*mini.height/depth)
+  }
+  ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
+  ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
+ }
+ return {focus,sync,get selected(){return selected}}
+}
