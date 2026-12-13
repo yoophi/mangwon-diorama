@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "title": "서울 3D 디오라마 · 랜드마크 기본 6곳과 추가 제안 10곳",
+  "title": "서울 3D · 랜드마크 16곳과 건물 그림자·입면 개선",
   "documentId": "b4792750-8152-437f-9e20-bf377046fb66",
   "nodes": [
     {
       "id": "scope",
       "kind": "context",
       "title": "서울 3D · 제작 원칙",
-      "prompt": "망원 디오라마의 정사영·실제 축척과 색을 유지한다. 기본 6곳을 먼저 제작한다. 추가 10곳은 제안이며 선택한 후보만 구현한다. 선은 선행 작업 관계다. 선택하지 않은 후보는 대기로 둔다. 각 작업은 같은 시점의 전후 화면을 브라우저에서 확인하고 개별 커밋과 푸시로 기록한다.",
+      "prompt": "기본 6곳과 추가 10곳을 모두 적용한다. 실제 축척과 기존 정사영을 지키고 추정 외형은 모형으로 구분한다. 작업마다 브라우저에서 확인하고 커밋·푸시한다.",
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 0,
       "y": 0,
@@ -21,7 +21,8 @@
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 285,
       "y": 0,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "base",
@@ -31,7 +32,8 @@
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 570,
       "y": 0,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "assembly",
@@ -41,7 +43,8 @@
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=939,80,2590,-0.55,0.58,840",
       "x": 855,
       "y": 0,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "pilot",
@@ -51,7 +54,8 @@
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 1140,
       "y": 0,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "sung",
@@ -61,7 +65,8 @@
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=6349,62,-532,-0.72,0.42,180",
       "x": 0,
       "y": 270,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "lotte",
@@ -71,7 +76,8 @@
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,300,4734,0.44,0.46,1500",
       "x": 285,
       "y": 270,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "namsan",
@@ -81,7 +87,8 @@
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,380,436,-0.5,0.52,880",
       "x": 570,
       "y": 270,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "olympic",
@@ -91,17 +98,19 @@
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=19282,40,3988,-0.36,0.81,2350",
       "x": 855,
       "y": 270,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "ddp",
       "kind": "task",
       "title": "동대문 DDP",
-      "prompt": "x5z-1:5610은 후보 윤곽이다. 배치도 대조 후 은빛 연속 곡면과 광장을 모델링한다. 보행 통로가 열리고 GLB 로딩 실패 때 대체 모델이 남는지 확인한다.",
+      "prompt": "서울시 지도 윤곽에 맞춰 단면을 잇는 방식으로 은빛 곡면을 만든다. 전용 파일을 받지 않고 공통 모델에서 지붕과 보행 공간을 표현한다.",
       "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=9384,48,-1299,0.45,0.74,850",
       "x": 1140,
       "y": 270,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "palace",
@@ -111,7 +120,8 @@
       "link": "https://royal.khs.go.kr/user/board/R101020000_view_storyBoard.ajax?id=20231025073503888740&siteCode=ROYAL",
       "x": 0,
       "y": 725,
-      "color": "#F4CD8F"
+      "color": "#F4CD8F",
+      "status": "done"
     },
     {
       "id": "parc",
@@ -121,7 +131,8 @@
       "link": "https://rshp.com/projects/mixed-use/parc-1/",
       "x": 285,
       "y": 725,
-      "color": "#F4CD8F"
+      "color": "#F4CD8F",
+      "status": "done"
     },
     {
       "id": "museum",
@@ -131,7 +142,8 @@
       "link": "https://www.sisul.or.kr/open_content/publicity/bbs/bbsMsgDetail.do?bcd=pub_news&msg_seq=152",
       "x": 570,
       "y": 725,
-      "color": "#F4CD8F"
+      "color": "#F4CD8F",
+      "status": "done"
     },
     {
       "id": "dome",
@@ -141,7 +153,8 @@
       "link": "https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
       "x": 855,
       "y": 725,
-      "color": "#F4CD8F"
+      "color": "#F4CD8F",
+      "status": "done"
     },
     {
       "id": "raim",
@@ -151,7 +164,8 @@
       "link": "https://science.seoul.go.kr/RAIM/bbsctt/view.do?bbscttSn=2412060001&key=2310160007",
       "x": 1140,
       "y": 725,
-      "color": "#F4CD8F"
+      "color": "#F4CD8F",
+      "status": "done"
     },
     {
       "id": "east",
@@ -161,7 +175,8 @@
       "link": "https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
       "x": 0,
       "y": 925,
-      "color": "#C7CFEB"
+      "color": "#C7CFEB",
+      "status": "done"
     },
     {
       "id": "station",
@@ -171,7 +186,8 @@
       "link": "https://mediahub.seoul.go.kr/archives/2019080",
       "x": 285,
       "y": 925,
-      "color": "#C7CFEB"
+      "color": "#C7CFEB",
+      "status": "done"
     },
     {
       "id": "banpo",
@@ -181,7 +197,8 @@
       "link": "https://hangang.seoul.go.kr/www/contents/832.do?mid=626",
       "x": 570,
       "y": 925,
-      "color": "#C7CFEB"
+      "color": "#C7CFEB",
+      "status": "done"
     },
     {
       "id": "tank",
@@ -191,7 +208,8 @@
       "link": "https://parks.seoul.go.kr/content.do?key=2604300014",
       "x": 855,
       "y": 925,
-      "color": "#C7CFEB"
+      "color": "#C7CFEB",
+      "status": "done"
     },
     {
       "id": "garden",
@@ -201,7 +219,8 @@
       "link": "https://mediahub.seoul.go.kr/archives/1187700",
       "x": 1140,
       "y": 925,
-      "color": "#C7CFEB"
+      "color": "#C7CFEB",
+      "status": "done"
     },
     {
       "id": "checks",
@@ -221,13 +240,14 @@
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 570,
       "y": 497,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "options",
       "kind": "context",
       "title": "추가 후보 검토 원칙",
-      "prompt": "추가 제안은 기본 계획과 구별한다. 각 노드의 링크에서 근거를 보고, 1차는 인지도와 지역 분산, 2차는 참조 자료와 제작 여건을 비교한다. 문화역서울284는 서울역과 별개로 옛 역사 좌표부터 확인한다.",
+      "prompt": "추가 10곳 모두 제작한다. 원본과 맞지 않는 좌표를 먼저 대조하고 도시 전체와 2 km 지도에 공통으로 적용한다.",
       "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
       "x": 10,
       "y": 497,
@@ -237,7 +257,7 @@
       "id": "legend",
       "kind": "note",
       "title": "색상 안내",
-      "prompt": "녹색   기본 작업\n주황   우선 제안\n보라   후속 제안\n베이지   공통 지침",
+      "prompt": "녹색   기본 작업\n주황   추가 1차\n보라   추가 2차\n살구   건물 개선",
       "x": 1420,
       "y": 925,
       "color": "#E4E1D8"
@@ -245,20 +265,77 @@
     {
       "id": "select",
       "kind": "task",
-      "title": "추가 후보 선정",
-      "prompt": "기본 모델의 제작 비용과 효과를 바탕으로 추가 10곳을 검토한다. 선택된 장소만 다음 제작 범위로 표시한다. 미선정 장소는 제안 상태로 남긴다.",
+      "title": "추가 10곳 모두 채택",
+      "prompt": "추가 10곳을 모두 구현하라는 사용자 요청 반영.",
       "x": 855,
       "y": 497,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
     },
     {
       "id": "late",
       "kind": "task",
       "title": "후속 범위 확인",
-      "prompt": "추가 선정 결과 중 후속 다섯 곳의 현장 자료와 모델 재사용 가능성을 확인한다. 우선 제안의 구현 여부와 독립적으로 판단한다.",
+      "prompt": "후속 다섯 곳의 좌표와 기존 건물을 검토하고 제작한다.",
       "x": 1420,
       "y": 497,
-      "color": "#B5D7CB"
+      "color": "#B5D7CB",
+      "status": "done"
+    },
+    {
+      "id": "shade",
+      "kind": "task",
+      "title": "지면과 옥상 그림자",
+      "prompt": "일반 건물과 전용 모델의 접지감과 옥상 음영을 개선한다. 지형과 용도별 레이어를 껐을 때 잔상을 검사한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/BUILDING-RENDERING.md",
+      "x": 0,
+      "y": 1150,
+      "color": "#ECB9AD",
+      "status": "done"
+    },
+    {
+      "id": "finish",
+      "kind": "task",
+      "title": "줌 단계별 공통 마감",
+      "prompt": "중간과 상세 건물의 지붕색과 벽색을 같은 키로 결정한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/BUILDING-RENDERING.md",
+      "x": 285,
+      "y": 1150,
+      "color": "#ECB9AD",
+      "status": "done"
+    },
+    {
+      "id": "street",
+      "kind": "task",
+      "title": "보행 시점 입면",
+      "prompt": "주택과 점포, 사무실의 창 깊이와 그늘을 차별화한다. 보행 중 보도에 번지는 음영을 줄인다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/BUILDING-RENDERING.md",
+      "x": 570,
+      "y": 1150,
+      "color": "#ECB9AD",
+      "status": "done"
+    },
+    {
+      "id": "night",
+      "kind": "task",
+      "title": "용도별 야간 조명",
+      "prompt": "세대와 사무실 묶음의 점등, 따뜻한 창과 차가운 업무 조명을 적용한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/BUILDING-RENDERING.md",
+      "x": 855,
+      "y": 1150,
+      "color": "#ECB9AD",
+      "status": "done"
+    },
+    {
+      "id": "visual",
+      "kind": "task",
+      "title": "브라우저 회귀 검증",
+      "prompt": "단위 검사 94건을 통과했다. Chrome 1,200px와 390px에서 시설 20개를 확인했다. 두 장면에서 프레임 간격 95백분위는 16.7~16.8 ms다. 실제 모바일 기기는 미측정이다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/studies/landmarks/",
+      "x": 1140,
+      "y": 1150,
+      "color": "#ECB9AD",
+      "status": "done"
     }
   ],
   "edges": [
@@ -426,6 +503,22 @@
       "shape": "step",
       "sourceSide": "bottom",
       "targetSide": "top"
+    },
+    {
+      "source": "shade",
+      "target": "finish"
+    },
+    {
+      "source": "finish",
+      "target": "street"
+    },
+    {
+      "source": "street",
+      "target": "night"
+    },
+    {
+      "source": "night",
+      "target": "visual"
     }
   ],
   "blocks": [
@@ -463,7 +556,7 @@
     },
     {
       "id": "first",
-      "title": "03   우선 제안 5곳 · 선택한 장소만 제작",
+      "title": "03   추가 1차 · 도심과 권역별 대표 건축물 5곳",
       "color": "#FCF1DF",
       "x": -26,
       "y": 668,
@@ -479,7 +572,7 @@
     },
     {
       "id": "next",
-      "title": "04   후속 제안 5곳 · 위치와 제작 범위 검토",
+      "title": "04   추가 2차 · 역사·한강·서부권 5곳",
       "color": "#ECEFFA",
       "x": -26,
       "y": 868,
@@ -504,6 +597,22 @@
       "members": [
         "review",
         "select"
+      ]
+    },
+    {
+      "id": "buildings",
+      "title": "05   일반 건물 · 그림자와 입면",
+      "color": "#FAE8E1",
+      "x": -26,
+      "y": 1095,
+      "width": 1410,
+      "height": 175,
+      "members": [
+        "shade",
+        "finish",
+        "street",
+        "night",
+        "visual"
       ]
     }
   ]

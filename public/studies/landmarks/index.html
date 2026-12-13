@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 3D · 랜드마크와 건물 개선 전후</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#163933;font:15px/1.6 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all}
+main{max-width:914px;padding:24px 32px;margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:13px;font-weight:700}header span{color:#7e5040}a{color:inherit;text-underline-offset:4px}
+h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.06em;line-height:1.2;margin:21px 0 10px}
+p{margin:5px 0 13px}nav{justify-content:start;gap:5px;margin:16px 0 12px}
+button{font:inherit;font-weight:650;letter-spacing:inherit;background:transparent;color:inherit;border:1px solid #bdc7bb;border-radius:24px;cursor:pointer;padding:7px 15px}
+button:hover{background:#e1e6dc}button[aria-pressed=true]{color:white;background:#16493f;border-color:#16493f}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:850/545;border-radius:14px;background:#dad9cb;--split:50%;box-shadow:0 3px 14px #143a3212}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #1329}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 21px/38px system-ui;text-align:center;border-radius:50%;background:white;width:38px;box-shadow:0 2px 10px #142d2b55}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #b56138;outline-offset:3px}
+.tag{position:absolute;top:14px;left:14px;padding:3px 11px;color:#fff;border-radius:7px;font-weight:700;font-size:13px;background:#243833ed}
+#right{left:auto;right:14px;background:#924725ee}
+.row{margin-top:10px;font-size:13px;color:#45635c}.row button{padding:4px 11px}
+h2{font-size:21px;letter-spacing:-.045em;margin:18px 0 3px}
+#notes{border-left:3px solid #a65532;padding-left:14px;margin:20px 0}
+footer{border-top:1px solid #cdd3c8;padding:13px 0;font-size:12px;color:#50665f}
+@media(max-width:600px){main{padding:18px 12px}nav button{flex:auto;padding:6px 8px;font-size:13px}body{font-size:14px}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}.row{gap:7px}h2{font-size:18px}}
+</style>
+
+<main>
+<header><span>서울 3D　/　변경 전후</span><a href="../../metro.html">서울 지도 열기 ↗</a></header>
+<h1>서울의 랜드마크와 건물 그림자</h1>
+<p>같은 위치에서 촬영한 두 화면입니다. 경계선을 좌우로 움직여 보세요.</p>
+<div class="row"><label>장면 선택　<select style="font:inherit;padding:8px;color:inherit;border:1px solid #a8b6a9;border-radius:8px;background:white"></select></label>
+<div><button id="prev">← 이전</button> <button id="next">다음 →</button></div></div>
+<nav aria-label="장면 바로가기"></nav>
+<figure>
+<img id="after" alt=""><img id="before" alt="">
+<div id="divider" aria-hidden="true"></div>
+<span class="tag" id="left">기준 화면</span><span class="tag" id="right">적용 후</span>
+<input type="range" min="0" max="100" value="50" aria-label="기준 화면의 비율">
+</figure>
+<div class="row"><div><button data-pos="100">기준만</button> <button data-pos="50">반씩</button> <button data-pos="0">적용 후만</button></div><span id="meta"></span></div>
+<section id="notes" aria-live="polite"><h2></h2><a id="visit">이 시점으로 이동 ↗</a><p id="comment"></p></section>
+<footer>축척과 지형을 바탕으로 단순화한 모형입니다. 세부 치수와 조명은 실제와 다를 수 있습니다.<br>기준 버전 5afbc42 · 적용 e3f1c9d · Chrome 1,050 × 715의 중앙부 · 봄<br>서울 3D 지도 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md">공간 자료와 출처</a></footer>
+</main>
+<script>
+const scenes=[
+ [
+  "assembly",
+  "국회의사당",
+  "두 구역에 걸친 본관을 합치고 청록색 돔과 열주를 올렸습니다. 계단과 돔이 만드는 그림자를 살펴보세요."
+ ],
+ [
+  "lotte",
+  "롯데월드타워",
+  "555 m 높이를 유지하며 위로 좁아지는 외곽과 상부의 갈라진 틈, 긴 세로 띠를 다듬었습니다."
+ ],
+ [
+  "namsan",
+  "남산서울타워",
+  "전망대 아래의 받침과 유리 띠, 적백색 송신탑의 격자 구조를 구분했습니다."
+ ],
+ [
+  "sung",
+  "숭례문",
+  "두 겹의 처마 아래로 석축을 세우고 홍예문 안쪽을 비웠습니다."
+ ],
+ [
+  "ddp",
+  "DDP",
+  "건물 윤곽을 따라 단면의 높이와 폭을 달리해 지붕과 벽이 이어지는 은빛 곡면을 만들었습니다."
+ ],
+ [
+  "gate",
+  "세계평화의문",
+  "광장 위에 날개처럼 휘어진 지붕을 놓고 문 아래 그늘과 기둥을 더했습니다."
+ ],
+ [
+  "olympic",
+  "KSPO DOME",
+  "올림픽공원 체조경기장의 둥근 지붕과 바깥 기둥을 표현했습니다."
+ ],
+ [
+  "palace",
+  "광화문",
+  "세 개의 통로와 이층 문루로 궁궐의 입구를 구분했습니다."
+ ],
+ [
+  "hall",
+  "근정전",
+  "경복궁의 중심축에 월대와 계단을 두고 겹처마 지붕을 얹었습니다."
+ ],
+ [
+  "parc",
+  "파크원",
+  "높이가 다른 두 타워의 모서리에 붉은 기둥을 두고 유리면에 세로선을 넣었습니다."
+ ],
+ [
+  "museum",
+  "국립중앙박물관",
+  "거울못에서 건물 가운데 열린마당 너머를 볼 수 있게 했습니다."
+ ],
+ [
+  "dome",
+  "고척스카이돔",
+  "경기장의 긴 축에 맞춘 타원형 지붕과 방사형 구조를 확인해 보세요."
+ ],
+ [
+  "raim",
+  "서울로봇인공지능과학관",
+  "층층이 포개지는 곡면과 입구의 날개형 구조를 표현했습니다."
+ ],
+ [
+  "east",
+  "흥인지문",
+  "문루 앞을 감싸는 반달 모양 옹성이 숭례문과 구별됩니다."
+ ],
+ [
+  "station",
+  "문화역서울284",
+  "서울역의 옛 역사에 붉은 벽돌과 청록색 돔을 더했습니다."
+ ],
+ [
+  "banpo",
+  "세빛섬·반포대교",
+  "수면 위 세 건물에 색이 다른 유리 벽을 두고 반포대교 가장자리의 분수를 단순화했습니다."
+ ],
+ [
+  "tank",
+  "문화비축기지",
+  "매봉산의 경사에 맞춰 탱크를 배치하고 철재와 유리의 색을 구분했습니다."
+ ],
+ [
+  "garden",
+  "서울식물원",
+  "오목한 꽃잎 지붕이 가운데를 향해 낮아집니다."
+ ],
+ [
+  "train",
+  "망원–합정",
+  "옥상 가장자리의 그늘과 도로에 드리우는 건물 그림자를 비교해 보세요."
+ ],
+ [
+  "market",
+  "망원시장",
+  "벽과 골목 바닥이 만나는 곳에 짧은 그늘을 넣어 좁은 길의 폭을 살렸습니다."
+ ],
+ [
+  "night",
+  "강남 야경",
+  "밤 9시의 모습입니다. 층별로 창을 묶고 업무시설에는 차가운 빛을 배치했습니다. 지도에서는 시간 조절을 열어 21시로 맞춰 보세요."
+ ]
+]
+const poses={"assembly":[939,82,2590,0.24,0.52,580],"lotte":[17600,295,4734,0.7,0.43,1180],"namsan":[7493,380,436,-0.4,0.5,695],"sung":[6350,64,-525,-0.78,0.68,139],"ddp":[9380,52,-1318,0.89,0.72,585],"gate":[18718,34,4100,1.96,0.68,157],"olympic":[19781,50,3991,0.5,0.61,436],"palace":[6480,53,-2298,0.25,0.39,194],"hall":[6494,60,-2591,0.36,0.56,235],"parc":[2120,166,3150,0.35,0.48,841],"dome":[-3216,45,6327,-0.43,0.65,516],"museum":[6788,55,3474,0.18,0.44,720],"raim":[12894,43,-11138,0.46,0.53,154],"east":[9384,40,-1772,0.05,0.53,156],"station":[6023,52,-88,1.57,0.83,355],"banpo":[8105,20,4778,-0.39,0.56,720],"tank":[-845,49,-1830,0.15,0.63,545],"garden":[-6049,23,-1579,-0.38,0.57,300],"market":[264,26,-110,-0.42,0.55,370],"train":[735,23,245,0,0.995,1320],"night":[11002,46,6414,0.46,0.57,507]}
+const $=s=>document.querySelector(s)
+const slider=$('input')
+function split(n){
+ slider.value=n
+ slider.setAttribute('aria-valuetext','기준 화면 '+n+'%, 적용 후 '+(100-n)+'%')
+ $('figure').style.setProperty('--split',n+'%')
+ $('#left').hidden=n<20;$('#right').hidden=n>80
+ $('#divider').hidden=n===0||n===100
+}
+slider.oninput=()=>split(+slider.value)
+for(const b of document.querySelectorAll('[data-pos]'))b.onclick=()=>split(+b.dataset.pos)
+
+const menu=$('select')
+let current=0
+function show(i){
+ current=(scenes.length+i)%scenes.length
+ const [key,name,desc]=scenes[current]
+ menu.selectedIndex=current
+ for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.scene===key)
+ $('#before').src=key+'.jpg';$('#after').src=key+'-b.jpg'
+ $('#before').alt=name+' 적용 전';$('#after').alt=name+' 적용 후'
+ $('#visit').href='../../metro.html#v='+poses[key]
+ $('h2').textContent=name;$('#comment').textContent=desc
+ $('#meta').textContent=(current+1)+' / '+scenes.length+'　·　'+(key==='night'?'21:00':'14:30')
+ history.replaceState(null,'','#'+key)
+ split(50)
+}
+scenes.forEach(([key,title],i)=>{
+ menu.add(new Option(title,key))
+ if(!['assembly','sung','ddp','parc','garden','market','night'].includes(key))return
+ const b=document.createElement('button')
+ b.textContent=title;b.dataset.scene=key;b.onclick=()=>show(i)
+ $('nav').append(b)
+})
+menu.onchange=()=>show(menu.selectedIndex)
+$('#next').onclick=()=>show(current+1)
+$('#prev').onclick=()=>show(current-1)
+show(Math.max(0,scenes.findIndex(s=>s[0]===location.hash.slice(1))))
+</script></html>
