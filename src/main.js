@@ -1,3 +1,4 @@
+import {home,homeSpan,pose,projectedSquare,drawGrid} from './overview.js'
 import {path} from './path.js'
 import {cityModel} from './city.js'
 import {exitStops,marketAxis,tourSpan} from './locations.js'
@@ -164,25 +165,21 @@ blocks.instanceMatrix.needsUpdate=true
 blocks.instanceColor.needsUpdate=true
 
 season(0)
-let view=[0,7,0,-.56,.63,1]
+let view=home()
 function resize(){
  r.setPixelRatio(min(devicePixelRatio,1.75));r.setSize(innerWidth,innerHeight,false)
 }
-function pose(){
- const [x,y,z,a,e,scale]=view
- const span=scale===1?max(3050,2140*innerWidth/innerHeight):scale
- const H=span*innerHeight/innerWidth
- Object.assign(camera,{left:-span/2,right:span/2,top:H/2,bottom:-H/2})
- camera.position.set(x+3500*sin(a)*cos(e),y+3500*sin(e),z+3500*cos(a)*cos(e))
- camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+function updateCamera(){
+ const width=span()
+ pose(camera,view,width,width*innerHeight/innerWidth)
 }
-let render=()=>{pose();r.render(scene,camera)}
+let render=()=>{updateCamera();r.render(scene,camera)}
 resize();sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true
 
 addEventListener('resize',()=>{resize();render()})
 const body=document.body,map=$('#map'),panel=$('#panel'),dlg=$('dialog')
 const marker=(x,z,a,e,width,y=3)=>[x,h(x,z)+y,z,a,e,width]
-const home=()=>[0,7,0,-.56,.63,1],top=()=>[0,0,0,0,PI/2-.0001,max(2230,2600*innerWidth/innerHeight)]
+const top=()=>[0,0,0,0,PI/2-.0001,max(2230,2600*innerWidth/innerHeight)]
 const nadulmok=['망원나들목',-383,121,500,-.52]
 const views=[
  ['전경',home],['망원역',()=>marker(584,-81,1.34,.86,51)],['망원시장',()=>marker(264,-12,.22,.7,55)],['망리단길',()=>marker(121,-70,-.39,1.23,innerWidth<620?320:487)],['한강공원',()=>marker(-275,399,-.6,.66,650)],['시내버스',()=>marker(590,-86,1,.93,103)],['서울 택시',()=>marker(543,-156,-1,.99,100)],['위에서',top]]
@@ -200,10 +197,10 @@ function group(){
  $('#hint').hidden=!$('#tip').hidden||!map.hidden
  $('#legend').hidden=map.hidden;$('#tour').hidden=!map.hidden;press($('#roads'),!map.hidden)
 }
-function span(){return view[5]===1?max(3050,2140*innerWidth/innerHeight):view[5]}
+function span(){return view[5]===1?homeSpan(innerWidth/innerHeight):view[5]}
 function fly(v){
  const from=view.slice();from[5]=span();v=v.slice();const end=v[5]
- if(v[5]===1)v[5]=max(3050,2140*innerWidth/innerHeight)
+ if(v[5]===1)v[5]=homeSpan(innerWidth/innerHeight)
  v[3]=from[3]+Math.atan2(sin(v[3]-from[3]),cos(v[3]-from[3]))
  travel={from,v,end,start:performance.now()};dirty=true
 }
@@ -218,30 +215,48 @@ const landScene=new T.Scene()
 const zoning=await new T.TextureLoader().loadAsync('./land.webp')
 zoning.colorSpace=T.SRGBColorSpace;zoning.anisotropy=8
 landScene.add(new T.Mesh(ground,new T.MeshBasicMaterial({map:zoning})))
-let landMode=false,relief=false,reliefBefore
-function elevationMode(on,isLand=false){
- landMode=on&&isLand;press($("#landMode"),landMode);$("#landKey").hidden=!landMode
- relief=on;$('#profilePoints').hidden=!on||landMode;press($('#heightMode'),on&&!landMode);body.classList.toggle('relief',on);$('#reliefKey').hidden=!on||landMode;dirty=true
+const planeScene=new T.Scene()
+planeScene.add(new T.Mesh(new T.PlaneGeometry(2000,2000).rotateX(-PI/2),new T.MeshBasicMaterial({map:tex})))
+let layer=null,layerBefore
+function setLayer(next){
+ layer=next
+ for(const name of ['land','height','plane']){
+  press($('#'+name+'Mode'),name===layer)
+  $('#'+(name==='height'?'relief':name)+'Key').hidden=name!==layer
+ }
+ $('#profilePoints').hidden=layer!=='height'&&layer!=='plane'
+ body.classList.toggle('relief',!!layer)
+ dirty=true
 }
-$('#heightMode').onclick=()=>toggleLayer(false)
-$('#landMode').onclick=()=>toggleLayer(true)
-function toggleLayer(isLand){
- if(relief&&isLand!==landMode){elevationMode(true,isLand);return}
- if(!map.hidden){map.hidden=true;id=before.id;view=before.v.slice();group()}
- if(!relief){reliefBefore={v:view.slice(),id};follow=false;id=7;elevationMode(true,isLand);fly(top())}
- else{elevationMode(false);id=reliefBefore.id;fly(reliefBefore.v)}
+for(const name of ['land','height','plane'])$('#'+name+'Mode').onclick=()=>toggleLayer(name)
+function toggleLayer(next){
+ if(!map.hidden){map.hidden=true;id=before.id;view=before.v.slice()}
+ if(layer===next){
+  setLayer(null);id=layerBefore.id
+  if(next!=='plane'||!layerBefore.compare)fly(layerBefore.v)
+ }else{
+  if(!layer)layerBefore={v:view.slice(),id,compare:next==='plane'&&span()>=2000}
+  const from=layer
+  if(from)layerBefore.compare=false
+  follow=false;id=next==='plane'?-1:7;setLayer(next)
+  if(next==='plane'){
+   // Keep the camera fixed when inspecting an oblique overview.
+   if(from||!layerBefore.compare)fly(home())
+   else travel=null
+  }else if(!from||from==='plane')fly(top())
+ }
  group()
 }
 function go(i,v){
- elevationMode(false)
+ setLayer(null)
  if(i>=0)neighborhoodUI.clear(i)
  id=i;map.hidden=true;follow=false;group()
  const t=targets[i];fly(v||(t?marker(t[0],t[1],1.3,.96,105):views[i][1]()))
 }
 views.forEach(([t],i)=>button('#views',t,()=>go(i),'v'+i))
 $('#roads').onclick=()=>{
- if(relief){view=reliefBefore.v.slice();id=reliefBefore.id}
- elevationMode(false)
+ if(layer){view=layerBefore.v.slice();id=layerBefore.id}
+ setLayer(null)
  if(map.hidden){before={v:view.slice(),id,follow};map.hidden=false;id=7;follow=false;fly(top())}
  else{map.hidden=true;id=before.id;follow=before.follow;fly(before.v)}
  group()
@@ -251,12 +266,20 @@ function point(x,z){
  const p=new T.Vector3(x,h(x,z)+.1,z).project(camera);return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
 }
 function roadLayer(){
- if(landMode||map.hidden&&!relief)return
+ if(layer==='land'||map.hidden&&!layer)return
  map.width=cv.width;map.height=cv.height
- const canvas=relief?$('#profilePoints'):map
+ const canvas=layer?$('#profilePoints'):map
  canvas.width=cv.width;canvas.height=cv.height
- const c=canvas.getContext('2d'),d=cv.width/innerWidth;c.scale(d,d)
- if(relief){
+ const c=canvas.getContext('2d');c.scale(cv.width/innerWidth,cv.height/innerHeight)
+ if(layer==='plane'){
+  const square=projectedSquare(camera,innerWidth,innerHeight)
+  drawGrid(c,square)
+  const [n,e,s,w]=square.lengths.map(v=>v.toFixed(1))
+  $('#nsLength').textContent=n+' / '+s+' px'
+  $('#ewLength').textContent=e+' / '+w+' px'
+  return
+ }
+ if(layer==='height'){
   c.font='bold 13px sans-serif';c.textAlign='center'
   for(const [n,x,z] of [['한강',-655,640],['성미산',746,-725],['망원역',585,-86],['망원유수지',-557,-275],['망원시장',244,-122]]){
    if(n==='망원시장'&&span()/innerWidth>3.1)continue
@@ -296,10 +319,10 @@ function roadLayer(){
 }
 function sync(){
  const alt=$('#elevation')
- alt.hidden=id===0&&span()>2000||!map.hidden
+ alt.hidden=layer==='plane'||id===0&&span()>2000||!map.hidden
  alt.textContent='중심 표고 약 '+round(h(view[0],view[2]))+' m'
  const s=span();body.classList.toggle('detail',s<2040)
- $('#north svg').style.transform='rotate('+(view[3])+'rad)'
+ $('#north svg').style.transform='rotate('+Math.atan2(sin(view[3]),cos(view[3])*sin(view[4]))+'rad)'
  const m=s/innerWidth,b=[.5,1,2,5,10,20,50,100,200,500,1000].filter(n=>n/m<(innerWidth<650?73:119)).pop()||.5
  $('#scale span').textContent=b+' m';$('#bar').style.width=b/m+'px'
  roadLayer();neighborhoodUI.update()
@@ -352,7 +375,7 @@ function shift(x,y){
  const scale=span()/innerWidth,a=view[3],k=y/sin(view[4])
  view[0]=clamp(view[0]+(x*cos(a)+k*sin(a))*scale,-1000,1000)
  view[2]=clamp(view[2]+(-x*sin(a)+k*cos(a))*scale,-1000,1000)
- view[1]=h(view[0],view[2])+2
+ view[1]=layer==='plane'?0:h(view[0],view[2])+2
 }
 function zoom(f,x=innerWidth/2,y=innerHeight/2){
  stop();let next=clamp(span()*f,12,5600)
@@ -391,8 +414,8 @@ async function readLot(e){
  }catch{lots=null;out.textContent='필지를 다시 눌러 주세요'}
 }
 function describe(e){
- if(landMode)return readLot(e)
- if(relief||!map.hidden||span()>880)return
+ if(layer==='land')return readLot(e)
+ if(layer||!map.hidden||span()>880)return
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const hit=ray.intersectObject(city,false)[0]
  if(!hit||hit.faceIndex<firstFace)return
@@ -430,15 +453,15 @@ onkeydown=e=>{
  if(e.code==='KeyT')$('#dayPlay').click()
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){e.preventDefault();$('#play').click()}
  if(e.key==='Home'||e.key==='0')go(0)
- if(e.key==='Escape'){if(relief)toggleLayer(landMode);else if(!map.hidden)$('#roads').click();else if(!$('#localInfo').hidden)$('#dismiss')?.click();else stop(true)}
+ if(e.key==='Escape'){if(layer)toggleLayer(layer);else if(!map.hidden)$('#roads').click();else if(!$('#localInfo').hidden)$('#dismiss')?.click();else stop(true)}
  if('+=-'.includes(e.key))zoom(e.key==='-'?1.28:.78)
  if(e.key.startsWith('Arrow')){stop(true);shift(({ArrowLeft:-30,ArrowRight:30})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0)}
 }
 $('#save').onclick=()=>{
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const ctx=c.getContext('2d')
  const g=ctx.createLinearGradient(0,0,0,c.height);g.addColorStop(0,body.classList.contains('night')?'#101929':'#c6d6d9');g.addColorStop(1,body.classList.contains('night')?'#263551':'#f2eee5');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height)
- render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(relief&&!landMode)ctx.drawImage($("#profilePoints"),0,0)
- if(!relief&&map.hidden){
+ render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(!$("#profilePoints").hidden)ctx.drawImage($("#profilePoints"),0,0)
+ if(!layer&&map.hidden){
   ctx.save();ctx.scale(cv.width/innerWidth,cv.height/innerHeight)
   for(const node of document.querySelectorAll('#labels>*:not([hidden])')){
    const b=node.getBoundingClientRect(),style=getComputedStyle(node)
@@ -451,7 +474,7 @@ $('#save').onclick=()=>{
   }
   ctx.restore()
  }
- c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(landMode?'용지':relief?'지형':!map.hidden?'도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
@@ -470,7 +493,7 @@ $('#tour').onclick=()=>{
 }
 $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
- <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다.</p>
+ <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다. 평면을 누르면 높이 0 m인 지도에서 정사영을 확인할 수 있습니다. 마주 보는 변의 화면 길이를 픽셀 단위로 표시합니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
  <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,811개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,180개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 209개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
  <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 건물에 겹치는 7개 지점은 수관을 생략했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
@@ -483,8 +506,8 @@ let prev=0,lastLight=0
 function frame(t){
  if(t-prev<30&&!travel&&!dirty)return requestAnimationFrame(frame)
  const dt=min(.15,(t-prev)/1000);prev=t
- if(day&&!relief){clock=(clock+dt*1440/duration)%1440;if(t-lastLight>95){lighting();lastLight=t}}
- if(!paused&&!relief){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
+ if(day&&!layer){clock=(clock+dt*1440/duration)%1440;if(t-lastLight>95){lighting();lastLight=t}}
+ if(!paused&&!layer){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
  if(travel){
   let {from,v,end,start}=travel,q=clamp((t-start)/740,0,1);q=q*q*(3-2*q)
   view=v.map((x,i)=>mix(from[i],x,q))
@@ -637,8 +660,8 @@ const copy=new T.ShaderMaterial({
 backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
 let stamp='',shadowZone=null
 render=()=>{
- pose()
- const W=cv.width,H=cv.height,stamp2=[landMode,relief,...view,W,H,quarter,clock|0].join('/')
+ updateCamera()
+ const W=cv.width,H=cv.height,stamp2=[layer,...view,W,H,quarter,clock|0].join('/')
  const size=span()<280?210:span()<940?750:1500
  if(!shadowZone||shadowZone.size!==size||size<1500&&hypot(shadowZone.x-view[0],shadowZone.z-view[2])>size*.38){
   shadowZone={x:view[0],z:view[2],size}
@@ -651,12 +674,12 @@ render=()=>{
  }
  if(forest.update(view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
-  nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(landMode?landScene:relief?reliefScene:scene,camera);r.setRenderTarget(null)
+  nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:scene,camera);r.setRenderTarget(null)
   copy.uniforms.depth.value=cache.depthTexture
   stamp=stamp2;sync()
  }
  warmPools.visible=night.value>.03;glowMat.opacity=night.value*.59;fill.color.copy(sky.color);fill.intensity=sky.intensity;beam.color.copy(sun.color);beam.position.copy(sun.position);beam.intensity=sun.intensity
- r.render(backdrop,screen);if(relief)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
+ r.render(backdrop,screen);if(layer)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
 }
 
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='한 손가락으로 회전 · 두 손가락으로 확대 및 이동'
@@ -666,6 +689,7 @@ function openScene(){
   const [,x,z,w,a]=nadulmok
   go(-1,marker(x,z,a,1.04,tourSpan(w,innerWidth,innerHeight)))
  }
+ if(location.hash==='#plane'&&layer!=='plane')toggleLayer('plane')
  if(location.hash==='#timelapse')day=true
 }
 addEventListener('hashchange',openScene);openScene()
