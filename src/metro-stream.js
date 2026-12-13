@@ -4,11 +4,14 @@ import {regions} from './regions.js'
 import {left,north,width,dataVersion,levels,thresholds,modelWidth} from './metro-grid.js'
 import {blocks,middle,detail,dispose} from './metro-detail.js'
 
-export function levelFor(m,prev=0){
- let i=levels.indexOf(prev)
- while(i<thresholds.length&&m<thresholds[i]*(levels[i]===prev&&i>0?.85:1))i++
- while(i>0&&m>thresholds[i-1]*1.15)i--
- return levels[i]
+const basicLevels=levels.filter(v=>v!==1.5)
+const basicThresholds=thresholds.filter((_,i)=>levels[i+1]!==1.5)
+export function levelFor(m,prev=0,intermediate=true){
+ const order=intermediate?levels:basicLevels,edges=intermediate?thresholds:basicThresholds
+ let i=order.indexOf(prev)
+ while(i<edges.length&&m<edges[i]*(order[i]===prev&&i>0?.85:1))i++
+ while(i>0&&m>edges[i-1]*1.15)i--
+ return order[i]
 }
 export function manifest(index){
  return index.map(({id,cells,middle})=>{
@@ -139,7 +142,7 @@ export async function streaming(scene,ground,height,update,renderer){
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
  let shown=new Map(),previousScale,inward
  const fades=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const intermediate=new URLSearchParams(location.search).get('mid')!=='0'
+ const intermediate=new URLSearchParams(location.search).get('mid')!=='0'&&source.some(t=>t.middle?.length)
  const failed=new Map()
  function createWorker(){
   const worker=new Worker('./metro-worker.js'+dataVersion,{type:'module'})
@@ -174,7 +177,7 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const forced=+document.querySelector('#forceLod').value
   const scale=view.span/modelWidth(innerWidth)
-  level=elevation||scale>9.2?0:forced||levelFor(scale,level)
+  level=elevation||scale>9.2?0:forced||levelFor(scale,level,intermediate)
   if(level===1.5&&!intermediate)level=1
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
@@ -185,6 +188,7 @@ export async function streaming(scene,ground,height,update,renderer){
    cells.visible.sort((a,b)=>rank(a)-rank(b))
   }
   const {targets,reason}=allocateCells(cells.visible,level,mid,maxCells,mobile?16:36,cap)
+  const degraded=level>1&&cells.visible.some(p=>failed.has(p.midPack?.id)&&targets.get(p)===p.coarse)
   const limited=!!reason
   const visible=[...new Set(targets.values())]
   const edge=p=>level===1?p.coarse:level===1.5||limited?mid(p):p
@@ -307,7 +311,7 @@ export async function streaming(scene,ground,height,update,renderer){
   alignEdges(floors,height)
   replace(ready)
   const blending=fades.size
-  const state={counts,queued,blending,level,elevation,limited,reason,disabled:!elevation&&!layers.ground&&!layers.roads,
+  const state={counts,queued,blending,level,elevation,limited,reason,degraded,disabled:!elevation&&!layers.ground&&!layers.roads,
    fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
    busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}

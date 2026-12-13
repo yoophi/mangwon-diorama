@@ -215,3 +215,42 @@ test('캐시 목표와 조각 한도에 맞춰 중심 상세, 같은 중간 묶�
  assert.deepEqual([...plan(4,2,100).targets.values()],[cells[0],pack,pack,edge])
  assert.deepEqual([...allocateCells(cells,1.5,p=>p.coarse,4,2,100).targets.values()],cells.map(()=>coarse))
 })
+
+test('서울 304구역 중간 모델의 전체 묶음과 칸 소유권, 총 압축 크기를 검증한다',()=>{
+ const source=JSON.parse(readFileSync('dist/metro-data/index.json'))
+ assert.deepEqual(source.map(t=>t.id),regions.map(q=>q.id))
+ let bytes=0,full=0,landmarks=0
+ const index=manifest(source)
+ for(const [i,tile] of source.entries()){
+  assert.equal(tile.middle.length,4)
+  const cells=new Set(),buildings=new Set()
+  for(const [j,size] of tile.middle.entries()){
+   const id=tile.id+'-m'+j
+   const blob=readFileSync('dist/metro-data/'+id+'.bin')
+   assert.equal(blob.length,size)
+   bytes+=size
+   const parts=JSON.parse(gunzipSync(blob))
+   assert.equal(parts.length,4)
+   for(const d of parts){
+    assert.equal(index[i].parts[d.i].midPack.id,id)
+    cells.add(d.i)
+    if(d.tower||d.lotte||d.arena||d.golden)landmarks++
+    for(const [uid] of d.houses){
+     assert.ok(!buildings.has(uid))
+     buildings.add(uid)
+    }
+   }
+  }
+  assert.equal(cells.size,16)
+  full+=tile.cells.reduce((s,c)=>s+c[5],0)
+ }
+ assert.equal(landmarks,4)
+ assert.ok(bytes<full*.25)
+})
+
+test('중간 파일이 없으면 기존 1과 2 사이의 전환 여유를 적용한다',()=>{
+ assert.equal(levelFor(1.89,1,false),1)
+ assert.equal(levelFor(1.69,1,false),2)
+ assert.equal(levelFor(2.29,2,false),2)
+ assert.equal(levelFor(2.31,2,false),1)
+})

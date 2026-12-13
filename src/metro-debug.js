@@ -15,6 +15,7 @@ const degrees=r=>Math.round(r*180/Math.PI)
 function status(s,layers){
  if(s.disabled)return '레이어 꺼짐 · 추가 요청 없음'
  if(s.elevation)return '표고 모드 · 전경 지형만 사용'
+ if(s.degraded)return '거리 윤곽 재시도 중 · 일부 시가지 표시'
  if(s.missing)return s.missing+'개 조각 재시도 중'
  if(!s.level)return '전경 표시 중 · 추가 모델 요청 없음'
  const unit=s.level===1.5||s.limited?'모델 묶음':s.level===1?'2 km 구역':'500 m 조각'
