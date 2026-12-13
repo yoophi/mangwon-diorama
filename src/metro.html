@@ -191,6 +191,14 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #trainVelocity{white-space:nowrap}
 #trainRate{background:#e0eee8;min-width:50px}
 @media(max-width:520px){#trainDock{padding:10px 12px}#trainHud button{padding:0 7px}#trainLine{padding:6px 9px}#trainNext{font-size:13px}#trainDock small{font-size:11px}}
+#trainPin{position:absolute;left:50%;top:50%;pointer-events:none;width:19px;height:19px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid white;background:var(--line);box-shadow:0 0 0 1px #14323799,0 2px 5px #102d3d80}
+#trainPin:before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--line);box-shadow:0 0 0 2px #fff9;background:color-mix(in srgb,var(--line) 18%,transparent);transform:scaleY(var(--tilt))}
+#trainPin:after{content:"";position:absolute;inset:4px;border-radius:50%;background:white}
+#trainVisibility{position:absolute;top:calc(var(--pad) + 54px);left:50%;transform:translateX(-50%);gap:3px}
+[data-rail-toggle]{font-size:12px;min-height:33px;padding:0 11px}
+[data-rail-toggle]:before{content:"";width:10px;height:10px;border:1px solid #81918c;border-radius:50%}
+[data-rail-toggle][aria-pressed=true]:before{border:0;border-radius:0;width:5px;height:9px;margin:0 3px 3px 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(max-width:420px){#trainTools{gap:4px}#trainTools button,#lineChoice{padding:0 8px;font-size:12px;min-height:33px}#trainVisibility{top:calc(var(--pad) + 46px)}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
@@ -261,7 +269,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </details>
 </section>
 <div id="clock"><div id="clockButtons"><button class="glass" id="subway" aria-controls="tracks lineKey" aria-pressed="false" title="역 사이를 직선으로 연결한 노선 보기"><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2" width="14" height="15" rx="4"/><path d="M3 10h14M7 6h6M6 17l-3 3m11-3 3 3M7 13.5h.1m5.9 0h.1"/></svg>지하철</button><button class="glass" id="walk" aria-pressed="false" disabled><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.6" fill="currentColor"/><path d="M4 11l3-4 4-1 3 5 3 1M11 6l-2 7 4 3 1 5M9 13l-2 5-4 2"/></svg>걷기</button><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
-<div id="trainTools"><button id="train" class="glass" disabled>지하철 이동</button><details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>역 사이를 직선으로 연결한 안내도</small></div></details></div>
+<div id="trainTools"><button id="train" class="glass" disabled>지하철 이동</button><button class="glass" data-rail-toggle="lines" aria-pressed="true" title="지하철 노선 표시 전환">노선 표시</button><details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>역 사이를 직선으로 연결한 안내도</small></div></details></div>
 <div id="timeline" class="glass" hidden>
  <div id="seasons"></div>
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
@@ -284,6 +292,12 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 <section id="trainHud" hidden aria-label="지하철 버드뷰">
  <div id="trainPad" tabindex="0" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
  <canvas id="trainPath" aria-hidden="true"></canvas>
+ <div id="trainPin" role="img" aria-label="지하철 현재 위치"></div>
+ <div id="trainVisibility" class="glass pill" role="group" aria-label="지하철 이동 표시 설정">
+  <button data-rail-toggle="pin" aria-pressed="true">위치 핀</button>
+  <button data-rail-toggle="lines" aria-pressed="true">노선 표시</button>
+  <button data-rail-toggle="names" aria-pressed="true">역명</button>
+ </div>
  <div id="trainTop"><button id="trainBack" class="glass">‹ 경로 변경</button><div class="glass" id="trainLine"></div><button class="glass" id="trainExit">지도 복귀</button></div>
  <div id="trainDock" class="glass">
   <div><strong id="trainNext"></strong><small id="trainVelocity"></small></div>
@@ -294,4 +308,4 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=22"></script></body></html>
+<script type="module" src="metro.js?v=23"></script></body></html>

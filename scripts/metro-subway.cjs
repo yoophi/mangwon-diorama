@@ -15,7 +15,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    await page.waitForSelector('#tracks',{state:'hidden'})
    await page.click('#subway')
    await page.waitForSelector('#tracks')
-   const colors=await station('홍대입구역').locator('span').evaluateAll(badges=>badges.map(b=>getComputedStyle(b).backgroundColor))
+   // Capture the current frame atomically. Streaming can replace the
+   // label nodes between locator resolution and a computed-style read.
+   const colors=await page.evaluate(()=>[...document.querySelectorAll('#labels .station[title^="홍대입구역"] span')].map(b=>getComputedStyle(b).backgroundColor))
    assert.equal(new Set(colors).size,3)
    const canvasColors=()=>page.evaluate(()=>{
     const c=document.querySelector('#tracks'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data

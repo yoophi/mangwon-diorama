@@ -45,7 +45,27 @@ function draw(ctx,graph,points,scale,single){
  }
 }
 
+// Both line switches control the same preference. The ride has its own
+// station-name setting, independent of the main map's general labels.
+function displaySettings(update){
+ const visible={pin:true,lines:true,names:true}
+ for(const key of Object.keys(visible)){
+  const storage='metro.rail.'+key
+  const buttons=document.querySelectorAll('[data-rail-toggle="'+key+'"]')
+  try{visible[key]=localStorage.getItem(storage)!=='false'}catch{}
+  const reflect=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',visible[key]))
+  reflect()
+  for(const b of buttons)b.onclick=()=>{
+   visible[key]=!visible[key]
+   try{localStorage.setItem(storage,String(visible[key]))}catch{}
+   reflect();update()
+  }
+ }
+ return visible
+}
+
 export function subwayOverlay($,update){
+ const visibility=displaySettings(update)
  const canvas=$('#tracks'),ctx=canvas.getContext('2d')
  const toggle=$('#subway'),key=$('#lineKey'),summary=$('#lineChoice'),menu=$('#lineMenu')
  const query=new URLSearchParams(location.search)
@@ -83,12 +103,13 @@ export function subwayOverlay($,update){
  select(routes.find(r=>r.badge===query.get('line')))
  sync()
  return {
+  visibility,
   reveal(q){
    if(enabled&&chosen&&!graph.stops.includes(q))select()
   },
   render(project,height,scale,show){
-   canvas.hidden=!enabled||!show
-   if(canvas.hidden)return
+   canvas.hidden=!enabled||!show||!visibility.lines
+   if(!enabled||!show)return
    const ratio=Math.min(devicePixelRatio,2)
    const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -101,7 +122,7 @@ export function subwayOverlay($,update){
     points.set(q,p)
     if(p[0]>=0&&p[0]<=innerWidth&&p[1]>=0&&p[1]<=innerHeight)visible.add(q)
    }
-   draw(ctx,graph,points,scale,!!chosen)
+   if(visibility.lines)draw(ctx,graph,points,scale,!!chosen)
    // Favor large interchanges at city scale. At street scale the station
    // nearest the centre takes precedence, including after a search.
    const score=q=>{

@@ -219,7 +219,7 @@ async function start(){
  stream=await streaming(scene,ground,height,update,renderer)
  walk=walking({view,pick,project,height,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
- ride=trainRide({nav,update,height,project,enabled:()=>layers.ground&&!elevation})
+ ride=trainRide({nav,update,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

@@ -5,26 +5,32 @@ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 
 // Screen-space symbols stay legible above buildings. The camera centre
 // follows the terrain, independently of the saved map pose.
-function paint(canvas,plan,sample,project){
+function paint(canvas,plan,sample,project,visibility){
+ canvas.hidden=!visibility.lines&&!visibility.names
+ if(canvas.hidden)return
  const ratio=Math.min(devicePixelRatio,2)
  const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d')
  ctx.setTransform(ratio,0,0,ratio,0,0)
  ctx.clearRect(0,0,innerWidth,innerHeight)
- const {step,phase}=sample
- let angle
+ const {step}=sample
+ const [mx,my]=project(sample)
  const stops=new Map()
  for(const s of plan.steps){
   const [x,y]=project(s.a),[u,v]=project(s.b)
-  if(s===step)angle=Math.atan2(v-y,u-x)
   if(Math.min(x,u)>innerWidth+100||Math.max(x,u)<-100||Math.min(y,v)>innerHeight+50||Math.max(y,v)<-50)continue
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v)
+  stops.set(s.a,[x,y]);stops.set(s.b,[u,v])
+  if(!visibility.lines)continue
+  ctx.beginPath();ctx.moveTo(x,y)
+  // The terrain elevation at the camera target can differ from the
+  // interpolation of the two station elevations.
+  if(s===step)ctx.lineTo(mx,my)
+  ctx.lineTo(u,v)
   ctx.strokeStyle='#ffffffde';ctx.lineWidth=8;ctx.stroke()
   ctx.strokeStyle=s.train.line.color;ctx.lineWidth=5;ctx.stroke()
-  stops.set(s.a,[x,y]);stops.set(s.b,[u,v])
  }
- const [mx,my]=project(sample)
+ if(!visibility.names)return
  for(const [q,[x,y]] of stops){
   ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI)
   ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#173737';ctx.lineWidth=2;ctx.stroke()
@@ -36,23 +42,10 @@ function paint(canvas,plan,sample,project){
   ctx.fillStyle='#163838ee';ctx.beginPath();ctx.roundRect(x-width/2,y+dy-14,width,26,11);ctx.fill()
   ctx.fillStyle='white';ctx.fillText(q.name,x,y+dy+4)
  }
- ctx.save();ctx.translate(mx,my);ctx.rotate(angle)
- ctx.shadowColor='#132b3990';ctx.shadowBlur=6
- const color=step.train.line.color
- ctx.fillStyle='#fff';ctx.strokeStyle='#19313b';ctx.lineWidth=1.5
- ctx.beginPath();ctx.roundRect(-23,-9,46,18,[4,9,9,4]);ctx.fill();ctx.stroke()
- ctx.shadowBlur=0
- ctx.fillStyle=color;ctx.fillRect(-21,-7,36,3);ctx.fillRect(-21,4,36,3)
- ctx.fillStyle='#1c3542'
- for(let x=-18;x<=6;x+=8)ctx.fillRect(x,-2,5,4)
- ctx.beginPath();ctx.moveTo(14,-5);ctx.lineTo(20,0);ctx.lineTo(14,5);ctx.fill()
- if(phase!=='운행'){
-  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,2*Math.PI);ctx.stroke()
- }
- ctx.restore()
+
 }
 
-export function trainRide({nav,update,enabled,height,project}){
+export function trainRide({nav,update,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
  let plan,playing=false,last,elapsed=0,rate=1,bearing,zoom,sample
  const active=()=>!hud.hidden
@@ -63,7 +56,6 @@ export function trainRide({nav,update,enabled,height,project}){
   nav.stop()
   plan=route;elapsed=0;rate=1;playing=true;last=undefined
   seek.max=plan.duration
-  $('trainDestination').textContent=plan.legs.at(-1).to.name+' 도착 예정'
   hud.hidden=false;document.body.classList.add('onTrain')
   reset();pad.focus()
  }
@@ -141,5 +133,13 @@ export function trainRide({nav,update,enabled,height,project}){
   if(playing)update()
   return {x,z,y:height(x,z),a:bearing,e:+tilt.value*Math.PI/180,span:zoom*clamp(innerWidth*1.1,700,1600)}
  }
- return {active,frame,draw:()=>paint($('trainPath'),plan,sample,q=>project(q.x,height(q.x,q.z),q.z))}
+ function draw(){
+  // The centre ray intersects the terrain plane at the current position.
+  const pin=$('trainPin')
+  pin.hidden=!visibility.pin
+  pin.style.setProperty('--line',sample.step.train.line.color)
+  pin.style.setProperty('--tilt',Math.sin(+tilt.value*Math.PI/180))
+  paint($('trainPath'),plan,sample,q=>project(q.x,height(q.x,q.z),q.z),visibility)
+ }
+ return {active,frame,draw}
 }
