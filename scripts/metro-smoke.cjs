@@ -13,7 +13,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict')
  const pose=async()=>p.evaluate(()=>location.hash.slice(3).split(',').map(Number))
  await p.waitForTimeout(500)
  const from=await pose()
- assert.deepEqual(await p.locator('button:visible,a:visible').evaluateAll(ns=>ns.map(n=>n.id).sort()),['menuToggle','north','search'])
+ assert.deepEqual(await p.locator('button:visible,a:visible').evaluateAll(ns=>ns.map(n=>n.id).sort()),['campusNext','campusPrev','menuToggle','north','search'])
  const menu=async id=>{
   if(!await p.isVisible('#mapMenu'))await p.click('#menuToggle')
   if(id==='debugSwitch')await p.click('#mapHelp summary')

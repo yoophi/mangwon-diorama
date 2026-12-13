@@ -6,6 +6,25 @@ import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
 export function navigation(view,{update,pick,height,places,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
+ // Temporary review bar. Use the same order and framing as the university filter.
+ const campuses=places().filter(q=>q.campus)
+ let campusIndex=-1
+ function reviewAt({x,z}){
+  const index=campuses.findIndex(c=>c.x===x&&c.z===z)
+  if(index<0)return
+  campusIndex=index
+  $('#campusCount').textContent=(index+1)+' / '+campuses.length
+  $('#campusName').textContent=campuses[index].name
+ }
+ function stepCampus(delta){
+  const start=campusIndex<0&&delta<0?0:campusIndex
+  focus(campuses[(start+delta+campuses.length)%campuses.length])
+ }
+ $('#campusCount').textContent=campuses.length+'곳'
+ $('#campusPrev').onclick=()=>stepCampus(-1)
+ $('#campusNext').onclick=()=>stepCampus(1)
+ $('#campusReview').hidden=false
+
  const from=new URLSearchParams(location.search).get('from')
  const origin=regions.find(q=>q.id===from)
  const pan=spacePan(canvas,dialog,{
@@ -23,6 +42,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  }
  function fly(goal,remember=true){
   stop()
+  reviewAt(goal)
   const from={...view},end={...view,...goal}
   if(remember){
    if(historyStack.length>=30)historyStack.shift()
@@ -211,6 +231,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   const q=regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
+  reviewAt(view)
   changed()
  }
  window.addEventListener('popstate',restore)
