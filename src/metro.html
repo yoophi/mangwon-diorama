@@ -8,30 +8,30 @@ button,a,input{font:inherit;letter-spacing:inherit;color:inherit}button,a{displa
 button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:var(--active);color:var(--contrast)}
 .glass,dialog{color:inherit;background:var(--paper);border:1px solid #ffffffaa;border-radius:26px;box-shadow:0 4px 22px #14282e18,0 1px 4px #243f4920}
 .pill{padding:4px;display:flex;align-items:center}
-header,footer,#rail,#scale,#status,#labels{position:fixed}header,footer{left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}header{top:var(--pad)}footer{bottom:max(var(--pad),env(safe-area-inset-bottom))}
+header,footer,#rail,#status,#labels{position:fixed}header,footer{left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}header{top:var(--pad)}footer{bottom:max(var(--pad),env(safe-area-inset-bottom))}
 header>*,footer>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:12px}h1{margin:0;letter-spacing:-.07em;font-size:42px;line-height:1.15}.brand small{font-weight:750;letter-spacing:.11em;font-size:11px}
 #rail{top:50%;right:var(--pad);transform:translateY(-50%);display:grid;gap:12px}#rail>div{display:grid}#rail button{width:46px;height:45px;font-size:21px;padding:0}#rail div button+button{border-top:1px solid #29474730}#north svg{width:30px;height:30px}
 #labels{inset:0;pointer-events:none}#labels button{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#194f49ed;color:white;border:1px solid #fffb;min-height:27px;padding:4px 10px;font-size:12px;border-radius:9px;box-shadow:0 2px 7px #14372940;pointer-events:auto}
 #labels button:after{content:"";position:absolute;top:100%;height:11px;border-left:2px solid white}
 #labels button:hover,#labels button.selected{background:#994923}
-#scale{left:var(--pad);bottom:calc(var(--pad) + 65px);padding:7px 12px 10px;border-radius:15px;font-size:12px}#bar{border:1px solid;border-top:0;height:5px;margin-top:3px}
+#bar{border:1px solid;border-top:0;height:5px;margin-top:3px}
 #status,#emptyModel{left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px}
 #views{position:absolute;left:50%;transform:translateX(-50%)}
 #tools{margin-left:auto}
 #modelPanel{top:calc(var(--pad) + 62px);left:auto;right:var(--pad)}
 [hidden]{display:none!important}
-@media(max-width:760px){body{--pad:12px;font-size:12px}h1{font-size:28px}.brand small{display:none}button,a{padding:0 10px;min-height:33px}#rail button{width:38px;height:38px}#scale{bottom:72px}#views{position:static;transform:none}#labels button{font-size:11px;padding:3px 6px}}
+@media(max-width:760px){body{--pad:12px;font-size:12px}h1{font-size:28px}.brand small{display:none}button,a{padding:0 10px;min-height:33px}#rail button{width:38px;height:38px}#views{position:static;transform:none}#labels button{font-size:11px;padding:3px 6px}}
 button:disabled{opacity:.4;cursor:default}
-#mini{position:fixed;width:130px;left:var(--pad);bottom:calc(var(--pad) + 121px);border:3px solid var(--paper);border-radius:13px;background:url(seoul.webp) center/100% 100%;cursor:crosshair;box-shadow:0 3px 16px #1233}
+#mini{width:130px;border:3px solid var(--paper);border-radius:13px;background:url(seoul.webp) center/100% 100%;cursor:crosshair;box-shadow:0 3px 16px #1233}
 #selection{position:fixed;top:calc(var(--pad) + 60px);left:50%;transform:translateX(-50%);padding-left:18px}#go{background:var(--active);color:var(--contrast);margin-left:12px}
 dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;backdrop-filter:blur(4px)}#close{float:right;font-size:20px}h2{margin:4px 0 16px}#query{width:100%;padding:10px;border:1px solid #779588;border-radius:14px;font-size:16px}#results{display:flex;gap:7px;flex-wrap:wrap;max-height:46dvh;overflow:auto;margin-top:16px}#results button{background:#78877520}
 @media(max-width:1040px){#views{position:static;transform:none}.brand small{display:none}h1{font-size:28px}}
-@media(max-width:680px){footer{flex-wrap:wrap;gap:6px}#tools{order:-1}#views{width:100%;justify-content:space-around}#scale{bottom:65px}#mini{width:88px;bottom:116px}#options button{padding:0 8px}h1{font-size:18px;line-height:1.1;max-width:23vw;word-break:break-all}#selection{top:66px}#selection>*{padding:0 8px}}
+@media(max-width:680px){footer{flex-wrap:wrap;gap:6px}#tools{order:-1}#views{width:100%;justify-content:space-around}#mini{width:88px}#options button{padding:0 8px}h1{font-size:18px;line-height:1.1;max-width:23vw;word-break:break-all}#selection{top:66px}#selection>*{padding:0 8px}}
 .brand{background:#fffef8e8;padding:7px 15px;border-radius:19px;box-shadow:0 3px 18px #2038371a}
 .brand h1{font-size:clamp(19px,2.6vw,38px)}
 #scene{filter:none}body[data-lod="0"] #scene{filter:drop-shadow(0 12px 15px #233c3936)}
 @media(max-width:680px){.brand{padding:6px 9px}.brand h1{font-size:16px}#options button{padding:0 7px}}
-#quality{display:block;font-weight:600;font-size:11px;margin-top:4px}#mini{bottom:calc(var(--pad) + 145px)}@media(max-width:680px){#mini{bottom:139px}}
+
 body.night{background:radial-gradient(ellipse at 45% 68%,#36485a,#101b30)}
 #clock{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);display:grid;justify-items:end;gap:8px}
 #timeline{width:min(365px,92vw);padding:12px}
@@ -42,25 +42,99 @@ body.night{background:radial-gradient(ellipse at 45% 68%,#36485a,#101b30)}
 #hint{position:fixed;bottom:calc(var(--pad) + 62px);left:50%;transform:translateX(-50%);padding:7px 13px;font-size:12px;pointer-events:none}
 @media(max-width:840px),(max-height:550px){#hint{display:none}#clock{top:calc(var(--pad) + 48px)}#selection{top:104px}#timeline{width:min(350px,93vw)}}
 #analysis{margin:0 0 10px}#analysis a{color:var(--active);padding:0 8px}
-#elevation{display:block}#mini{bottom:calc(var(--pad) + 163px)}
+
 #explain{position:fixed;left:var(--pad);top:calc(var(--pad) + 66px);padding:10px 15px}
 #explain i{display:inline-block;width:85px;height:10px;margin:0 8px;background:linear-gradient(90deg,#2184aa,#a4d79c,#e4e19d,#c19769,#ffeacd)}
-@media(max-width:680px){#mini{bottom:153px}.brand{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#options button{padding:0 6px}#explain{font-size:11px;top:61px}}
+@media(max-width:680px){.brand{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#options button{padding:0 6px}#explain{font-size:11px;top:61px}}
 body.panning #labels button{pointer-events:none}
 body.panning #scene{cursor:move}
+#mapScale{position:fixed;left:var(--pad);bottom:calc(var(--pad) + 65px);display:grid;justify-items:start;gap:10px}
+#scale{padding:8px 12px 10px;border-radius:15px;font-size:12px;font-variant-numeric:tabular-nums}
+#elevation,#retry:not(:empty){display:block;margin-top:4px}#retry{color:var(--active)}
+#clockButtons{display:flex;gap:8px}
+#debugSwitch{gap:9px}
+#debugSwitch:hover{background:#fffef9;box-shadow:0 0 0 2px var(--active)}
+#debugSwitch i{width:29px;height:17px;background:#788a88;border-radius:10px;padding:3px}
+#debugSwitch i:before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:white}
+#debugSwitch[aria-checked=true] i{background:var(--active)}
+#debugSwitch[aria-checked=true] i:before{transform:translateX(12px)}
+#debugPanel{position:fixed;left:var(--pad);top:calc(var(--pad) + 72px);width:min(304px,calc(100vw - 80px));z-index:1;max-height:calc(100dvh - 2 * var(--pad) - 211px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 10px;border-radius:18px;font-size:12px;font-variant-numeric:tabular-nums;user-select:text;background:#fffef9f5}
+#debugPanel header{position:static;pointer-events:auto;gap:5px}
+#zoom{font-size:17px}#modelBadge{background:var(--active);color:white;padding:4px 9px;border-radius:12px;white-space:nowrap}
+#debugPanel p{margin:6px 0 8px;font-weight:500;color:#465f5c;word-break:keep-all}
+#debugPanel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;margin:7px 0 10px}
+#debugPanel dt{font-weight:500;color:#496661}#debugPanel dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#debugPanel details{border-top:1px solid #1a454328}
+#debugPanel summary{cursor:pointer;padding:8px 0 6px;font-size:13px;font-weight:750}
+#zoomLevels{margin:2px 0 6px;padding:0;list-style:none}
+#zoomLevels li{padding:5px 8px;border-radius:9px}
+#zoomLevels span{float:right}#zoomLevels small{display:block;font-size:11px;font-weight:500}
+#zoomLevels [aria-current=true]{background:#e7efe9;box-shadow:inset 3px 0 var(--active)}
+#explain:not([hidden])~#debugPanel{top:calc(var(--pad) + 115px)}
+#selection,#clock{z-index:2}
+#debugPanel:has(details[open])>dl{display:none}
+#debugPanel:has(details[open]){max-height:calc(100dvh - 2 * var(--pad) - 203px)}
+@media(min-width:841px) and (max-height:750px){body:has(#debugPanel:not([hidden]) details[open]) #mini{visibility:hidden}}
+@media(max-width:840px),(max-height:550px){
+ #debugPanel{top:calc(var(--pad) + 98px);padding:10px 12px 6px;max-height:min(39dvh,calc(100dvh - 170px))}
+ #debugPanel dt,#debugPanel dd{font-size:11px}
+ #debugPanel:has(details[open]){max-height:min(51dvh,calc(100dvh - 180px))}
+ #debugPanel:has(details[open]) #zoomLevels li{padding:4px 6px}
+ #debugPanel:has(details[open]) #zoomLevels{font-size:11px}
+ #debugPanel:has(details[open]) #zoomLevels small{font-size:10px}
+ body:has(#selection:not([hidden])) #debugPanel{top:153px}
+ #zoom{font-size:15px}
+ #debugSwitch{gap:6px}
+}
+@media(max-width:680px){#mapScale{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 53px)}#scale{padding:7px 10px}#explain{top:100px}#explain:not([hidden])~#debugPanel{top:145px}}
+@media(max-width:360px),(max-height:700px){
+ #debugPanel>dl{gap:2px 6px}#debugPanel summary{padding:5px 0}
+ #debugPanel{max-height:min(44dvh,calc(100dvh - 180px))}
+}
+@media(max-height:550px){#mini{display:none}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
 <div class="glass pill" id="options"><button id="search">⌕ 검색</button><button id="modelLayers">레이어</button><button id="relief" aria-pressed="false">표고</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
 <div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
-<div class="glass" id="scale"><span></span><div id="bar"></div><small id="quality"></small><small id="elevation"></small></div>
+<div id="mapScale">
+ <canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치" hidden></canvas>
+ <div class="glass" id="scale"><span id="distance"></span><div id="bar"></div><small id="elevation"></small><small id="retry"></small></div>
+</div>
 <footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="back" disabled>이전 시야</button><button id="fit">구역 맞춤</button><button id="top">위에서</button></nav>
 <div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a id="table" href="./seoul.html">2D 구역표 ↗</a></div></footer>
-<canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치"></canvas>
 <div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구역 확대</button><a id="openTile">상세 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
 <div id="hint" class="glass">드래그 회전 · 스페이스 또는 우클릭 드래그 이동 · 더블클릭 중심 이동</div>
 <div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
-<div id="clock"><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button>
+<section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
+ <header><strong id="zoom"></strong><span id="modelBadge"><b id="lod"></b><span id="quality">준비 중</span></span></header>
+ <p id="loadStatus"></p>
+ <dl>
+  <dt>화면 표시 / 필요</dt><dd id="loadCounts"></dd>
+  <dt>주변 준비 / 대상</dt><dd id="warmCounts"></dd>
+  <dt>작업 중 / 워커 한도</dt><dd id="jobs"></dd>
+  <dt>캐시 · 추정 용량</dt><dd id="cacheSize"></dd>
+  <dt>화면 / LOD 기준</dt><dd id="resolution"></dd>
+  <dt>시야 폭 · 회전 · 고도각</dt><dd id="cameraInfo"></dd>
+ </dl>
+ <details id="levelGuide" name="debug"><summary>줌별 모델 로딩 기준</summary>
+  <ol id="zoomLevels"></ol>
+  <p>서울 전체가 줌 0이며 한 단계마다 2배 확대됩니다. 경계에서는 이전 단계를 잠시 유지합니다.</p>
+ </details>
+ <details name="debug"><summary>렌더링 설정</summary>
+  <dl>
+   <dt>화면 · 픽셀 배율</dt><dd id="viewportSize"></dd>
+   <dt>중심 X / Y / Z</dt><dd id="cameraTarget"></dd>
+   <dt>상세 조각 제한</dt><dd id="cellLimit"></dd>
+   <dt>주변 준비 한도</dt><dd id="warmLimit"></dd>
+   <dt>캐시 목표</dt><dd id="cacheLimit"></dd>
+   <dt>계절 · 시각</dt><dd id="sunTime"></dd>
+   <dt>표시 옵션</dt><dd id="overlays"></dd>
+   <dt>켜진 레이어</dt><dd id="enabledLayers"></dd>
+  </dl>
+ </details>
+</section>
+<div id="clock"><div id="clockButtons"><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
 <div id="timeline" class="glass" hidden>
  <div id="seasons"></div>
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
@@ -70,4 +144,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=2"></script></body></html>
+<script type="module" src="metro.js?v=3"></script></body></html>

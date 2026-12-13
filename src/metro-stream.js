@@ -1,11 +1,10 @@
 import * as T from 'three'
 import {regions} from './regions.js'
-import {left,north,width,dataVersion} from './metro-grid.js'
+import {left,north,width,dataVersion,thresholds,modelWidth} from './metro-grid.js'
 import {blocks,detail,dispose} from './metro-detail.js'
 
 export function levelFor(m,prev=0){
  let level=prev
- const thresholds=[8,2,.5]
  while(level<3&&m<thresholds[level]*(level===prev&&prev>0?.85:1))level++
  while(level>0&&m>thresholds[level-1]*1.15)level--
  return level
@@ -85,7 +84,7 @@ export async function streaming(scene,ground,height,update,renderer){
  const index=manifest(source)
  const places=source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name})))
  const mobile=matchMedia('(max-width:760px)').matches
- const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8
+ const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
  const cache=new Map(),replace=replaceCells(ground)
  const workers=[]
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
@@ -123,16 +122,17 @@ export async function streaming(scene,ground,height,update,renderer){
    }
    previous={x:view.x,z:view.z,time:now}
   }
-  level=elevation?0:levelFor(view.span/Math.min(innerWidth,1200),level)
+  level=elevation?0:levelFor(view.span/modelWidth(innerWidth),level)
   // At grazing angles the same screen can intersect many more cells.
   const maxCells=mobile?20:44
   let {visible,near}=candidates(index,camera,view,layers.ground||layers.roads?level:0,motion,nearLimit)
-  if(level>1&&visible.length>maxCells){
+  const limited=level>1&&visible.length>maxCells
+  if(limited){
    level=1
    ;({visible,near}=candidates(index,camera,view,1,motion,nearLimit))
   }
   const activeIds=new Set(visible.map(t=>t.id))
-  if(visible.length&&!workers.length)for(let i=0;i<(mobile?2:4);i++)createWorker()
+  if(visible.length&&!workers.length)for(let i=0;i<workerLimit;i++)createWorker()
   if(used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
   const wanted=new Set([...visible,...near])
   for(const item of cache.values()){
@@ -202,12 +202,13 @@ export async function streaming(scene,ground,height,update,renderer){
    active.push(item.mesh)
   }
   replace(ready)
-  const badge=document.querySelector('#quality')
-  const missing=visible.some(t=>failed.has(t.id))
-  badge.textContent=elevation?'서울 표고':missing?'일부 재시도 중':active.length<visible.length?'지도 준비 중':['서울 전경','시가지','건물','거리 상세'][level]
-  badge.title='표시 '+active.length+' · 주변 준비 '+near.filter(t=>cache.get(t.id)?.mesh).length
-  Object.assign(document.body.dataset,{lod:level,visible:active.length,wanted:visible.length,
-   preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
+  const state={level,elevation,limited,disabled:!elevation&&!layers.ground&&!layers.roads,
+   visible:active.length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
+   missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
+   busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}
+  Object.assign(document.body.dataset,{lod:level,visible:state.visible,wanted:state.wanted,
+   preloaded:state.preloaded,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
+  return state
  }
  function animate(layers,view,env){
   let count=0

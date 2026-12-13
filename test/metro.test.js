@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {regions} from '../src/regions.js'
-import {width,depth,fit,left,north} from '../src/metro-grid.js'
+import {width,depth,fit,left,north,zoomLevel,modelWidth,thresholds} from '../src/metro-grid.js'
 test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화면에 들어간다',()=>{
  const heights=readFileSync('dist/metro-height.bin')
  assert.equal(heights.length,305*257*2)
@@ -26,6 +26,21 @@ test('연속 시야를 주소로 복원하고 망원에서 동쪽 경계를 넘�
 })
 import {gunzipSync} from 'node:zlib'
 import {levelFor,manifest} from '../src/metro-stream.js'
+test('화면별 전경은 줌 0이며 두 배 확대할 때마다 줌이 1 증가한다',()=>{
+ for(const [w,h] of [[390,844],[1170,740],[1920,1080]]){
+  const span=fit(w,h)
+  assert.equal(zoomLevel(span,w,h),0)
+  assert.equal(zoomLevel(span/4,w,h),2)
+  assert.equal(zoomLevel(span*2,w,h),-1)
+  assert.equal(modelWidth(w),w>1200?1200:w)
+  for(const [i,m] of thresholds.entries()){
+   const limit=zoomLevel(m*modelWidth(w),w,h)
+   const lod=z=>levelFor(span/2**z/modelWidth(w))
+   assert.equal(lod(limit-.01),i)
+   assert.equal(lod(limit+.01),i+1)
+  }
+ }
+})
 test('상세도 전환 경계에서 작은 배율 변화로 모델을 반복 교체하지 않는다',()=>{
  assert.deepEqual([20,4,1,.2].map(m=>levelFor(m)),[0,1,2,3])
  assert.equal(levelFor(2.1,2),2)
