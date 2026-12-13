@@ -106,7 +106,8 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  canvas.onpointerdown=e=>{
   stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-  if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false}
+  if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false,
+   dismiss:!$('#mapMenu').hidden||!$('#timeline').hidden||!$('#modelPanel').hidden}
   else{pinch=distance();start.moved=true;start.rotating=false}
  }
  // A secondary drag may start over a place label. Keep ordinary label clicks intact.
@@ -133,7 +134,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  canvas.onpointercancel=e=>pointers.delete(e.pointerId)
  canvas.onpointerup=e=>{
   pointers.delete(e.pointerId)
-  if(!start||start.moved||start.pan)return
+  if(!start||start.moved||start.pan||start.dismiss)return
   const x=e.clientX,y=e.clientY,time=performance.now()
   if(!walk?.editing&&e.pointerType==='touch'){
    if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<25){
@@ -213,13 +214,14 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  function sync(){
   const q=at(view.x,view.z)
   const whole=view.span>=30000
-  $('h1').textContent=whole?'서울':q.name
+  $('#areaName').textContent=whole?'서울':q.name
   const region=selected||(whole&&origin&&view.x===cx&&view.z===cz?origin:q)
   $('#focus').href='./atlas.html#'+region.id
   $('#table').href='./seoul.html#'+region.id
   $('#analysis strong').textContent=region.name+' 2 km'
   for(const mode of ['plane','land','roads'])$('#'+mode).href='./atlas.html?mode='+mode+'#'+region.id
   mini.hidden=whole
+  if(whole||!$('#mapHelp').open||$('#mapMenu').hidden)return
   const ctx=mini.getContext('2d')
   ctx.clearRect(0,0,mini.width,mini.height);ctx.beginPath()
   for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){

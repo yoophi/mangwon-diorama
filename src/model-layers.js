@@ -74,6 +74,7 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
  const button=$('#modelLayers'),panel=$('#modelPanel'),list=$('#modelList')
  button.setAttribute('aria-expanded','false')
  button.setAttribute('aria-controls','modelPanel')
+ const label=button.querySelector('[data-layer-label]')||button
  const rows=keys.map(key=>{
   const row=document.createElement('label')
   const input=document.createElement('input')
@@ -101,7 +102,7 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
   panel.querySelector('[data-preset="all"]').disabled=!selection.ground
   $('#emptyModel').hidden=selection.ground||selection.roads
   const count=keys.filter(key=>selection[key]).length
-  button.textContent=count===keys.length?'레이어':'레이어 '+count
+  label.textContent=count===keys.length?'레이어':'레이어 '+count
   $('#modelNote').textContent=!selection.ground
    ? (selection.roads?'도로를 높이 0 m 평면에 표시합니다.':'표시 중인 레이어가 없습니다.')+' 건물과 나무를 보려면 지형을 켜세요.'
    : !selection.roads?'차량과 보행자를 보려면 도로를 켜세요.':'지형을 끄면 건물과 나무도 꺼집니다.'
@@ -128,7 +129,7 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
  $('#modelClose').onclick=()=>open(false)
  for(const b of panel.querySelectorAll('[data-preset]'))b.onclick=()=>change(preset(b.dataset.preset))
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&e.target!==button&&!panel.contains(e.target))open(false)
+  if(!panel.hidden&&!button.contains(e.target)&&!panel.contains(e.target))open(false)
  })
  document.addEventListener('keydown',e=>{
   if(!panel.hidden&&e.key==='Escape'){e.preventDefault();open(false);button.focus()}

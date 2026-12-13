@@ -104,6 +104,7 @@ export function subwayOverlay($,update){
  sync()
  return {
   visibility,
+  get enabled(){return enabled},
   reveal(q){
    if(enabled&&chosen&&!graph.stops.includes(q))select()
   },

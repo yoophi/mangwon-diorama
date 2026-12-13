@@ -1,3 +1,4 @@
+import {mapMenu} from './metro-menu.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {renderDistrict} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
@@ -35,7 +36,7 @@ const keys=Object.keys(colors)
 const textureCanvas=document.createElement('canvas'),ctx=textureCanvas.getContext('2d')
 const texture=new T.CanvasTexture(textureCanvas)
 texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
-let map,heights,base,grid=false,pins=true,pending=false
+let map,heights,base,grid=false,pending=false
 const project=(x,y,z)=>{
  const p=new T.Vector3(x,y,z).project(camera)
  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
@@ -98,7 +99,11 @@ function toggleRelief(){
 $('#relief').onclick=()=>{if(base)toggleRelief()}
 $('#modelLayers').addEventListener('click',()=>{if(elevation)toggleRelief()})
 const subway=subwayOverlay($,update)
+const labelSettings={map:false,subway:true}
+const labelMode=()=>subway.enabled?'subway':'map'
 function drawLabels(){
+ const pins=labelSettings[labelMode()]
+ $('#pins').setAttribute('aria-pressed',pins)
  const rail=subway.render(project,ground.scale.y?height:()=>0,1000*innerWidth/view.span,ground.visible&&!walk?.editing)
  const root=$('#labels');root.replaceChildren()
  if(!pins||(!rail&&!elevation&&!layers.ground))return
@@ -107,16 +112,14 @@ function drawLabels(){
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
- const mobile=innerWidth<=680,miniVisible=!$('#mini').hidden&&innerHeight>550
+ const mobile=innerWidth<=680
  const stops=rail?.labels||(zoom>=3&&!elevation?stations:[])
  for(const q of rail?stops:[...stops,...local,...area]){
   const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
-  if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73)continue
-  if(compact||q.lines){
-   if(y<(mobile?136:169)&&x+w>innerWidth-(mobile?315:390))continue
-   if(mobile&&y>innerHeight-112)continue
-   if(miniVisible&&x-w<(mobile?112:175)&&y>innerHeight-(mobile?265:280))continue
-  }
+  if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
+  if(y<110&&x+w>innerWidth-90)continue
+  if(subway.enabled&&y<160&&x+w>innerWidth-420)continue
+  if(y>innerHeight-100&&x-w<300)continue
   if(used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
   const el=document.createElement('button')
   if(q.lines)stationLabel(el,q)
@@ -160,7 +163,7 @@ function update(){
   const state=stream?.sync(camera,view,layers,grid,environment,elevation)
   $('#retry').textContent=state?.missing?'일부 재시도 중':''
   wetView=layers.ground&&!elevation&&riverVisible(camera)
-  showDebug(view,state,layers,grid,pins,environment,renderer,wetView)
+  showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
   renderDistrict(renderer,scene,camera,sun,view,layers)
@@ -181,7 +184,7 @@ function resize(){
  update()
 }
 window.addEventListener('resize',resize)
-$('#pins').onclick=e=>{pins=!pins;e.currentTarget.setAttribute('aria-pressed',pins);update()}
+$('#pins').onclick=()=>{const mode=labelMode();labelSettings[mode]=!labelSettings[mode];update()}
 $('#grid').onclick=e=>{if(!base)return;grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
 const ray=new T.Raycaster()
 function pick(x,y){
@@ -224,6 +227,7 @@ async function start(){
    renderDistrict(renderer,scene,camera,sun,view,layers)
   }
  })
+ mapMenu($,nav.sync)
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
  walk=walking({view,pick,project,height,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
