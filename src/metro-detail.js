@@ -1,3 +1,4 @@
+import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
 import {palaceGround} from './palace-grounds.js'
 import {roofMask,contact} from './building-shadows.js'
@@ -55,15 +56,27 @@ export function blocks(tile,data,height){
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
+let shade
+function shadeGroves(ctx,d){
+ if(!shade){
+  shade=document.createElement('canvas')
+  shade.width=shade.height=32
+  const c=shade.getContext('2d'),r=c.createRadialGradient(16,16,1,16,16,16)
+  r.addColorStop(0,'#142b24d0');r.addColorStop(.55,'#203a2da0');r.addColorStop(1,'#203a2d00')
+  c.fillStyle=r;c.fillRect(0,0,32,32)
+ }
+ for(const [x,z] of d.trees)ctx.drawImage(shade,x-5,z-7,13,13)
+}
 function paint(q,d,ctx,l,grid,middle=false,walking){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
  ctx.fillStyle=l.ground?'#d7c9af':'#f4f0e7';ctx.fillRect(d.x,d.z,500,500)
  if(l.ground)for(const [p,k] of [...d.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water'))){
-  ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#789967',wood:'#789967',stadium:'#baa79b'})[k]||'#95af77'
+  ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#587a49',wood:'#587a49',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
+ if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
  if(l.ground)palaceGround(ctx,q,d)
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
@@ -162,7 +175,7 @@ export function detail(q,d){
  }
  const special=landmark(root,d,h)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
- for(const [x,z] of d.trees)forest.tree(x,z,1.18)
+ for(const p of d.trees)if(q.id!=='x4z0'||outsideTowerBase(p))forest.tree(p[0],p[1],1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  for(const [x,z,name,cap] of d.street)forest.tree(x,z,sizes[name]||.93,name,cap)
  const stripes=roadPaint(root,d)
@@ -175,7 +188,7 @@ export function detail(q,d){
   floor.material.color.set(seasonTint[quarter])
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
   stripes(level>=2&&l.roads,l.ground,view.span,dark)
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close,!!view.walking].join()
+  const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking].join()
   if(last!==key){
    last=key
    const size=close?1024:512
