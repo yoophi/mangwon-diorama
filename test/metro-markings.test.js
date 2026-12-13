@@ -51,3 +51,15 @@ test('상세 단계 경계 양쪽에 연석을 유지하며 점선부터 연속�
  assert(b[1]>0&&b[1]<a[1]&&a[1]-b[1]<.2)
  assert.deepEqual(markingOpacity(1700,1440),[0,0])
 })
+
+test('완만한 곡선의 양쪽 연석과 가장자리 선은 접선 교점에서 연결된다',()=>{
+ const {paths}=tileMarkings([[[[0,0],[50,0],[95,10]],13,'',true,'primary']])
+ for(const kind of ['curb','edge']){
+  const lines=paths.filter(p=>p[1]===kind)
+  assert.equal(lines.length,4)
+  for(const i of [0,1]){
+   const [x,z]=lines[i][2][1],[u,v]=lines[i+2][2][0]
+   assert(Math.hypot(x-u,z-v)<1e-6)
+  }
+ }
+})
