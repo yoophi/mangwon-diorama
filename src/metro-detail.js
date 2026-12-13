@@ -88,7 +88,7 @@ function surfaceMesh(root,d,size){
  const ctx=surface.getContext('2d'),map=new T.CanvasTexture(surface)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const floor=new T.Mesh(g,mat({map}))
- root.add(floor)
+ floor.receiveShadow=true;root.add(floor)
  return {floor,map,ctx,surface}
 }
 function buildings(root,d,material){
@@ -97,7 +97,7 @@ function buildings(root,d,material){
  for(const [name,[array,size]] of Object.entries(attributes))geometry.setAttribute(name,new T.BufferAttribute(array,size))
  geometry.setIndex(new T.BufferAttribute(index,1))
  const mesh=new T.Mesh(geometry,material)
- root.add(mesh)
+ mesh.receiveShadow=true;root.add(mesh)
  delete d.city
  return {mesh,...filterBuildings(geometry,0,ends,types)}
 }

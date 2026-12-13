@@ -129,7 +129,7 @@ function update(){
   pending=false
   if(walk?.tour.active()){
    const lens=walk.tour.frame(now,layers,environment)
-   if(lens)renderer.render(scene,lens)
+   if(lens)walk.tour.render(renderer,sun,lens)
    return
   }
   const {x,z,a,e,span}=view

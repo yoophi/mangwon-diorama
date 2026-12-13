@@ -12,10 +12,10 @@ export function route(points){
   const [x,z]=points[i],prev=points[i-1]
   stops.push(stops[i-1]+Math.hypot(x-prev[0],z-prev[1]))
  }
- function sample(distance){
+ function sample(distance,lookAhead=1.6){
   if(!line.length)return
   const s=clamp(distance,0,line.length),[x,z,angle]=line.at(s)
-  const [a,b]=line.at(Math.max(0,s-1.6)),[c,d]=line.at(Math.min(line.length,s+1.6))
+  const [a,b]=line.at(Math.max(0,s-lookAhead)),[c,d]=line.at(Math.min(line.length,s+lookAhead))
   const heading=Math.hypot(c-a,d-b)<.01?angle:Math.atan2(d-b,c-a)
   const next=stops.findIndex(v=>v>s)
   return {x,z,heading,next:next===-1?points.length-1:next}

@@ -1,5 +1,5 @@
 import {walkCamera} from './walk-camera.js'
-import {pace} from './walk-route.js'
+import {sizes,walkingSpeed,renderGiantShadow} from './walk-giant.js'
 import {at,clamp} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
@@ -15,6 +15,25 @@ export function playback({scene,stream,update,nav,edit}){
  let trail,playing=false,distance=0,last,ready=false
  let speed=1
  const active=()=>!hud.hidden
+ const sizeInputs=[$('walkSize'),$('rideSize')]
+ function chooseSize(m){
+  rig.height=m
+  for(const input of sizeInputs)input.value=String(rig.height)
+  const kmh=walkingSpeed(rig.height)*3.6
+  $('walkPace').textContent=kmh.toFixed(1)+' km/h'
+  $('ridePace').textContent=(kmh*speed).toFixed(1)+' km/h'
+  last=undefined
+  update()
+ }
+ for(const input of sizeInputs){
+  for(const h of [0,...sizes])input.add(new Option(h?'거대괴물 '+h+' m':'사람',h))
+  input.onchange=()=>{
+   chooseSize(+input.value)
+   if(active())pad.focus()
+  }
+ }
+ const requested=new URLSearchParams(location.search).get('giant')
+ chooseSize(requested===null?0:sizes.includes(+requested)?+requested:150)
  function refresh(){
   const arrived=distance>=trail.length
   $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
@@ -22,6 +41,7 @@ export function playback({scene,stream,update,nav,edit}){
   $('birdAngle').hidden=rig.mode!=='bird'
   $('walkHelp').hidden=rig.mode==='bird'
   $('walkSpeed').textContent=speed+'×'
+  $('ridePace').textContent=(walkingSpeed(rig.height)*3.6*speed).toFixed(1)+' km/h'
   update()
  }
  function start(route){
@@ -76,7 +96,7 @@ export function playback({scene,stream,update,nav,edit}){
  window.addEventListener('keydown',e=>{
   if(!active()||e.ctrlKey||e.metaKey||e.altKey)return
   e.stopImmediatePropagation()
-  if(e.code==='Space'&&e.target.closest('button'))return
+  if(e.target.tagName==='SELECT'||e.code==='Space'&&e.target.closest('button'))return
   if((e.target===slider||e.target===tilt)&&e.key.startsWith('Arrow'))return
   const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:rig.reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
@@ -89,11 +109,11 @@ export function playback({scene,stream,update,nav,edit}){
   const dt=last===undefined?0:clamp((now-last)/1000,0,.1)
   last=now
   if(playing&&ready&&!document.hidden){
-   distance=Math.min(trail.length,distance+dt*speed*pace)
+   distance=Math.min(trail.length,distance+dt*speed*walkingSpeed(rig.height))
    if(distance===trail.length){playing=false;refresh()}
   }
-  const point=trail.sample(distance)
-  const view={...point,span:120,walking:true}
+  const point=trail.sample(distance,Math.max(1.6,rig.height*.28))
+  const view={...point,span:Math.max(120,rig.height*4.2),walking:true}
   view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)
   ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
@@ -112,5 +132,9 @@ export function playback({scene,stream,update,nav,edit}){
   if(playing&&ready)update()
   return ready?rig.camera:null
  }
- return {start,frame,active}
+ function render(renderer,sun,camera){
+  if(rig.caster)renderGiantShadow(renderer,scene,camera,sun,rig.caster,rig.height)
+  else renderer.render(scene,camera)
+ }
+ return {start,frame,active,render}
 }

@@ -7,6 +7,7 @@
 - 휠·핀치로 확대하고 검색에서 구역이나 주요 명소로 이동한다. Home은 서울 전체, 0은 구역 맞춤, /는 검색이다. 시야를 공유할 때는 주소를 복사한다.
 - [남산서울타워](https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,340,436,-0.5,0.75,1050) · [잠실](https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,260,4734,-0.5,0.6,1280) · [망원역](https://yoophi.github.io/mangwon-diorama/metro.html#v=585,14,-86,-0.4,0.55,210)
 - **걷기**를 누르고 길 위에 출발점부터 순서대로 두 곳 이상 찍은 뒤 **걷기 시작**을 누른다. 선 위나 구간의 ＋를 누르면 두 지점 사이에 경유지가 추가된다. C를 누를 때마다 후방 → 1인칭 → 버드뷰 순서로 전환한다. 드래그로 주변을 보고 휠로 줌을 조절한다. [망원시장 예시 열기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market) · [버드뷰 예시 열기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&camera=bird) · [걷기 모드 설계와 조작법](docs/WALK_MODE.md)
+- **거대괴물**은 산책 경로 편집 창의 걷기 모드에서 선택한다. 키 10·30·150 m에 맞춰 모델과 눈높이, 보폭, 속도가 바뀐다. 이동 중에도 왼쪽 위에서 바꿀 수 있다. [150 m 후방](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150) · [150 m 1인칭](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150&camera=first)
 - 오른쪽 위 **디버그** 스위치를 켜면 현재 줌, 실제 모델 단계, 화면과 주변의 로딩 상태를 볼 수 있다. [줌과 모델 로딩 기준](#줌과-모델-로딩-기준)에서 각 수치의 의미를 설명한다.
 - 전경은 125 m 표고 격자와 분포 이미지를 쓴다. 확대하면 2 km 단위의 단순 건물에서 1 km 단위의 거리 윤곽을 거쳐 500 m 단위의 상세 건물·나무로 바뀐다. 화면 바깥은 이동 방향과 가까운 순서로 일부만 미리 준비한다. 가까운 거리에서만 차량과 보행자가 움직이며 이동은 모의 표현이다.
 - **표고**는 서울 전체에 적용된다. 레이어에서 **도로만**을 선택하면 평면에 그려진다. 검색창에서 선택 구역의 평면·용지·도로망을 열고 브라우저 뒤로 가기로 돌아온다.

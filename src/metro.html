@@ -134,6 +134,11 @@ body.panning #scene{cursor:move}
 @media(max-width:680px){#walkRegion{max-width:26vw;text-overflow:ellipsis;overflow:hidden;padding:0 8px}#walkDock small{display:none}#walkDock{max-width:365px}#routeEditor>div{gap:2px}}
 @media(max-width:430px){#walkTop button{padding:0 8px}#walkRegion{max-width:20vw}}
 @media(max-width:370px){#walkRegion{display:none}#routeEditor button{padding:0 4px;font-size:11px}}
+.walkerSize{font-size:13px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+#routeEditor .walkerSize{margin:2px 4px 5px}
+.walkerSize select{padding:6px 9px;border:none;background:#e4efe7;color:#194c48;font:inherit;border-radius:15px;cursor:pointer}
+#rideInfo{position:absolute;top:calc(var(--pad) + 57px);left:var(--pad);padding:5px 12px 5px 5px}
+@media(max-width:680px){#rideInfo{top:calc(var(--pad) + 48px)}.walkerSize{font-size:12px}.editingWalk #mapScale{bottom:190px}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
@@ -149,6 +154,7 @@ body.panning #scene{cursor:move}
 <div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
+ <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span></div>
  <small id="walkNote">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
  <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>걷기 시작</button></div>
 </section>
@@ -159,6 +165,7 @@ body.panning #scene{cursor:move}
   <div class="glass"><button id="walkMap">‹ 경로 편집</button><strong id="walkRegion"></strong></div>
   <div class="glass pill"><button id="walkRear">후방</button><button id="walkFirst">1인칭</button><button id="walkBird">버드뷰</button></div>
  </div>
+ <div id="rideInfo" class="walkerSize glass"><select id="rideSize" aria-label="이동 중 모드와 키"></select><span id="ridePace"></span></div>
  <div id="walkDock" class="glass">
   <div><strong id="walkNext"></strong><span id="walkMeters"></span></div>
   <input id="walkSeek" type="range" min="0" max="1" step="any" value="0" aria-label="산책 위치"/>
@@ -211,4 +218,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=17"></script></body></html>
+<script type="module" src="metro.js?v=18"></script></body></html>

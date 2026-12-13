@@ -118,3 +118,45 @@ test('경로 선을 누르면 가장 가까운 구간에서 삽입 순서와 위
  assert.equal(segmentAt(line,-8,2),undefined)
  assert.equal(segmentAt([[1,1],[1,1]],1,1),undefined)
 })
+
+import {giantModel,sizes,walkingSpeed} from '../src/walk-giant.js'
+test('괴물 모델의 발부터 뿔 끝까지 선택한 키와 일치하고 보행 속도는 키의 제곱근에 비례한다',()=>{
+ const giant=giantModel()
+ assert.equal(walkingSpeed(0),1.35)
+ for(const h of sizes){
+  giant.resize(h)
+  giant.move(0,false)
+  const box=new Box3().setFromObject(giant.body,true)
+  assert.ok(Math.abs(box.min.y)<1e-6)
+  assert.ok(Math.abs(box.max.y-h)<1e-6)
+  assert.ok(Math.abs(walkingSpeed(h)/1.35-Math.sqrt(h/1.6))<1e-6)
+  for(let n=0;n<20;n++){
+   giant.move(n*h/20,true)
+   const pose=new Box3().setFromObject(giant.body,true)
+   assert.ok(Math.abs(pose.min.y)<.01*h)
+   assert.ok(pose.max.y>.93*h&&pose.max.y<1.05*h)
+  }
+ }
+})
+test('키에 맞춰 눈높이와 후방 추적 거리를 바꾸고 사람으로 복귀한다',()=>{
+ const scene=new Scene(),rig=walkCamera(scene)
+ const g=new PlaneGeometry(500,500,32,32).rotateX(-Math.PI/2).translate(0,20,0)
+ const floors=[{geometry:g,parent:{position:new Vector3()}}]
+ rig.enter()
+ for(const h of [...sizes,0]){
+  rig.height=h
+  rig.mode='first'
+  const place=()=>rig.place({x:0,z:0,heading:0},0,false,floors,0,[],1.5)
+  assert.ok(place())
+  const y=rig.camera.position.y-20
+  assert.ok(Math.abs(y-(h?h*giantModel().eyeRatio:1.6))<.001)
+  assert.equal(rig.caster,null)
+  rig.mode='rear'
+  assert.ok(place())
+  assert.ok(Math.abs(rig.camera.position.x)>(h||1.6))
+  assert.equal(scene.children.length,1)
+  assert.equal(!!rig.caster,h!==0)
+ }
+ rig.exit()
+ assert.equal(scene.children.length,0)
+})
