@@ -322,7 +322,7 @@ function lighting(){
  const time=clock|0,lat=.6555,dec=[9,23,-10,-23][quarter]*PI/180,a=(time-752)*PI/720
  updateTime(time,lat,dec)
  const elev=sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(a),light=clamp((elev+.11)*4,0,1),warm=clamp(1-Math.abs(elev)*2.8,0,1)
- night.value=1-light;terrain.material.emissiveIntensity=quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
+ night.value=1-light;night.clock.value=clock;terrain.material.emissiveIntensity=quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
  const blend=(d,s,n)=>new T.Color(d).lerp(new T.Color(s),warm).lerp(new T.Color(n),1-light)
  sun.position.set(-sin(a)*cos(dec),max(.11,elev),sin(lat)*cos(dec)*cos(a)-cos(lat)*sin(dec)).normalize().multiplyScalar(3000).add(sun.target.position)
  sun.color.copy(blend(0xffefd4,0xff954b,0x87aaff));sun.intensity=.35+light*2.24

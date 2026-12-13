@@ -237,7 +237,7 @@ function lighting(){
  sun.intensity=2.2*v;sky.intensity=.36+1.48*v;sky.color.set(v<.45?0x86a4df:0xf3faff)
  document.body.classList.toggle('night',v<.45)
  for(const t of tiles){
-  t.model.night.value=1-v
+  t.model.night.value=1-v;t.model.night.clock.value=minutes
   for(const {obj} of t.monuments.values())lightLandmark(obj,1-v)
   t.model.season(quarter,v)
  }

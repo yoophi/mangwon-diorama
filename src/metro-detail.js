@@ -146,7 +146,7 @@ export function detail(q,d){
  const rim=roofMask(d);rim.needsUpdate=true
  rim.userData.frame=d.rimFrame
  const {boxes}=d.city
- const night={value:0},snow={value:0}
+ const night={value:0,clock:{value:870}},snow={value:0}
  const filter=buildings(root,d,cityMaterial(mat,night,snow,rim))
  const trim={}
  for(const [k,parts] of Object.entries(boxes)){
@@ -162,7 +162,7 @@ export function detail(q,d){
  let last=''
  function apply(l,view,grid,level,environment){
   const {quarter,dark}=environment
-  night.value=dark;snow.value=quarter===3?.84:0
+  night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790

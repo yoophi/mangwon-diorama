@@ -1,3 +1,4 @@
+import {wallColor,roofColor} from './finishes.js'
 import * as T from 'three'
 import {chunkHeight} from './metro-grid.js'
 
@@ -12,16 +13,18 @@ export function middleGeometry(d){
   for(let i=0;i<3;i++)colors.push(tint.r,tint.g,tint.b)
  }
  for(const [id,x,z,h,type,w,depth,deg,outline] of d.houses){
+  const finish=d.finishes?.[ends.length]
   const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
   const p=outline||[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c-v*depth*s)/2,z+(u*w*s+v*depth*c)/2])
   const y=chunkHeight(d,x,z)+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
   const top=p.map(([u,v])=>[u,y,v])
   const triangles=outline?T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(...v)),[]):[[0,1,2],[2,3,0]]
-  for(const [i,j,k] of triangles)tri(top[k],top[j],top[i],roofs[id%4])
+  for(const [i,j,k] of triangles)tri(top[k],top[j],top[i],finish==null?roofs[id%4]:roofColor(finish))
+  const wall=finish==null?walls[type]:wallColor(finish)
   const low=p.map(([u,v])=>[u,base,v])
   for(let i=0;i<p.length;i++){
    const j=(i+1)%p.length
-   tri(low[i],top[i],top[j],walls[type]);tri(low[i],top[j],low[j],walls[type])
+   tri(low[i],top[i],top[j],wall);tri(low[i],top[j],low[j],wall)
   }
   ends.push(vertices.length/9)
   types.push(['homes','business','other'][type])

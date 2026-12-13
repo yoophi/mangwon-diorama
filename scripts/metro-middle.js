@@ -1,3 +1,4 @@
+import {finishCode} from '../src/finishes.js'
 import {buildingLayer} from '../src/model-layers.js'
 import {meters} from '../src/heights.js'
 
@@ -49,7 +50,7 @@ export function middlePacks(parts,buildings,blocks){
   const terrain=p.terrain.filter((_,j)=>j%2===0).map(row=>row.filter((_,j)=>j%2===0).map(round))
   const roads=p.roads.filter(r=>r[1]>=4).map(([line,w,,one])=>[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
-  return {i,x:p.x,z:p.z,terrain,houses,roads,areas,trees:[...trees.values()],
+  return {i,x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }

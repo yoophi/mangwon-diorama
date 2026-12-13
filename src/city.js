@@ -1,3 +1,4 @@
+import {finishCode,roofColor,wallColor} from './finishes.js'
 import * as T from 'three'
 import {meters} from './heights.js'
 import {frontage,facadeStyle} from './facades.js'
@@ -25,9 +26,7 @@ if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  for(const [p,y] of [[a,-1],[a,h(...a)],[b,h(...b)],[b,-1]])vert(p[0],y,p[1],0xb39876)
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
-const night={value:0},snow={value:0}
-const roofs=[0x86968d,0x739489,0xb28d7a,0x928e87,0xa99586,0x819b98,0xc5c4bc,0x979b99,0x799384,0xb6afa2,0xb5b9b1,0x9a7568]
-const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
+const night={value:0,clock:{value:870}},snow={value:0}
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
  if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
@@ -40,12 +39,12 @@ for(const house of D.buildings){
  }
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
- const brick=k.includes('벽돌')
+ const finish=finishCode(house)
  const family=facadeStyle(house[4],k)
- const style=rand()*.96
+ const style=((finish*83+Math.round(x*39+z*71))&255)*.00375
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
- const tall=f>7,b=y+meters(house)-.32,c=gym?0x687666:brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
+ const tall=f>7,b=y+meters(house)-.32,c=wallColor(finish),roof=roofColor(finish)
  cap(p,b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
@@ -99,12 +98,12 @@ return {city,ends,firstFace,night,snow}
 export function cityMaterial(mat,night,snow,rim){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
- Object.assign(s.uniforms,{night,snow})
+ Object.assign(s.uniforms,{night,snow,minutes:night.clock})
  s.uniforms.roofRim={value:rim}
  s.uniforms.roofFrame={value:new T.Vector3(...(rim?.userData?.frame||[-1000,-1000,2000]))}
  s.fragmentShader='uniform sampler2D roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
- s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow,minutes;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
  float windowPane=0.,lightOn=0.;
  if(tile.x>=0.){
@@ -137,7 +136,17 @@ cityMat.onBeforeCompile=s=>{
    windowPane=smoothstep(-aa,aa,rim);
    // Keep the light switch constant across both triangles of a window.
    float variation=fract(sin(dot(floor(tile)+style,vec2(44.1,38.3)))*253.2);
-   lightOn=step(.58,variation);
+   // Whole offices, homes and individual storefronts keep stable occupants
+   // as the camera moves. Stagger closing times to avoid a citywide switch.
+   float bays=office?3.+floor(style*3.):apartment?3.:shop?1.:2.;
+   float groupID=fract(sin(dot(vec2(floor((tile.x+style)/bays),floor(tile.y))+style,vec2(37.,52.)))*225.9);
+   float evening=minutes<720.?minutes+1440.:minutes;
+   float cutoff=(office?1160.:shop?1280.:1340.)+groupID*205.;
+   float late=1.-smoothstep(cutoff-40.,cutoff+35.,evening);
+   float early=smoothstep(1680.,1870.,evening);
+   float occupied=mix(.12,1.,max(late,early))*step(office?.4:.36,groupID);
+   lightOn=mix(.015,.6+.34*variation,occupied*step(.12,variation));
+   if(shop)lightOn=.035+.63*max(late,early);
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
    glass*=1.-.42*nearFade*smoothstep(.65,.8,f.y);
    if(variation>.69 && f.y>.49+.25*style)glass=mix(glass,vec3(.57,.56,.46),.58*nearFade);
@@ -149,12 +158,26 @@ cityMat.onBeforeCompile=s=>{
     glass*=vec3(.71,.85,.83)*(.66+.34*(1.-smoothstep(.32,.72,f.y)));
     if(floor(tile.x)==0.&&abs(d.x-.065)<.012&&abs(f.y-.42)<.09)glass=vec3(.76,.61,.36);
    }
-   if(office)glass=mix(glass,vec3(.115,.21,.255),.32);
+   if(office){
+    float reflection=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),2.);
+    glass=mix(glass,vec3(.115,.21,.255),.36)+vec3(.095,.125,.15)*reflection;
+    diffuseColor.rgb*=1.-.22*nearFade*step(.89,f.y);
+   }
+   if(shop){
+    float canopy=smoothstep(.48,.86,f.y)*(1.-step(.86,f.y));
+    glass*=1.-.34*canopy*nearFade;
+    diffuseColor.rgb*=1.-.3*canopy*nearFade;
+   }
+   if(wallID<3.){
+    float sill=(1.-smoothstep(.012,.04+aa,abs(edge.y+.048)))*step(0.,edge.x+.04)*step(f.y,.5);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.69,.6),.64*sill*nearFade);
+   }
    if(apartment){
     float rail=1.-smoothstep(.012,.017+aa,abs(f.y-.36));
     float bars=(1.-smoothstep(.02,.06+aa*4.,abs(fract(f.x*10.)-.5)))*step(f.y,.36);
     glass=mix(glass,vec3(.105,.122,.14),max(rail,bars)*nearFade);
    }
+   if(shop||office||apartment)glass*=1.-.45*mullion*nearFade;
    float recess=(1.-smoothstep(0.,.085,max(rim,0.)))*nearFade;
    glass*=1.-.42*recess;
    vec3 trim=mix(vec3(.075,.08,.08),vec3(.74,.71,.65),step(.5,style));
@@ -172,7 +195,8 @@ cityMat.onBeforeCompile=s=>{
    float ao=texture2D(roofRim,vec2(0.,1.)+(wp.xz-roofFrame.xy)*vec2(1.,-1.)/roofFrame.z).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
    diffuseColor.rgb*=mix(.34,1.,ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
- }`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
+ }`).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
+ outgoingLight+=lamp*windowPane*night*lightOn;
  #include <opaque_fragment>`)
 }
  return cityMat
