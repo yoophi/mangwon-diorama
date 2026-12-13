@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 3D · 건물 렌더링 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#163933;font:15px/1.6 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all}
+main{max-width:1024px;padding:24px 32px;margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:13px;font-weight:700}header span{color:#7e5040}a{color:inherit;text-underline-offset:4px}
+h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.06em;line-height:1.2;margin:21px 0 10px}
+p{margin:5px 0 13px}nav{justify-content:start;gap:5px;margin:16px 0 12px}
+button{font:inherit;font-weight:650;letter-spacing:inherit;background:transparent;color:inherit;border:1px solid #bdc7bb;border-radius:24px;cursor:pointer;padding:7px 15px}
+button:hover{background:#e1e6dc}button[aria-pressed=true]{color:white;background:#16493f;border-color:#16493f}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:960/544;border-radius:14px;background:#dad9cb;--split:50%;box-shadow:0 3px 14px #143a3212}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #1329}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 21px/38px system-ui;text-align:center;border-radius:50%;background:white;width:38px;box-shadow:0 2px 10px #142d2b55}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #b56138;outline-offset:3px}
+.tag{position:absolute;top:14px;left:14px;padding:3px 11px;color:#fff;border-radius:7px;font-weight:700;font-size:13px;background:#243833ed}
+#right{left:auto;right:14px;background:#924725ee}
+.row{margin-top:10px;font-size:13px;color:#45635c}.row button{padding:4px 11px}
+h2{font-size:21px;letter-spacing:-.045em;margin:18px 0 3px}
+#notes{border-left:3px solid #a65532;padding-left:14px;margin:20px 0}
+footer{border-top:1px solid #cdd3c8;padding:13px 0;font-size:12px;color:#50665f}
+@media(max-width:600px){main{padding:18px 12px}nav button{flex:auto;padding:6px 8px;font-size:13px}body{font-size:14px}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}.row{gap:7px}h2{font-size:18px}}
+</style>
+<main>
+<header><span>서울 3D　/　건물 디자인 실험</span><a href="https://github.com/yoophi/mangwon-diorama/blob/main/docs/BUILDING-RENDERING.md">개선 전략 읽기 ↗</a></header>
+<h1>건물의 깊이와 밤의 불빛</h1>
+<p>같은 위치에서 렌더링한 두 화면입니다. 경계선을 움직여 차이를 살펴보세요. 실험안은 지도에 적용하기 전의 시안입니다.</p>
+<nav aria-label="비교 장면"></nav>
+<figure>
+<img id="after" alt=""><img id="before" alt="">
+<div id="divider" aria-hidden="true"></div>
+<span class="tag" id="left">기준 화면</span><span class="tag" id="right">실험안</span>
+<input type="range" min="0" max="100" value="50" aria-label="기준 화면의 비율">
+</figure>
+<div class="row"><div><button data-pos="100">기준만</button> <button data-pos="50">반씩</button> <button data-pos="0">실험만</button></div><span id="meta"></span></div>
+<section id="notes" aria-live="polite"><h2></h2><p id="comment"></p></section>
+<footer>기준 버전 74e5591 · Chrome 1,200 × 760의 중앙부 · 봄<br>서울 3D 지도 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md">공간 자료와 출처</a></footer>
+</main>
+<script>
+const scenes=[
+ ['market','망원시장','건물 아래와 옥상 가장자리에 깊이를 더한다','화면 오른쪽의 긴 골목과 중앙의 회색 옥상을 살펴보세요. 건물과 바닥이 만나는 곳을 어둡게 하고 난간 안쪽에 얇은 그늘을 넣었습니다. 좁은 골목에서는 양쪽 음영이 겹쳐 너무 어두워질 수 있습니다.','LOD 3 · 14:30'],
+ ['train','망원–합정','버드뷰에서는 지붕이 먼저 보인다','화면 아래쪽의 큰 아파트와 작은 주택 지붕을 비교하세요. 중거리에서는 옥상 윤곽이 또렷해졌지만, 고층 건물의 넓은 지붕에는 여전히 변화가 적습니다. 다음 실험에서는 설비와 계단실을 작은 덩어리로 묶어 봅니다.','LOD 2 · 14:30'],
+ ['walk','시장 골목','보행 시점에서는 음영의 폭을 줄인다','좌우 상가의 바닥을 보세요. 벽이 땅에 닿아 보이지만 실험안의 갈색 띠가 보도까지 넓게 번집니다. 폭을 절반으로 줄여 다시 비교하고 차양 바로 아래와 문틀에 얕은 그늘을 더할 계획입니다.','1인칭 · 14:30'],
+ ['night','강남 야경','창 하나씩 흩어진 불빛을 사무실 단위로 묶는다','화면 중앙의 업무시설을 보세요. 실험안은 네 칸씩 묶은 창에 차가운 흰빛을 주고 나머지 건물에는 따뜻한 빛을 남겼습니다. 다음 단계에서는 건물마다 묶음 폭을 달리해 가로줄 반복을 줄입니다.','LOD 3 · 21:00']
+]
+const $=s=>document.querySelector(s)
+const slider=$('input')
+function split(n){
+ slider.value=n
+ slider.setAttribute('aria-valuetext','기준 화면 '+n+'%, 실험안 '+(100-n)+'%')
+ $('figure').style.setProperty('--split',n+'%')
+ $('#left').hidden=n<20;$('#right').hidden=n>80
+ $('#divider').hidden=n===0||n===100
+}
+slider.oninput=()=>split(+slider.value)
+for(const b of document.querySelectorAll('[data-pos]'))b.onclick=()=>split(+b.dataset.pos)
+function show(scene){
+ const [key,name,title,desc,meta]=scene
+ for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.scene===key)
+ $('#before').src=key+'.jpg';$('#after').src=key+'-b.jpg'
+ $('#before').alt=name+' 기준 화면';$('#after').alt=name+' 실험안'
+ $('h2').textContent=title;$('#comment').textContent=desc;$('#meta').textContent=meta
+ split(50)
+}
+for(const scene of scenes){
+ const b=document.createElement('button')
+ b.textContent=scene[1];b.dataset.scene=scene[0]
+ b.onclick=()=>{history.replaceState(null,'','#'+scene[0]);show(scene)}
+ $('nav').append(b)
+}
+show(scenes.find(s=>s[0]===location.hash.slice(1))||scenes[0])
+</script>
+</html>
