@@ -107,3 +107,14 @@ test('버드뷰는 10~90도를 지원하며 낮은 각도에서 주변 420 m 밖
  assert.equal(rig.tilt,60)
  rig.exit()
 })
+
+import {segmentAt} from '../src/walk-route.js'
+test('경로 선을 누르면 가장 가까운 구간에서 삽입 순서와 위치를 찾는다',()=>{
+ const line=[[0,0],[200,0],[200,100],[0,100]]
+ assert.deepEqual(segmentAt(line,50,4),{i:1,t:.25})
+ assert.deepEqual(segmentAt(line,198,8),{i:2,t:.08})
+ assert.deepEqual(segmentAt(line,150,96),{i:3,t:.25})
+ assert.equal(segmentAt(line,100,50),undefined)
+ assert.equal(segmentAt(line,-8,2),undefined)
+ assert.equal(segmentAt([[1,1],[1,1]],1,1),undefined)
+})

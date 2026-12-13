@@ -22,3 +22,20 @@ export function route(points){
  }
  return {length:line.length,stops,sample}
 }
+
+// Compare in CSS pixels so the hit area stays consistent while zooming.
+// The route uses straight segments in the map's orthographic projection.
+export function segmentAt(coords,x,y,tolerance=10){
+ let best
+ for(let i=1;i<coords.length;i++){
+  const [a,b]=coords[i-1],dx=coords[i][0]-a,dy=coords[i][1]-b
+  const length2=dx*dx+dy*dy
+  if(!length2)continue
+  const t=((x-a)*dx+(y-b)*dy)/length2
+  if(t<=0||t>=1)continue
+  const distance=Math.hypot(x-a-dx*t,y-b-dy*t)
+  if(distance>tolerance)continue
+  best={i,t};tolerance=distance
+ }
+ return best
+}

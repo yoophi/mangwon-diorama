@@ -1,6 +1,6 @@
 import {floorHeight} from './walk-camera.js'
 import {playback} from './walk-playback.js'
-import {marketWalk,route} from './walk-route.js'
+import {marketWalk,route,segmentAt} from './walk-route.js'
 import {left,right,north,south,encodePose} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
@@ -8,14 +8,26 @@ const metres=m=>m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m'
 export function walking({view,pick,project,height,nav,update,scene,stream,enabled}){
  const button=$('walk'),editor=$('routeEditor'),marks=$('walkMarks'),line=$('walkLine')
  const tour=playback({scene,stream,update,nav,edit:()=>setEdit(true)})
- const points=[],markers=[]
+ const points=[],markers=[],handles=[],insertions=[]
+ let coords=[]
  let editing=false,trail=route(points)
  const valid=p=>p&&p.x>=left&&p.x<right&&p.z>=north&&p.z<south
  const apart=(p,i)=>!points[i]||Math.hypot(p.x-points[i][0],p.z-points[i][1])>=1
  function refresh(){
+  coords=[]
   trail=route(points)
   $('routeStats').textContent=points.length<2?points.length?'다음 지점을 찍으세요':'지도에 출발점을 찍으세요':points.length+'개 지점 · '+metres(trail.length)
   $('walkUndo').disabled=$('walkClear').disabled=!points.length
+  const count=Math.max(0,points.length-1)
+  while(handles.length>count)handles.pop().remove()
+  while(handles.length<count){
+   const i=handles.length+1,b=document.createElement('button')
+   b.hidden=true;b.textContent='＋'
+   b.title=i+'번과 '+(i+1)+'번 사이에 경유지 추가'
+   b.setAttribute('aria-label',b.title)
+   b.onclick=()=>insert(i,.5)
+   $('walkInserts').append(b);handles.push(b)
+  }
   while(markers.length>points.length)markers.pop().remove()
   while(markers.length<points.length){
    const i=markers.length,b=document.createElement('button')
@@ -43,31 +55,54 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   if(open)refresh()
   else update()
  }
- function add(p){
+ function insert(i,t){
+  const [x,z]=points[i-1],[u,v]=points[i]
+  const p={x:x+(u-x)*t,z:z+(v-z)*t}
+  if(!apart(p,i-1)||!apart(p,i))return
+  points.splice(i,0,[p.x,p.z]);insertions.push(i);refresh()
+ }
+ function add(x,y){
+  if(!coords.length&&points.length)draw()
+  const hit=segmentAt(coords,x,y)
+  if(hit){insert(hit.i,hit.t);return}
+  const p=pick(x,y)
   if(!valid(p)||!apart(p,points.length-1))return
+  insertions.push(points.length)
   points.push([p.x,p.z]);refresh()
  }
  function draw(){
   if(!editing)return
   $('walkStart').disabled=!trail.length||!enabled()
-  $('walkNote').textContent=enabled()?'길을 따라 순서대로 클릭 · 번호를 끌어 위치 조정':'표고 모드를 끄고 지형 레이어를 켜세요'
+  $('walkNote').textContent=enabled()?'지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그':'표고 모드를 끄고 지형 레이어를 켜세요'
 
   const floors=stream.floors()
-  const coords=points.map(([x,z],i)=>{
+  coords=points.map(([x,z],i)=>{
    const [u,v]=project(x,floorHeight(floors,x,z)??height(x,z),z)
    const b=markers[i]
    b.style.left=u+'px';b.style.top=v+'px'
    b.hidden=u<0||u>innerWidth||v<0||v>innerHeight
    return [u,v]
   })
+  handles.forEach((b,j)=>{
+   const [x,y]=coords[j],[u,v]=coords[j+1]
+   const a=(x+u)/2,c=(y+v)/2
+   b.hidden=a<0||c<0||a>innerWidth||c>innerHeight||Math.hypot(x-u,y-v)<70||trail.stops[j+1]-trail.stops[j]<2
+   if(!b.hidden){b.style.left=a+'px';b.style.top=c+'px'}
+  })
   line.setAttribute('points',coords.map(p=>p.join()).join(' '))
  }
  button.onclick=()=>setEdit(!editing)
  $('walkDone').onclick=()=>setEdit(false)
- $('walkUndo').onclick=()=>{points.pop();refresh()}
- $('walkClear').onclick=()=>{points.length=0;refresh()}
+ // Undo in reverse insertion order. Moving a point preserves its slot.
+ $('walkUndo').onclick=()=>{
+  if(insertions.length)points.splice(insertions.pop(),1)
+  else points.pop()
+  refresh()
+ }
+ $('walkClear').onclick=()=>{points.length=insertions.length=0;refresh()}
  function example(){
   nav.stop()
+  insertions.length=0
   points.splice(0,points.length,...marketWalk)
   Object.assign(view,{x:230,z:-130,y:height(230,-130),a:0,e:1.25,span:Math.max(235,510*innerWidth/innerHeight)})
   history.replaceState(null,'',encodePose(view))

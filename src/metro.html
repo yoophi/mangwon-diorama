@@ -96,11 +96,13 @@ body.panning #scene{cursor:move}
 #forceLod{font:inherit;color:inherit;background:#e7efe9;border:0;padding:4px 8px;border-radius:8px}
 #walkMarks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #walkMarks button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;cursor:move;border:2px solid white;background:var(--active);box-shadow:0 2px 7px #14282e55;color:white;min-width:29px;min-height:29px;padding:0 6px;font-size:13px}
-#walkMarks button:first-of-type{background:#176554}
+#walkMarks>button:first-of-type{background:#176554}
+#walkInserts button{background:var(--paper);color:var(--active);border:2px solid var(--active);cursor:pointer;min-width:24px;min-height:24px;padding:0;font-size:16px;line-height:1}
+#walkInserts button:hover,#walkInserts button:focus-visible{background:var(--active);border-color:white;color:white}
 #routeEditor{position:fixed;z-index:3;bottom:var(--pad);left:50%;transform:translateX(-50%);padding:10px 15px;max-width:calc(100vw - 24px);border-radius:22px}
 #routeEditor>div{display:flex;align-items:center;gap:6px;justify-content:space-between}
 #routeEditor button{padding:0 10px;min-height:34px}
-#routeEditor small{display:block;color:#526763;white-space:nowrap;margin:1px 4px 9px}
+#routeEditor small{display:block;color:#526763;word-break:keep-all;margin:1px 4px 9px}
 #routeEditor strong{font-size:16px;margin:0 5px}
 #routeStats{margin-right:auto;font-size:12px}
 #walkDone{font-size:21px}
@@ -144,10 +146,10 @@ body.panning #scene{cursor:move}
 <footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="back" disabled>이전 시야</button><button id="fit">구역 맞춤</button><button id="top">위에서</button></nav>
 <div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a id="table" href="./seoul.html">2D 구역표 ↗</a></div></footer>
 <div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구역 확대</button><a id="openTile">상세 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
-<div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg></div>
+<div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
- <small id="walkNote">길을 따라 순서대로 클릭 · 번호를 끌어 위치 조정</small>
+ <small id="walkNote">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
  <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>걷기 시작</button></div>
 </section>
 <section id="walkHud" aria-label="걷기 모드" hidden>
@@ -209,4 +211,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=16"></script></body></html>
+<script type="module" src="metro.js?v=17"></script></body></html>

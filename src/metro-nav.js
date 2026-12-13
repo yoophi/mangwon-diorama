@@ -82,7 +82,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   fly({x:point.x,y:point.y,z:point.z})
  }
  function select(x,y){
-  if(walk?.editing){walk.add(pick(x,y));return}
+  if(walk?.editing){walk.add(x,y);return}
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
   selected=at(point.x,point.z)
