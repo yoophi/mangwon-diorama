@@ -1,3 +1,4 @@
+import {stations,nonStation,stationLabel} from './subway.js'
 import {walking} from './metro-walk.js'
 import {labelRegions} from './metro-labels.js'
 import {debugPanel} from './metro-debug.js'
@@ -94,21 +95,24 @@ function drawLabels(){
  const root=$('#labels');root.replaceChildren()
  if(!pins||(!elevation&&!layers.ground))return
  const used=[]
- const local=view.span<2600?stream?.labels()||[]:[]
+ const local=view.span<2600?(stream?.labels()||[]).filter(nonStation):[]
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
  const mobile=innerWidth<=680,miniVisible=!$('#mini').hidden&&innerHeight>550
- for(const q of [...local,...area]){
-  const [x,y]=project(q.x,q.y??height(q.x,q.z),q.z),w=13+q.name.length*6
+ const stops=zoom>=3&&!elevation?stations:[]
+ for(const q of [...stops,...local,...area]){
+  const [x,y]=project(q.x,q.y??height(q.x,q.z),q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+8+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73)continue
-  if(compact){
-   if(y<(mobile?136:169)&&x+w>innerWidth-275)continue
+  if(compact||q.lines){
+   if(y<(mobile?136:169)&&x+w>innerWidth-(mobile?315:390))continue
    if(mobile&&y>innerHeight-112)continue
-   if(miniVisible&&x-w<(mobile?112:175)&&y>innerHeight-(mobile?210:270))continue
+   if(miniVisible&&x-w<(mobile?112:175)&&y>innerHeight-(mobile?265:280))continue
   }
   if(used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
-  const el=document.createElement('button');el.textContent=q.name
+  const el=document.createElement('button')
+  if(q.lines)stationLabel(el,q)
+  else el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
   el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q)
   root.append(el);used.push([x,y,w])
@@ -189,7 +193,7 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint);resize()
- nav=navigation(view,{update,pick,height,anchorRotation,places:()=>stream?.places||[]})
+ nav=navigation(view,{update,pick,height,anchorRotation,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&layers.traffic&&!pending){
    if(walk?.tour.active()){update();return}

@@ -1,3 +1,4 @@
+import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
 import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
@@ -138,8 +139,11 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   const term=field.value.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
   const items=term?[...regions,...places()]:regions
-  for(const q of items.filter(q=>(q.name+(q.id||'')).replace(/\s/g,'').toLowerCase().includes(term))){
-   const b=document.createElement('button');b.textContent=q.poi?q.name+' · '+q.region:q.name;b.onclick=()=>{dialog.close();focus(q)}
+  for(const q of items.filter(q=>(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
+   const b=document.createElement('button')
+   if(q.lines)stationLabel(b,q)
+   else b.textContent=q.poi?q.name+' · '+q.region:q.name
+   b.onclick=()=>{dialog.close();focus(q)}
    list.append(b)
   }
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'

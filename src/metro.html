@@ -139,6 +139,11 @@ body.panning #scene{cursor:move}
 .walkerSize select{padding:6px 9px;border:none;background:#e4efe7;color:#194c48;font:inherit;border-radius:15px;cursor:pointer}
 #rideInfo{position:absolute;top:calc(var(--pad) + 57px);left:var(--pad);padding:5px 12px 5px 5px}
 @media(max-width:680px){#rideInfo{top:calc(var(--pad) + 48px)}.walkerSize{font-size:12px}.editingWalk #mapScale{bottom:190px}}
+#labels button.station,#results button.station{gap:3px;background:#fffefa;color:#132d32;border:1px solid #26434655;font-weight:750}
+#labels button.station{padding:4px 9px 4px 5px;border-radius:15px}
+#labels button.station:hover,#results button.station:hover{outline:2px solid #184843}
+.station span{display:inline-grid;place-items:center;font:800 11px/1 system-ui,sans-serif;min-width:18px;height:18px;padding:0 4px;border-radius:12px;letter-spacing:-.04em}
+.station span:last-of-type{margin-right:2px}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
@@ -215,7 +220,7 @@ body.panning #scene{cursor:move}
  <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
 </div></div>
 <dialog><button id="close" aria-label="닫기">×</button><h2>서울 304개 구역</h2><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
-<input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
-<small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
+<input id="query" placeholder="구역·명소·역명·호선 검색" aria-label="구역·명소·역명·호선 검색"><div id="results"></div>
+<small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=19"></script></body></html>
+<script type="module" src="metro.js?v=20"></script></body></html>

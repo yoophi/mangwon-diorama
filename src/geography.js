@@ -49,3 +49,6 @@ export function landAt(q,land,parcels){
  const code=parcels[i]?.[0]
  return {name,lot:labels[code]??'지목 미확인',source:overlay?'지도 경계':c===8?'이용 미분류':'건물 주용도'}
 }
+export function localPosition(lat,lng){
+ return [(lng-126.9035)*88360,(37.5552-lat)*111000]
+}
