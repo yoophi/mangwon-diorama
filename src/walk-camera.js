@@ -1,0 +1,117 @@
+import * as T from 'three'
+import {eyeHeight} from './walk-route.js'
+import {clamp} from './metro-grid.js'
+
+// Sample the actual diagonal of the two triangles in the rendered grid cell.
+// Bilinear height would put the camera above or below a steep triangle.
+export function floorHeight(floors,x,z){
+ for(const {geometry:g,parent} of floors){
+  const n=g.parameters.widthSegments
+  if(n!==32)continue
+  const pos=g.attributes.position
+  const u=(x-parent.position.x-pos.getX(0))*n/500
+  const v=(z-parent.position.z-pos.getZ(0))*n/500
+  if(u<0||u>n||v<0||v>n)continue
+  const i=Math.min(n-1,Math.floor(u)),j=Math.min(n-1,Math.floor(v))
+  const a=j*(n+1)+i,b=a+n+1,dx=u-i,dz=v-j
+  return dx+dz<=1?pos.getY(a)*(1-dx-dz)+pos.getY(a+1)*dx+pos.getY(b)*dz:
+   pos.getY(b+1)*(dx+dz-1)+pos.getY(b)*(1-dx)+pos.getY(a+1)*(1-dz)
+ }
+}
+
+// Local forward is -Z. The stride is driven by metres travelled, so pause,
+// seek and speed changes keep the feet and the camera in the same phase.
+function walker(){
+ const body=new T.Group(),unit=new T.BoxGeometry(),limbs=[]
+ function box(parent,x,y,z,w,h,d,color){
+  const mesh=new T.Mesh(unit,new T.MeshLambertMaterial({color}))
+  mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh)
+ }
+ const coat=0xf1a439,boots=0x273439,hair=0x482f29,skin=0xe4ae87
+ const torso=new T.Group()
+ body.add(torso)
+ box(torso,0,1.04,0,.4,.54,.24,coat)
+ box(torso,0,1.32,0,.36,.09,.29,0x993f34)
+ box(torso,0,1.48,0,.285,.27,.265,skin)
+ box(torso,0,1.5,.09,.31,.22,.13,hair)
+ box(torso,0,1.61,0,.325,.115,.335,0x27635b)
+ box(torso,0,1.56,-.18,.31,.035,.15,0x1d4848)
+ box(torso,0,1.06,.166,.32,.38,.14,0x245154)
+ box(torso,0,.98,.244,.26,.15,.06,0x34716f)
+ box(torso,0,1.145,.244,.22,.035,.02,0xefa954)
+ for(const side of [-1,1]){
+  const arm=new T.Group(),leg=new T.Group(),shin=new T.Group()
+  torso.add(arm);body.add(leg);leg.add(shin)
+  arm.position.set(.25*side,1.255,0);leg.position.set(.105*side,.795,0);shin.position.y=-.375
+  box(arm,0,-.21,0,.123,.49,.167,coat)
+  box(arm,0,-.503,0,.10,.123,.123,skin)
+  box(leg,0,-.18,0,.16,.39,.185,0x364957)
+  box(shin,0,-.17,0,.141,.36,.16,0x405568)
+  box(shin,0,-.36,-.034,.156,.108,.246,boots)
+  box(shin,0,-.405,-.034,.16,.027,.252,0xf1e4cd)
+  limbs.push({side,arm,leg,shin})
+ }
+ const shadow=new T.Mesh(new T.CircleGeometry(.43,24),new T.MeshBasicMaterial({color:0x352d25,opacity:.23,transparent:true,depthWrite:false}))
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;body.add(shadow)
+ return {body,move(distance,moving){
+  const phase=distance*Math.PI*2/1.45
+  torso.position.y=moving?-.024*Math.cos(phase*2):0
+  for(const {leg,arm,shin,side} of limbs){
+   const swing=moving?side*Math.sin(phase):0
+   arm.rotation.x=-swing*.46;leg.rotation.x=swing*.39
+   shin.rotation.x=moving?-.5*Math.max(0,side*Math.cos(phase)):0
+  }
+ }}
+}
+export function walkCamera(scene){
+ const camera=new T.PerspectiveCamera(65,1,.055,440)
+ // Bound streaming around the feet even when the lens points at the horizon.
+ const area=new T.OrthographicCamera(-420,420,420,-420,1,3000)
+ area.up.set(0,0,-1)
+ const avatar=walker(),fog=new T.Fog(0xeceadf,155,410)
+ const direction=new T.Vector3(),target=new T.Vector3()
+ let first=false,yaw=0,pitch=0,fov=65,radius=4.6
+ function reset(){yaw=pitch=0;fov=65;radius=4.6}
+ function look(dx,dy){
+  yaw+=dx*.005
+  pitch=clamp(pitch-dy*.004,-1.12,1.12)
+ }
+ function zoom(factor){
+  if(first)fov=clamp(fov*factor,28,94)
+  else radius=clamp(radius*factor,1.8,11)
+ }
+ function place({x,z,heading},distance,moving,floors,dark){
+  const y=floorHeight(floors,x,z)
+  if(y===undefined)return false
+  fog.color.set(dark>.5?0x394557:0xeceadf)
+  const a=heading+yaw
+  avatar.body.visible=!first
+  avatar.body.position.set(x,y,z)
+  avatar.body.rotation.y=-Math.PI/2-heading
+  avatar.move(distance,moving)
+  target.set(x,y+eyeHeight,z)
+  if(first){
+   camera.position.copy(target)
+   direction.set(Math.cos(a)*Math.cos(pitch),Math.sin(pitch),Math.sin(a)*Math.cos(pitch))
+   camera.lookAt(target.add(direction))
+  }else{
+   const tilt=clamp(.31-pitch,-.08,1.35)
+   const back=radius*Math.cos(tilt)
+   camera.position.set(x-back*Math.cos(a),y+1.2+radius*Math.sin(tilt),z-back*Math.sin(a))
+   const under=floorHeight(floors,camera.position.x,camera.position.z)
+   camera.position.y=Math.max(camera.position.y,(under??y)+.45)
+   camera.lookAt(x,y+1.15+radius*.085,z)
+  }
+  camera.fov=first?fov:58
+  camera.aspect=innerWidth/innerHeight
+  camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  return true
+ }
+ return {camera,area,place,reset,look,zoom,
+  get first(){return first},set first(value){first=value},
+  enter(){scene.fog=fog;scene.add(avatar.body);avatar.body.visible=false;reset()},
+  exit(){scene.fog=null;scene.remove(avatar.body)},
+  follow({x,z}){
+   area.position.set(x,1800,z);area.lookAt(x,0,z);area.updateMatrixWorld()
+  }}
+}

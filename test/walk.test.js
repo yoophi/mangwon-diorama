@@ -17,3 +17,15 @@ test('같은 점과 되돌아가는 경로에서도 유효한 방향을 제공�
  assert.equal(r.sample(4).heading,Math.PI)
  assert.ok(route(marketWalk).length>250)
 })
+
+import {floorHeight} from '../src/walk-camera.js'
+import {PlaneGeometry} from 'three'
+test('눈높이 기준 표고는 표시 중인 상세 지형의 두 삼각형과 구역 원점을 사용한다',()=>{
+ const g=new PlaneGeometry(500,500,32,32).rotateX(-Math.PI/2)
+ const floors=[{geometry:g,parent:{position:{x:2250,z:-1750}}}]
+ const step=500/32
+ g.attributes.position.setY(34,10)
+ assert.ok(Math.abs(floorHeight(floors,2000+step*.4,-2000+step*.4))<1e-6)
+ assert.ok(Math.abs(floorHeight(floors,2000+step*.75,-2000+step*.75)-5)<1e-6)
+ assert.equal(floorHeight(floors,2501,-1700),undefined)
+})

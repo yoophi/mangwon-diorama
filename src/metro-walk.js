@@ -1,10 +1,12 @@
+import {playback} from './walk-playback.js'
 import {marketWalk,route} from './walk-route.js'
 import {left,right,north,south,encodePose} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
 const metres=m=>m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m'
-export function walking({view,pick,project,height,nav,update}){
+export function walking({view,pick,project,height,nav,update,scene,stream,enabled}){
  const button=$('walk'),editor=$('routeEditor'),marks=$('walkMarks'),line=$('walkLine')
+ const tour=playback({scene,stream,update,nav,edit:()=>setEdit(true)})
  const points=[],markers=[]
  let editing=false,trail=route(points)
  const valid=p=>p&&p.x>=left&&p.x<right&&p.z>=north&&p.z<south
@@ -46,6 +48,9 @@ export function walking({view,pick,project,height,nav,update}){
  }
  function draw(){
   if(!editing)return
+  $('walkStart').disabled=!trail.length||!enabled()
+  $('walkNote').textContent=enabled()?'길을 따라 순서대로 클릭 · 번호를 끌어 위치 조정':'표고 모드를 끄고 지형 레이어를 켜세요'
+
   const coords=points.map(([x,z],i)=>{
    const [u,v]=project(x,height(x,z),z)
    const b=markers[i]
@@ -67,7 +72,11 @@ export function walking({view,pick,project,height,nav,update}){
   refresh()
  }
  $('walkExample').onclick=example
+ $('walkStart').onclick=()=>{
+  if(!enabled()||!trail.length)return
+  setEdit(false);tour.start(trail)
+ }
  button.disabled=false
  if(new URLSearchParams(location.search).get('walk')==='market'){setEdit(true);example()}
- return {get editing(){return editing},draw,add,close:()=>setEdit(false)}
+ return {tour,get editing(){return editing},draw,add,close:()=>setEdit(false)}
 }

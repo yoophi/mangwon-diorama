@@ -177,7 +177,7 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const forced=+document.querySelector('#forceLod').value
   const scale=view.span/modelWidth(innerWidth)
-  level=elevation||scale>9.2?0:forced||levelFor(scale,level,intermediate)
+  level=view.walking?3:elevation||scale>9.2?0:forced||levelFor(scale,level,intermediate)
   if(level===1.5&&!intermediate)level=1
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)

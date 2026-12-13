@@ -125,8 +125,13 @@ function positionCamera(){
 function update(){
  if(pending||!base)return
  pending=true
- requestAnimationFrame(()=>{
+ requestAnimationFrame(now=>{
   pending=false
+  if(walk?.tour.active()){
+   const lens=walk.tour.frame(now,layers,environment)
+   if(lens)renderer.render(scene,lens)
+   return
+  }
   const {x,z,a,e,span}=view
   positionCamera()
   const state=stream?.sync(camera,view,layers,grid,environment,elevation)
@@ -187,13 +192,14 @@ async function start(){
  nav=navigation(view,{update,pick,height,anchorRotation,places:()=>stream?.places||[]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&layers.traffic&&!pending){
+   if(walk?.tour.active()){update();return}
    stream.animate(layers,view,environment)
    renderer.render(scene,camera)
   }
  })
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
- walk=walking({view,pick,project,height,nav,update})
+ walk=walking({view,pick,project,height,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  update()
 }
