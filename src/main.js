@@ -1,3 +1,4 @@
+import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
 import {actorModel} from './actors.js'
 import {layerPanel,layerSelection} from './model-layers.js'
 import {diorama} from './diorama.js'
@@ -306,32 +307,20 @@ function sync(){
  alt.hidden=(!layer&&!selection3D.ground)||layer==='plane'||id===0&&span()>2000||!map.hidden
  alt.textContent='중심 표고 약 '+round(h(view[0],view[2]))+' m'
  const s=span();body.classList.toggle('detail',s<2040)
- $('#north svg').style.transform='rotate('+Math.atan2(sin(view[3]),cos(view[3])*sin(view[4]))+'rad)'
- const m=s/innerWidth,b=[.5,1,2,5,10,20,50,100,200,500,1000].filter(n=>n/m<(innerWidth<650?73:119)).pop()||.5
- $('#scale span').textContent=b+' m';$('#bar').style.width=b/m+'px'
+ mapScale(s,view[3],view[4])
  roadLayer();neighborhoodUI.update()
 }
-const ico=v=>'<svg viewBox="0 0 20 20"><path d="'+(v?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 3L17 10L5 17Z')+'"/></svg>'
-function playback(){
- $('#play').innerHTML=ico(!paused);$('#dayPlay').innerHTML=ico(day)
- $('#play').ariaLabel=paused?'이동 재생':'이동 일시정지';$('#dayPlay').ariaLabel=day?'타임랩스 정지':'타임랩스 재생'
- $('#rate').textContent=speed+'×'
-}
+function playback(){showPlayback(!paused,day,speed)}
 $('#play').onclick=()=>{paused=!paused;playback()}
 $('#dayPlay').onclick=()=>{day=!day;playback()}
 $('#rate').onclick=()=>{speed=speed===4?.5:speed*2;playback()}
-$('#speed').onclick=()=>{
- const ds=[120,60,30,300,600];duration=ds[(ds.indexOf(duration)+1)%5]
- $('#speed').innerHTML='<span>하루</span>'+(duration<60?'30초':duration/60+'분')
-}
+$('#speed').onclick=()=>{duration=nextDayDuration(duration)}
 function lighting(){
  const total=setDemand(traffic,flow.stations,clock)
  $('#volume').textContent='차량 '+total+'대'
  $('#volume').title=flow.period+' 기준 모형 내 차량 수 · 출처 보기'
  const time=clock|0,lat=.6555,dec=[9,23,-10,-23][quarter]*PI/180,a=(time-752)*PI/720
- const arc=Math.acos(-Math.tan(lat)*Math.tan(dec))*720/PI
- const dawn=(752-arc)/14.4,dusk=(752+arc)/14.4
- $('#time').style.background='linear-gradient(90deg,#23395e,#58698f '+(dawn-4)+'%,#ffb66c '+dawn+'%,#b1d8df '+(dawn+9)+'%,#83c2db 53%,#f9d895 '+(dusk-6)+'%,#ec855b '+dusk+'%,#415277 '+(dusk+5)+'%,#243657)'
+ updateTime(time,lat,dec)
  const elev=sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(a),light=clamp((elev+.11)*4,0,1),warm=clamp(1-Math.abs(elev)*2.8,0,1)
  night.value=1-light;terrain.material.emissiveIntensity=quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
  const blend=(d,s,n)=>new T.Color(d).lerp(new T.Color(s),warm).lerp(new T.Color(n),1-light)
@@ -340,18 +329,10 @@ function lighting(){
  sky.intensity=.42+light*1.3;sky.color.copy(blend(0xf2f9ff,0xffd9b9,0x7398e7));sky.groundColor.copy(blend(0xd4c3b7,0xb08682,0x49658e))
  const bg=(...c)=>'#'+blend(...c).getHexString()
  body.style.background='radial-gradient(ellipse at 42% 72%,'+bg(0xfff9ed,0xffd9a4,0x283955)+','+bg(0xc3d3d5,0xd39b94,0x0b1425)+')'
- $('#time').setAttribute('aria-valuetext',(time/60|0)+'시 '+(time%60)+'분')
- $('#time').value=time;$('output').value=[time/60|0,time%60].map(a=>String(a).padStart(2,'0')).join(':')
  r.shadowMap.needsUpdate=true;dirty=true
 }
 $('#time').oninput=e=>{day=false;clock=+e.target.value;lighting();playback()}
-;['봄','여름','가을','겨울'].forEach((n,k)=>{
- const b=button('#seasons',n,()=>{
-  quarter=k;season(k);lighting();body.style.setProperty('--active',['#693d4d','#195340','#873e23','#345679'][k])
-  for(let j=0;j<4;j++)press($('#s'+j),j===k)
- },'s'+k)
- b.insertAdjacentHTML('afterbegin','<i style="--s:'+['#ef9fb6','#6abb79','#ef883d','#99cbe4'][k]+'"></i>');press(b,k===0)
-})
+seasonButtons(k=>{quarter=k;season(k);lighting()})
 function stop(pan=false){
  travel=null;if(pan)follow=false;view[5]=span();dirty=true;group()
 }
@@ -443,23 +424,9 @@ onkeydown=e=>{
  if(e.key.startsWith('Arrow')){stop(true);shift(({ArrowLeft:-30,ArrowRight:30})[e.key]||0,({ArrowUp:-30,ArrowDown:30})[e.key]||0)}
 }
 $('#save').onclick=()=>{
- const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const ctx=c.getContext('2d')
- const g=ctx.createLinearGradient(0,0,0,c.height);g.addColorStop(0,body.classList.contains('night')?'#101929':'#c6d6d9');g.addColorStop(1,body.classList.contains('night')?'#263551':'#f2eee5');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height)
- render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(!$("#profilePoints").hidden)ctx.drawImage($("#profilePoints"),0,0)
- if(!layer&&map.hidden&&selection3D.ground){
-  ctx.save();ctx.scale(cv.width/innerWidth,cv.height/innerHeight)
-  for(const node of document.querySelectorAll('#labels>*:not([hidden])')){
-   const b=node.getBoundingClientRect(),style=getComputedStyle(node)
-   const len=parseFloat(style.getPropertyValue('--line'))||0,angle=parseFloat(style.getPropertyValue('--angle'))||0
-   const cx=b.left+b.width/2
-   ctx.beginPath();ctx.moveTo(cx,b.bottom);ctx.lineTo(cx-Math.sin(angle)*len,b.bottom+Math.cos(angle)*len)
-   ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
-   ctx.fillStyle=getComputedStyle(node).backgroundColor;ctx.beginPath();ctx.roundRect(b.left,b.top,b.width,b.height,8);ctx.fill()
-   ctx.fillStyle='white';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(node.textContent,b.left+b.width/2,b.top+b.height/2+4)
-  }
-  ctx.restore()
- }
- c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':!selection3D.ground?'평면도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ render()
+ const mode=layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':!selection3D.ground?'평면도로':views[id]?.[0]||'산책'
+ saveScene(cv,'망원역-'+seasons[quarter]+'-'+mode,[map,$('#profilePoints')],!layer&&map.hidden&&selection3D.ground)
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'

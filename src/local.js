@@ -1,3 +1,4 @@
+import {groups,labelSelection,labelDialog} from './map-ui.js'
 import {fromStation,byStation,tourSpan} from './locations.js'
 import {species,streetIndex,seasonalSwatches} from './botany.js'
 import {meters,heightText} from './heights.js'
@@ -17,11 +18,7 @@ const alternatives=[...direct,[-96,-19],[96,-19],[0,66],[0,-48],[-55,-36],[55,-3
 export function neighborhood({selection3D,buildingTypes,$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T,span}){
  let selected=null,mode='shops'
  const treeIndex=streetIndex(street,canopy)
- const groups=['주요 명소','동네 가게','공원','가로수','화장실','편의점','교통','자전거','공공시설']
- const storageKey='mangwon-labels-v1'
- let saved
- try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
- const enabled=new Set(Array.isArray(saved)?groups.filter(g=>saved.includes(g)):groups.slice(0,3))
+ const enabled=labelSelection()
  const bread=shops.filter(s=>s.tourOrder).sort((a,b)=>a.tourOrder-b.tourOrder)
  function reset(){selected=null;panelInfo.hidden=true}
  const parkButton=$('#parks')
@@ -143,27 +140,7 @@ export function neighborhood({selection3D,buildingTypes,$,shops,guide,street,can
   if(!dlg.open)dlg.showModal()
   dlg.scrollTop=0
  }
- $('#layers').onclick=()=>{
-  panel.innerHTML='<h2>지도 라벨</h2><p>표시할 항목을 선택하세요. 확대하면 겹쳐 있던 이름과 가로수 수종이 더 보입니다.</p><div id="switches"></div><div class="quick"></div>'
-  const controls=groups.map((kind,i)=>action($('#switches'),kind,()=>{
-   if(enabled.has(kind))enabled.delete(kind)
-   else enabled.add(kind)
-   reset();mode='shops';persist()
-  },'layer'+i))
- function persist(){
-  try{localStorage.setItem(storageKey,JSON.stringify([...enabled]))}catch{}
-  reflect()
- }
-
-  function reflect(){
-   controls.forEach((b,i)=>{b.setAttribute('aria-pressed',enabled.has(groups[i]));b.textContent=groups[i]+(enabled.has(groups[i])?' ✓':'')})
-   update()
-  }
-  action($('.quick'),'모두 끄기',()=>{enabled.clear();reset();mode='shops';persist()},'none')
-  action($('.quick'),'기본값',()=>{enabled.clear();groups.slice(0,3).forEach(k=>enabled.add(k));reset();mode='shops';persist()},'defaults')
-  action($('.quick'),'지도 보기',()=>dlg.close(),'apply')
-  reflect();dlg.showModal()
- }
+ $('#layers').onclick=()=>labelDialog(panel,enabled,()=>{reset();mode='shops';update()})
  const landmarks=[['⑥ 망원역',585,-86,1,'other'],['망원시장',229,-128,2,'business'],['망리단길',147,48,3,'roads']].map(([name,x,z,id,key])=>{
   const b=action(labels,name,()=>go(id));b.style.setProperty('--pin',id===1?'#a45120':'#7d4637');b.hidden=true;return {b,x,z,key}
  })
