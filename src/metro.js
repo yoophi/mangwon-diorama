@@ -121,6 +121,6 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint);resize();nav=navigation(view,update,pick,height);paint();status.hidden=true
- stream=await streaming(scene,ground,height,update);update()
+ stream=await streaming(scene,ground,height,update,renderer);update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

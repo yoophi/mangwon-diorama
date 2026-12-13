@@ -1,15 +1,9 @@
 import * as T from 'three'
-import {cityModel} from './city.js'
+import {cityMaterial} from './city.js'
 import {woodland} from './trees.js'
-import {filterBuildings,buildingLayer} from './model-layers.js'
-import {clamp} from './metro-grid.js'
+import {filterBuildings} from './model-layers.js'
+import {chunkHeight} from './metro-grid.js'
 
-export function chunkHeight(d,x,z){
- const u=clamp((x-d.x)*.064,0,32),v=clamp((z-d.z)*.064,0,32)
- const i=Math.min(31,Math.floor(u)),j=Math.min(31,Math.floor(v))
- const row=y=>d.terrain[y][i]*(1-u+i)+d.terrain[y][i+1]*(u-i)
- return row(j)*(1-v+j)+row(j+1)*(v-j)
-}
 const dummy=new T.Object3D(),color=new T.Color()
 function put(o,x,y,z,w,b,d,c,a=0){
  dummy.position.set(x,y,z);dummy.scale.set(w,b,d);dummy.rotation.set(0,-a,0);dummy.updateMatrix()
@@ -68,15 +62,16 @@ export function detail(q,d){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const floor=new T.Mesh(g,mat({map}))
  root.add(floor)
- let seed=1151+Math.abs(d.x*31+d.z)
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const rim=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);rim.needsUpdate=true
- const boxes={homes:[],other:[],business:[]}
- const model=cityModel({D:d,h,mat,mesh:(g,m)=>{
-  const o=new T.Mesh(g,m);root.add(o);return o
- },rand,pick:a=>a[Math.floor(rand()*a.length)],boxFor:b=>(...args)=>boxes[buildingLayer(b)].push(args),skirt:false,rim})
- const types=d.buildings.map(buildingLayer)
- const filter=filterBuildings(model.city.geometry,0,model.ends,types)
+ const {boxes,ends,types,index,attributes}=d.city
+ const geometry=new T.BufferGeometry()
+ for(const [name,[array,size]] of Object.entries(attributes))geometry.setAttribute(name,new T.BufferAttribute(array,size))
+ geometry.setIndex(new T.BufferAttribute(index,1))
+ const night={value:0},snow={value:0}
+ const city=new T.Mesh(geometry,cityMaterial(mat,night,snow,rim))
+ root.add(city)
+ const filter=filterBuildings(geometry,0,ends,types)
+ delete d.city
  const trim={}
  for(const [k,parts] of Object.entries(boxes)){
   const o=trim[k]=instance(extras,new T.BoxGeometry(),mat(),parts.length)

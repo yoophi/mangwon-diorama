@@ -48,3 +48,17 @@ test('망원과 홍대입구 32조각의 표고, 건물 소유권, 나무 수를
  })
  for(let i=0;i<16;i+=4)assert.deepEqual(a[i+3].terrain.map(r=>r[32]),b[i].terrain.map(r=>r[0]))
 })
+import {OrthographicCamera} from 'three'
+import {candidates} from '../src/metro-stream.js'
+test('가시 조각과 선행 준비 조각은 겹치지 않고 진행 방향을 우선한다',()=>{
+ const index=manifest(JSON.parse(readFileSync('dist/metro-data/index.json')))
+ const camera=new OrthographicCamera(-450,450,300,-300,1,30000)
+ camera.position.set(1000,10000,0);camera.up.set(0,0,-1);camera.lookAt(1000,0,0);camera.updateMatrixWorld()
+ const view={x:1000,z:0,span:900}
+ const plan=x=>candidates(index,camera,view,2,{x,z:0},3)
+ const east=plan(1600),west=plan(-1600)
+ assert.deepEqual(east.visible,west.visible)
+ assert.ok(east.visible.length>0&&east.near.length>0&&east.near.length<=3)
+ assert.ok(east.near.every(p=>!east.visible.includes(p)))
+ assert.ok(east.near[0].x>west.near[0].x)
+})

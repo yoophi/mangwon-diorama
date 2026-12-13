@@ -43,47 +43,153 @@ function replaceCells(ground){
   g.setDrawRange(0,to+original.length-src);idx.needsUpdate=true
  }
 }
-export async function streaming(scene,ground,height,update){
+export function candidates(index,camera,view,level,motion,limit){
+ if(!level)return {visible:[],near:[]}
+ const matrix=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+ const current=new T.Frustum().setFromProjectionMatrix(matrix)
+ const h=camera.top-camera.bottom,w=view.span
+ const px=Math.min(w*.15,500),py=Math.min(h*.15,500)
+ const speed=Math.hypot(motion.x,motion.z),f=speed?Math.min(.4,1000/speed):0
+ const margin=camera.clone()
+ margin.left-=px;margin.right+=px;margin.top+=py;margin.bottom-=py
+ margin.updateProjectionMatrix()
+ const buffered=new T.Frustum().setFromProjectionMatrix(matrix.multiplyMatrices(margin.projectionMatrix,camera.matrixWorldInverse))
+ margin.position.x+=motion.x*f;margin.position.z+=motion.z*f; margin.updateMatrixWorld()
+ const forward=new T.Frustum().setFromProjectionMatrix(matrix.multiplyMatrices(margin.projectionMatrix,margin.matrixWorldInverse))
+ const visible=[],near=[]
+ const intersects=b=>current.intersectsBox(b)||buffered.intersectsBox(b)||forward.intersectsBox(b)
+ for(const t of index){
+  if(!intersects(t.box))continue
+  for(const p of level===1?[t]:t.parts){
+   if(current.intersectsBox(p.box))visible.push(p)
+   else if(buffered.intersectsBox(p.box)||forward.intersectsBox(p.box))near.push(p)
+  }
+ }
+ const distance=(p,lead)=>Math.hypot(p.x+(p.parts?1000:250)-view.x-motion.x*lead,p.z+(p.parts?1000:250)-view.z-motion.z*lead)
+ visible.sort((a,b)=>distance(a,0)-distance(b,0))
+ near.sort((a,b)=>distance(a,f)-distance(b,f))
+ return {visible,near:near.slice(0,limit)}
+}
+function memory(root){
+ let bytes=0
+ root.traverse(o=>{
+  if(!o.geometry)return
+  for(const a of [...Object.values(o.geometry.attributes),o.geometry.index,o.instanceMatrix,o.instanceColor])bytes+=a?.array.byteLength||0
+  const image=o.material.map?.image
+  if(image)bytes+=image.width*image.height*16/3
+ })
+ return bytes
+}
+export async function streaming(scene,ground,height,update,renderer){
  const index=manifest(await (await fetch('metro-data/index.json')).json())
- const cache=new Map(),frustum=new T.Frustum(),matrix=new T.Matrix4(),replace=replaceCells(ground)
- let level=0
- async function request(t){
-  const item={}
-  cache.set(t.id,item)
-  try{
-   const r=await fetch('metro-data/'+t.id+'.bin')
-   if(!r.ok)throw Error(t.id)
-   const d=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
-   if(item!==cache.get(t.id))return
-   item.mesh=t.parts?blocks(t.q,d,height):detail(t.q,d)
-   scene.add(item.mesh.root);update()
-  }catch(error){console.warn('지도 조각을 준비하지 못했습니다',t.id,error)}
+ const mobile=matchMedia('(max-width:760px)').matches
+ const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8
+ const cache=new Map(),replace=replaceCells(ground)
+ const workers=Array.from({length:mobile?2:4},()=>new Worker('./metro-worker.js',{type:'module'}))
+ const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
+ for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
+ let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
+ const failed=new Map()
+ for(const worker of workers){
+  worker.onmessage=({data:{id,token,data,error}})=>{
+   if(worker.token===token)worker.token=null
+   const item=cache.get(id)
+   if(item?.token===token){
+    item.worker=null
+    if(error){
+     cache.delete(id);failed.set(id,performance.now()+5000)
+     setTimeout(update,5100)
+    }else item.data=data
+   }
+   update()
+  }
+ }
+ function drop(item){
+  if(item.worker)item.worker.postMessage({token:item.token,cancel:true})
+  if(item.mesh){used-=item.bytes;dispose(item.mesh)}
+  cache.delete(item.t.id)
  }
  function sync(camera,view,layers,grid){
-  level=levelFor(view.span/innerWidth,level)
-  frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  const targets=[]
-  if(level&&(layers.ground||layers.roads))for(const t of index){
-   if(!frustum.intersectsBox(t.box))continue
-   if(level===1)targets.push(t)
-   else for(const p of t.parts)if(frustum.intersectsBox(p.box))targets.push(p)
-  }
-  const active=new Set(targets.map(t=>t.id)),ready=[]
-  for(const [id,item] of cache)if(!active.has(id)){
-   dispose(item.mesh);cache.delete(id)
-  }
-  for(const t of targets){
-   const item=cache.get(t.id)
-   if(!item)request(t)
-   else if(item.mesh){
-    item.mesh.apply(layers,view,grid,level)
-    if(item.mesh.floor)ready.push(t)
+  const now=performance.now()
+  if(!previous||view.x!==previous.x||view.z!==previous.z){
+   if(previous){
+    const dt=Math.max(16,now-previous.time)/1000
+    motion={x:(view.x-previous.x)/dt,z:(view.z-previous.z)/dt}
+    clearTimeout(rest);rest=setTimeout(()=>{motion={x:0,z:0};update()},250)
    }
+   previous={x:view.x,z:view.z,time:now}
+  }
+  level=levelFor(view.span/Math.min(innerWidth,1200),level)
+  // Downgrade the furthest view first when looking along the ground.
+  const maxCells=mobile?20:44
+  let {visible,near}=candidates(index,camera,view,layers.ground||layers.roads?level:0,motion,nearLimit)
+  if(level>1&&visible.length>maxCells){
+   level=1
+   ;({visible,near}=candidates(index,camera,view,1,motion,nearLimit))
+  }
+  const activeIds=new Set(visible.map(t=>t.id))
+  if(used>=cap)near=[]
+  const wanted=new Set([...visible,...near])
+  for(const item of cache.values()){
+   if(!wanted.has(item.t)&&!item.mesh){drop(item);continue}
+   if(item.mesh)item.mesh.root.visible=false
+  }
+  const cold=[...cache.values()].filter(v=>!wanted.has(v.t)).sort((a,b)=>a.time-b.time)
+  while(cold.length&&(cold.length>nearLimit||used>=cap||!level))drop(cold.shift())
+  const waiting=visible.some(t=>!cache.get(t.id)?.mesh&&!failed.has(t.id))
+  const queue=waiting||used>=cap?visible:[...visible,...near]
+  if(waiting)for(const t of near){
+   const item=cache.get(t.id)
+   if(item?.worker)drop(item)
+  }
+  const start=performance.now()
+  let built=false
+  for(const t of queue){
+   if(failed.get(t.id)>now)continue
+   failed.delete(t.id)
+   let item=cache.get(t.id)
+   if(!item){
+    const worker=workers.find(w=>!w.token)
+    if(!worker)continue
+    worker.token=++serial
+    item={token:serial,t,worker}
+    cache.set(t.id,item)
+    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts})
+   }
+   item.time=now
+   if(!item.data)continue
+   if(built&&performance.now()-start>=3){update();break}
+   if(used>=cap&&!activeIds.has(t.id))break
+   const mesh=t.parts?blocks(t.q,item.data,height):detail(t.q,item.data)
+   item.data=null;item.mesh=mesh
+   mesh.apply(layers,view,grid,level)
+   item.bytes=memory(mesh.root);used+=item.bytes
+   // Warm only a nearby candidate, once. It stays hidden during the main pass.
+   if(!visible.includes(t)){
+    warm.add(mesh.root)
+    const cam=camera.clone()
+    cam.position.x+=t.x+(t.parts?1000:250)-view.x;cam.position.z+=t.z+(t.parts?1000:250)-view.z
+    renderer.setRenderTarget(target);renderer.render(warm,cam);renderer.setRenderTarget(null)
+   }
+   mesh.root.visible=false;scene.add(mesh.root)
+   built=true;update()
+  }
+  ready=[];active=[]
+  for(const t of visible){
+   const item=cache.get(t.id)
+   if(!item?.mesh)continue
+   item.mesh.root.visible=true
+   item.mesh.apply(layers,view,grid,level)
+   if(item.mesh.floor)ready.push(t)
+   active.push(item.mesh)
   }
   replace(ready)
-  document.body.dataset.lod=level
-  document.body.dataset.visible=ready.length
+  const badge=document.querySelector('#quality')
+  const missing=visible.some(t=>failed.has(t.id))
+  badge.textContent=missing?'일부 재시도 중':active.length<visible.length?'지도 준비 중':['서울 전경','시가지','건물','거리 상세'][level]
+  badge.title='표시 '+active.length+' · 주변 준비 '+near.filter(t=>cache.get(t.id)?.mesh).length
+  Object.assign(document.body.dataset,{lod:level,visible:active.length,wanted:visible.length,
+   preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
  }
- function floors(){return [...cache.values()].map(e=>e.mesh?.floor).filter(o=>o?.visible)}
- return {sync,floors}
+ return {sync,floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

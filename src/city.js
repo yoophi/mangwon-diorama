@@ -88,6 +88,15 @@ for(const house of D.buildings){
  if(!height&&l>8&&rand()<.7&&fits(p,x,z,min(5,l*.35),tall?4:2.5,a))box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
  if(!height&&l>10&&rand()<.4&&fits(p,x+cos(a)*2.6,z+sin(a)*2.6,1.5,1,a))box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
 }
+const cityMat=cityMaterial(mat,night,snow,rim)
+const geo=new T.BufferGeometry()
+for(const [k,v,n] of [['finish',styles,1],['position',pos,3],['color',tint,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
+geo.setIndex(idx);geo.computeVertexNormals();const city=mesh(geo,cityMat)
+styles=pos=tint=uv=idx=null
+return {city,ends,firstFace,night,snow}
+}
+
+export function cityMaterial(mat,night,snow,rim){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow})
@@ -165,9 +174,5 @@ cityMat.onBeforeCompile=s=>{
  }`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
  #include <opaque_fragment>`)
 }
-const geo=new T.BufferGeometry()
-for(const [k,v,n] of [['finish',styles,1],['position',pos,3],['color',tint,3],['uv',uv,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
-geo.setIndex(idx);geo.computeVertexNormals();const city=mesh(geo,cityMat)
-styles=pos=tint=uv=idx=null
-return {city,ends,firstFace,night,snow}
+ return cityMat
 }

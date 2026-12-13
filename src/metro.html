@@ -31,12 +31,13 @@ dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;
 .brand h1{font-size:clamp(19px,2.6vw,38px)}
 #scene{filter:none}body[data-lod="0"] #scene{filter:drop-shadow(0 12px 15px #233c3936)}
 @media(max-width:680px){.brand{padding:6px 9px}.brand h1{font-size:16px}#options button{padding:0 7px}}
+#quality{display:block;font-weight:600;font-size:11px;margin-top:4px}#mini{bottom:calc(var(--pad) + 145px)}@media(max-width:680px){#mini{bottom:139px}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
 <div class="glass pill" id="options"><button id="search">⌕ 구역 검색</button><button id="modelLayers">레이어</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
 <div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
-<div class="glass" id="scale"><span></span><div id="bar"></div></div>
+<div class="glass" id="scale"><span></span><div id="bar"></div><small id="quality"></small></div>
 <footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="back" disabled>이전 시야</button><button id="fit">구역 맞춤</button><button id="top">위에서</button></nav>
 <div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a href="./seoul.html">2D 구역표 ↗</a></div></footer>
 <canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치"></canvas>

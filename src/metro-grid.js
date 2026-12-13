@@ -25,3 +25,9 @@ export function readPose(hash){
  return {x,y,z,a,e,span}
 }
 export const encodePose=v=>'#v='+['x','y','z','a','e','span'].map(k=>+v[k].toFixed(5)).join(',')
+export function chunkHeight(d,x,z){
+ const u=clamp((x-d.x)*.064,0,32),v=clamp((z-d.z)*.064,0,32)
+ const i=Math.min(31,Math.floor(u)),j=Math.min(31,Math.floor(v))
+ const row=y=>d.terrain[y][i]*(1-u+i)+d.terrain[y][i+1]*(u-i)
+ return row(j)*(1-v+j)+row(j+1)*(v-j)
+}
