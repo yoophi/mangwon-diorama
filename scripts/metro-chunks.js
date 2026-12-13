@@ -21,7 +21,7 @@ export function chunks(q,d){
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
  const boxes=new Map(),custom=replacements(q.id,d.buildings)
  for(const [id,row] of d.buildings.entries()){
-  if(custom.has(row))continue
+  if(custom.has(row)&&row[5]!=='롯데월드타워')continue
   const p=row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds
@@ -34,6 +34,7 @@ export function chunks(q,d){
    b[0]=Math.min(b[0],u);b[1]=Math.min(b[1],v);b[2]=Math.max(b[2],u);b[3]=Math.max(b[3],v)
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
   }
+  if(part.lotte===row)continue
   const k=Math.floor(x/65)+','+Math.floor(z/65)
   if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }

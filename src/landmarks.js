@@ -1,3 +1,4 @@
+import {lotte,namsan,gate,ddp,peace,arena} from './landmark-models.js'
 import * as T from 'three'
 import {sites} from './landmark-sites.js'
 import {modelKit} from './landmark-kit.js'
@@ -28,7 +29,7 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={assembly}
+const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  builders[s.id](kit,s)

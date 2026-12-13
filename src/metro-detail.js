@@ -1,5 +1,5 @@
 import {motion} from './metro-motion.js'
-import {lotteTower,sixtyThree,seoulTower} from './tower.js'
+import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
 import {tileMarkings} from './tile-surfaces.js'
 import * as T from 'three'
@@ -103,9 +103,6 @@ function buildings(root,d,material){
 }
 function landmark(root,d,h){
  const special=new T.Group();root.add(special)
- const tower=d.tower||d.guide?.find(p=>p[1]==='남산서울타워')
- if(tower)seoulTower(special,h,tower)
- if(d.lotte)lotteTower(special,h,d.lotte)
  if(d.golden)sixtyThree(special,h)
  if(d.arena)stadium(T,special,h,d.arena)
  return special

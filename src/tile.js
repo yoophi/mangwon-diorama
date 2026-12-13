@@ -2,7 +2,7 @@ import {makeLandmark} from './landmarks.js'
 import {sites,replacements} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside} from './geography.js'
-import {seoulTower,lotteTower,towerHeight,site63,sixtyThree} from './tower.js'
+import {site63,sixtyThree} from './tower.js'
 import * as T from 'three'
 import {diorama} from './diorama.js'
 import {tileMarkings,roofTexture,tilePaint} from './tile-surfaces.js'
@@ -34,13 +34,10 @@ export async function tile(region){
  for(let i=0;i<p.count;i++)p.setY(i,h(p.getX(i),p.getZ(i)))
  plane.computeVertexNormals();tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  const floor=new T.Mesh(plane,new T.MeshLambertMaterial({map:tex}));floor.receiveShadow=true;detail.add(floor)
- const namsan=id==='x4z0'?D.guide.find(p=>p[6]==='https://www.openstreetmap.org/relation/16474080'):null
- const jamsil=id==='x9z2'?D.guide.find(p=>p[1]==='롯데월드타워'):null
  const golden=id==='x2z2'&&D.buildings.find(b=>b[1]===60&&inside(site63.slice(2),b[0]))
  if(golden)D.guide.unshift(site63)
- const custom=golden||jamsil&&D.buildings.find(b=>b[1]===123&&b[3]===555&&inside(jamsil.slice(2),b[0]))
  const skip=replacements(id,D.buildings)
- if(custom)skip.add(custom)
+ if(golden)skip.add(golden)
  const markings=lines||tileMarkings(D.roads)
  const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
   rim:roofTexture(D),paint:()=>tilePaint(D,markings)})
@@ -59,10 +56,10 @@ export async function tile(region){
   D.guide.unshift(pin)
   monuments.set(pin,{s,obj})
  }
- const landmark=golden?site63:custom?jamsil:namsan
- const towerLayer=custom?'business':'other'
- const tower=golden?sixtyThree(groups.business,h):custom?lotteTower(groups.business,h,custom):namsan?seoulTower(groups.other,h,namsan):null
- const landmarkHeight=golden?249.58:custom?custom[3]:towerHeight
+ const landmark=golden?site63:null
+ const towerLayer='business'
+ const tower=golden?sixtyThree(groups.business,h):null
+ const landmarkHeight=golden?249.58:0
  const arena=D.buildings.find(b=>b[5]==='서울월드컵경기장')
  if(arena)stadium(T,groups.other,h,arena)
  function select(layers){

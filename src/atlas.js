@@ -153,7 +153,9 @@ function place(tile,p){
   const {s}=monument
   if(!layers.ground||onlyTerrain()||!layers[s.layer]){reset();return}
   move(s.x,s.z,max(s.width*1.7,(s.height+s.width*.5)*innerWidth/innerHeight*1.45),s.ground+s.height*.43)
-  details(name,[kind,addr,info],url)
+  if(s.id==='lotte')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
+  else if(s.id==='namsan')details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
+  else details(name,[kind,addr,info],url)
   return
  }
  const height=p===tile.landmark?tile.landmarkHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
@@ -161,8 +163,6 @@ function place(tile,p){
  if(!layers.ground||onlyTerrain()||p===tile.landmark&&!layers[tile.towerLayer]){reset();return}
  if(p===tile.landmark){
   if(tile.golden)details(name,[addr,'고층부 60층 · 대장 249.58 m','OSM 동별 외곽 · 저층부 높이와 유리는 모형'],url)
-  else if(tile.id==='x9z2')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
-  else details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
   return
  }
  details(name,[kind,addr,info,b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
