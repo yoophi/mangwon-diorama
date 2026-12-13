@@ -7,3 +7,6 @@ touch dist/.nojekyll
 ./node_modules/.bin/esbuild src/atlas.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/atlas.js
 ./node_modules/.bin/esbuild src/seoul.js --format=esm --bundle --minify --outfile=dist/seoul.js
 cp src/seoul.html dist/seoul.html
+node scripts/metro.js
+./node_modules/.bin/esbuild src/metro.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/metro.js
+cp src/metro.html dist/metro.html

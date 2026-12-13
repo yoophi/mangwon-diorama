@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>서울 전역 · 연속 3D 지도</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./model-layers.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{--active:#693d4d;--contrast:white;--paper:#fffef8f5;--pad:clamp(16px,2.5vw,38px);margin:0;color:#173737;font:600 14px/1.45 system-ui,sans-serif;letter-spacing:-.035em;background:radial-gradient(ellipse at 45% 68%,#fffbef,#c5d6d8);height:100dvh;overflow:hidden;user-select:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;filter:drop-shadow(0 12px 15px #233c3936)}#scene:active{cursor:grabbing}
+button,a,input{font:inherit;letter-spacing:inherit;color:inherit}button,a{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:0;border-radius:28px;cursor:pointer;text-decoration:none;min-height:38px;padding:0 14px;background:transparent;gap:6px}
+button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:var(--active);color:var(--contrast)}
+.glass,dialog{color:inherit;background:var(--paper);border:1px solid #ffffffaa;border-radius:26px;box-shadow:0 4px 22px #14282e18,0 1px 4px #243f4920}
+.pill{padding:4px;display:flex;align-items:center}
+header,footer,#rail,#scale,#status,#labels{position:fixed}header,footer{left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}header{top:var(--pad)}footer{bottom:max(var(--pad),env(safe-area-inset-bottom))}
+header>*,footer>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:12px}h1{margin:0;letter-spacing:-.07em;font-size:42px;line-height:1.15}.brand small{font-weight:750;letter-spacing:.11em;font-size:11px}
+#rail{top:50%;right:var(--pad);transform:translateY(-50%);display:grid;gap:12px}#rail>div{display:grid}#rail button{width:46px;height:45px;font-size:21px;padding:0}#rail div button+button{border-top:1px solid #29474730}#north svg{width:30px;height:30px}
+#labels{inset:0;pointer-events:none}#labels button{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#194f49ed;color:white;border:1px solid #fffb;min-height:27px;padding:4px 10px;font-size:12px;border-radius:9px;box-shadow:0 2px 7px #14372940;pointer-events:auto}
+#labels button:after{content:"";position:absolute;top:100%;height:11px;border-left:2px solid white}
+#labels button:hover,#labels button.selected{background:#994923}
+#scale{left:var(--pad);bottom:calc(var(--pad) + 65px);padding:7px 12px 10px;border-radius:15px;font-size:12px}#bar{border:1px solid;border-top:0;height:5px;margin-top:3px}
+#status,#emptyModel{left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px}
+#views{position:absolute;left:50%;transform:translateX(-50%)}
+#tools{margin-left:auto}
+#modelPanel{top:calc(var(--pad) + 62px);left:auto;right:var(--pad)}
+[hidden]{display:none!important}
+@media(max-width:760px){body{--pad:12px;font-size:12px}h1{font-size:28px}.brand small{display:none}button,a{padding:0 10px;min-height:33px}#rail button{width:38px;height:38px}#scale{bottom:72px}#views{position:static;transform:none}#labels button{font-size:11px;padding:3px 6px}}
+</style></head><body>
+<canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
+<header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
+<div class="glass pill" id="options"><button id="modelLayers">레이어</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
+<div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
+<div class="glass" id="scale"><span></span><div id="bar"></div></div>
+<footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="top">위에서</button></nav>
+<div class="glass pill" id="tools"><a href="./seoul.html">2D 구역표 ↗</a></div></footer>
+<div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
+<script type="module" src="metro.js"></script></body></html>
