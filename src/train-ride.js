@@ -1,3 +1,4 @@
+import {trainPin} from './train-pin.js'
 import {clamp} from './metro-grid.js'
 import {trainPlanner} from './train-planner.js'
 const $=id=>document.getElementById(id)
@@ -5,7 +6,7 @@ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 
 // Screen-space symbols stay legible above buildings. The camera centre
 // follows the terrain, independently of the saved map pose.
-function paint(canvas,plan,sample,project,visibility){
+function paint(canvas,plan,sample,project,visibility,pin){
  canvas.hidden=!visibility.lines&&!visibility.names
  if(canvas.hidden)return
  const ratio=Math.min(devicePixelRatio,2)
@@ -30,19 +31,18 @@ function paint(canvas,plan,sample,project,visibility){
   ctx.strokeStyle='#ffffffde';ctx.lineWidth=8;ctx.stroke()
   ctx.strokeStyle=s.train.line.color;ctx.lineWidth=5;ctx.stroke()
  }
- if(!visibility.names)return
- for(const [q,[x,y]] of stops){
+ if(visibility.names)for(const [q,[x,y]] of stops){
   ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI)
   ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#173737';ctx.lineWidth=2;ctx.stroke()
   if(q!==step.a&&q!==step.b)continue
-  const near=Math.hypot(x-mx,y-my)<45
-  const dy=near?42:-23
   ctx.font='bold 13px system-ui';ctx.textAlign='center'
   const width=ctx.measureText(q.name).width+18
+  const overlaps=visibility.pin&&Math.abs(x-mx)<width/2+20&&y>my-44&&y<my+42
+  const dy=overlaps?Math.max(27,my-y+28):Math.hypot(x-mx,y-my)<45?42:-23
   ctx.fillStyle='#163838ee';ctx.beginPath();ctx.roundRect(x-width/2,y+dy-14,width,26,11);ctx.fill()
   ctx.fillStyle='white';ctx.fillText(q.name,x,y+dy+4)
  }
-
+ if(visibility.pin)pin.cutout(ctx,mx,my)
 }
 
 export function trainRide({nav,update,enabled,height,project,visibility}){
@@ -133,13 +133,14 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
   if(playing)update()
   return {x,z,y:height(x,z),a:bearing,e:+tilt.value*Math.PI/180,span:zoom*clamp(innerWidth*1.1,700,1600)}
  }
- function draw(){
-  // The centre ray intersects the terrain plane at the current position.
-  const pin=$('trainPin')
-  pin.hidden=!visibility.pin
-  pin.style.setProperty('--line',sample.step.train.line.color)
-  pin.style.setProperty('--tilt',Math.sin(+tilt.value*Math.PI/180))
-  paint($('trainPath'),plan,sample,q=>project(q.x,height(q.x,q.z),q.z),visibility)
+ let pin
+ function draw(renderer,camera,pose){
+  $('trainPin').hidden=!visibility.pin
+  if(visibility.pin){
+   pin??=trainPin()
+   pin.render(renderer,camera,pose)
+  }
+  paint($('trainPath'),plan,sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,pin)
  }
  return {active,frame,draw}
 }

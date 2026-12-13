@@ -38,8 +38,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    const toggle=key=>page.click('#trainVisibility [data-rail-toggle="'+key+'"]')
    const visible=async(id,show)=>page.waitForSelector(id,{state:show?'visible':'hidden'})
    await visible('#trainPin',true)
+   // Read the actual mesh in WebGL above the centre, independent of
+   // the route canvas and the accessible DOM label.
+   const pinPixels=()=>page.evaluate(()=>{
+    const gl=document.querySelector('#scene').getContext('webgl2')
+    const ratio=gl.drawingBufferWidth/innerWidth
+    const w=Math.round(40*ratio),h=Math.round(52*ratio),bytes=new Uint8Array(w*h*4)
+    gl.readPixels((gl.drawingBufferWidth-w)/2,gl.drawingBufferHeight/2,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+    let red=0
+    for(let i=0;i<bytes.length;i+=4)if(bytes[i]>155&&bytes[i+1]<100&&bytes[i+2]<100)red++
+    return red/(w*h)
+   })
+   for(const angle of [10,90,57]){
+    await page.locator('#trainTilt').evaluate((s,n)=>{s.value=n;s.dispatchEvent(new Event('input'))},angle)
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))
+    assert.ok(await pinPixels()>.4)
+   }
    await toggle('pin')
    await visible('#trainPin',false)
+   assert.ok(await pinPixels()<.25)
    await visible('#trainPath',true)
    const stroke=()=>page.evaluate(()=>{
     const c=document.querySelector('#trainPath')

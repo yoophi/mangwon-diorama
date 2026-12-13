@@ -191,9 +191,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #trainVelocity{white-space:nowrap}
 #trainRate{background:#e0eee8;min-width:50px}
 @media(max-width:520px){#trainDock{padding:10px 12px}#trainHud button{padding:0 7px}#trainLine{padding:6px 9px}#trainNext{font-size:13px}#trainDock small{font-size:11px}}
-#trainPin{position:absolute;left:50%;top:50%;pointer-events:none;width:19px;height:19px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid white;background:var(--line);box-shadow:0 0 0 1px #14323799,0 2px 5px #102d3d80}
-#trainPin:before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--line);box-shadow:0 0 0 2px #fff9;background:color-mix(in srgb,var(--line) 18%,transparent);transform:scaleY(var(--tilt))}
-#trainPin:after{content:"";position:absolute;inset:4px;border-radius:50%;background:white}
+#trainPin{position:absolute;left:50%;top:50%;width:36px;height:50px;transform:translate(-50%,-100%);pointer-events:none}
 #trainVisibility{position:absolute;top:calc(var(--pad) + 54px);left:50%;transform:translateX(-50%);gap:3px}
 [data-rail-toggle]{font-size:12px;min-height:33px;padding:0 11px}
 [data-rail-toggle]:before{content:"";width:10px;height:10px;border:1px solid #81918c;border-radius:50%}
@@ -308,4 +306,4 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=23"></script></body></html>
+<script type="module" src="metro.js?v=24"></script></body></html>

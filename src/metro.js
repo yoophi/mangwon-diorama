@@ -147,7 +147,7 @@ function update(){
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
    renderer.render(scene,camera)
-   ride.draw()
+   ride.draw(renderer,camera,pose)
    return
   }
   const {x,z,a,e,span}=view
