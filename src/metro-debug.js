@@ -60,7 +60,7 @@ export function debugPanel(update){
   rows.forEach((row,i)=>row.setAttribute('aria-current',String(!s.disabled&&i===s.level)))
   set('lod',s.disabled?'':'LOD '+s.level+' · ')
   set('quality',s.disabled?'레이어 꺼짐':s.elevation?'서울 표고':levels[s.level][0])
-  set('loadStatus',status(s,layers))
+  set('loadStatus',status(s,layers)+(s.fallback?' · 이전 모델 '+s.fallback+'칸 유지':''))
   set('loadCounts',s.visible+' / '+s.wanted+'개')
   set('warmCounts',s.preloaded+' / '+s.near+'개')
   set('jobs',s.busy+' / '+s.workerLimit+'개')

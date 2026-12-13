@@ -126,3 +126,17 @@ test('중간 줌에서는 주요 구역부터 간격을 두고 추가하며 선�
  assert.equal(new Set(labelRegions(2,middle[0])).size,middle.length)
  assert.deepEqual(new Set(groups.at(-1)),new Set(regions))
 })
+
+import {ownersFor} from '../src/metro-stream.js'
+test('준비된 칸만 교체하고 지연·실패·역방향 이동 시 기존 소유자를 유지한다',()=>{
+ const c={id:'c'},p={id:'c-0'},q={id:'c-1'}
+ const coarse={mesh:{}},fine={mesh:{}}
+ const cache=new Map([[c.id,coarse],[p.id,fine],[q.id,{worker:{}}]])
+ const shown=ownersFor(new Map([[p,p],[q,q]]),cache,new Map([[p,coarse],[q,coarse]]))
+ assert.equal(shown.get(p),fine)
+ assert.equal(shown.get(q),coarse)
+ cache.delete(c.id)
+ const reversed=ownersFor(new Map([[p,c]]),cache,shown)
+ assert.equal(reversed.get(p),fine)
+ assert.equal(reversed.has(q),false)
+})

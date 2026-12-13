@@ -32,7 +32,7 @@ export function chunks(q,d){
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
   }
   const k=Math.floor(x/65)+','+Math.floor(z/65)
-  if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row)])
+  if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part)])
  }
  for(const p of d.trees)owner(...p).trees.push(p)
  d.street.forEach(([x,z,name],i)=>owner(x,z).street.push([x,z,name,d.canopy[i]??5.8]))

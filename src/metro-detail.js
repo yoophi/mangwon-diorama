@@ -19,16 +19,30 @@ function instance(parent,g,m,n){
  return o
 }
 const mat=p=>new T.MeshLambertMaterial(p)
-export function blocks(q,data,height){
- const root=new T.Group()
- root.position.set(q.x,0,q.z)
- const batches={}
- for(const key of ['homes','business','other']){
-  const rows=data.filter(r=>r[3]===key)
-  const o=batches[key]=instance(root,new T.BoxGeometry(),mat(),rows.length)
-  for(const [x,z,h] of rows)put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,34,h+6,31,key==='homes'?0xc8987e:key==='business'?0xb9c3c3:0xe0d6c1)
- }
- return {root,apply(l){for(const k in batches)batches[k].visible=l[k]}}
+// Storage is per 2 km region, but visibility changes one 500 m cell at a time.
+export function blocks(tile,data,height){
+ const {q}=tile,root=new T.Group(),units=new Map()
+ const rows=tile.parts.map(()=>[])
+ const cell=x=>Math.min(3,Math.max(0,Math.floor((x+1000)/500)))
+ for(const row of data)rows[row[4]??cell(row[0])+4*cell(row[1])].push(row)
+ const colors={homes:0xc8987e,business:0xb9c3c3,other:0xe0d6c1}
+ const box=new T.BoxGeometry()
+ tile.parts.forEach((part,i)=>{
+  if(!rows[i].length)return
+  const o=instance(root,box,mat(),rows[i].length)
+  o.position.set(q.x,0,q.z)
+  let last
+  function apply(l){
+   const key=[l.homes,l.business,l.other].join()
+   if(key===last)return
+   last=key;o.count=0
+   for(const [x,z,h,k] of rows[i])if(l[k])put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,34,h+6,31,colors[k])
+   o.instanceMatrix.needsUpdate=true
+   if(o.instanceColor)o.instanceColor.needsUpdate=true
+  }
+  units.set(part,{root:o,apply})
+ })
+ return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
 function paint(d,ctx,l,grid,close){
  const size=ctx.canvas.width

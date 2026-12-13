@@ -18,7 +18,9 @@ export function manifest(index){
   })
   const box=new T.Box3()
   for(const p of parts)box.union(p.box)
-  return {q,id,x:q.x-1000,z:q.z-1000,box,parts}
+  const tile={q,id,x:q.x-1000,z:q.z-1000,box,parts}
+  for(const p of parts)p.coarse=tile
+  return tile
  })
 }
 function replaceCells(ground){
@@ -79,6 +81,18 @@ function memory(root){
  })
  return bytes
 }
+// A request may cover many cells. Until it succeeds, keep each previous
+// owner alive independently, including when a request fails or reverses.
+export function ownersFor(targets,cache,previous){
+ const shown=new Map()
+ for(const [p,t] of targets){
+  const next=cache.get(t.id)
+  const item=next?.mesh?next:previous.get(p)
+  if(item)shown.set(p,item)
+ }
+ return shown
+}
+
 export async function streaming(scene,ground,height,update,renderer){
  const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
  const index=manifest(source)
@@ -90,6 +104,7 @@ export async function streaming(scene,ground,height,update,renderer){
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
+ let shown=new Map()
  const failed=new Map()
  function createWorker(){
   const worker=new Worker('./metro-worker.js'+dataVersion,{type:'module'})
@@ -125,12 +140,14 @@ export async function streaming(scene,ground,height,update,renderer){
   level=elevation?0:levelFor(view.span/modelWidth(innerWidth),level)
   // At grazing angles the same screen can intersect many more cells.
   const maxCells=mobile?20:44
-  let {visible,near}=candidates(index,camera,view,layers.ground||layers.roads?level:0,motion,nearLimit)
-  const limited=level>1&&visible.length>maxCells
-  if(limited){
-   level=1
-   ;({visible,near}=candidates(index,camera,view,1,motion,nearLimit))
-  }
+  const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
+  const limited=level>1&&cells.visible.length>maxCells
+  if(limited)level=1
+  const assetFor=p=>level===1?p.coarse:p
+  const targets=new Map(cells.visible.map(p=>[p,assetFor(p)]))
+  const visible=[...new Set(targets.values())]
+  let near=[...new Set(cells.near.map(assetFor))].filter(t=>!visible.includes(t)).slice(0,nearLimit)
+  const retained=new Set(ownersFor(targets,cache,shown).values())
   const activeIds=new Set(visible.map(t=>t.id))
   if(visible.length&&!workers.length)for(let i=0;i<workerLimit;i++)createWorker()
   if(used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
@@ -139,12 +156,12 @@ export async function streaming(scene,ground,height,update,renderer){
    if(!wanted.has(item.t)&&!item.mesh){drop(item);continue}
    if(item.mesh)item.mesh.root.visible=false
   }
-  const cold=[...cache.values()].filter(v=>!wanted.has(v.t)).sort((a,b)=>a.time-b.time)
+  const cold=[...cache.values()].filter(v=>!wanted.has(v.t)&&!retained.has(v)).sort((a,b)=>a.time-b.time)
   while(cold.length&&(cold.length>nearLimit||used>=cap||!level))drop(cold.shift())
   if(used>cap){
    for(const t of near.reverse()){
     const item=cache.get(t.id)
-    if(item)drop(item)
+    if(item&&!retained.has(item))drop(item)
     if(used<=cap)break
    }
    near=near.filter(t=>cache.has(t.id))
@@ -173,7 +190,7 @@ export async function streaming(scene,ground,height,update,renderer){
    if(!item.data)continue
    if(built&&performance.now()-start>=3){update();break}
    if(used>=cap&&!activeIds.has(t.id))break
-   const mesh=t.parts?blocks(t.q,item.data,height):detail(t.q,item.data)
+   const mesh=t.parts?blocks(t,item.data,height):detail(t.q,item.data)
    item.data=null;item.mesh=mesh
    mesh.apply(layers,view,grid,level,environment)
    item.bytes=memory(mesh.root);used+=item.bytes
@@ -187,26 +204,35 @@ export async function streaming(scene,ground,height,update,renderer){
    mesh.root.visible=false;scene.add(mesh.root)
    built=true;update()
   }
+  shown=ownersFor(targets,cache,shown)
   ready=[];active=[]
-  for(const t of visible){
-   const item=cache.get(t.id)
-   if(!item?.mesh)continue
-   item.mesh.root.visible=true
-   item.mesh.apply(layers,view,grid,level,environment)
-   if(item.mesh.floor){
-    // Close views change the texture resolution of an already resident cell.
-    const bytes=memory(item.mesh.root)
-    used+=bytes-item.bytes;item.bytes=bytes
+  const usedPacks=new Set()
+  let fallback=0
+  for(const [p,item] of shown){
+   if(item.t!==targets.get(p))fallback++
+   const mesh=item.mesh
+   if(!usedPacks.has(item)){
+    usedPacks.add(item)
+    mesh.root.visible=true
+    if(mesh.units)for(const u of mesh.units.values())u.root.visible=false
    }
-   if(item.mesh.floor)ready.push(t)
-   active.push(item.mesh)
+   const unit=mesh.units?mesh.units.get(p):mesh
+   if(!unit)continue
+   unit.root.visible=true
+   unit.apply(layers,view,grid,level,environment)
+   if(unit.floor)ready.push(p)
+   active.push(unit)
+  }
+  for(const item of usedPacks)if(item.mesh.floor){
+   const bytes=memory(item.mesh.root)
+   used+=bytes-item.bytes;item.bytes=bytes
   }
   replace(ready)
   const state={level,elevation,limited,disabled:!elevation&&!layers.ground&&!layers.roads,
-   visible:active.length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
+   fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
    busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}
-  Object.assign(document.body.dataset,{lod:level,visible:state.visible,wanted:state.wanted,
+  Object.assign(document.body.dataset,{lod:level,fallback,covered:shown.size,cells:targets.size,visible:state.visible,wanted:state.wanted,
    preloaded:state.preloaded,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
   return state
  }
