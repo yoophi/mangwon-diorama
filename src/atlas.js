@@ -1,3 +1,4 @@
+import {riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {lightLandmark} from './landmarks.js'
 import {seasons,seasonButtons,showPlayback,nextDayDuration,updateTime,mapScale,saveScene,groups as groupNames,labelSelection,labelDialog} from './map-ui.js'
 import {atlasMaps} from './atlas-maps.js'
@@ -18,6 +19,7 @@ import {heightText,provenance,meters} from './heights.js'
 const $=s=>document.querySelector(s),canvas=$('canvas'),dialog=$('dialog'),body=$('#body')
 const {min,max,abs,PI,sin,cos}=Math
 const solo=new URLSearchParams(location.search).has('gangnam'),all=solo?[gangnam]:regions
+const riverReady=solo?null:loadRiver()
 const home=solo?gangnam:regions[4],extent=1000
 const initial=all.find(t=>t.id===location.hash.slice(1))||home
 document.title=initial.name+' · 2 × 2 km | 서울 3D'
@@ -105,7 +107,7 @@ async function select(){
  loading=true;$('#loading').hidden=false
  $('#loading').textContent=q.name+' · 지도를 불러오는 중'
  try{
-  const t=await tile(q)
+  const [t]=await Promise.all([tile(q),riverReady])
   if(ticket!==revision){release(t);return}
   closeMode(false);maps?.dispose()
   for(const old of tiles)release(old)
@@ -258,12 +260,13 @@ function sides(t){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
  t.detail.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xba9576,side:T.DoubleSide})))
 }
+let waterTime=0,wetView=false
 function render(now){
  requestAnimationFrame(render)
  if(document.hidden||dialog.open||!tiles.length)return
  const dt=min(.25,(now-last)/1000)
  if(mode&&!dirty)return
- if(!dirty&&(!day&&(!playing||!layers.traffic)||now-last<66))return
+ if(!dirty&&(!day&&(!playing||(!layers.traffic&&!wetView))||now-last<66))return
  last=now
  if(day&&!mode){minutes=(minutes+dt*1440/duration)%1440;lighting()}
  const target=ctl.target,range=span()
@@ -279,6 +282,9 @@ function render(now){
  if(mode){
   maps.draw(mode,camera,canvas);r.render(maps.scene,camera);dirty=false;return
  }
+ if(playing)waterTime+=dt
+ riverFrame(minutes,quarter,waterTime,layers.ground)
+ if(dirty)wetView=layers.ground&&riverVisible(camera)
  let count=0
  for(const t of tiles){
   if(dirty&&t.model.update(layers,target.x-t.x,target.z-t.z,range,quarter))shadow=true
@@ -353,7 +359,7 @@ for(const [id,k] of [['plus',.69],['minus',1.45],['north',1],['top',1]])$('#'+id
  expand();const {x,y,z}=ctl.target
  move(x,z,span()*k,y,id==='north'||id==='top'?0:ctl.getAzimuthalAngle(),id==='top'?.002:ctl.getPolarAngle())
 }
-const changeLayers=layerPanel($,layers,applyLayers)
+const changeLayers=layerPanel($,layers,applyLayers,undefined,solo?null:waves)
 let previous
 function onlyTerrain(){
  return layers.ground&&Object.values(layers).filter(Boolean).length===1

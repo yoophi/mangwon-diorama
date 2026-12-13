@@ -26,7 +26,7 @@ test('좌표 범위와 주소별 건물 연결',()=>{
 test('브라우저 번들과 계절별 대체 화면',()=>{
  for(let i=0;i<4;i++)for(let j=0;j<3;j++)assert.ok(statSync('dist/shots/'+i+'-'+j+'.webp').size>10000)
  for(const file of ['ground.webp','viewer.js','index.html'])assert.ok(statSync('dist/'+file).size>10000)
- assert.match(readFileSync('dist/index.html','utf8'),/src="viewer.js"/)
+ assert.match(readFileSync('dist/index.html','utf8'),/src="viewer\.js(?:\?v=[\w.-]+)?"/)
 })
 test('용지의 색상과 분류가 범례와 일치한다',()=>{
  const {classes,polygons,lots}=read('land')

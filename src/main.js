@@ -1,3 +1,4 @@
+import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {districts,prepareDistricts} from './district-sites.js'
 import {makeLandmark} from './landmarks.js'
 import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
@@ -8,13 +9,14 @@ import {spacePan} from './space-pan.js'
 import {home,homeSpan,pose,projectedSquare,drawGrid} from './overview.js'
 import {path} from './path.js'
 import {exitStops,marketAxis,tourSpan} from './locations.js'
-import {elevation,coordinates,fits,landAt} from './geography.js'
+import {elevation,coordinates,landAt} from './geography.js'
 import {promenade} from './deck.js'
 import {stationStep,advanceWalker,sensor,setDemand,demandByHour,isStationSegment} from './mobility.js'
 import {meters,heightText,provenance} from './heights.js'
 import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
+const riverReady=loadRiver()
 const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
@@ -44,6 +46,8 @@ const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','
 const model=diorama({root:scene,terrain,D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 for(const site of districts)if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
+await riverReady
+for(const m of surfaces.materials)riverMaterial(m,true)
 const selection3D=layerSelection()
 const box=boxes.ground
 box(0,-28,0,2000,56,2000,0xab8065);box(0,-57,0,2001,13,2001,0x433c39);box(0,-67,0,2003,9,2003,0x22363f)
@@ -141,14 +145,6 @@ for(let t=0;t<market.length;t+=4){
  if(t===0||t===68||t===220){
   b(-2,0,5.75,.59,2.22,8,0xd77631)
   sign(-2.32,0,5.86,7.95,2,'망 원 시 장','#d56824','white',-PI/2)
- }
-}
-// River ripples, riverside deck and pitches
-for(let i=0;i<2600;i++){
- const x=-997+rand()*1240,z=rand()*995
- if(fits(D.water,x,z,10,1,-.22)){
-  const y=h(x,z)
-  if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
 }
 model.finish()
@@ -459,11 +455,13 @@ $('#about').onclick=()=>{
 }
 $('#close').onclick=()=>dlg.close()
 dlg.onclick=e=>{const b=dlg.getBoundingClientRect();if(e.target===dlg&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))dlg.close()}
-let prev=0,lastLight=0
+let prev=0,lastLight=0,waterTime=0,wetView=false
+const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 function frame(t){
  if(t-prev<30&&!travel&&!dirty)return requestAnimationFrame(frame)
  const dt=min(.15,(t-prev)/1000);prev=t
  if(day&&!layer){clock=(clock+dt*1440/duration)%1440;if(t-lastLight>95){lighting();lastLight=t}}
+ if(!paused&&!layer&&!reduced.matches&&wetView){waterTime+=dt;dirty=true}
  if(!paused&&!layer&&selection3D.traffic){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
  if(travel){
   let {from,v,end,start}=travel,q=clamp((t-start)/740,0,1);q=q*q*(3-2*q)
@@ -584,6 +582,7 @@ const copy=new T.ShaderMaterial({
  #include <colorspace_fragment>
  }`
 })
+const updateRiver=riverCopy(copy)
 backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
 let stamp='',shadowZone=null
 render=()=>{
@@ -608,6 +607,9 @@ render=()=>{
   stamp=stamp2;sync()
  }
  warmPools.visible=night.value>.03;glowMat.opacity=night.value*.59;fill.color.copy(sky.color);fill.intensity=sky.intensity;beam.color.copy(sun.color);beam.position.copy(sun.position);beam.intensity=sun.intensity
+ riverFrame(clock,quarter,waterTime,selection3D.ground&&!layer)
+ updateRiver(camera)
+ wetView=riverVisible(camera)
  r.render(backdrop,screen);if(layer||!selection3D.traffic)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
 }
 
@@ -622,7 +624,7 @@ function applyLayers(){
  neighborhoodUI.clear(id)
  stamp='';dirty=true
 }
-layerPanel($,selection3D,applyLayers,surfaces.prepare)
+layerPanel($,selection3D,applyLayers,surfaces.prepare,waves)
 if(Object.values(selection3D).includes(false)){
  await surfaces.prepare()
  applyLayers()

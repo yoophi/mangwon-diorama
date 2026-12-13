@@ -51,5 +51,5 @@ export function layerSurfaces(terrain,paint){
   const inactive=terrain.material===original?clean:original
   inactive.map?.dispose();inactive.dispose()
  }
- return {flat,prepare,select,dispose}
+ return {flat,prepare,select,dispose,materials:[original,clean]}
 }

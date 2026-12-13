@@ -1,3 +1,4 @@
+import {riverMaterial} from './han-water.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark} from './landmarks.js'
@@ -55,6 +56,9 @@ export async function tile(region){
  const markings=lines||tileMarkings(D.roads)
  const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
   rim:roofTexture(D),paint:()=>tilePaint(D,markings,region)})
+ if(id!=='gangnam'&&D.areas.some(([,k])=>k==='water')){
+  for(const m of model.surfaces.materials)riverMaterial(m)
+ }
  model.finish()
  group.add(model.surfaces.flat)
  const {groups}=model
