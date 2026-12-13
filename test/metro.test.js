@@ -24,3 +24,27 @@ test('연속 시야를 주소로 복원하고 망원에서 동쪽 경계를 넘�
  assert.equal(at(shift(v,51,0,1).x,0).id,'e')
  for(const q of regions)assert.equal(at(q.x,q.z),q)
 })
+import {gunzipSync} from 'node:zlib'
+import {levelFor,manifest} from '../src/metro-stream.js'
+test('상세도 전환 경계에서 작은 배율 변화로 모델을 반복 교체하지 않는다',()=>{
+ assert.deepEqual([20,4,1,.2].map(m=>levelFor(m)),[0,1,2,3])
+ assert.equal(levelFor(2.1,2),2)
+ assert.equal(levelFor(1.9,1),1)
+})
+test('망원과 홍대입구 32조각의 표고, 건물 소유권, 나무 수를 확인한다',()=>{
+ const index=manifest(JSON.parse(readFileSync('dist/metro-data/index.json')))
+ const read=p=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+p.id+'.bin')))
+ const [a,b]=['c','e'].map(id=>{
+  const q=index.find(q=>q.id===id)
+  const parts=q.parts.map(read)
+  const source=JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/e')+'.json'))
+  assert.equal(parts.length,16)
+  for(const key of ['trees','buildings'])assert.equal(parts.reduce((n,p)=>n+p[key].length,0),source[key].length)
+  for(const [i,p] of parts.entries()){
+   if(i%4<3)assert.deepEqual(p.terrain.map(r=>r[32]),parts[i+1].terrain.map(r=>r[0]))
+   if(i<12)assert.deepEqual(p.terrain[32],parts[i+4].terrain[0])
+  }
+  return parts
+ })
+ for(let i=0;i<16;i+=4)assert.deepEqual(a[i+3].terrain.map(r=>r[32]),b[i].terrain.map(r=>r[0]))
+})

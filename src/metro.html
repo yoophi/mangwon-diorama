@@ -27,6 +27,10 @@ button:disabled{opacity:.4;cursor:default}
 dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;backdrop-filter:blur(4px)}#close{float:right;font-size:20px}h2{margin:4px 0 16px}#query{width:100%;padding:10px;border:1px solid #779588;border-radius:14px;font-size:16px}#results{display:flex;gap:7px;flex-wrap:wrap;max-height:46dvh;overflow:auto;margin-top:16px}#results button{background:#78877520}
 @media(max-width:1040px){#views{position:static;transform:none}.brand small{display:none}h1{font-size:28px}}
 @media(max-width:680px){footer{flex-wrap:wrap;gap:6px}#tools{order:-1}#views{width:100%;justify-content:space-around}#scale{bottom:65px}#mini{width:88px;bottom:116px}#options button{padding:0 8px}h1{font-size:18px;line-height:1.1;max-width:23vw;word-break:break-all}#selection{top:66px}#selection>*{padding:0 8px}}
+.brand{background:#fffef8e8;padding:7px 15px;border-radius:19px;box-shadow:0 3px 18px #2038371a}
+.brand h1{font-size:clamp(19px,2.6vw,38px)}
+#scene{filter:none}body[data-lod="0"] #scene{filter:drop-shadow(0 12px 15px #233c3936)}
+@media(max-width:680px){.brand{padding:6px 9px}.brand h1{font-size:16px}#options button{padding:0 7px}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>

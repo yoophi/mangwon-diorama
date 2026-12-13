@@ -1,3 +1,4 @@
+import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
 import * as T from 'three'
 import {regions} from './regions.js'
@@ -5,7 +6,7 @@ import {width,depth,left,north,cx,cz,fit,clamp} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
-let nav
+let nav,stream
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -79,6 +80,7 @@ function update(){
   const y=layers.ground?view.y:0
   camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  stream?.sync(camera,view,layers,grid)
   renderer.render(scene,camera)
   nav.sync();drawLabels()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
@@ -102,7 +104,7 @@ const ray=new T.Raycaster()
 function pick(x,y){
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
  if(!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
- return ray.intersectObject(ground)[0]?.point
+ return ray.intersectObjects([ground,...(stream?.floors()||[])],false)[0]?.point
 }
 async function start(){
  const [raw,image,...masks]=await Promise.all([load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
@@ -119,5 +121,6 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint);resize();nav=navigation(view,update,pick,height);paint();status.hidden=true
+ stream=await streaming(scene,ground,height,update);update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})
