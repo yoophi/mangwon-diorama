@@ -1,5 +1,7 @@
 # 서울 3D 건물 렌더링 개선 전략
 
+[현재 화면과 제안 시안 비교 제안서 열기 (PDF, 5쪽)](../output/pdf/Seoul-3D-Building-Proposal.pdf) · [편집용 원본 (Word)](../output/docx/Seoul-3D-Building-Proposal.docx)
+
 2026-12-13 · 기준 버전 [74e5591](https://github.com/yoophi/mangwon-diorama/tree/74e5591) · [네 장면을 슬라이더로 비교하기](https://yoophi.github.io/mangwon-diorama/studies/buildings/)
 
 **첫 작업은 망원–합정 버드뷰의 옥상 테두리와 건물 밑 음영이다.** 이 시점에서는 주택 한 채의 지붕이 창 여러 개를 합친 것보다 크게 보인다. 건물 윤곽을 먼저 읽을 수 있게 만든 뒤 용도별 창과 옥상, 걷기 시점의 1층, 야간 조명 순으로 다듬는다. 기존의 따뜻한 모형 색감과 정사영, 실측 높이와 도로 폭은 유지한다.
