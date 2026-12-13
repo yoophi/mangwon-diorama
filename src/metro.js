@@ -13,7 +13,7 @@ import {timeline} from './metro-time.js'
 import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
 import * as T from 'three'
-import {width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './metro-grid.js'
+import {dataVersion,width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
@@ -209,7 +209,7 @@ function anchorRotation(){
  if(point)Object.assign(view,{x:point.x,y:point.y,z:point.z})
 }
 async function start(){
- const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
+ const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
  heights=new Uint16Array(raw)
  textureCanvas.width=image.width;textureCanvas.height=image.height
  map={}

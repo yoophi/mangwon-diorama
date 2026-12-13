@@ -1,3 +1,4 @@
+import {prepareIlgam} from './ilgam.js'
 import data from './campuses.json' with {type:'json'}
 
 // One world-space boundary, even when a campus crosses several 2 km tiles.
@@ -65,6 +66,7 @@ const halls={
 }
 const names=new Set(campuses.map(c=>c.name))
 export function prepareCampuses(q,d){
+ if(q.id==='x8z1')prepareIlgam(d)
  // An old POI can be in another tile (Hansung). Preserve facilities such
  // as bicycle stations which happen to have the same name.
  d.guide=d.guide.filter(([kind,name])=>kind!=='주요 명소'||!names.has(name))

@@ -1,3 +1,4 @@
+import {prepareIlgamOverview} from '../src/ilgam.js'
 import {riverField} from './han-field.js'
 import {mangwonAreas} from '../src/geography.js'
 import {gzipSync} from 'node:zlib'
@@ -13,6 +14,7 @@ for(const q of regions){
  const d=JSON.parse(fs.readFileSync('public/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
  han.add(q,q.id==='c'?mangwonAreas(d):d.areas)
  index.push(bake(q,d))
+ if(q.id==='x8z1')prepareIlgamOverview(d)
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
   const col=(q.x-1000-left)/125+i,row=(q.z-1000-north)/125+j
   heights[row*stride+col]=Math.round(d.terrain[j*8][i*8]*10)
