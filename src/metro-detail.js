@@ -69,41 +69,82 @@ function paint(d,ctx,l,grid,close){
   for(const z of [-1000,1000])stroke([[-1000,z],[1000,z]],3,'#244842aa')
  }
 }
-export function detail(q,d){
- const root=new T.Group(),trees=new T.Group(),extras=new T.Group()
- root.position.set(q.x,0,q.z);root.add(trees,extras)
- const h=(x,z)=>chunkHeight(d,x,z)
- const g=new T.PlaneGeometry(500,500,32,32).rotateX(-Math.PI/2).translate(d.x+250,0,d.z+250)
+function surfaceMesh(root,d,size){
+ const n=d.terrain.length-1
+ const g=new T.PlaneGeometry(500,500,n,n).rotateX(-Math.PI/2).translate(d.x+250,0,d.z+250)
  const pos=g.attributes.position
- for(let i=0;i<pos.count;i++)pos.setY(i,d.terrain[Math.floor(i/33)][i%33])
+ for(let i=0;i<pos.count;i++)pos.setY(i,d.terrain[Math.floor(i/(n+1))][i%(n+1)])
  g.computeVertexNormals()
  const surface=document.createElement('canvas')
- surface.width=surface.height=512
+ surface.width=surface.height=size
  const ctx=surface.getContext('2d'),map=new T.CanvasTexture(surface)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const floor=new T.Mesh(g,mat({map}))
  root.add(floor)
- const rim=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);rim.needsUpdate=true
- const {boxes,ends,types,index,attributes}=d.city
+ return {floor,map,ctx,surface}
+}
+function buildings(root,d,material){
+ const {ends,types,index,attributes}=d.city
  const geometry=new T.BufferGeometry()
  for(const [name,[array,size]] of Object.entries(attributes))geometry.setAttribute(name,new T.BufferAttribute(array,size))
  geometry.setIndex(new T.BufferAttribute(index,1))
- const night={value:0},snow={value:0}
- const city=new T.Mesh(geometry,cityMaterial(mat,night,snow,rim))
- root.add(city)
- const filter=filterBuildings(geometry,0,ends,types)
+ root.add(new T.Mesh(geometry,material))
  delete d.city
+ return filterBuildings(geometry,0,ends,types)
+}
+function landmark(root,d,h){
+ const special=new T.Group();root.add(special)
+ const tower=d.tower||d.guide?.find(p=>p[1]==='남산서울타워')
+ if(tower)seoulTower(special,h,tower)
+ if(d.lotte)lotteTower(special,h,d.lotte)
+ if(d.golden)sixtyThree(special,h)
+ if(d.arena)stadium(T,special,h,d.arena)
+ return special
+}
+const seasonTint=[0xffffff,0xdaf3d0,0xffe1b6,0xe7f1ff]
+export function middle(tile,data){
+ const root=new T.Group(),units=new Map()
+ for(const d of data){
+  const group=new T.Group()
+  group.position.set(tile.q.x,0,tile.q.z);root.add(group)
+  const h=(x,z)=>chunkHeight(d,x,z)
+  const {floor,map,ctx}=surfaceMesh(group,d,256)
+  const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
+  const special=landmark(group,d,h)
+  const trees=instance(group,new T.IcosahedronGeometry(1),mat(),d.trees.length)
+  for(const [x,z,r] of d.trees)put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
+  let last
+  function apply(l,view,grid,level,{quarter}){
+   special.visible=d.lotte||d.golden?l.business:l.other
+   trees.visible=l.trees
+   trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
+   floor.material.color.set(seasonTint[quarter])
+   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid].join()
+   if(last===key)return
+   last=key
+   filter.apply(l)
+   floor.scale.y=l.ground?1:0
+   paint(d,ctx,l,grid,false);map.needsUpdate=true
+  }
+  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:d.houses})
+ }
+ return {root,units,apply(...args){for(const u of units.values())u.apply(...args)}}
+}
+export function detail(q,d){
+ const root=new T.Group(),trees=new T.Group(),extras=new T.Group()
+ root.position.set(q.x,0,q.z);root.add(trees,extras)
+ const h=(x,z)=>chunkHeight(d,x,z)
+ const {floor,map,ctx,surface}=surfaceMesh(root,d,512)
+ const rim=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);rim.needsUpdate=true
+ const {boxes}=d.city
+ const night={value:0},snow={value:0}
+ const filter=buildings(root,d,cityMaterial(mat,night,snow,rim))
  const trim={}
  for(const [k,parts] of Object.entries(boxes)){
   const o=trim[k]=instance(extras,new T.BoxGeometry(),mat(),parts.length)
   for(const args of parts)put(o,...args)
  }
- const special=new T.Group();root.add(special)
- const tower=d.guide.find(p=>p[1]==='남산서울타워')
- if(tower)seoulTower(special,h,tower)
- if(d.lotte)lotteTower(special,h,d.lotte)
- if(d.golden)sixtyThree(special,h)
- if(d.arena)stadium(T,special,h,d.arena)
+ const special=landmark(root,d,h)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
  for(const [x,z] of d.trees)forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
@@ -114,7 +155,7 @@ export function detail(q,d){
   const {quarter,dark}=environment
   night.value=dark;snow.value=quarter===3?.84:0
   special.visible=d.lotte||d.golden?l.business:l.other
-  floor.material.color.set([0xffffff,0xdaf3d0,0xffe1b6,0xe7f1ff][quarter])
+  floor.material.color.set(seasonTint[quarter])
   const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790
   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close].join()
   if(last!==key){

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {regions} from './regions.js'
 import {left,north,width,dataVersion,thresholds,modelWidth} from './metro-grid.js'
-import {blocks,detail,dispose} from './metro-detail.js'
+import {blocks,middle,detail,dispose} from './metro-detail.js'
 
 export function levelFor(m,prev=0){
  let level=prev
@@ -10,7 +10,7 @@ export function levelFor(m,prev=0){
  return level
 }
 export function manifest(index){
- return index.map(({id,cells})=>{
+ return index.map(({id,cells,middle})=>{
   const q=regions.find(t=>t.id===id)
   const parts=cells.map(([a,b,c,d,h,size],i)=>{
    const x=q.x-1000+i%4*500,z=q.z-1000+Math.floor(i/4)*500
@@ -19,7 +19,11 @@ export function manifest(index){
   const box=new T.Box3()
   for(const p of parts)box.union(p.box)
   const tile={q,id,x:q.x-1000,z:q.z-1000,box,parts}
-  for(const p of parts)p.coarse=tile
+  const packs=middle?.map((size,i)=>({id:id+'-m'+i,q,size,coarse:tile,middle:true,x:q.x-1000+i%2*1000,z:q.z-1000+Math.floor(i/2)*1000}))
+  parts.forEach((p,i)=>{
+   p.coarse=tile
+   p.midPack=packs?.[Math.floor(i/8)*2+Math.floor(i%4/2)]
+  })
   return tile
  })
 }
@@ -137,13 +141,14 @@ export async function streaming(scene,ground,height,update,renderer){
    }
    previous={x:view.x,z:view.z,time:now}
   }
-  level=elevation?0:levelFor(view.span/modelWidth(innerWidth),level)
+  const forced=+document.querySelector('#forceLod').value
+  level=elevation||view.span/modelWidth(innerWidth)>9.2?0:forced||levelFor(view.span/modelWidth(innerWidth),level===1.5?1:level)
   // At grazing angles the same screen can intersect many more cells.
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
-  const limited=level>1&&cells.visible.length>maxCells
+  const limited=level>=2&&cells.visible.length>maxCells
   if(limited)level=1
-  const assetFor=p=>level===1?p.coarse:p
+  const assetFor=p=>level===1.5?p.midPack||p.coarse:level===1?p.coarse:p
   const targets=new Map(cells.visible.map(p=>[p,assetFor(p)]))
   const visible=[...new Set(targets.values())]
   let near=[...new Set(cells.near.map(assetFor))].filter(t=>!visible.includes(t)).slice(0,nearLimit)
@@ -184,13 +189,13 @@ export async function streaming(scene,ground,height,update,renderer){
     worker.token=++serial
     item={token:serial,t,worker}
     cache.set(t.id,item)
-    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts})
+    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts,middle:t.middle===true})
    }
    item.time=now
    if(!item.data)continue
    if(built&&performance.now()-start>=3){update();break}
    if(used>=cap&&!activeIds.has(t.id))break
-   const mesh=t.parts?blocks(t,item.data,height):detail(t.q,item.data)
+   const mesh=t.middle===true?middle(t,item.data):t.parts?blocks(t,item.data,height):detail(t.q,item.data)
    item.data=null;item.mesh=mesh
    mesh.apply(layers,view,grid,level,environment)
    item.bytes=memory(mesh.root);used+=item.bytes
@@ -198,7 +203,7 @@ export async function streaming(scene,ground,height,update,renderer){
    if(!visible.includes(t)){
     warm.add(mesh.root)
     const cam=camera.clone()
-    cam.position.x+=t.x+(t.parts?1000:250)-view.x;cam.position.z+=t.z+(t.parts?1000:250)-view.z
+    cam.position.x+=t.x+(t.parts?1000:t.middle?500:250)-view.x;cam.position.z+=t.z+(t.parts?1000:t.middle?500:250)-view.z
     renderer.setRenderTarget(target);renderer.render(warm,cam);renderer.setRenderTarget(null)
    }
    mesh.root.visible=false;scene.add(mesh.root)

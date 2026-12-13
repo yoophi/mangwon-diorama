@@ -1,6 +1,6 @@
 import {regions} from './regions.js'
 // Bump when the structure of the baked chunks changes.
-export const dataVersion='?v=2'
+export const dataVersion='?v=3'
 const xs=regions.map(q=>q.x),zs=regions.map(q=>q.z)
 export const left=Math.min(...xs)-1000,right=Math.max(...xs)+1000
 export const north=Math.min(...zs)-1000,south=Math.max(...zs)+1000
@@ -32,8 +32,9 @@ export function readPose(hash){
 }
 export const encodePose=v=>'#v='+['x','y','z','a','e','span'].map(k=>+v[k].toFixed(5)).join(',')
 export function chunkHeight(d,x,z){
- const u=clamp((x-d.x)*.064,0,32),v=clamp((z-d.z)*.064,0,32)
- const i=Math.min(31,Math.floor(u)),j=Math.min(31,Math.floor(v))
+ const n=d.terrain.length-1
+ const u=clamp((x-d.x)*n/500,0,n),v=clamp((z-d.z)*n/500,0,n)
+ const i=Math.min(n-1,Math.floor(u)),j=Math.min(n-1,Math.floor(v))
  const row=y=>d.terrain[y][i]*(1-u+i)+d.terrain[y][i+1]*(u-i)
  return row(j)*(1-v+j)+row(j+1)*(v-j)
 }

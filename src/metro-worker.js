@@ -1,3 +1,4 @@
+import {middleGeometry} from './metro-middle.js'
 import {cityModel} from './city.js'
 import {buildingLayer} from './model-layers.js'
 import {chunkHeight,dataVersion} from './metro-grid.js'
@@ -15,7 +16,7 @@ function build(d){
  return [g.index.array.buffer,...Object.values(attributes).map(([a])=>a.buffer)]
 }
 const jobs=new Map()
-self.onmessage=async({data:{id,token,coarse,cancel}})=>{
+self.onmessage=async({data:{id,token,coarse,middle,cancel}})=>{
  if(cancel){jobs.get(token)?.abort();return}
  const control=new AbortController()
  jobs.set(token,control)
@@ -23,7 +24,7 @@ self.onmessage=async({data:{id,token,coarse,cancel}})=>{
   const r=await fetch('./metro-data/'+id+'.bin'+dataVersion,{signal:control.signal})
   if(!r.ok)throw Error(String(r.status))
   const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
-  const transfers=coarse?[]:build(data)
+  const transfers=middle?data.flatMap(middleGeometry):coarse?[]:build(data)
   self.postMessage({id,token,data},transfers)
  }catch(error){self.postMessage({id,token,error:error.message})}
  finally{jobs.delete(token)}

@@ -92,6 +92,8 @@ body.panning #scene{cursor:move}
  #debugPanel{max-height:min(44dvh,calc(100dvh - 180px))}
 }
 @media(max-height:550px){#mini{display:none}}
+.modelChoice{display:flex;align-items:center;justify-content:space-between}
+#forceLod{font:inherit;color:inherit;background:#e7efe9;border:0;padding:4px 8px;border-radius:8px}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
@@ -109,6 +111,9 @@ body.panning #scene{cursor:move}
 <section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
  <header><strong id="zoom"></strong><span id="modelBadge"><b id="lod"></b><span id="quality">준비 중</span></span></header>
  <p id="loadStatus"></p>
+ <label class="modelChoice">모델 비교 <select id="forceLod">
+  <option value="0">자동</option><option value="1">LOD 1</option><option value="1.5">LOD 1.5</option><option value="2">LOD 2</option>
+ </select></label>
  <dl>
   <dt>화면 표시 / 필요</dt><dd id="loadCounts"></dd>
   <dt>주변 준비 / 대상</dt><dd id="warmCounts"></dd>
@@ -144,4 +149,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=6"></script></body></html>
+<script type="module" src="metro.js?v=7"></script></body></html>

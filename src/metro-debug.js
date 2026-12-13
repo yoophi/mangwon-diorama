@@ -16,7 +16,7 @@ function status(s,layers){
  if(s.elevation)return '표고 모드 · 전경 지형만 사용'
  if(s.missing)return s.missing+'개 조각 재시도 중'
  if(!s.level)return '전경 표시 중 · 추가 모델 요청 없음'
- const unit=s.level===1?'2 km 구역':'500 m 조각'
+ const unit=s.level===1?'2 km 구역':s.level===1.5?'1 km 묶음':'500 m 조각'
  const state=s.visible<s.wanted?'불러오는 중':s.wanted?'표시 완료':'화면 밖'
  const reason=s.limited?' · 상세 조각 한도 초과':!layers.ground?' · 평면 도로':''
  return unit+' '+state+reason
@@ -27,10 +27,17 @@ export function debugPanel(update){
  button.onclick=()=>{
   panel.hidden=!panel.hidden
   button.setAttribute('aria-checked',String(!panel.hidden))
+  if(panel.hidden){choice.value='0';update()}
   if(!panel.hidden){
    panel.scrollTop=0
    update()
   }
+ }
+ const choice=$('#forceLod')
+ choice.onchange=update
+ const forced=new URLSearchParams(location.search).get('lod')
+ if(['1','1.5','2'].includes(forced)){
+  panel.hidden=false;button.setAttribute('aria-checked','true');choice.value=forced
  }
  const rows=levels.map(([name,description],i)=>{
   const row=document.createElement('li')
@@ -59,7 +66,7 @@ export function debugPanel(update){
   // Use the renderer decision, including hysteresis, relief and cell limits.
   rows.forEach((row,i)=>row.setAttribute('aria-current',String(!s.disabled&&i===s.level)))
   set('lod',s.disabled?'':'LOD '+s.level+' · ')
-  set('quality',s.disabled?'레이어 꺼짐':s.elevation?'서울 표고':levels[s.level][0])
+  set('quality',s.disabled?'레이어 꺼짐':s.elevation?'서울 표고':s.level===1.5?'거리 윤곽':levels[s.level][0])
   set('loadStatus',status(s,layers)+(s.fallback?' · 이전 모델 '+s.fallback+'칸 유지':''))
   set('loadCounts',s.visible+' / '+s.wanted+'개')
   set('warmCounts',s.preloaded+' / '+s.near+'개')

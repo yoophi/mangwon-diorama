@@ -140,3 +140,28 @@ test('준비된 칸만 교체하고 지연·실패·역방향 이동 시 기존 
  assert.equal(reversed.get(p),fine)
  assert.equal(reversed.has(q),false)
 })
+
+import {middleGeometry} from '../src/metro-middle.js'
+test('거리 윤곽은 1 km 묶음을 500 m 단위로 나누고 망원·홍대 대표 건물을 보존한다',()=>{
+ const source=JSON.parse(readFileSync('dist/metro-data/index.json'))
+ const read=id=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+id+'.bin')))
+ for(const id of ['c','e']){
+  const tile=source.find(t=>t.id===id)
+  assert.equal(tile.middle.length,4)
+  assert.ok(tile.middle.reduce((n,s)=>n+s,0)<tile.cells.reduce((n,c)=>n+c[5],0)*.25)
+  const parts=tile.middle.flatMap((_,i)=>read(id+'-m'+i))
+  assert.equal(new Set(parts.map(d=>d.i)).size,16)
+  const owners=new Map()
+  for(const part of parts){
+   assert.equal(part.terrain.length,17)
+   for(const [uid] of part.houses){
+    assert.ok(!owners.has(uid))
+    owners.set(uid,part.i)
+   }
+   middleGeometry(part)
+   assert.ok(part.city.attributes.position[0].every(Number.isFinite))
+   assert.equal(part.city.index.length,3*(part.city.ends.at(-1)||0))
+  }
+  for(const [,,,,i,uid] of read(id))assert.equal(owners.get(uid),i)
+ }
+})

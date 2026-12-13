@@ -1,3 +1,4 @@
+import {middlePacks} from './metro-middle.js'
 import fs from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {buildingLayer} from '../src/model-layers.js'
@@ -18,7 +19,7 @@ export function chunks(q,d){
  })
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
  const boxes=new Map()
- for(const row of d.buildings){
+ for(const [id,row] of d.buildings.entries()){
   const p=row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds
@@ -32,7 +33,7 @@ export function chunks(q,d){
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
   }
   const k=Math.floor(x/65)+','+Math.floor(z/65)
-  if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part)])
+  if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }
  for(const p of d.trees)owner(...p).trees.push(p)
  d.street.forEach(([x,z,name],i)=>owner(x,z).street.push([x,z,name,d.canopy[i]??5.8]))
@@ -66,5 +67,6 @@ export function bake(q,d){
   fs.writeFileSync('dist/metro-data/'+id+'.bin',file)
   return file.length
  }
- return {id:q.id,size:write(q.id,blocks),places:parts.flatMap(p=>p.guide.filter(g=>g[0]==='주요 명소').map(([,name,x,z])=>[name,x,z])),cells:parts.map((p,i)=>[...p.bounds,write(q.id+'-'+i,p)])}
+ const middle=['c','e'].includes(q.id)?middlePacks(parts,d.buildings,blocks).map((pack,i)=>write(q.id+'-m'+i,pack)):undefined
+ return {id:q.id,middle,size:write(q.id,blocks),places:parts.flatMap(p=>p.guide.filter(g=>g[0]==='주요 명소').map(([,name,x,z])=>[name,x,z])),cells:parts.map((p,i)=>[...p.bounds,write(q.id+'-'+i,p)])}
 }

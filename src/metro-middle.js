@@ -1,0 +1,38 @@
+import * as T from 'three'
+import {chunkHeight} from './metro-grid.js'
+
+// Worker-only, flat-shaded walls and roofs. No facade or transport buffers.
+export function middleGeometry(d){
+ const vertices=[],colors=[],ends=[],types=[]
+ const tint=new T.Color(),walls=[0xc79880,0xadb6b8,0xd3c8b9]
+ const roofs=[0x89a19a,0xbb8d78,0xb9b8b2,0x9a948c]
+ const tri=(a,b,c,k)=>{
+  vertices.push(...a,...b,...c)
+  tint.set(k)
+  for(let i=0;i<3;i++)colors.push(tint.r,tint.g,tint.b)
+ }
+ for(const [id,x,z,h,type,w,depth,deg,outline] of d.houses){
+  const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  const p=outline||[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c-v*depth*s)/2,z+(u*w*s+v*depth*c)/2])
+  const y=chunkHeight(d,x,z)+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
+  const top=p.map(([u,v])=>[u,y,v])
+  const triangles=outline?T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(...v)),[]):[[0,1,2],[2,3,0]]
+  for(const [i,j,k] of triangles)tri(top[k],top[j],top[i],roofs[id%4])
+  const low=p.map(([u,v])=>[u,base,v])
+  for(let i=0;i<p.length;i++){
+   const j=(i+1)%p.length
+   tri(low[i],top[i],top[j],walls[type]);tri(low[i],top[j],low[j],walls[type])
+  }
+  ends.push(vertices.length/9)
+  types.push(['homes','business','other'][type])
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ g.computeVertexNormals()
+ const attributes=Object.fromEntries(Object.entries(g.attributes).map(([k,v])=>[k,[v.array,3]]))
+ const index=new Uint32Array(vertices.length/3)
+ for(let i=0;i<index.length;i++)index[i]=i
+ d.city={attributes,ends,types,index}
+ return [index.buffer,...Object.values(attributes).map(([a])=>a.buffer)]
+}
