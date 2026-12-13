@@ -168,7 +168,7 @@ function place(tile,p){
   if(tile.golden)details(name,[addr,'고층부 60층 · 대장 249.58 m','OSM 동별 외곽 · 저층부 높이와 유리는 모형'],url)
   return
  }
- details(name,[kind,addr,info,b?.[6]?.note===info?null:b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
+ details(name,[kind,addr,info,info&&b?.[6]?.note===info?null:b?.[5]==='서울월드컵경기장'?'6층 · 최고 49.4 m (서울시설공단)':b&&heightText(b),b&&sourceOf(tile,b),'지표 약 '+Math.round(tile.h(x,z))+' m'],url)
 }
 const enabled=labelSelection()
 const offsets=[[0,0],[-70,-18],[70,-18],[-96,-19],[96,-19],[0,-43],[-40,-57],[40,-57]]

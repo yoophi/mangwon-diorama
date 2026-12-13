@@ -56,7 +56,7 @@ export function blocks(tile,data,height){
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
-function paint(q,d,ctx,l,grid,close,walking){
+function paint(q,d,ctx,l,grid,close,walking,campus){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -65,7 +65,7 @@ function paint(q,d,ctx,l,grid,close,walking){
   ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#789967',wood:'#789967',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
- if(l.ground){campusGround(ctx,q,d.areas,500,d.x,d.z);palaceGround(ctx,q,d)}
+ if(l.ground){campusGround(ctx,q,d.areas,500,d.x,d.z,campus);palaceGround(ctx,q,d)}
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
  if(l.roads){
@@ -127,17 +127,17 @@ export function middle(tile,data){
   const trees=instance(group,new T.IcosahedronGeometry(1),mat(),d.trees.length)
   for(const [x,z,r] of d.trees)put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
   let last
-  function apply(l,view,grid,level,{quarter}){
+  function apply(l,view,grid,level,{quarter,campus}){
    special.visible=d.lotte||d.golden?l.business:l.other
    trees.visible=l.trees
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
    floor.material.color.set(seasonTint[quarter])
-   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid].join()
+   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,campus?.osm].join()
    if(last===key)return
    last=key
    filter.apply(l)
    floor.scale.y=l.ground?1:0
-   paint(tile.q,d,ctx,l,grid,false);map.needsUpdate=true
+   paint(tile.q,d,ctx,l,grid,false,false,campus);map.needsUpdate=true
   }
   units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
@@ -160,6 +160,7 @@ export function detail(q,d){
  }
  const special=landmark(root,d,h)
  if(d.campusTrees)d.trees.push(...d.campusTrees)
+ if(d.campusPlanting)d.trees.push(...d.campusPlanting)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
  for(const [x,z] of d.trees)forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
@@ -167,17 +168,17 @@ export function detail(q,d){
  const move=motion(root,d,h,night,put,instance)
  let last=''
  function apply(l,view,grid,level,environment){
-  const {quarter,dark}=environment
+  const {quarter,dark,campus}=environment
   night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close,!!view.walking].join()
+  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close,!!view.walking,campus?.osm].join()
   if(last!==key){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(q,d,ctx,l,grid,close,view.walking);map.needsUpdate=true
+   paint(q,d,ctx,l,grid,close,view.walking,campus);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]

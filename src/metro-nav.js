@@ -1,3 +1,4 @@
+import {halls} from './campus-sites.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
 import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
@@ -6,8 +7,8 @@ import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
 export function navigation(view,{update,pick,height,places,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
- // Temporary review bar. Use the same order and framing as the university filter.
  const campuses=places().filter(q=>q.campus)
+ // Temporary review bar. Use the same order and framing as the university filter.
  let campusIndex=-1
  function reviewAt({x,z}){
   const index=campuses.findIndex(c=>c.x===x&&c.z===z)
@@ -34,7 +35,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const historyStack=[],pointers=new Map()
  let walk
- let frame,timer,start,lastTap,pinch,selected
+ let frame,timer,start,lastTap,pinch,selected,activeCampus
  const overview=()=>({x:cx,y:0,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)})
  const changed=()=>{update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)}
  function stop(){
@@ -73,6 +74,15 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
+  activeCampus=q.campus?q:null
+  const hall=q.poi&&halls.find(h=>h.name===q.name)
+  if(hall){
+   const [a,e,span]={
+    gate:[.8,.34,180],ecc:[-.47,.72,370],underwood:[.15,.47,174],
+    korea:[.6,.48,210],portico:[.4,.48,212],hall:[-1.25,.56,175]
+   }[hall.kind]
+   Object.assign(goal,{a,e,span:Math.max(span,span*.6*innerWidth/innerHeight),y:height(q.x,q.z)+(hall.kind==='gate'?21:10)})
+  }
   if(q.campus){
    const w=2*Math.max(q.right-q.x,q.x-q.left),d=2*Math.max(q.south-q.z,q.z-q.north)
    Object.assign(goal,{a:0,e:.87,span:Math.max(260,w*1.24,(d*.8+90)*1.24*innerWidth/innerHeight)})
@@ -87,7 +97,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   if(animate)fly(goal)
   else Object.assign(view,goal)
  }
- function home(){selected=null;$('#selection').hidden=true;fly(overview())}
+ function home(){activeCampus=null;selected=null;$('#selection').hidden=true;fly(overview())}
  $('#home').onclick=home
  $('#back').onclick=()=>{if(historyStack.length)fly(historyStack.pop(),false)}
  function align(angles){
@@ -115,6 +125,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   fly({x:point.x,y:point.y,z:point.z})
  }
  function select(x,y){
+  activeCampus=null
   if(walk?.editing){walk.add(x,y);return}
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
@@ -124,7 +135,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   update()
  }
  $('#go').onclick=()=>focus(selected)
- $('#cancel').onclick=()=>{selected=null;$('#selection').hidden=true;update()}
+ $('#cancel').onclick=()=>{activeCampus=null;selected=null;$('#selection').hidden=true;update()}
  canvas.ondblclick=e=>{if(!walk?.editing&&!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
@@ -231,6 +242,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   const q=regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
+  activeCampus=campuses.find(c=>c.x===view.x&&c.z===view.z)
   reviewAt(view)
   changed()
  }
@@ -262,5 +274,5 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
   ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
  }
- return {focus,sync,stop,attachWalk(w){walk=w},get selected(){return selected}}
+ return {focus,sync,stop,attachWalk(w){walk=w},get selected(){return selected},get campus(){return activeCampus}}
 }

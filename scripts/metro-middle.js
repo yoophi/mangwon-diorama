@@ -48,11 +48,11 @@ export function middlePacks(parts,buildings,blocks){
   }
   const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>footprint(row,ids.get(row)))
   const trees=new Map()
-  for(const [points,step,r] of [[p.trees,27,11],[p.campusTrees||[],18,6],[p.street,16,5]]){
+  for(const [points,step,r] of [[p.trees,27,11],[p.campusTrees||[],18,6],[p.campusPlanting||[],18,5],[p.street,16,5]]){
    for(const [x,z] of points)trees.set([r,Math.floor(x/step),Math.floor(z/step)].join(),[round(x),round(z),r])
   }
   const terrain=p.terrain.filter((_,j)=>j%2===0).map(row=>row.filter((_,j)=>j%2===0).map(round))
-  const roads=p.roads.filter(r=>r[1]>=4).map(([line,w,,one])=>[coords(line),round(w),0,!!one])
+  const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
   return {i,x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}

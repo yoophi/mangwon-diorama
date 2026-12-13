@@ -54,7 +54,7 @@ function paint(){
  if(layers.ground){
   ctx.drawImage(base,0,0)
   ctx.save();ctx.scale(w/width,h/depth);ctx.translate(-left,-north)
-  campusGround(ctx,{x:0,z:0},null,Math.max(width,depth),left,north)
+  campusGround(ctx,{x:0,z:0},null,Math.max(width,depth),left,north,environment?.campus)
   ctx.restore()
  }
  for(const k of keys)if(layers[k]){
@@ -132,7 +132,7 @@ function drawLabels(){
   if(q.lines)stationLabel(el,q)
   else el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
-  el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q)
+  el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q||nav.campus===q)
   root.append(el);used.push([x,y,w])
   if(rail?used.length>=rail.limit:compact&&used.length>=(mobile?6:10))break
  }
@@ -149,6 +149,11 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
+  const campus=layers.ground&&!elevation&&!subway.enabled&&!walk?.editing&&!walk?.tour.active()&&view.span<10000?nav.campus:null
+  if(environment.campus!==campus){
+   environment.campus=campus
+   paint()
+  }
   riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
   if(walk?.tour.active()){
    const lens=walk.tour.frame(now,layers,environment)

@@ -1,3 +1,4 @@
+import {campusLandscape} from './campus-landscape.js'
 import {halls,hallFor,campusPlacement} from './campus-sites.js'
 import {prepareIlgam} from './ilgam.js'
 import data from './campuses.json' with {type:'json'}
@@ -12,25 +13,25 @@ export const campuses=data.map(c=>{
  return {...c,left,right,north,south,x,z,poi:true,campus:true,region:'대학교'}
 })
 
-const grounds={forest:'#4f824b',wood:'#4f824b',garden:'#91b954',grass:'#b5ca71',pitch:'#528c74',water:'#438595'}
+const grounds={forest:'#548054',wood:'#548054',garden:'#92b566',grass:'#b7cc80',grassland:'#b1c580',meadow:'#a5be74',pitch:'#598e74',playground:'#c79c75',water:'#438595'}
 
 // Repaint smaller features within the boundary so that a broad university
 // land-use polygon cannot cover lawns, courts or lakes.
-function landscape(ctx,areas){
- for(const [ring,kind] of areas){
-  if(!grounds[kind])continue
+function landscape(ctx,surfaces){
+ for(const [ring,kind] of surfaces){
   ctx.beginPath()
   for(const [x,z] of ring)ctx.lineTo(x,z)
   ctx.closePath()
-  ctx.fillStyle=grounds[kind]+'b0';ctx.fill()
+  ctx.fillStyle=grounds[kind]+(kind==='water'?'ff':'c0');ctx.fill()
   if(kind==='pitch'){
    ctx.strokeStyle='#fff9d9';ctx.lineWidth=.9;ctx.stroke()
   }
  }
 }
 
-export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000){
+export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=null){
  const x=q.x+dx,z=q.z+dz
+ let surfaces
  for(const c of campuses){
   if(c.right<x-5||c.south<z-5||c.left>x+size+5||c.north>z+size+5)continue
   for(const polygon of c.polygons){
@@ -43,13 +44,15 @@ export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000){
     for(let i=1;i<ring.length;i++)ctx.lineTo(...ring[i])
     ctx.closePath()
    }
-   ctx.fillStyle='#9bc9ab80';ctx.fill('evenodd')
-   ctx.strokeStyle='#fff2cd';ctx.lineWidth=5;ctx.stroke()
-   ctx.strokeStyle='#367569';ctx.lineWidth=2.4;ctx.stroke()
+   ctx.fillStyle='#b3c9a350';ctx.fill('evenodd')
+   const active=c===selected
+   ctx.strokeStyle=active?'#fff4d6':'#fff1cd95';ctx.lineWidth=active?7:3;ctx.stroke()
+   ctx.strokeStyle=active?'#12624f':'#497c687d';ctx.lineWidth=active?4:1.3;ctx.stroke()
    if(areas){
     ctx.clip('evenodd')
     ctx.translate(q.x,q.z)
-    landscape(ctx,areas)
+    surfaces??=areas.filter(([,k])=>grounds[k]).sort((a,b)=>(a[1]==='water')-(b[1]==='water'))
+    landscape(ctx,surfaces)
    }
    ctx.restore()
   }
@@ -64,10 +67,10 @@ export function prepareCampuses(q,d){
  // An old POI can be in another tile (Hansung). Preserve facilities such
  // as bicycle stations which happen to have the same name.
  d.guide=d.guide.filter(([kind,name])=>kind!=='주요 명소'||!names.has(name))
- let active=false
+ const active=[]
  for(const c of campuses){
   if(c.right<q.x-1005||c.south<q.z-1005||c.left>q.x+1005||c.north>q.z+1005)continue
-  active=true
+  active.push(c)
   const owns=([x,z])=>x>=q.x-1000&&x<q.x+1000&&z>=q.z-1000&&z<q.z+1000
   for(const pt of c.trees)if(owns(pt))(d.campusTrees??=[]).push([pt[0]-q.x,pt[1]-q.z])
   for(const [i,top] of c.rows[q.id]||[]){
@@ -106,5 +109,6 @@ export function prepareCampuses(q,d){
   campusPlacement(row,d.terrain)
   d.buildings.push(row)
  }
- return active
+ if(active.length)campusLandscape(q,d,active)
+ return active.length>0
 }

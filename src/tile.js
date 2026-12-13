@@ -34,6 +34,7 @@ export async function tile(region){
  prepareDistricts(region,D)
  const campus=prepareCampuses(region,D)
  if(D.campusTrees)D.trees.push(...D.campusTrees)
+ if(D.campusPlanting)D.trees.push(...D.campusPlanting)
  if(campus||sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width

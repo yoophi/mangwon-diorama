@@ -179,3 +179,29 @@ test('공개 기록이 있는 대표동의 규모와 중간 모델 홍문관 통
   }
  }
 })
+
+test('중간 단계에서 정문 진입로와 ECC 보행로가 유지되고 연출 수목은 별도 저장된다',()=>{
+ for(const [id,x,z] of [['e',-134,292],['x2z0',-204,-658]]){
+  const middle=[0,1,2,3].flatMap(i=>read(id+'-m'+i))
+  assert(middle.some(cell=>cell.roads.some(([p,w])=>w<4&&p.some(([u,v],i)=>{
+   if(!i)return false
+   const [a,b]=p[i-1],dx=u-a,dz=v-b
+   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
+   return Math.hypot(x-a-t*dx,z-b-t*dz)<5
+  }))),id)
+ }
+ const id='x7z-2',q=region(id),d=tile(id),original=d.trees.slice()
+ prepareCampuses(q,d)
+ assert.deepEqual(d.trees,original)
+ const added=Array.from({length:16},(_,i)=>read(id+'-'+i)).flatMap(d=>d.campusPlanting||[])
+ assert(added.length>0)
+ assert.deepEqual(added.sort(),d.campusPlanting.sort())
+ const allowed=d.areas.filter(([,k])=>['grass','garden','wood','forest','meadow','grassland'].includes(k))
+ const blocked=d.areas.filter(([,k])=>['water','pitch','playground','swimming_pool'].includes(k))
+ for(const p of added){
+  assert(campuses.some(c=>contains(c,[p[0]+q.x,p[1]+q.z])))
+  assert(allowed.some(([r])=>inside(p,r)))
+  assert(!blocked.some(([r])=>inside(p,r)))
+  assert(!d.buildings.some(([r])=>inside(p,r)))
+ }
+})

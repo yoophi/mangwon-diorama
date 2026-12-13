@@ -57,6 +57,7 @@ export function chunks(q,d){
   if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }
  for(const p of d.trees)if(q.id!=="x9z2"||outsidePlaza(p))owner(...p).trees.push(p)
+ for(const p of d.campusPlanting||[])(owner(...p).campusPlanting??=[]).push(p)
  for(const p of d.campusTrees||[])(owner(...p).campusTrees??=[]).push(p)
  d.street.forEach(([x,z,name],i)=>owner(x,z).street.push([x,z,name,d.canopy[i]??5.8]))
  for(const p of d.guide){
@@ -73,7 +74,9 @@ export function chunks(q,d){
  }
  for(const r of d.roads){
   const station=d.flow.roadSensors?.[r[2]]??d.flow.fallback??sensor(r[2])
-  distribute([...r.slice(0,5),station],'roads',r[0],r[1]/2+3)
+  const road=[...r.slice(0,5),station]
+  if(d.campusPaths?.has(r))road.push(true)
+  distribute(road,'roads',r[0],r[1]/2+3)
  }
  for(const part of parts)for(const [,,,,,station] of part.roads){
   if(!part.rates[station])part.rates[station]=d.flow.stations[station]?.rate
