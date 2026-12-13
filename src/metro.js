@@ -1,3 +1,4 @@
+import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
 import {walking} from './metro-walk.js'
@@ -13,7 +14,7 @@ import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update)
-let nav,stream,environment,walk
+let nav,stream,environment,walk,ride
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -122,10 +123,10 @@ function drawLabels(){
   if(rail?used.length>=rail.limit:compact&&used.length>=(mobile?6:10))break
  }
 }
-function positionCamera(){
- const {x,z,a,e,span}=view,h=span*innerHeight/innerWidth
+function positionCamera(pose=view){
+ const {x,z,a,e,span}=pose,h=span*innerHeight/innerWidth
  Object.assign(camera,{left:-span/2,right:span/2,top:h/2,bottom:-h/2})
- const y=elevation||layers.ground?view.y:0
+ const y=elevation||layers.ground?pose.y:0
  camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
  camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
@@ -137,6 +138,16 @@ function update(){
   if(walk?.tour.active()){
    const lens=walk.tour.frame(now,layers,environment)
    if(lens)walk.tour.render(renderer,sun,lens)
+   return
+  }
+  if(ride?.active()){
+   const pose=ride.frame(now)
+   positionCamera(pose)
+   highlight.visible=false;highlighted=undefined
+   stream.sync(camera,pose,layers,false,environment,false)
+   stream.animate(layers,pose,environment)
+   renderer.render(scene,camera)
+   ride.draw()
    return
   }
   const {x,z,a,e,span}=view
@@ -199,7 +210,7 @@ async function start(){
  nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&layers.traffic&&!pending){
-   if(walk?.tour.active()){update();return}
+   if(walk?.tour.active()||ride?.active()){update();return}
    stream.animate(layers,view,environment)
    renderer.render(scene,camera)
   }
@@ -208,6 +219,7 @@ async function start(){
  stream=await streaming(scene,ground,height,update,renderer)
  walk=walking({view,pick,project,height,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
+ ride=trainRide({nav,update,height,project,enabled:()=>layers.ground&&!elevation})
  update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})
