@@ -8,7 +8,7 @@ const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('public/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
- if(['c','e'].includes(q.id))index.push(bake(q,d))
+ index.push(bake(q,d))
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
   const col=(q.x-1000-left)/125+i,row=(q.z-1000-north)/125+j
   heights[row*stride+col]=Math.round(d.terrain[j*8][i*8]*10)

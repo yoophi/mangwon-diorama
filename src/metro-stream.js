@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {regions} from './regions.js'
-import {left,north,width} from './metro-grid.js'
+import {left,north,width,dataVersion} from './metro-grid.js'
 import {blocks,detail,dispose} from './metro-detail.js'
 
 export function levelFor(m,prev=0){
@@ -81,16 +81,20 @@ function memory(root){
  return bytes
 }
 export async function streaming(scene,ground,height,update,renderer){
- const index=manifest(await (await fetch('metro-data/index.json')).json())
+ const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
+ const index=manifest(source)
+ const places=source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name})))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8
  const cache=new Map(),replace=replaceCells(ground)
- const workers=Array.from({length:mobile?2:4},()=>new Worker('./metro-worker.js',{type:'module'}))
+ const workers=[]
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
  const failed=new Map()
- for(const worker of workers){
+ function createWorker(){
+  const worker=new Worker('./metro-worker.js'+dataVersion,{type:'module'})
+  workers.push(worker)
   worker.onmessage=({data:{id,token,data,error}})=>{
    if(worker.token===token)worker.token=null
    const item=cache.get(id)
@@ -109,7 +113,7 @@ export async function streaming(scene,ground,height,update,renderer){
   if(item.mesh){used-=item.bytes;dispose(item.mesh)}
   cache.delete(item.t.id)
  }
- function sync(camera,view,layers,grid){
+ function sync(camera,view,layers,grid,environment,elevation){
   const now=performance.now()
   if(!previous||view.x!==previous.x||view.z!==previous.z){
    if(previous){
@@ -119,8 +123,8 @@ export async function streaming(scene,ground,height,update,renderer){
    }
    previous={x:view.x,z:view.z,time:now}
   }
-  level=levelFor(view.span/Math.min(innerWidth,1200),level)
-  // Downgrade the furthest view first when looking along the ground.
+  level=elevation?0:levelFor(view.span/Math.min(innerWidth,1200),level)
+  // At grazing angles the same screen can intersect many more cells.
   const maxCells=mobile?20:44
   let {visible,near}=candidates(index,camera,view,layers.ground||layers.roads?level:0,motion,nearLimit)
   if(level>1&&visible.length>maxCells){
@@ -128,7 +132,8 @@ export async function streaming(scene,ground,height,update,renderer){
    ;({visible,near}=candidates(index,camera,view,1,motion,nearLimit))
   }
   const activeIds=new Set(visible.map(t=>t.id))
-  if(used>=cap)near=[]
+  if(visible.length&&!workers.length)for(let i=0;i<(mobile?2:4);i++)createWorker()
+  if(used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
   const wanted=new Set([...visible,...near])
   for(const item of cache.values()){
    if(!wanted.has(item.t)&&!item.mesh){drop(item);continue}
@@ -136,6 +141,14 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const cold=[...cache.values()].filter(v=>!wanted.has(v.t)).sort((a,b)=>a.time-b.time)
   while(cold.length&&(cold.length>nearLimit||used>=cap||!level))drop(cold.shift())
+  if(used>cap){
+   for(const t of near.reverse()){
+    const item=cache.get(t.id)
+    if(item)drop(item)
+    if(used<=cap)break
+   }
+   near=near.filter(t=>cache.has(t.id))
+  }
   const waiting=visible.some(t=>!cache.get(t.id)?.mesh&&!failed.has(t.id))
   const queue=waiting||used>=cap?visible:[...visible,...near]
   if(waiting)for(const t of near){
@@ -162,7 +175,7 @@ export async function streaming(scene,ground,height,update,renderer){
    if(used>=cap&&!activeIds.has(t.id))break
    const mesh=t.parts?blocks(t.q,item.data,height):detail(t.q,item.data)
    item.data=null;item.mesh=mesh
-   mesh.apply(layers,view,grid,level)
+   mesh.apply(layers,view,grid,level,environment)
    item.bytes=memory(mesh.root);used+=item.bytes
    // Warm only a nearby candidate, once. It stays hidden during the main pass.
    if(!visible.includes(t)){
@@ -179,17 +192,27 @@ export async function streaming(scene,ground,height,update,renderer){
    const item=cache.get(t.id)
    if(!item?.mesh)continue
    item.mesh.root.visible=true
-   item.mesh.apply(layers,view,grid,level)
+   item.mesh.apply(layers,view,grid,level,environment)
+   if(item.mesh.floor){
+    // Close views change the texture resolution of an already resident cell.
+    const bytes=memory(item.mesh.root)
+    used+=bytes-item.bytes;item.bytes=bytes
+   }
    if(item.mesh.floor)ready.push(t)
    active.push(item.mesh)
   }
   replace(ready)
   const badge=document.querySelector('#quality')
   const missing=visible.some(t=>failed.has(t.id))
-  badge.textContent=missing?'일부 재시도 중':active.length<visible.length?'지도 준비 중':['서울 전경','시가지','건물','거리 상세'][level]
+  badge.textContent=elevation?'서울 표고':missing?'일부 재시도 중':active.length<visible.length?'지도 준비 중':['서울 전경','시가지','건물','거리 상세'][level]
   badge.title='표시 '+active.length+' · 주변 준비 '+near.filter(t=>cache.get(t.id)?.mesh).length
   Object.assign(document.body.dataset,{lod:level,visible:active.length,wanted:visible.length,
    preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
  }
- return {sync,floors:()=>active.map(e=>e.floor).filter(Boolean)}
+ function animate(layers,view,env){
+  let count=0
+  for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span)
+  return count
+ }
+ return {sync,animate,places,labels:()=>active.flatMap(m=>m.labels||[]),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

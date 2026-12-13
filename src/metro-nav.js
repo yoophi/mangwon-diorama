@@ -3,9 +3,14 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,update,pick,height){
+export function navigation(view,update,pick,height,places){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
- const pan=spacePan(canvas,dialog,{tap:()=>$('#play')?.click()})
+ const from=new URLSearchParams(location.search).get('from')
+ const origin=regions.find(q=>q.id===from)
+ const pan=spacePan(canvas,dialog,{
+  tap:()=>$('#play')?.click(),
+  change:held=>document.body.classList.toggle('panning',held)
+ })
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const historyStack=[],pointers=new Map()
  let frame,timer,start,lastTap,pinch,selected
@@ -41,6 +46,10 @@ export function navigation(view,update,pick,height){
  function focus(q,animate=true){
   selected=null;$('#selection').hidden=true
   const goal={x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
+  if(q.poi||q.kind){
+   const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
+   Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
+  }
   if(animate)fly(goal)
   else Object.assign(view,goal)
  }
@@ -63,13 +72,13 @@ export function navigation(view,update,pick,height){
  canvas.addEventListener('lostpointercapture',e=>pointers.delete(e.pointerId))
  function center(x,y){
   const point=pick(x,y)
-  if(!point)return
+  if(!point||point.x<left||point.x>left+width||point.z<north||point.z>north+depth)return
   selected=null;$('#selection').hidden=true
   fly({x:point.x,y:point.y,z:point.z})
  }
  function select(x,y){
   const point=pick(x,y)
-  if(!point){selected=null;$('#selection').hidden=true;return}
+  if(!point){selected=null;$('#selection').hidden=true;update();return}
   selected=at(point.x,point.z)
   $('#selection').hidden=false;$('#selected').textContent=selected.name
   $('#openTile').href='./atlas.html#'+selected.id
@@ -77,7 +86,7 @@ export function navigation(view,update,pick,height){
  }
  $('#go').onclick=()=>focus(selected)
  $('#cancel').onclick=()=>{selected=null;$('#selection').hidden=true;update()}
- canvas.ondblclick=e=>{if(!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
+ canvas.ondblclick=e=>{if(!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
   stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
@@ -85,6 +94,9 @@ export function navigation(view,update,pick,height){
   if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false}
   else{pinch=distance();start.moved=true}
  }
+ // A secondary drag may start over a place label. Keep ordinary label clicks intact.
+ $('#labels').onpointerdown=e=>{if(e.button===2)canvas.onpointerdown(e)}
+ $('#labels').oncontextmenu=e=>e.preventDefault()
  canvas.onpointermove=e=>{
   const prev=pointers.get(e.pointerId)
   if(!prev)return
@@ -102,7 +114,7 @@ export function navigation(view,update,pick,height){
  canvas.onpointercancel=e=>pointers.delete(e.pointerId)
  canvas.onpointerup=e=>{
   pointers.delete(e.pointerId)
-  if(start.moved||start.pan)return
+  if(!start||start.moved||start.pan)return
   const x=e.clientX,y=e.clientY,time=performance.now()
   if(e.pointerType==='touch'){
    if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<25){
@@ -115,11 +127,12 @@ export function navigation(view,update,pick,height){
  function search(){
   const term=field.value.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
-  for(const q of regions.filter(q=>(q.name+q.id).replace(/\s/g,'').toLowerCase().includes(term))){
-   const b=document.createElement('button');b.textContent=q.name;b.onclick=()=>{dialog.close();focus(q)}
+  const items=term?[...regions,...places()]:regions
+  for(const q of items.filter(q=>(q.name+(q.id||'')).replace(/\s/g,'').toLowerCase().includes(term))){
+   const b=document.createElement('button');b.textContent=q.poi?q.name+' · '+q.region:q.name;b.onclick=()=>{dialog.close();focus(q)}
    list.append(b)
   }
-  if(!list.childElementCount)list.textContent='일치하는 구역이 없습니다.'
+  if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
  field.oninput=search
@@ -137,7 +150,8 @@ export function navigation(view,update,pick,height){
   e.preventDefault()
  })
  function restore(){
-  stop();const q=regions.find(r=>r.id===location.hash.slice(1))
+  stop();selected=null;$('#selection').hidden=true
+  const q=regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
   changed()
@@ -154,7 +168,11 @@ export function navigation(view,update,pick,height){
   const q=at(view.x,view.z)
   const whole=view.span>=30000
   $('h1').textContent=whole?'서울':q.name
-  $('#focus').href='./atlas.html#'+q.id
+  const region=selected||(whole&&origin&&view.x===cx&&view.z===cz?origin:q)
+  $('#focus').href='./atlas.html#'+region.id
+  $('#table').href='./seoul.html#'+region.id
+  $('#analysis strong').textContent=region.name+' 2 km'
+  for(const mode of ['plane','land','roads'])$('#'+mode).href='./atlas.html?mode='+mode+'#'+region.id
   mini.hidden=whole
   const ctx=mini.getContext('2d')
   ctx.clearRect(0,0,mini.width,mini.height);ctx.beginPath()

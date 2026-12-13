@@ -62,3 +62,33 @@ test('가시 조각과 선행 준비 조각은 겹치지 않고 진행 방향을
  assert.ok(east.near.every(p=>!east.visible.includes(p)))
  assert.ok(east.near[0].x>west.near[0].x)
 })
+
+test('서울 304개 구역에 저해상도 모델과 상세 4,864개 파일이 있고 주요 명소를 검색할 수 있다',()=>{
+ const source=JSON.parse(readFileSync('dist/metro-data/index.json'))
+ assert.deepEqual(source.map(q=>q.id),regions.map(q=>q.id))
+ assert.equal(source.length,304)
+ const read=(id,size)=>{
+  const file=readFileSync('dist/metro-data/'+id+'.bin')
+  assert.equal(file.length,size)
+  assert.equal(file.readUInt16BE(0),0x1f8b)
+  return file
+ }
+ const found=[]
+ for(const q of source){
+  read(q.id,q.size)
+  assert.equal(q.cells.length,16)
+  q.cells.forEach(([x,z,u,v,h,size],i)=>{
+   assert.ok(x<u&&z<v&&h>0)
+   const file=read(q.id+'-'+i,size)
+   if(['x4z0','x2z2','x9z2','x5z-1','x-6z-8'].includes(q.id)){
+    const data=JSON.parse(gunzipSync(file))
+    if(data.lotte)found.push('롯데월드타워')
+    if(data.golden)found.push('63빌딩')
+    assert.equal(data.terrain.length,33)
+   }
+  })
+ }
+ assert.deepEqual(found.sort(),['63빌딩','롯데월드타워'])
+ const names=source.flatMap(q=>q.places.map(p=>p[0]))
+ for(const name of [...found,'서울월드컵경기장','남산서울타워'])assert.ok(names.includes(name))
+})

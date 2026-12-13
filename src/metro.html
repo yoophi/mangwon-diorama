@@ -32,16 +32,42 @@ dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;
 #scene{filter:none}body[data-lod="0"] #scene{filter:drop-shadow(0 12px 15px #233c3936)}
 @media(max-width:680px){.brand{padding:6px 9px}.brand h1{font-size:16px}#options button{padding:0 7px}}
 #quality{display:block;font-weight:600;font-size:11px;margin-top:4px}#mini{bottom:calc(var(--pad) + 145px)}@media(max-width:680px){#mini{bottom:139px}}
+body.night{background:radial-gradient(ellipse at 45% 68%,#36485a,#101b30)}
+#clock{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);display:grid;justify-items:end;gap:8px}
+#timeline{width:min(365px,92vw);padding:12px}
+#timeline>div{display:flex;align-items:center;justify-content:space-between}
+#timeline svg{width:17px;height:17px;fill:currentColor}#timeline i{width:9px;height:9px;background:var(--s);border-radius:50%}
+#timeline button{padding:0 10px}#time{min-width:0;flex:1;appearance:none;height:9px;border-radius:10px;accent-color:#173737}
+#timeline output{margin-right:10px}#timeline small{margin-right:auto}#timeToggle{font-variant-numeric:tabular-nums}
+#hint{position:fixed;bottom:calc(var(--pad) + 62px);left:50%;transform:translateX(-50%);padding:7px 13px;font-size:12px;pointer-events:none}
+@media(max-width:840px),(max-height:550px){#hint{display:none}#clock{top:calc(var(--pad) + 48px)}#selection{top:104px}#timeline{width:min(350px,93vw)}}
+#analysis{margin:0 0 10px}#analysis a{color:var(--active);padding:0 8px}
+#elevation{display:block}#mini{bottom:calc(var(--pad) + 163px)}
+#explain{position:fixed;left:var(--pad);top:calc(var(--pad) + 66px);padding:10px 15px}
+#explain i{display:inline-block;width:85px;height:10px;margin:0 8px;background:linear-gradient(90deg,#2184aa,#a4d79c,#e4e19d,#c19769,#ffeacd)}
+@media(max-width:680px){#mini{bottom:153px}.brand{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#options button{padding:0 6px}#explain{font-size:11px;top:61px}}
+body.panning #labels button{pointer-events:none}
+body.panning #scene{cursor:move}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
-<div class="glass pill" id="options"><button id="search">⌕ 구역 검색</button><button id="modelLayers">레이어</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
+<div class="glass pill" id="options"><button id="search">⌕ 검색</button><button id="modelLayers">레이어</button><button id="relief" aria-pressed="false">표고</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
 <div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
-<div class="glass" id="scale"><span></span><div id="bar"></div><small id="quality"></small></div>
+<div class="glass" id="scale"><span></span><div id="bar"></div><small id="quality"></small><small id="elevation"></small></div>
 <footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="back" disabled>이전 시야</button><button id="fit">구역 맞춤</button><button id="top">위에서</button></nav>
-<div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a href="./seoul.html">2D 구역표 ↗</a></div></footer>
+<div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a id="table" href="./seoul.html">2D 구역표 ↗</a></div></footer>
 <canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치"></canvas>
 <div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구역 확대</button><a id="openTile">상세 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
-<dialog><button id="close" aria-label="닫기">×</button><h2>서울 304개 구역</h2><input id="query" placeholder="지역 이름 검색" aria-label="지역 이름 검색"><div id="results"></div></dialog>
+<div id="hint" class="glass">드래그 회전 · 스페이스 또는 우클릭 드래그 이동 · 더블클릭 중심 이동</div>
+<div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
+<div id="clock"><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button>
+<div id="timeline" class="glass" hidden>
+ <div id="seasons"></div>
+ <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
+ <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
+</div></div>
+<dialog><button id="close" aria-label="닫기">×</button><h2>서울 304개 구역</h2><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
+<input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
+<small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js"></script></body></html>
+<script type="module" src="metro.js?v=2"></script></body></html>

@@ -1,6 +1,6 @@
 import {cityModel} from './city.js'
 import {buildingLayer} from './model-layers.js'
-import {chunkHeight} from './metro-grid.js'
+import {chunkHeight,dataVersion} from './metro-grid.js'
 
 // Triangulate the roofs, facades and foundations off the main thread.
 function build(d){
@@ -20,7 +20,7 @@ self.onmessage=async({data:{id,token,coarse,cancel}})=>{
  const control=new AbortController()
  jobs.set(token,control)
  try{
-  const r=await fetch('./metro-data/'+id+'.bin',{signal:control.signal})
+  const r=await fetch('./metro-data/'+id+'.bin'+dataVersion,{signal:control.signal})
   if(!r.ok)throw Error(String(r.status))
   const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
   const transfers=coarse?[]:build(data)

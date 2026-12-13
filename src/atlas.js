@@ -114,7 +114,7 @@ async function select(){
   applyLayers()
   adjacent?.reset(t)
   // The independent Gangnam model's centre lies in the Yeoksam cell (EXPANSION.md).
-  cityLink.href='./seoul.html#'+(solo?'x6z3':q.id)
+  cityLink.href='./metro.html?from='+(solo?'x6z3':q.id)
   $('h1').textContent=q.name
   $('.brand').classList.toggle('long',q.name.length>4)
   document.title=q.name+' · 2 × 2 km | 서울 3D'
@@ -532,4 +532,7 @@ let revision=0
 if(solo)$('#grid').hidden=true
 if(!solo)window.addEventListener('hashchange',select)
 requestAnimationFrame(render)
-select()
+select().then(()=>{
+ const mode=new URLSearchParams(location.search).get('mode')
+ if(Object.hasOwn(modes,mode))toggleMode(mode)
+})

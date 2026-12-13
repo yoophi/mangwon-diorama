@@ -86,7 +86,7 @@ export function treeProfile(x,z,size,name,limit=name?5.8:4.8){
   angle:random()*2*PI,hue:.75+random()*.31,deciduous:!!name&&palette!==species['기타']&&!evergreen.has(name),street:!!name}
 }
 
-export function woodland({inst,put,h,mat,capacity=7500}){
+export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
  const trees=[],color=new T.Color()
  const levels=[false,true].map(detail=>{
   const [trunk,crown]=template(detail)
@@ -94,7 +94,6 @@ export function woodland({inst,put,h,mat,capacity=7500}){
  })
  // A dense hillside can have over 43,000 trees. Keep every location,
  // reserving the branching crowns for street trees and nearby groves.
- const dense=capacity>7500
  if(dense)levels.push([
   inst(new T.CylinderGeometry(.024,.06,.72,3,1,true).translate(0,.36,0),mat(),capacity),
   inst(new T.IcosahedronGeometry(1,0).scale(1,.33,1).translate(0,.7,0),mat(),capacity)

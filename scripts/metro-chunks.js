@@ -2,18 +2,19 @@ import fs from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {buildingLayer} from '../src/model-layers.js'
 import {meters} from '../src/heights.js'
-import {elevation} from '../src/geography.js'
+import {sensor} from '../src/mobility.js'
+import {elevation,inside} from '../src/geography.js'
 
 const clamp=n=>Math.max(0,Math.min(3,Math.floor((n+1000)/500)))
 const read=name=>JSON.parse(fs.readFileSync('public/'+name+'.json'))
 export function chunks(q,d){
- if(q.id==='c')Object.assign(d,{street:read('trees'),canopy:read('canopy'),walks:read('walks'),guide:read('guide')})
+ if(q.id==='c')Object.assign(d,{street:read('trees'),canopy:read('canopy'),walks:read('walks'),flow:read('flow'),guide:[['주요 명소','망원역',585,-86],['주요 명소','망원시장',229,-128],['주요 명소','망리단길',147,48],...read('guide')]})
  const h=(x,z)=>elevation(d.terrain,x,z)
  const parts=Array.from({length:16},(_,id)=>{
   const i=id%4,j=Math.floor(id/4),x=i*500-1000,z=j*500-1000
   const terrain=d.terrain.slice(j*32,j*32+33).map(row=>row.slice(i*32,i*32+33))
   const high=Math.ceil(Math.max(...terrain.flat()))+15
-  return {bounds:[x,z,x+500,z+500,high],x,z,terrain,buildings:[],trees:[],street:[],roads:[],areas:[],walks:[],guide:[]}
+  return {dense:d.trees.length+d.street.length+64>7500,rates:{},bounds:[x,z,x+500,z+500,high],x,z,terrain,buildings:[],trees:[],street:[],roads:[],areas:[],walks:[],guide:[]}
  })
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
  const boxes=new Map()
@@ -21,7 +22,11 @@ export function chunks(q,d){
   const p=row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds
-  part.buildings.push(row)
+  if(q.id==='x9z2'&&row[1]===123&&row[3]===555)part.lotte=row
+  else if(q.id==='x2z2'&&row[1]===60&&inside([-752.69,-75.99],p)){
+   part.golden=true;part.guide.push(['주요 명소','63빌딩',-752.69,-75.99]);b[4]+=250
+  }else if(row[5]==='서울월드컵경기장'){part.arena=row;b[4]+=50}
+  else part.buildings.push(row)
   for(const [u,v] of p){
    b[0]=Math.min(b[0],u);b[1]=Math.min(b[1],v);b[2]=Math.max(b[2],u);b[3]=Math.max(b[3],v)
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
@@ -43,7 +48,13 @@ export function chunks(q,d){
   for(const [x,z] of path){a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);e=Math.max(e,z)}
   for(let j=clamp(b-pad);j<=clamp(e+pad);j++)for(let i=clamp(a-pad);i<=clamp(c+pad);i++)parts[i+j*4][key].push(row)
  }
- for(const r of d.roads)distribute(r,'roads',r[0],r[1]/2+3)
+ for(const r of d.roads){
+  const station=d.flow.roadSensors?.[r[2]]??d.flow.fallback??sensor(r[2])
+  distribute([...r.slice(0,5),station],'roads',r[0],r[1]/2+3)
+ }
+ for(const part of parts)for(const [,,,,,station] of part.roads){
+  if(!part.rates[station])part.rates[station]=d.flow.stations[station]?.rate
+ }
  for(const r of d.areas)distribute(r,'areas',r[0])
  for(const [,p] of d.walks)distribute(p,'walks',p)
  return {parts,blocks:[...boxes.values()]}
@@ -55,5 +66,5 @@ export function bake(q,d){
   fs.writeFileSync('dist/metro-data/'+id+'.bin',file)
   return file.length
  }
- return {id:q.id,size:write(q.id,blocks),cells:parts.map((p,i)=>[...p.bounds,write(q.id+'-'+i,p)])}
+ return {id:q.id,size:write(q.id,blocks),places:parts.flatMap(p=>p.guide.filter(g=>g[0]==='주요 명소').map(([,name,x,z])=>[name,x,z])),cells:parts.map((p,i)=>[...p.bounds,write(q.id+'-'+i,p)])}
 }

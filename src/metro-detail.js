@@ -1,3 +1,7 @@
+import {motion} from './metro-motion.js'
+import {lotteTower,sixtyThree,seoulTower} from './tower.js'
+import {stadium} from './stadium.js'
+import {tileMarkings} from './tile-surfaces.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
 import {woodland} from './trees.js'
@@ -26,7 +30,7 @@ export function blocks(q,data,height){
  }
  return {root,apply(l){for(const k in batches)batches[k].visible=l[k]}}
 }
-function paint(d,ctx,l,grid){
+function paint(d,ctx,l,grid,close){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -40,7 +44,10 @@ function paint(d,ctx,l,grid){
  if(l.roads){
   for(const [p,w] of d.roads)stroke(p,w+(w>=6?3:1),'#e7ddce')
   for(const [p,w,,,kind] of d.roads)stroke(p,w,w>=6?'#59636b':w>3?'#949390':kind==='cycleway'?'#ca876a':'#efdfc2')
-  for(const [p,w,,one] of d.roads)if(w>=6&&!one)stroke(p,.42,'#e7ba63')
+  if(close){
+   const colors={center:'#f7bf47',edge:'#fff4ce',dash:'#fff6e4',curb:'#b4afa5'}
+   for(const [,k,p] of tileMarkings(d.roads).paths)if(colors[k])stroke(p,k==='curb'?.35:.23,colors[k])
+  }else for(const [p,w,,one] of d.roads)if(w>=6&&!one)stroke(p,.42,'#e7ba63')
  }
  if(grid){
   ctx.lineWidth=3;ctx.strokeStyle='#24484299'
@@ -77,16 +84,30 @@ export function detail(q,d){
   const o=trim[k]=instance(extras,new T.BoxGeometry(),mat(),parts.length)
   for(const args of parts)put(o,...args)
  }
- const forest=woodland({put,h,mat,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
+ const special=new T.Group();root.add(special)
+ const tower=d.guide.find(p=>p[1]==='남산서울타워')
+ if(tower)seoulTower(special,h,tower)
+ if(d.lotte)lotteTower(special,h,d.lotte)
+ if(d.golden)sixtyThree(special,h)
+ if(d.arena)stadium(T,special,h,d.arena)
+ const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
  for(const [x,z] of d.trees)forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  for(const [x,z,name,cap] of d.street)forest.tree(x,z,sizes[name]||.93,name,cap)
+ const move=motion(root,d,h,night,put,instance)
  let last=''
- function apply(l,view,grid,level,quarter=0){
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid].join()
+ function apply(l,view,grid,level,environment){
+  const {quarter,dark}=environment
+  night.value=dark;snow.value=quarter===3?.84:0
+  special.visible=d.lotte||d.golden?l.business:l.other
+  floor.material.color.set([0xffffff,0xdaf3d0,0xffe1b6,0xe7f1ff][quarter])
+  const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790
+  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close].join()
   if(last!==key){
    last=key
-   paint(d,ctx,l,grid);map.needsUpdate=true
+   const size=close?1024:512
+   if(surface.width!==size){map.dispose();surface.width=surface.height=size}
+   paint(d,ctx,l,grid,close);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
@@ -95,7 +116,7 @@ export function detail(q,d){
   trees.visible=l.trees
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
  }
- return {root,apply,floor,dispose:()=>rim.dispose()}
+ return {root,apply,floor,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
 }
 export function dispose(entry){
  if(!entry)return

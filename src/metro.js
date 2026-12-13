@@ -1,3 +1,5 @@
+import {makeRelief} from './relief.js'
+import {timeline} from './metro-time.js'
 import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
 import * as T from 'three'
@@ -6,13 +8,14 @@ import {width,depth,left,north,cx,cz,fit,clamp} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
-let nav,stream
+let nav,stream,environment
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
 const sun=new T.DirectionalLight(0xfff6e8,1.65)
 sun.position.set(-1,1.7,.5)
-scene.add(sun,new T.HemisphereLight(0xffffff,0xffe7cc,1.85))
+const sky=new T.HemisphereLight(0xffffff,0xffe7cc,1.85)
+scene.add(sun,sky)
 const load=async path=>{
  const r=await fetch(path)
  if(!r.ok)throw Error(path)
@@ -48,21 +51,52 @@ function paint(){
   for(let x=0;x<=w;x+=128)for(let y=0;y<=h;y+=128)ctx.strokeRect(x,y,128,128)
  }
  texture.needsUpdate=true
- ground.scale.y=layers.ground?1:0
- ground.visible=layers.ground||layers.roads
+ ground.scale.y=layers.ground||elevation?1:0
+ ground.visible=elevation||layers.ground||layers.roads
  update()
 }
 const ground=new T.Mesh(new T.PlaneGeometry(width,depth,width/125,depth/125).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:texture}))
 ground.position.set(cx,0,cz)
 scene.add(ground)
+const normal=ground.material,relief=makeRelief(T,ground.geometry,[0,820]).material
+let elevation=false
+const highlight=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x893148,depthTest:false}))
+highlight.renderOrder=10;highlight.frustumCulled=false;highlight.visible=false
+scene.add(highlight)
+let highlighted
+function outline(){
+ const q=nav.selected
+ if(q===highlighted)return
+ highlighted=q;highlight.visible=!!q
+ if(!q)return
+ const points=[]
+ for(let j=0;j<4;j++)for(let i=0;i<16;i++){
+  const m=i*125-1000
+  const x=q.x+[m,1000,-m,-1000][j],z=q.z+[-1000,m,1000,-m][j]
+  points.push(new T.Vector3(x,height(x,z),z))
+ }
+ highlight.geometry.setFromPoints(points)
+}
+function toggleRelief(){
+ elevation=!elevation
+ ground.material=elevation?relief:normal
+ $('#relief').setAttribute('aria-pressed',elevation)
+ $('#explain').hidden=!elevation
+ $('#emptyModel').hidden=elevation||layers.ground||layers.roads
+ paint()
+}
+$('#relief').onclick=()=>{if(base)toggleRelief()}
+$('#modelLayers').addEventListener('click',()=>{if(elevation)toggleRelief()})
 const important=['c','x4z0','x9z2','x6z3','x-5z0','x7z-6','x-5z-5','x3z6','x10z-3','x3z-1','se','x-2z3']
 function drawLabels(){
  const root=$('#labels');root.replaceChildren()
- if(!pins||!layers.ground)return
+ if(!pins||(!elevation&&!layers.ground))return
  const used=[]
- for(const id of view.span<18000?[...new Set([...important,...regions.map(q=>q.id)])]:important){
-  const q=regions.find(q=>q.id===id)
-  const [x,y]=project(q.x,height(q.x,q.z),q.z),w=13+q.name.length*6
+ const local=view.span<2600?stream?.labels()||[]:[]
+ const area=important.map(id=>regions.find(q=>q.id===id))
+ if(view.span<18000)area.push(...regions.filter(q=>!important.includes(q.id)))
+ for(const q of [...local,...area]){
+  const [x,y]=project(q.x,q.y??height(q.x,q.z),q.z),w=13+q.name.length*6
   if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73||used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
   const el=document.createElement('button');el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
@@ -77,18 +111,21 @@ function update(){
   pending=false
   const {x,z,a,e,span}=view,h=span*innerHeight/innerWidth
   Object.assign(camera,{left:-span/2,right:span/2,top:h/2,bottom:-h/2})
-  const y=layers.ground?view.y:0
+  const y=elevation||layers.ground?view.y:0
   camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
   camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
-  stream?.sync(camera,view,layers,grid)
+  stream?.sync(camera,view,layers,grid,environment,elevation)
+  outline();highlight.scale.y=ground.scale.y
+  stream?.animate(layers,view,environment)
   renderer.render(scene,camera)
   nav.sync();drawLabels()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
+  $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
   $('#scale span').textContent=n>=1000?n/1000+' km':n+' m'
   $('#bar').style.width=n/m+'px'
   $('#north svg').style.transform='rotate('+Math.atan2(Math.sin(a),Math.cos(a)*Math.sin(e))+'rad)'
   $('#top').setAttribute('aria-pressed',e>1.56)
-  $('#home').setAttribute('aria-pressed',span===fit(innerWidth,innerHeight))
+  $('#home').setAttribute('aria-pressed',x===cx&&z===cz&&span===fit(innerWidth,innerHeight))
   document.body.dataset.ready='true'
  })
 }
@@ -99,11 +136,11 @@ function resize(){
 }
 window.addEventListener('resize',resize)
 $('#pins').onclick=e=>{pins=!pins;e.currentTarget.setAttribute('aria-pressed',pins);update()}
-$('#grid').onclick=e=>{grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
+$('#grid').onclick=e=>{if(!base)return;grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
 const ray=new T.Raycaster()
 function pick(x,y){
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
- if(!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
+ if(!elevation&&!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
  return ray.intersectObjects([ground,...(stream?.floors()||[])],false)[0]?.point
 }
 async function start(){
@@ -120,7 +157,15 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- base=image;layerPanel($,layers,paint);resize();nav=navigation(view,update,pick,height);paint();status.hidden=true
+ base=image;layerPanel($,layers,paint);resize()
+ nav=navigation(view,update,pick,height,()=>stream?.places||[])
+ environment=timeline(sun,sky,update,()=>{
+  if(stream&&layers.traffic&&!pending){
+   stream.animate(layers,view,environment)
+   renderer.render(scene,camera)
+  }
+ })
+ paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer);update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

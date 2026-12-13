@@ -121,12 +121,14 @@ port.onwheel=e=>{
  zoom(level-Math.sign(e.deltaY),e.clientX-box.left,e.clientY-box.top)
 }
 let drag
+port.oncontextmenu=e=>e.preventDefault()
+port.addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault()})
 port.onpointerdown=e=>{
- if(e.pointerType!=='mouse'||e.button)return
+ if(e.pointerType!=='mouse'||![0,2].includes(e.button))return
  drag={x:e.clientX,y:e.clientY,left:port.scrollLeft,top:port.scrollTop,moved:false}
 }
 port.onpointermove=e=>{
- if(!drag||!(e.buttons&1))return
+ if(!drag||!(e.buttons&3))return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(!drag.moved&&Math.hypot(dx,dy)<5)return
  drag.moved=true;port.setPointerCapture(e.pointerId)
