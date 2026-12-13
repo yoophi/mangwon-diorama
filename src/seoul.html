@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 전체 지도 · 3D 구역 선택</title>
+<link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183c3a;--muted:#486764;--wine:#773e53;--line:#183c3a25;--paper:#fffcf5}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:clamp(284px,24vw,366px) minmax(0,1fr);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);background:#e2eae6}
+a,button,input{font:inherit;color:inherit;letter-spacing:inherit}
+a,button{cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{border:0;background:transparent}
+:focus-visible{outline:3px solid #12699f;outline-offset:2px}
+aside{display:flex;flex-direction:column;gap:24px;min-height:0;background:var(--paper);padding:clamp(22px,2.3vw,42px);box-shadow:3px 0 28px #23483d12;z-index:1;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.17em;font-size:12px;color:#39645b}
+.brand img{width:30px}
+h1{font-size:clamp(28px,2.45vw,38px);letter-spacing:-.07em;line-height:1.25;margin:22px 0 6px}
+p{margin:0;color:var(--muted)}
+#back{display:flex;align-items:center;justify-content:space-between;background:#edf1e9;border-radius:15px;padding:12px 15px;gap:6px;font-weight:700}
+#back strong{color:var(--wine);font-weight:780}
+#back:hover,.places a:hover,.places a:focus-visible{background:#ecdedb}
+#search{display:flex;flex-direction:column;min-height:172px;flex:1}
+input{width:100%;min-width:0;padding:12px 14px;border-radius:13px;border:1px solid #a3b6ae;background:white;font-size:16px}
+h2{font-size:13px;line-height:1.4;color:var(--muted);margin:22px 0 10px}
+.places{display:flex;flex-wrap:wrap;gap:7px;overflow:auto;padding:3px;align-content:flex-start}
+.places a{border:1px solid var(--line);border-radius:24px;padding:7px 13px;font-weight:650;font-size:14px}
+.note{margin-top:auto;border-top:1px solid var(--line);padding-top:17px;font-size:13px}
+.note a{display:inline-block;margin-top:9px;text-decoration:underline;text-underline-offset:3px;font-size:11px}
+main{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px clamp(10px,2vw,34px);gap:12px}
+header,footer,#controls,.legend{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+#controls{padding:4px;border-radius:30px;background:var(--paper);gap:1px;box-shadow:0 2px 9px #1a453719}
+#controls button{border-radius:25px;min-width:38px;min-height:36px;font-size:19px;font-weight:700}
+#controls #fit{font-size:13px;padding:0 12px}
+#controls button:enabled:hover{background:#dfebe6}
+button:disabled{opacity:.35;cursor:default}
+#status{font-weight:750;font-size:15px}
+#port{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:12px;display:flex;user-select:none}
+#map{margin:auto;display:grid;position:relative;flex:none;background:#eee9d6 url(seoul.webp) center/100% 100%;box-shadow:0 0 0 1px #203f3966;container-type:inline-size}
+.cell{display:grid;place-items:center;min-width:0;min-height:0;position:relative;box-shadow:inset -1px -1px #21494159;touch-action:pan-x pan-y pinch-zoom;-webkit-user-drag:none}
+.cell span{display:none;position:absolute;line-height:1.18;max-width:98%;text-align:center;font-size:clamp(11px,1.6cqw,15px);text-wrap:balance;word-break:break-all;color:#163a35;font-weight:800;text-shadow:0 1px 2px #fff,0 -1px 2px #fff,1px 0 2px #fff,-1px 0 2px #fff;pointer-events:none}
+.cell[aria-current],.cell.match{box-shadow:inset 0 0 0 2px var(--wine);background:#833c5540}
+.cell[aria-current]:after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:var(--wine);border:2px solid white;box-shadow:0 1px 5px #2226}
+.cell.match{background:#ffd85ca6}
+.cell:is(:hover,:focus-visible,.preview){z-index:1;outline:2px solid #153e38;outline-offset:-2px;background:#fff5bd88}
+.cell:is(:hover,:focus-visible,.preview) span{display:block;color:white;text-shadow:none;max-width:none;white-space:nowrap;bottom:85%;padding:6px 10px;background:#163e39;border-radius:10px;box-shadow:0 2px 6px #10332c40;font-size:13px}
+.cell.first span{bottom:auto!important;top:85%}
+.cell.west:is(:hover,:focus-visible,.preview) span{left:0}.cell.east:is(:hover,:focus-visible,.preview) span{right:0}
+@container (max-width:1239px){
+ .cell span{white-space:nowrap;max-width:none;letter-spacing:-.05em}
+ .cell:not(:hover,:focus-visible,.preview) span{font-size:clamp(10px,1.5cqw,14px)}
+}
+@container (min-width:300px){.cell.major:not([aria-current]) span{display:block}}
+@container (min-width:570px){.cell.label:not([aria-current]) span{display:block}}
+@container (min-width:1240px){.cell:not([aria-current]) span{display:block}}
+.credits{display:none}
+footer{font-size:13px;color:#385451;font-weight:650}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:16px;height:0;border-top:3px solid #2a6253}
+.legend #here:before{border:2px solid white;width:10px;height:10px;border-radius:50%;background:var(--wine)}
+.legend #water:before{border:0;height:10px;background:#5ba6bf;border-radius:3px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ body{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ aside{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px;overflow:visible}
+ .brand,.note,h2{display:none}
+ h1{font-size:25px;margin:0 0 3px}
+ aside p{font-size:12px}
+ #back{font-size:13px;padding:7px 10px;align-self:center}
+ #search{grid-column:1/-1;min-height:0;gap:8px}
+ input{padding:9px 13px}
+ .places{flex-wrap:nowrap;white-space:nowrap;padding:1px}
+ .places a{font-size:12px;padding:5px 10px}
+ main{padding:12px 10px;gap:8px}
+ .credits{display:block;font-size:11px}
+ .credits a{text-decoration:underline;text-underline-offset:2px}
+ .credits p{font-size:12px;margin-bottom:6px}
+ @media(min-height:720px){
+  .places{flex-wrap:wrap;max-height:76px}
+  .places a{padding:6px 11px}
+ }
+ #status,footer{font-size:12px}
+ header,footer,.legend{gap:8px}
+ #controls button{min-width:30px;min-height:32px}
+ #controls #fit{font-size:12px;padding:0 7px}
+}
+@media(max-height:580px) and (max-width:760px){
+ aside{grid-template-columns:auto 1fr;align-items:center;padding:6px 10px}
+ #search{grid-column:2}#back,.places,aside p,.credits{display:none}
+ h1{font-size:19px}main{padding:5px;gap:5px}
+}
+</style>
+<aside>
+ <div><div class="brand"><img alt="" src="./icon.svg">SEOUL 3D</div>
+ <h1>서울 전체 지도</h1><p id="summary"></p></div>
+ <a id="back" href="./atlas.html#c"><strong></strong>3D 보기 ↗</a>
+ <section id="search">
+  <input type="search" id="query" placeholder="구역 이름 검색" aria-label="구역 이름 검색" autocomplete="off">
+  <h2 id="heading">주요 구역</h2><div class="places"></div>
+ </section>
+ <div class="note"><p>지도를 확대하고 드래그해 둘러보세요. 서울 경계 밖의 주변 지역도 선택할 수 있습니다.</p>
+ <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> · <a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></div>
+</aside>
+<main>
+ <header><span id="status" role="status"></span>
+ <div id="controls"><button id="less" aria-label="축소">−</button><button id="fit">전체 보기</button><button id="more" aria-label="확대">＋</button></div></header>
+ <div id="port"><div id="map" role="navigation" aria-label="서울 3D 구역 선택"></div></div>
+ <footer><div class="legend"><span id="here">현재 구역</span><span>서울 경계</span><span id="water">수면</span></div><span>북쪽 ↑</span></footer>
+</main>
+<script type="module" src="./seoul.js"></script>
+</html>

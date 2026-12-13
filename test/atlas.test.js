@@ -106,3 +106,19 @@ test('서울 외곽 포함 304칸의 자료와 강남 독립 구역을 구분한
  assert.equal(new Set(regions.map(t=>t.name)).size,304)
  assert.equal(regions.reduce((n,t)=>n+neighbors(t).filter(q=>!q.center&&q.target).length,0),2226)
 })
+
+test('서울 전체 지도의 배경 비율과 서울 경계가 구역 격자와 맞는다',()=>{
+ const webp=readFileSync('dist/seoul.webp')
+ assert.equal(webp.toString('ascii',8,12),'WEBP')
+ assert.equal(webp.toString('ascii',12,16),'VP8 ')
+ assert.equal(webp.readUInt16LE(26)&0x3fff,cols*128)
+ assert.equal(webp.readUInt16LE(28)&0x3fff,rows*128)
+ const ring=JSON.parse(readFileSync('scripts/seoul-ring.json'))
+ assert.deepEqual(ring[0],ring.at(-1))
+ for(const [x,z] of ring){
+  assert.ok(x>=-west*2000-1000&&x<=east*2000+1000)
+  assert.ok(z>=-north*2000-1000&&z<=south*2000+1000)
+ }
+ assert.ok(inside([0,0],ring))
+ assert.ok(!inside([-west*2000,-north*2000],ring))
+})

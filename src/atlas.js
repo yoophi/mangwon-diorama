@@ -104,6 +104,8 @@ async function select(){
   tiles.length=0;focus=t;tiles.push(t);sides(t);scene.add(t.group)
   base.position.set(t.x,-60,t.z)
   adjacent?.reset(t)
+  // The independent Gangnam model's centre lies in the Yeoksam cell (EXPANSION.md).
+  cityLink.href='./seoul.html#'+(solo?'x6z3':q.id)
   $('h1').textContent=q.name
   document.title=q.name+' · 2 × 2 km | 서울 3D'
   if(!solo)$('#area').innerHTML='SEOUL · '+regions.length+'구역<br>2 × 2 km'
@@ -247,6 +249,7 @@ ctl.addEventListener('end',()=>{dirty=shadow=true})
 canvas.addEventListener('wheel',expand,{passive:true})
 canvas.addEventListener('pointermove',e=>{if(e.buttons&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)expand()})
 canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)expand()})
+const cityLink=link($('#views'),'서울 전체','./seoul.html')
 btn('#views',solo?'전경':'시야 복원',overview)
 if(!solo)btn('#views','구역표',()=>{
  modal('망원 중심 · '+regions.length+'구역')
