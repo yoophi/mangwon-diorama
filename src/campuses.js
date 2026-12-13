@@ -1,3 +1,4 @@
+import {court} from './campus-courts.js'
 import {campusLandscape} from './campus-landscape.js'
 import {halls,hallFor,campusPlacement} from './campus-sites.js'
 import {prepareIlgam} from './ilgam.js'
@@ -53,6 +54,8 @@ export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=nu
     ctx.translate(q.x,q.z)
     surfaces??=areas.filter(([,k])=>grounds[k]).sort((a,b)=>(a[1]==='water')-(b[1]==='water'))
     landscape(ctx,surfaces)
+    ctx.translate(-q.x,-q.z)
+    court(ctx,c)
    }
    ctx.restore()
   }

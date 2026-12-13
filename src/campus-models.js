@@ -1,9 +1,25 @@
 // Both the distance mesh and the city mesh call these builders. Only the
 // latter needs windows, small details and planting. Coordinates in metres.
+import {fits,inside} from './geography.js'
 import {clipWing} from './campus-sites.js'
 export const gateSupports=p=>[clipWing(p,([x,z])=>z-x-443),clipWing(p,([x,z])=>x-z+408)]
 export const eccGarden=([x,z])=>56+(x+282)*.04-(z+570)*.062
 
+// Rotate both the footprint and the offsets of the pieces on it.
+function localFrame(rect,x,z,a){
+ const c=Math.cos(a),s=Math.sin(a)
+ return (u,v,w,d,angle=a)=>rect(x+u*c-v*s,z+u*s+v*c,w,d,angle)
+}
+
+// A low kerb and a recessed field within an already checked roof.
+function deck(slab,at,x,z,w,d,y,color){
+ slab(at(x,z,w,d),y,y+.36,0x948f82,0xe3ddcf)
+ slab(at(x,z,w-.88,d-.88),y+.36,y+.41,0xa6a095,color)
+}
+function plantRoom(slab,at,x,z,w,d,y){
+ slab(at(x,z,w,d),y,y+1.05,0x87908f,0xdeddd4)
+ for(const i of [-1,1])slab(at(x+i*w*.23,z,w*.35,d*.7),y+1.05,y+1.18,0x87908a,0x536165)
+}
 function ecc({p,base,cap,sides,detail,box}){
  sides(p,base,eccGarden,0x527786,3)
  cap(p,eccGarden,0x91ae62)
@@ -15,23 +31,46 @@ function ecc({p,base,cap,sides,detail,box}){
    cap(strip,q=>eccGarden(q)+.12,color)
   }
   if(!detail)continue
+  // Transverse paths split alternating bands of lawn and planting beds.
+  for(let j=0;j<11;j++){
+   const t=.12+j*.073
+   for(const [start,end,color] of [[1,15,0xded5bf],[15,19,0x577b45]]){
+    const dt=start===1 ? .005 : .052
+    const bed=[point(t,start),point(t,end),point(t+dt,end),point(t+dt,start)]
+    if(bed.every(v=>inside(v,p)))cap(bed,q=>eccGarden(q)+.21,color)
+   }
+  }
   for(let j=0;j<=56;j++){
    const q=point(j/56,0),h=eccGarden(q)-base
    box(q[0],base+h/2,q[1],.48,h+.4,.48,0xe9dfca)
    if(j%3===0&&j>5&&j<53){
     const bed=point(j/56,4.5)
-    box(bed[0],eccGarden(bed)+.4,bed[1],1.7,.68,1.9,0x618549)
+    if(fits(p,...bed,1.7,1.9,0))box(bed[0],eccGarden(bed)+.4,bed[1],1.7,.68,1.9,0x618549)
    }
   }
  }
 }
-function gate({p,base,y,b,sides,cap,slab,detail}){
+function gate({p,base,y,b,sides,cap,slab,detail,rect}){
  const bridge=y+16
  for(const wing of gateSupports(p))sides(wing,base,bridge,0x466372,5)
  cap(p,bridge,0xe2dacb)
  sides(p,bridge,b-.7,0xb1c5c9,11)
  sides(p,b-.7,b,0xe1d8c4)
- cap(p,b,0x536571)
+ cap(p,b,0x626963)
+ const a=-.84
+ const at=localFrame(rect,-107,296,a)
+ // The long garden is interrupted by a crossing over the entrance.
+ deck(slab,at,-5,-5,87,17,b,0x49563e)
+ for(const z of [-9,-1])slab(at(-18,z,57,5.7),b+.41,b+.57,0x575b4e,0x63834e)
+ slab(at(-17,-5,60,2.1),b+.41,b+.49,0x99978a,0xb6ae97)
+ slab(at(-7,-5,2,16),b+.57,b+.61,0x938e80,0xb0ab95)
+ deck(slab,at,20,24,41,12,b,0xb9b3a6)
+ deck(slab,at,11,36,15,12,b,0x878a80)
+ if(detail){
+  for(let i=0;i<4;i++)plantRoom(slab,at,16+6.3*i,-4,5.8,8,b+.41)
+  for(let j=0;j<3;j++)plantRoom(slab,at,11,31+j*4,10,3.4,b+.41)
+  slab(at(-51,-6,7,13),b,b+1.8,0x85837d,0xc5bfb0)
+ }
  if(detail)for(const wing of gateSupports(p)){
   // The sliced faces mark the two actual passage edges.
   for(let j=0;j<wing.length;j++){
@@ -44,10 +83,12 @@ function gate({p,base,y,b,sides,cap,slab,detail}){
 function underwood({rect,slab,gable,y,b,detail}){
  // A1009: two wings, three storeys and a 30/164-width central bay.
  const a=.25,cx=-887,cz=757
- const at=(u,v,w,d)=>rect(cx+u*Math.cos(a)-v*Math.sin(a),cz+v*Math.cos(a)+u*Math.sin(a),w,d,a)
+ const at=localFrame(rect,cx,cz,a)
  for(const i of [-1,1]){
-  gable(at(i*15.3,0,21.5,14.8),b,4.2,0xae5744)
+  gable(at(i*15.3,0,21.5,14.8),b,4.2,0x625c54)
+  slab(at(i*15.3,0,21.5,.43),b+4.13,b+4.37,0x48443e,0x999284)
   if(detail){
+   for(const j of [10,20])slab(at(i*j,-5.4,.9,1.35),b,b+2.3,0x8b8072,0x514b47)
    slab(at(i*21,7.5,3.7,1.5),y,b-.4,0xb9ad9d,0x797979,3)
    slab(at(i*21,7.5,4.1,1.9),b-.4,b,0xe6d9c3,0x756e64)
   }
@@ -55,6 +96,7 @@ function underwood({rect,slab,gable,y,b,detail}){
  slab(at(0,0,9.5,16.2),y,b+9.5,0xb4a89e,0x786e67,5)
  slab(at(4.8,-6,3.7,5),b,b+10.5,0x958b83,0x615c5a)
  if(detail){
+  for(const i of [-1,1])slab(at(i*3,-1,2.4,6),b+9.95,b+10.12,0x545b5d,0x929b97)
   slab(at(0,0,10,16.6),b+9.5,b+9.95,0xe7d8bf,0x786e67)
   slab(at(0,8.3,3.5,.7),y,y+3.4,0x594639,0xd5c9ae)
   for(const i of [-1,1])slab(at(4.3*i,8.15,.65,.7),y,b+9.8,0xcfbfaa,0xe8d7bc)
@@ -63,11 +105,13 @@ function underwood({rect,slab,gable,y,b,detail}){
 function korea({rect,slab,gable,y,b,detail}){
  // A-108: two transverse gables framing a through-height central tower.
  const a=-.833,x=-617.5,z=190.5
- const at=(u,v,w,d,ang=a)=>rect(x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a),w,d,ang)
- gable(at(0,0,52,13),b,5.6,0x52616a)
+ const at=localFrame(rect,x,z,a)
+ gable(at(0,0,51,12.9),b,5.6,0x434956)
+ slab(at(0,0,51,.5),b+5.45,b+5.75,0x343942,0x737981)
  for(const i of [-1,1]){
-  gable(at(i*31,0,20.8,11.6,a+Math.PI/2),b,5.45,0x52616a)
-  if(detail)for(const u of [-4.8,4.8])slab(at(i*31+u,10,.75,1.3),y,b+.6,0xbcb6a8,0xe5dcc7)
+  gable(at(i*29.9,0,21.4,11.9,a+Math.PI/2),b,5.45,0x3f4650)
+  slab(at(i*29.9,0,.55,21.4),b+5.3,b+5.65,0x373943,0x818589)
+  if(detail)for(const u of [-4.8,4.8])slab(at(i*29.9+u,10,.75,1.3),y,b+.6,0xbcb6a8,0xe5dcc7)
  }
  slab(at(0,0,11,16.8),y,b+9.6,0xb1a999,0x62696a,6)
  slab(at(0,0,11.7,17.4),b+9.6,b+10.1,0xd2cabc,0x6e736e)
@@ -79,7 +123,15 @@ function korea({rect,slab,gable,y,b,detail}){
 }
 function portico({rect,slab,gable,base,y,b,detail}){
  const angle=-.347
- const at=(u,v,w,d)=>rect(-901+u*Math.cos(angle)-v*Math.sin(angle),-650+u*Math.sin(angle)+v*Math.cos(angle),w,d,angle)
+ const at=localFrame(rect,-901,-650,angle)
+ // Two transverse end pavilions and a recessed service wing.
+ for(const side of [-1,1]){
+  deck(slab,at,side*37.5,-11.2,13,19,b,0xd5d3ca)
+  deck(slab,at,side*22.5,-12,11,14,b,0xbfc2ba)
+  if(detail)plantRoom(slab,at,side*22,-17,7,2.4,b+.41)
+ }
+ deck(slab,at,0,-9.3,28,8,b,0xc5c6be)
+ slab(at(-1,-16.5,6.5,5.5),b,b+2.4,0xa6a49d,0xe1e0d6)
  for(let i=-4;i<=4;i++){
   slab(at(i*3.5,0,1.2,1.2),base,b-.9,0xf2ead6,0xf6eddd)
   if(detail)slab(at(i*3.5,0,1.85,1.85),b-1.8,b-.9,0xfff8df,0xf6eddd)
@@ -88,7 +140,16 @@ function portico({rect,slab,gable,base,y,b,detail}){
  gable(rect(-901,-650,7,32,angle+Math.PI/2),b,3.7,0x797a70,0xe8dfcc)
  if(detail)for(let i=0;i<5;i++)slab(at(0,i*.6,32+i,3),base,y+.8-i*.18,0xc3b7a3,0xe0d7c6)
 }
-function hall({rect,slab,base,b,y}){
+function hall({rect,slab,base,b,y,detail}){
+ const a=.15
+ const at=localFrame(rect,-778,458,a)
+ deck(slab,at,3,-5,14,59,b,0x918d80)
+ deck(slab,at,-6,26,14,20,b,0x768783)
+ if(detail){
+  for(const z of [-24,12])plantRoom(slab,at,5,z,4.8,3.3,b+.41)
+  for(let j=0;j<5;j++)slab(at(3,-17+6*j,12,.22),b+.41,b+.48,0x857f72,0xaaa799)
+ }
+
  slab(rect(-786,462,7.5,11,.15),base,b+3,0xa55540,0xbebcb1,4)
  slab(rect(-789,462,2.5,5,.15),y,y+3.3,0x654c3f,0xb9927c)
  slab(rect(-789,462,5.5,7,.15),y+3.3,y+3.7,0xe6d9c0,0x978e83)
@@ -128,6 +189,17 @@ export function campusModel(args){
  if(kind)models[kind]({...args,b,slab,rect,gable,sides,detail})
  else if(top&&!wings&&detail){
   const high=args.facade===9
-  slab(top,b,b+(high?2.2:1.2),high?0x608492:0x727e7d,high?0xd2d7cf:0x9daaa6)
+  // Do not turn the entire 4 m inset into another storey. Place a small
+  // roof service group only where the whole rectangle fits, even in L wings.
+  const level=b+(high?1.35:.32)
+  slab(top,b,level,high?0x608492:0x62696a,high?0xc1cece:0x9c9c92)
+  const center=top.reduce(([x,z],[u,v])=>[x+u/top.length,z+v/top.length],[0,0])
+  for(const [x,z] of [center,...top.map(([u,v])=>[(u+center[0])/2,(v+center[1])/2])]){
+   if(!fits(top,x,z,6,3.8,a))continue
+   slab(rect(x,z,6,3.8),level,level+.11,0x434c53,0x545f61)
+   const at=localFrame(rect,x,z,a)
+   plantRoom(slab,at,0,0,5.4,3.2,level+.11)
+   break
+  }
  }
 }

@@ -2,6 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import {campusModel} from '../src/campus-models.js'
+import {court} from '../src/campus-courts.js'
 import {campuses,prepareCampuses} from '../src/campuses.js'
 import {inside,elevation} from '../src/geography.js'
 import {regions} from '../src/regions.js'
@@ -204,4 +206,56 @@ test('중간 단계에서 정문 진입로와 ECC 보행로가 유지되고 연�
   assert(!blocked.some(([r])=>inside(p,r)))
   assert(!d.buildings.some(([r])=>inside(p,r)))
  }
+})
+
+test('상세 옥상 설비는 안쪽 지붕에만 놓이고 중간 단계에서는 생략된다',()=>{
+ const tiles=new Map(),eligible=new Set(),equipped=new Set()
+ let roofs=0,groups=0
+ for(const c of campuses)for(const [id,rows] of Object.entries(c.rows)){
+  if(!tiles.has(id)){
+   const d=tile(id)
+   prepareCampuses(region(id),d)
+   tiles.set(id,d.buildings)
+  }
+  for(const [i] of rows){
+   const [p,f,,,,,m]=tiles.get(id)[i]
+   if(!m.top||m.wings||m.kind)continue
+   eligible.add(c.name)
+   roofs++
+   let a=0,length=0
+   for(const [j,[x,z]] of p.entries()){
+    const [u,v]=p[(j+1)%p.length],d=Math.hypot(u-x,v-z)
+    if(d>length){length=d;a=Math.atan2(v-z,u-x)}
+   }
+   const args={...m,p,f,a,wall(){}}
+   campusModel({...args,detail:false,cap(r){assert.equal(r,p)}})
+   let units=0
+   campusModel({...args,cap(r,h){
+    if(r===p||r===m.top)return
+    assert(Number.isFinite(h)&&h>m.y+m.height)
+    assert(r.every(v=>inside(v,m.top)),c.name+' '+id+' '+i)
+    units++
+   }})
+   assert(units===0||units===4)
+   if(units){groups++;equipped.add(c.name)}
+  }
+ }
+ assert.equal(roofs,789)
+ assert.equal(groups,718)
+ assert.equal(eligible.size,61)
+ assert.deepEqual(equipped,eligible)
+})
+
+test('네 곳의 정원·진입로는 캠퍼스 내부의 고정 좌표에 그린다',()=>{
+ const sites=[]
+ for(const c of campuses){
+  let depth=0
+  court({
+   save(){depth++},restore(){depth--},
+   translate(x,z){assert(contains(c,[x,z]),c.name);sites.push(c.osm)},
+   rotate(){},fillRect(){},beginPath(){},arc(){},fill(){}
+  },c)
+  assert.equal(depth,0)
+ }
+ assert.deepEqual(sites.sort(),['r18619603','r6384813','w26253960','w326871536'])
 })
