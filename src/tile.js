@@ -1,3 +1,4 @@
+import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark} from './landmarks.js'
 import {sites,replacements,outsidePlaza} from './landmark-sites.js'
@@ -28,6 +29,7 @@ export async function tile(region){
  const [D,tex,lines]=await Promise.all([id==='c'?core():read('tiles/'+id),
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
  preparePalaces(region,D)
+ prepareDistricts(region,D)
  if(sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width

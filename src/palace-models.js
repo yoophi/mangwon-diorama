@@ -108,6 +108,18 @@ export function palaceModel(kit,s){
   house(0,front,gate,9,4.6,{open:true,base:0,double:s.id==='hall'})
  }
  switch(s.id){
+  case 'gilsang':
+   house(0,0,20,14,5.5,{major:true,base:1.5})
+   house(-10,-16,10,6,3.5,{base:3})
+   if(!far){
+    for(let j=0;j<7;j++)box(0,.1-j*.27,8+j*.5,7,3,.6,stone)
+    if(near)for(const sign of [-1,1]){
+     box(8*sign,.8,10,1.1,3,1.1,stone)
+     box(8*sign,2.5,10,.98,.86,.98,ochre,true)
+     oval(8*sign,3.3,10,2,.85,2,tile,.12,false,4)
+    }
+   }
+   break
   case 'hall':court(104,36,92,21,2);break
   case 'heungnye':
    house(0,0,22,10,5,{double:true,open:true,base:0,major:true})

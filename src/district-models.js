@@ -1,3 +1,6 @@
+import {parkModel} from './district-parks.js'
+import {palaceModel} from './palace-models.js'
+
 // Metres in each site's rotated frame. Repeated strips and mullions share
 // the existing daylight / lit landmark batches, including walk collisions.
 const stone=0xddd5c4,white=0xe7e6df,steel=0x8696a0,glass=0x426477,sky=0x75a0ac,
@@ -43,6 +46,27 @@ export function districtModel(kit,s){
   if(near)for(let j=0;j<=w-2;j+=8)box(x-w/2+1+j,h/2-6,z+1,.5,h+12,.5,steel)
  }
  switch(s.id){
+  case 'sinchang':
+  case 'urim':{
+   const urim=s.id==='urim',w=urim?91:113,c=urim?copper:brick
+   vault(0,6,0,w,6,1.36,urim?0x8bbcab:0xe0bf95)
+   for(const side of [-1,1]){
+    box(0,5.9,side*3,w,.54,.45,c)
+    box(side*w/2,6.4,0,.76,2.44,6.7,c)
+    if(!far){
+     box(side*(w/2+.41),6.5,0,.2,1.64,5.7,white,true)
+     for(let j=-w/2;j<=w/2;j+=6){
+      box(j,-1,side*2.87,.25,14,.25,steel)
+      if(near){
+       box(j+2.5,3.5,side*2.63,4.8,.45,1.4,Math.round(j)%4?c:gold)
+       box(j,5.7,0,.4,.41,.4,white,true)
+      }
+     }
+    }
+   }
+   break
+  }
+  case 'gilsang':palaceModel(kit,s);break
   case 'opera':{
    // Broad brim and a tapered crown, with radial battens.
    base(30,6,87,107,19,0xb68a76)
@@ -206,5 +230,6 @@ export function districtModel(kit,s){
     for(const side of [-1,1])for(let j=-2;j<=2;j++)box(2+side*50,20,j*10,1.4,30,6,j%2?stone:0x986748)
    }
    break
+  default:parkModel(kit,s.id)
  }
 }

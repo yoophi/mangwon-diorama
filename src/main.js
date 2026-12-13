@@ -1,3 +1,5 @@
+import {districts,prepareDistricts} from './district-sites.js'
+import {makeLandmark} from './landmarks.js'
 import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
 import {actorModel} from './actors.js'
 import {layerPanel,layerSelection} from './model-layers.js'
@@ -17,6 +19,7 @@ const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.a
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
+prepareDistricts({x:0,z:0},D)
 const h=(x,z)=>elevation(D.terrain,x,z)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
 const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -40,6 +43,7 @@ const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const model=diorama({root:scene,terrain,D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
+for(const site of districts)if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
 const selection3D=layerSelection()
 const box=boxes.ground
 box(0,-28,0,2000,56,2000,0xab8065);box(0,-57,0,2001,13,2001,0x433c39);box(0,-67,0,2003,9,2003,0x22363f)
