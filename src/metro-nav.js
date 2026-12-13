@@ -146,10 +146,14 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  function search(){
   const term=field.value.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
-  const sitesOnly=term==='랜드마크'
+  const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
+  $('#findPalaces').setAttribute('aria-pressed',String(palaces))
   $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
-  const items=sitesOnly?places().filter(q=>q.site):term?[...regions,...places()]:regions
-  for(const q of items.filter(q=>sitesOnly||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
+  let items=regions
+  if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
+  else if(sitesOnly)items=places().filter(q=>q.site)
+  else if(term)items=[...regions,...places()]
+  for(const q of items.filter(q=>sitesOnly||palaces||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
    else if(q.site){
@@ -163,8 +167,8 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
- $('#findSites').onclick=()=>{
-  field.value=field.value==='랜드마크'?'':'랜드마크'
+ for(const [id,term] of [['#findSites','랜드마크'],['#findPalaces','고궁']])$(id).onclick=()=>{
+  field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search();list.scrollTop=0
  }
  field.oninput=search

@@ -197,8 +197,8 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 [data-rail-toggle]:before{content:"";width:10px;height:10px;border:1px solid #81918c;border-radius:50%}
 [data-rail-toggle][aria-pressed=true]:before{border:0;border-radius:0;width:5px;height:9px;margin:0 3px 3px 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:420px){#trainTools{gap:4px}#trainTools button,#lineChoice{padding:0 8px;font-size:12px;min-height:33px}#trainVisibility{top:calc(var(--pad) + 46px)}}
-#findSites{font-size:13px;vertical-align:middle;padding:6px 12px;margin-left:6px;background:#e5eee7;color:#214c41}
-#findSites[aria-pressed=true]{background:#245e51;color:white}
+#findSites,#findPalaces{font-size:13px;vertical-align:middle;padding:6px 12px;margin-left:6px;background:#e5eee7;color:#214c41}
+#findSites[aria-pressed=true],#findPalaces[aria-pressed=true]{background:#245e51;color:white}
 #results button.site{background:#e5eee7;color:#174238}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
@@ -276,7 +276,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
  <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
 </div></div>
-<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역 <button id="findSites" type="button" aria-pressed="false">랜드마크</button></h2><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
+<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역 <button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button></h2><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
 <input id="query" placeholder="구역·명소·역명·호선 검색" aria-label="구역·명소·역명·호선 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></section>
 <section id="trainPlan" hidden>

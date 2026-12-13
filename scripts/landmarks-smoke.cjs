@@ -14,6 +14,11 @@ const assert=require('node:assert/strict')
    await p.goto(url.href)
    await p.waitForSelector('#walk:enabled')
    await p.click('#pins')
+   await p.click('#search')
+   await p.click('#findPalaces')
+   assert.deepEqual(await p.locator('#results button').allTextContents(),
+    ['경복궁 근정전','창덕궁 인정전','창경궁 명정전','덕수궁 중화전','경희궁 숭정전'])
+   await p.click('#close')
    for(const site of sites){
     await p.click('#search')
     await p.click('#findSites')
