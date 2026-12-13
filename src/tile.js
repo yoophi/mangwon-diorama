@@ -1,5 +1,5 @@
 import {makeLandmark} from './landmarks.js'
-import {sites,replacements} from './landmark-sites.js'
+import {sites,replacements,outsidePlaza} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside} from './geography.js'
 import {site63,sixtyThree} from './tower.js'
@@ -36,6 +36,7 @@ export async function tile(region){
  const floor=new T.Mesh(plane,new T.MeshLambertMaterial({map:tex}));floor.receiveShadow=true;detail.add(floor)
  const golden=id==='x2z2'&&D.buildings.find(b=>b[1]===60&&inside(site63.slice(2),b[0]))
  if(golden)D.guide.unshift(site63)
+ if(id==='x9z2')D.trees=D.trees.filter(outsidePlaza)
  const skip=replacements(id,D.buildings)
  if(golden)skip.add(golden)
  const markings=lines||tileMarkings(D.roads)

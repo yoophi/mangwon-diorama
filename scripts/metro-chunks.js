@@ -1,4 +1,4 @@
-import {replacements} from '../src/landmark-sites.js'
+import {replacements,outsidePlaza} from '../src/landmark-sites.js'
 import {middlePacks} from './metro-middle.js'
 import fs from 'node:fs'
 import {gzipSync} from 'node:zlib'
@@ -50,7 +50,7 @@ export function chunks(q,d){
   const k=Math.floor(x/65)+','+Math.floor(z/65)
   if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }
- for(const p of d.trees)owner(...p).trees.push(p)
+ for(const p of d.trees)if(q.id!=="x9z2"||outsidePlaza(p))owner(...p).trees.push(p)
  d.street.forEach(([x,z,name],i)=>owner(x,z).street.push([x,z,name,d.canopy[i]??5.8]))
  for(const p of d.guide){
   if(!['주요 명소','공원','교통'].includes(p[0]))continue

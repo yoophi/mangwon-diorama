@@ -122,7 +122,7 @@ export function ddp({skin,near,fine,level}){
  }
 }
 export function peace({box,skin,near}){
- box(0,-.42,0,76,1,55,0xd6c7b5)
+ box(0,-1.7,0,76,5.6,55,0xd6c7b5)
  for(const sign of [-1,1]){
   box(10*sign,6,0,4,21,9,stone)
   const row=f=>[0,9,17,24,31].map((x,i)=>[sign*x,[16,17,18,21,24][i]-f*2.8,[8,7,5,2,-3][i]])
@@ -132,7 +132,7 @@ export function peace({box,skin,near}){
   skin([front,lower(front)],0xd5b681,false)
   skin([back,lower(back)],stone,false)
   skin([lower(front),lower(back)],0x9f503c,false)
-  if(near)for(let i=0;i<6;i++)box(sign*10,8+i*.6,4.56,4,.34,.15,i%2?0x335c79:wood)
+  if(near)for(const face of [-1,1])for(let i=0;i<6;i++)box(sign*10,8+i*.6,face*4.56,4,.34,.15,i%2?0x335c79:wood)
  }
 }
 export function arena({oval,dome,near,beam,level},s){

@@ -35,3 +35,9 @@ site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'�
 site('bridge','반포대교 달빛무지개분수','x4z2',8182,4423,5,15,1390,0,{},'잠수교')
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
+
+// Only synthetic scatter trees are removed, never surveyed street trees.
+export function outsidePlaza([x,z]){
+ const a=42*Math.PI/180,u=x-718,v=z-100
+ return Math.abs(u*Math.cos(a)+v*Math.sin(a))>39||Math.abs(v*Math.cos(a)-u*Math.sin(a))>28
+}
