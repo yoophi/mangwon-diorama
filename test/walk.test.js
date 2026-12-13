@@ -82,3 +82,28 @@ test('버드뷰는 보행자를 중심에 고정하고 수직 시점에서도 �
  rig.exit()
  assert.equal(scene.fog,null)
 })
+
+import {Box3} from 'three'
+import {candidates} from '../src/metro-stream.js'
+test('버드뷰는 10~90도를 지원하며 낮은 각도에서 주변 420 m 밖의 가시 건물을 포함한다',()=>{
+ const rig=walkCamera(new Scene())
+ rig.mode='bird';rig.enter();rig.zoom(3)
+ const point={x:0,z:0,heading:0,span:120}
+ const box=new Box3(new Vector3(720,0,0),new Vector3(730,20,10))
+ const part={x:720,z:0,box}
+ function visible(){
+  const sight=rig.follow(point,[],.5)
+  return candidates([{box,parts:[part]}],rig.area,{...point,sight},2,{x:0,z:0},0).visible
+ }
+ rig.look(0,-1000)
+ assert.equal(rig.tilt,10)
+ assert.deepEqual(visible(),[part])
+ rig.tilt=120
+ assert.equal(rig.tilt,90)
+ assert.deepEqual(visible(),[])
+ rig.tilt=25
+ assert.equal(rig.tilt,25)
+ rig.reset()
+ assert.equal(rig.tilt,60)
+ rig.exit()
+})

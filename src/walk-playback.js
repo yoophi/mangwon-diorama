@@ -9,6 +9,8 @@ export function playback({scene,stream,update,nav,edit}){
  const modes=Object.keys(views)
  const initial=new URLSearchParams(location.search).get('camera')
  if(modes.includes(initial))rig.mode=initial
+ const tilt=$('birdTilt')
+ tilt.oninput=()=>{rig.tilt=+tilt.value;update()}
  const pointers=new Map()
  let trail,playing=false,distance=0,last,ready=false
  let speed=1
@@ -17,7 +19,8 @@ export function playback({scene,stream,update,nav,edit}){
   const arrived=distance>=trail.length
   $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
   for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
-  $('walkBearing').hidden=rig.mode!=='bird'
+  $('walkBearing').hidden=$('birdAngle').hidden=rig.mode!=='bird'
+  $('walkHelp').hidden=rig.mode==='bird'
   $('walkSpeed').textContent=speed+'×'
   update()
  }
@@ -74,7 +77,7 @@ export function playback({scene,stream,update,nav,edit}){
   if(!active()||e.ctrlKey||e.metaKey||e.altKey)return
   e.stopImmediatePropagation()
   if(e.code==='Space'&&e.target.closest('button'))return
-  if(e.target===slider&&e.key.startsWith('Arrow'))return
+  if((e.target===slider||e.target===tilt)&&e.key.startsWith('Arrow'))return
   const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:rig.reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
   const action=keys[e.code]
@@ -91,10 +94,14 @@ export function playback({scene,stream,update,nav,edit}){
   }
   const point=trail.sample(distance)
   const view={...point,span:120,walking:true}
-  rig.follow(point)
+  view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)
   ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
-  if(rig.mode==='bird')$('walkBearing').style.transform='rotate('+rig.bearing+'rad)'
+  if(rig.mode==='bird'){
+   $('walkBearing').style.transform='rotate('+rig.bearing+'rad)'
+   if(tilt.valueAsNumber!==rig.tilt)tilt.value=rig.tilt
+   $('birdDegrees').textContent=rig.tilt+'°'
+  }
   $('walkWaiting').hidden=ready
   if(!ready)$('walkWaiting').textContent=state.missing?'길을 다시 불러오는 중…':'거리 모형을 불러오는 중…'
   stream.animate(layers,view,environment)

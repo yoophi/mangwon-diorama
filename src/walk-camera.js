@@ -112,13 +112,15 @@ export function walkCamera(scene){
  let mode='rear',yaw=0,pitch=0,fov=65,radius=4.6
  // Keep overhead adjustments independent of the two street-level views.
  const overhead={yaw:0,tilt:0,span:0}
+ const sight=new T.Frustum(),matrix=new T.Matrix4()
+ function setTilt(radians){overhead.tilt=clamp(radians,Math.PI/18,Math.PI/2)}
  function resetBird(){Object.assign(overhead,{yaw:0,tilt:Math.PI/3,span:125})}
  function resetStreet(){yaw=pitch=0;fov=65;radius=4.6}
  function reset(){if(mode==='bird')resetBird();else resetStreet()}
  function look(dx,dy){
   if(mode==='bird'){
    overhead.yaw+=dx*.005
-   overhead.tilt=clamp(overhead.tilt+dy*.004,Math.PI/4,Math.PI/2)
+   setTilt(overhead.tilt+dy*.005)
    return
   }
   yaw+=dx*.005
@@ -128,6 +130,17 @@ export function walkCamera(scene){
   if(mode==='bird')overhead.span=clamp(overhead.span*factor,32,310)
   else if(mode==='first')fov=clamp(fov*factor,28,94)
   else radius=clamp(radius*factor,1.8,11)
+ }
+ function positionBird({x,z,heading},y,aspect){
+  const {span,tilt,yaw:rotation}=overhead
+  const a=heading+rotation,back=1600*Math.cos(tilt)
+  // A horizontal up vector keeps the heading stable even directly overhead.
+  bird.up.set(Math.cos(a),0,Math.sin(a))
+  bird.position.set(x-back*Math.cos(a),y+1600*Math.sin(tilt),z-back*Math.sin(a))
+  bird.lookAt(x,y,z)
+  const half=span/2/Math.max(1,aspect)
+  Object.assign(bird,{top:half,bottom:-half,left:-half*aspect,right:half*aspect})
+  bird.updateProjectionMatrix();bird.updateMatrixWorld()
  }
  function place({x,z,heading},distance,moving,floors,dark,walls,aspect=innerWidth/innerHeight){
   const y=floorHeight(floors,x,z)
@@ -139,15 +152,7 @@ export function walkCamera(scene){
   avatar.body.rotation.y=-Math.PI/2-heading
   avatar.move(distance,moving)
   if(mode==='bird'){
-   const {span,tilt,yaw:rotation}=overhead
-   const a=heading+rotation,back=1600*Math.cos(tilt)
-   // A horizontal up vector keeps the heading stable even directly overhead.
-   bird.up.set(Math.cos(a),0,Math.sin(a))
-   bird.position.set(x-back*Math.cos(a),y+1600*Math.sin(tilt),z-back*Math.sin(a))
-   bird.lookAt(x,y,z)
-   const half=span/2/Math.max(1,aspect)
-   Object.assign(bird,{top:half,bottom:-half,left:-half*aspect,right:half*aspect})
-   bird.updateProjectionMatrix();bird.updateMatrixWorld()
+   positionBird({x,z,heading},y,aspect)
    fog.near=bird.far;fog.far=bird.far+1
    return true
   }
@@ -176,13 +181,21 @@ export function walkCamera(scene){
  return {area,place,reset,look,zoom,
   get camera(){return mode==='bird'?bird:street},
   get mode(){return mode},set mode(value){mode=value},
+  get tilt(){return Math.round(overhead.tilt*180/Math.PI)},
+  set tilt(degrees){setTilt(degrees*Math.PI/180)},
   get bearing(){return Math.atan2(-Math.sin(overhead.yaw),Math.cos(overhead.yaw)*Math.sin(overhead.tilt))},
   enter(){
    scene.fog=fog;scene.add(avatar.body);avatar.body.visible=false
    resetStreet();resetBird()
   },
   exit(){scene.fog=null;scene.remove(avatar.body)},
-  follow({x,z}){
+  follow(point,floors,aspect=innerWidth/innerHeight){
+   const {x,z}=point
    area.position.set(x,1800,z);area.lookAt(x,0,z);area.updateMatrixWorld()
+   if(mode==='bird'){
+    // At shallow angles the visible ground extends past the local square.
+    positionBird(point,floorHeight(floors,x,z)??0,aspect)
+    return sight.setFromProjectionMatrix(matrix.multiplyMatrices(bird.projectionMatrix,bird.matrixWorldInverse))
+   }
   }}
 }

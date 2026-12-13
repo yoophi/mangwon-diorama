@@ -66,11 +66,12 @@ export function candidates(index,camera,view,level,motion,limit){
  margin.position.x+=motion.x*f;margin.position.z+=motion.z*f; margin.updateMatrixWorld()
  const forward=new T.Frustum().setFromProjectionMatrix(matrix.multiplyMatrices(margin.projectionMatrix,margin.matrixWorldInverse))
  const visible=[],near=[]
- const intersects=b=>current.intersectsBox(b)||buffered.intersectsBox(b)||forward.intersectsBox(b)
+ const onScreen=b=>current.intersectsBox(b)||view.sight?.intersectsBox(b)
+ const intersects=b=>onScreen(b)||buffered.intersectsBox(b)||forward.intersectsBox(b)
  for(const t of index){
   if(!intersects(t.box))continue
   for(const p of level===1?[t]:t.parts){
-   if(current.intersectsBox(p.box))visible.push(p)
+   if(onScreen(p.box))visible.push(p)
    else if(buffered.intersectsBox(p.box)||forward.intersectsBox(p.box))near.push(p)
   }
  }
