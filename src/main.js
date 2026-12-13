@@ -1,3 +1,5 @@
+import {buildingLayer,filterBuildings,keys,layerPanel,preset} from './model-layers.js'
+import {layerSurfaces} from './layer-surfaces.js'
 import {spacePan} from './space-pan.js'
 import {home,homeSpan,pose,projectedSquare,drawGrid} from './overview.js'
 import {path} from './path.js'
@@ -45,16 +47,27 @@ function put(o,x,y,z,w,b,d,c,a=0,tilt=0){
  dummy.position.set(x,y,z);dummy.scale.set(w,b,d);dummy.rotation.set(tilt,-a,0,'YXZ');dummy.updateMatrix()
  o.setMatrixAt(o.count,dummy.matrix);o.setColorAt(o.count++,color.set(c))
 }
-const blocks=inst(unit,mat(),110000)
-function box(x,y,z,w,b,d,c,a=0){put(blocks,x,y,z,w,b,d,c,a)}
+const selection3D=preset('all'),surfaces=layerSurfaces(terrain)
+const groups=Object.fromEntries(keys.map(key=>[key,new T.Group()]))
+scene.add(...Object.values(groups))
+const pendingBoxes=Object.fromEntries(keys.map(key=>[key,[]]))
+const boxes=Object.fromEntries(keys.map(key=>[key,(...args)=>pendingBoxes[key].push(args)]))
+const box=boxes.ground
 box(0,-28,0,2000,56,2000,0xab8065);box(0,-57,0,2001,13,2001,0x433c39);box(0,-67,0,2003,9,2003,0x22363f)
 
 const sh=document.createElement('canvas');sh.width=sh.height=512
 const ctx=sh.getContext('2d');ctx.filter='blur(11px)';ctx.fillStyle='#19242b';ctx.fillRect(33,33,446,446)
 const shade=mesh(new T.PlaneGeometry(2280,2280).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x151a1b,map:new T.CanvasTexture(sh),transparent:true,opacity:.47,depthWrite:false}),false)
 shade.position.set(16,-74,21)
-const {city,ends,firstFace,night,snow}=cityModel({D,h,box,mat,mesh,rand,pick,rim})
-const forest=woodland({inst,put,h,mat}),{tree}=forest
+const {city,ends,firstFace,night,snow}=cityModel({D,h,box,mat,mesh,rand,pick,rim,
+ boxFor:house=>boxes[buildingLayer(house)]})
+const buildingTypes=D.buildings.map(buildingLayer)
+const buildings=filterBuildings(city.geometry,firstFace,ends,buildingTypes)
+const forest=woodland({put,h,mat,inst:(...args)=>{
+ const batch=inst(...args)
+ groups.trees.add(batch)
+ return batch
+}}),{tree}=forest
 D.trees.forEach(([x,z])=>tree(x,z,1.18))
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 promenade(deck,h,box,tree)
@@ -67,10 +80,10 @@ function season(k){
  terrain.material.emissive.set(k===3?0x79828b:0);terrain.material.emissiveIntensity=k===3?.7:0
 }
 // Objects placed along a street use metres tangent and transverse to the centreline.
-function local(x,z,a){
+function local(x,z,a,key){
  const at=(u,v)=>[x+cos(a)*u-sin(a)*v,z+sin(a)*u+cos(a)*v]
  const b=(u,v,y,w,t,d,c,angle=0,tilt=0)=>{
-  const [X,Z]=at(u,v);put(blocks,X,h(X,Z)+y,Z,w,t,d,c,a+angle,tilt)
+  const [X,Z]=at(u,v);boxes[key](X,h(X,Z)+y,Z,w,t,d,c,a+angle,tilt)
  }
  function sign(u,v,y,w,d,text,bg,fg='#fff',angle=0){
   const [X,Z]=at(u,v),cn=document.createElement('canvas');cn.width=768;cn.height=Math.round(768*d/w)
@@ -78,29 +91,31 @@ function local(x,z,a){
   ctx.fillStyle=fg;ctx.font='800 '+cn.height*.67+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,384,cn.height*.55,730)
   const m=new T.CanvasTexture(cn);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8
   const o=mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:m}),false)
+  groups[key].add(o)
   o.rotation.y=-a+angle;o.position.set(X,h(X,Z)+y,Z)
  }
  return {at,b,sign}
 }
-const axis=.9506,st=local(592.54,-83.99,axis),b=st.b,steel=0x34454a,cream=0xe6e6da
+const axis=.9506,st=local(592.54,-83.99,axis,'other')
+const roadBox=local(592.54,-83.99,axis,'roads').b,steel=0x34454a,cream=0xe6e6da
 for(let j=-60;j<57;j+=3){
- b(j,0,.115,3.02,.14,13,0x505860)
+ roadBox(j,0,.115,3.02,.14,13,0x505860)
  for(let side of [-1,1]){
   if(j<13||j>22){
-   b(j,side*10.25,.2,3,.28,7.5,0xc9c4b6)
-   b(j,side*6.6,.27,3,.2,.25,0xe3dfd4)
-   b(j,side*7.52,.36,2.99,.04,.39,0xe2b34a)
-   for(let z=7;z<14;z++)b(j,side*z,.344,3,.01,.022,0xa89f91)
-   for(let k=-1;k<=1;k++)b(j+k,side*10,.345,.022,.012,6.6,0xa89f91)
+   roadBox(j,side*10.25,.2,3,.28,7.5,0xc9c4b6)
+   roadBox(j,side*6.6,.27,3,.2,.25,0xe3dfd4)
+   roadBox(j,side*7.52,.36,2.99,.04,.39,0xe2b34a)
+   for(let z=7;z<14;z++)roadBox(j,side*z,.344,3,.01,.022,0xa89f91)
+   for(let k=-1;k<=1;k++)roadBox(j+k,side*10,.345,.022,.012,6.6,0xa89f91)
   }
-  b(j,side*.14,.196,3.01,.013,.11,0xf9bd4b)
-  if(j%6===0)b(j,side*3.24,.197,2.87,.017,.15,cream)
-  b(j,side*6.21,.2,3.01,.013,.11,0xffc646)
+  roadBox(j,side*.14,.196,3.01,.013,.11,0xf9bd4b)
+  if(j%6===0)roadBox(j,side*3.24,.197,2.87,.017,.15,cream)
+  roadBox(j,side*6.21,.2,3.01,.013,.11,0xffc646)
  }
 }
-for(let i=-6;i<=6;i++)for(let x of [8,-37])b(x,i*.95,.22,3.5,.027,.49,0xf1f0e5)
-for(let x of [5,11,-40,-34])b(x,0,.22,.38,.03,12.55,cream)
-const signal=[]
+for(let i=-6;i<=6;i++)for(let x of [8,-37])roadBox(x,i*.95,.22,3.5,.027,.49,0xf1f0e5)
+for(let x of [5,11,-40,-34])roadBox(x,0,.22,.38,.03,12.55,cream)
+const signal=[],b=st.b
 for(const side of [1,-1]){
  const z=side*9.75
  b(-4,z,.44,13,.21,3.35,0x34434a)
@@ -129,16 +144,16 @@ for(const side of [1,-1]){
  st.sign(-3,z-side*1.89,3.4,8.15,.98,'⑥  망원역   Mangwon    '+num,'#1d3538','#fff',side===1?PI:0)
  b(-3,z-side*1.89,2.83,8.3,.13,.14,0xc67b37)
  for(let j of [-32,12,33]){
-  b(j,side*6.9,3.37,.15,6,.15,steel);b(j,side*5.4,6.3,.15,.16,3.15,steel);b(j,side*4,6.22,.59,.13,1.03,cream)
-  if(j===12){b(j,side*4.43,5.82,2,.71,.41,0x1c292c);signal.push(st.at(j,side*4.43))}
+  roadBox(j,side*6.9,3.37,.15,6,.15,steel);roadBox(j,side*5.4,6.3,.15,.16,3.15,steel);roadBox(j,side*4,6.22,.59,.13,1.03,cream)
+  if(j===12){roadBox(j,side*4.43,5.82,2,.71,.41,0x1c292c);signal.push(st.at(j,side*4.43))}
  }
- for(let j=3;j<=12;j+=1.5)b(j,side*6.82,.81,.14,.94,.15,0x484c52)
+ for(let j=3;j<=12;j+=1.5)roadBox(j,side*6.82,.81,.14,.94,.15,0x484c52)
 }
 // Covered market, along its mapped centre line
 
 const market=path(marketAxis)
 for(let t=0;t<market.length;t+=4){
- const [x,z,a]=market.at(t),{b,sign}=local(x,z,a)
+ const [x,z,a]=market.at(t),{b,sign}=local(x,z,a,'business')
  for(let k of [-1,1]){
   b(0,k*3.45,3,.16,6,.16,0x345854)
   b(0,k*3.42,2.94,4.05,.49,1.29,pick([0xe47938,0xa93425,0xf0bb4c,0x358c79]))
@@ -162,17 +177,24 @@ for(let i=0;i<2600;i++){
   if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
 }
-blocks.instanceMatrix.needsUpdate=true
-blocks.instanceColor.needsUpdate=true
+for(const [key,rows] of Object.entries(pendingBoxes)){
+ if(!rows.length)continue
+ const batch=inst(unit,mat(),rows.length)
+ groups[key].add(batch)
+ for(const row of rows)put(batch,...row)
+ rows.length=0
+}
 
 season(0)
-let view=home()
+let view=home(),layer=null,layerBefore
 function resize(){
  r.setPixelRatio(min(devicePixelRatio,1.75));r.setSize(innerWidth,innerHeight,false)
 }
 function updateCamera(){
  const width=span()
- pose(camera,view,width,width*innerHeight/innerWidth)
+ // Keep the 3D target for restoration, even when navigating on flat roads.
+ const target=!layer&&!selection3D.ground?view.with(1,0):view
+ pose(camera,target,width,width*innerHeight/innerWidth)
 }
 let render=()=>{updateCamera();r.render(scene,camera)}
 resize();sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true
@@ -192,7 +214,7 @@ function button(parent,t,fn,id){
 }
 function group(){
  views.forEach((v,i)=>press($('#v'+i),i===id))
- $('#tip').hidden=![5,6].includes(id)||!map.hidden
+ $('#tip').hidden=!selection3D.traffic||![5,6].includes(id)||!map.hidden
  $('#tip span').textContent=views[id]?.[0]||''
  $('#follow').textContent=follow?'추적 종료':'따라가기'
  $('#hint').hidden=!$('#tip').hidden||!map.hidden
@@ -218,7 +240,6 @@ zoning.colorSpace=T.SRGBColorSpace;zoning.anisotropy=8
 landScene.add(new T.Mesh(ground,new T.MeshBasicMaterial({map:zoning})))
 const planeScene=new T.Scene()
 planeScene.add(new T.Mesh(new T.PlaneGeometry(2000,2000).rotateX(-PI/2),new T.MeshBasicMaterial({map:tex})))
-let layer=null,layerBefore
 function setLayer(next){
  layer=next
  for(const name of ['land','height','plane']){
@@ -320,7 +341,7 @@ function roadLayer(){
 }
 function sync(){
  const alt=$('#elevation')
- alt.hidden=layer==='plane'||id===0&&span()>2000||!map.hidden
+ alt.hidden=(!layer&&!selection3D.ground)||layer==='plane'||id===0&&span()>2000||!map.hidden
  alt.textContent='중심 표고 약 '+round(h(view[0],view[2]))+' m'
  const s=span();body.classList.toggle('detail',s<2040)
  $('#north svg').style.transform='rotate('+Math.atan2(sin(view[3]),cos(view[3])*sin(view[4]))+'rad)'
@@ -418,11 +439,11 @@ async function readLot(e){
 }
 function describe(e){
  if(layer==='land')return readLot(e)
- if(layer||!map.hidden||span()>880)return
+ if(layer||!selection3D.ground||!map.hidden||span()>880)return
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const hit=ray.intersectObject(city,false)[0]
  if(!hit||hit.faceIndex<firstFace)return
- const i=ends.findIndex(end=>hit.faceIndex<end),b=D.buildings[i],card=$('#localInfo')
+ const i=buildings.pick(hit.faceIndex),b=D.buildings[i],card=$('#localInfo')
  const names=shops.filter(s=>s.index===i).map(s=>s.name)
  neighborhoodUI.clear();neighborhoodUI.update()
  card.replaceChildren()
@@ -452,7 +473,7 @@ function inspect(e){
 }
 cv.ondblclick=e=>{if(!spaceHeld()&&!e.sourceCapabilities?.firesTouchEvents)inspect(e)}
 onkeydown=e=>{
- if(dlg.open||!mapKey(e))return
+ if(e.defaultPrevented||dlg.open||!mapKey(e))return
  if(e.code==='KeyT')$('#dayPlay').click()
  if(e.key==='Home'||e.key==='0')go(0)
  if(e.key==='Escape'){if(layer)toggleLayer(layer);else if(!map.hidden)$('#roads').click();else if(!$('#localInfo').hidden)$('#dismiss')?.click();else stop(true)}
@@ -463,7 +484,7 @@ $('#save').onclick=()=>{
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const ctx=c.getContext('2d')
  const g=ctx.createLinearGradient(0,0,0,c.height);g.addColorStop(0,body.classList.contains('night')?'#101929':'#c6d6d9');g.addColorStop(1,body.classList.contains('night')?'#263551':'#f2eee5');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height)
  render();ctx.drawImage(cv,0,0);if(!map.hidden)ctx.drawImage(map,0,0);if(!$("#profilePoints").hidden)ctx.drawImage($("#profilePoints"),0,0)
- if(!layer&&map.hidden){
+ if(!layer&&map.hidden&&selection3D.ground){
   ctx.save();ctx.scale(cv.width/innerWidth,cv.height/innerHeight)
   for(const node of document.querySelectorAll('#labels>*:not([hidden])')){
    const b=node.getBoundingClientRect(),style=getComputedStyle(node)
@@ -476,7 +497,7 @@ $('#save').onclick=()=>{
   }
   ctx.restore()
  }
- c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='망원역-'+['봄','여름','가을','겨울'][quarter]+'-'+(layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':!selection3D.ground?'평면도로':views[id]?.[0]||'산책')+'-'+$('output').value.replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
@@ -497,6 +518,7 @@ $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
  <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 스페이스바를 누른 채 드래그하거나 우클릭 드래그로 화면을 이동합니다. 터치 화면에서는 두 손가락으로 이동합니다. 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다. 평면을 누르면 높이 0 m인 지도에서 정사영을 확인할 수 있습니다. 마주 보는 변의 화면 길이를 픽셀 단위로 표시합니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
+ <h3>레이어</h3><p>건물과 나무를 보려면 지형을 켜세요. 도로만 선택하면 높이 0 m 평면에 도로망을 표시합니다. 주택은 단독·공동주택, 상업·업무 건물은 근린생활·판매·업무·숙박시설과 시장 아케이드입니다. 나머지 용도와 미상 건물, 지하철 출구는 기타 건물에 포함됩니다.</p>
  <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,811개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,180개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 209개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
  <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 건물에 겹치는 7개 지점은 수관을 생략했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
  <p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap 기여자</a> · <a href="https://overturemaps.org/attribution/" target="_blank">Overture Maps</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a> · <a href="map.json" download>가공 지도 데이터(ODbL)</a></p>`
@@ -509,7 +531,7 @@ function frame(t){
  if(t-prev<30&&!travel&&!dirty)return requestAnimationFrame(frame)
  const dt=min(.15,(t-prev)/1000);prev=t
  if(day&&!layer){clock=(clock+dt*1440/duration)%1440;if(t-lastLight>95){lighting();lastLight=t}}
- if(!paused&&!layer){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
+ if(!paused&&!layer&&selection3D.traffic){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
  if(travel){
   let {from,v,end,start}=travel,q=clamp((t-start)/740,0,1);q=q*q*(3-2*q)
   view=v.map((x,i)=>mix(from[i],x,q))
@@ -648,7 +670,7 @@ animate=dt=>{
 animate(0)
 // Reuse the depth and colour of the neighbourhood between camera or lighting changes.
 const cache=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:2})
-const backdrop=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,2)
+const emptyScene=new T.Scene(),backdrop=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,2)
 const copy=new T.ShaderMaterial({
  uniforms:{base:{value:cache.texture},depth:{value:cache.depthTexture}},
  vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -660,7 +682,7 @@ const copy=new T.ShaderMaterial({
  }`
 })
 backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
-let stamp='',shadowZone=null
+let stamp='',shadowZone=null,flatRoads
 render=()=>{
  updateCamera()
  const W=cv.width,H=cv.height,stamp2=[layer,...view,W,H,quarter,clock|0].join('/')
@@ -674,18 +696,39 @@ render=()=>{
   sun.target.position.set(size===1500?0:view[0],15,size===1500?0:view[2])
   sun.position.add(sun.target.position);r.shadowMap.needsUpdate=true
  }
- if(forest.update(view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
+ if(selection3D.trees&&forest.update(view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
-  nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:scene,camera);r.setRenderTarget(null)
+  nearbyRoads.visible=selection3D.roads&&span()<930
+  if(!selection3D.ground&&nearbyRoads.visible&&!flatRoads){
+   flatRoads=streetMesh(T,D,h,markings,true)
+   surfaces.flat.add(flatRoads)
+  }
+  if(flatRoads)flatRoads.visible=nearbyRoads.visible
+  const model=selection3D.ground?scene:selection3D.roads?surfaces.flat:emptyScene
+  const active=layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:model
+  cache.setSize(W,H);r.setRenderTarget(cache);r.render(active,camera);r.setRenderTarget(null)
   copy.uniforms.depth.value=cache.depthTexture
   stamp=stamp2;sync()
  }
  warmPools.visible=night.value>.03;glowMat.opacity=night.value*.59;fill.color.copy(sky.color);fill.intensity=sky.intensity;beam.color.copy(sun.color);beam.position.copy(sun.position);beam.intensity=sun.intensity
- r.render(backdrop,screen);if(layer)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
+ r.render(backdrop,screen);if(layer||!selection3D.traffic)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
 }
 
 if(matchMedia('(pointer:coarse)').matches)$('#hint').textContent='한 손가락으로 회전 · 두 손가락으로 확대 및 이동'
-const neighborhoodUI=neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
+const neighborhoodUI=neighborhood({selection3D,buildingTypes,$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T:{Vector3:T.Vector3},span})
+function applyLayers(){
+ if(!selection3D.traffic)follow=false
+ body.classList.toggle('noGround',!selection3D.ground)
+ body.classList.toggle('noTraffic',!selection3D.traffic)
+ $('#emptyModel').hidden=selection3D.ground||selection3D.roads
+ for(const key of keys)groups[key].visible=selection3D[key]
+ buildings.apply(selection3D)
+ surfaces.select(selection3D)
+ season(quarter);lighting();group()
+ neighborhoodUI.clear(id)
+ stamp='';dirty=true
+}
+layerPanel($,selection3D,applyLayers,surfaces.prepare)
 function openScene(){
  if(location.hash==='#mangwon-deck'){
   const [,x,z,w,a]=nadulmok

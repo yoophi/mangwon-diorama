@@ -3,7 +3,7 @@ import {meters} from './heights.js'
 import {frontage,facadeStyle} from './facades.js'
 import {fits} from './geography.js'
 const {round,hypot,sin,cos,min}=Math
-export function cityModel({D,h,box,mat,mesh,rand,pick,compact=false,custom=null,rim=null}){
+export function cityModel({D,h,box,mat,mesh,rand,pick,boxFor=()=>box,compact=false,custom=null,rim=null}){
 const facing=compact?null:frontage(D.roads)
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
@@ -31,6 +31,7 @@ const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0x
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
  if(house===custom||compact&&house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
+ const box=boxFor(house)
  const [p,floors,k,height]=house,f=floors||2
  let x=0,z=0,l=0,a=0,y=0
  for(let j=0;j<p.length;j++){

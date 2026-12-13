@@ -1,9 +1,11 @@
 import json,math,sys
 import numpy as np
 land="--land" in sys.argv
+layers="--layers" in sys.argv
 from PIL import Image,ImageDraw,ImageFilter
 from pathlib import Path
 tile=Path(sys.argv[2]) if '--tile' in sys.argv else None
+if layers and (land or tile):sys.exit('Use --layers separately from --land or --tile')
 base=tile or Path('public')
 out=Path('public/tiles')/(tile.name+'.webp') if tile else Path('public/land.webp' if land else 'public/ground.webp')
 center=tile and tile.name=='c'
@@ -23,6 +25,7 @@ for i,p in L['polygons']:
  d.polygon(xy(p),palette[i])
 # Keep mapped water and sports surfaces visible over a broader parcel.
 for k,p in parcels:
+ if layers and k=='도':continue
  if land:
   if k!='천':draw(p+[p[0]],'#93867c',.32)
  elif k in ['도','임','공','차','학','전','답','제']:
@@ -35,6 +38,11 @@ if not land:
   mask=Image.fromarray(np.clip(rng.normal(0, strength,(size,size)),0,255).astype('uint8')).resize(a.size,Image.Resampling.BILINEAR)
   a.paste((47,64,44),(0,0,*a.size),mask)
 if not tile:draw(D['water'][:-1],'#e0d7b1',3)
+if layers:
+ # A clean surface has no shadows from removable buildings or trees.
+ a.resize((2048,2048),Image.Resampling.LANCZOS).save('public/earth.webp',quality=92)
+ a=Image.new('RGBA',a.size)
+ d=ImageDraw.Draw(a)
 for i in range(2):
  for p,w,n,ow,k in sorted(D['roads'],key=lambda x:x[1]):
   if i==0:draw(p,'#e2d9cc' if w>6 else '#c0b8ab',w+(6 if w>6 else 1))
@@ -56,6 +64,9 @@ else:
    if w>=11:
     for t in [-1,1]:
      for j in range(1,int(l),8):stroke(j,min(l,j+3.6),t*w/4,'#eee7de')
+if layers:
+ a.resize((4096,4096),Image.Resampling.BILINEAR).save('public/network.webp',lossless=True)
+ sys.exit()
 # ambient occlusion under eaves
 mask=Image.new('L',a.size); m=ImageDraw.Draw(mask)
 for p,*_ in D['buildings']:m.polygon(xy(p),130 if not land else 40)

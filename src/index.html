@@ -92,11 +92,33 @@ body.relief .tools{margin-left:auto}
 #planeKey span{margin-left:auto}
 @media(max-width:800px){#planeKey{font-size:11px;padding:8px 10px;top:110px}}
 @media(max-height:515px){#planeKey{top:56px;font-size:10px;padding:6px}#planeKey small{display:none}}
+#modelLayers{margin-top:7px;min-height:37px}
+#modelLayers[aria-expanded=true]{background:var(--active);color:var(--contrast)}
+#modelPanel{display:block;position:fixed;z-index:5;left:var(--pad);top:174px;width:254px;border-radius:20px;padding:13px 16px;max-height:calc(100dvh - 192px);overflow:auto;overscroll-behavior:contain}
+#modelPanel fieldset{border:none;margin:0;padding:0}
+#modelPanel .title{display:flex;justify-content:space-between;align-items:center}
+#modelPanel .title button{font-size:20px;min-height:29px;padding:0 6px}
+#modelPanel .presets{display:flex;gap:4px;margin:9px 0}
+#modelPanel .presets button{background:#77948e22;flex:1;padding:0 5px;min-height:32px;font-size:12px}
+#modelList label{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:37px;font-size:14px;cursor:pointer}
+#modelList label:nth-child(3),#modelList label:nth-child(6){border-top:1px solid #83958f45;margin-top:4px;padding-top:4px}
+#modelPanel button:disabled,#modelList label:has(:disabled){opacity:.46;cursor:not-allowed}
+#modelList input{appearance:none;margin:0;width:34px;height:20px;border-radius:20px;background:#82949088;cursor:inherit;padding:3px}
+#modelList input:checked{background:var(--active)}
+#modelList input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--contrast)}
+#modelList input:checked:before{transform:translateX(14px)}
+#modelNote{font-size:12px;line-height:1.5;margin:10px 0 0;font-weight:500}
+#emptyModel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 18px;font-size:14px;white-space:nowrap}
+body.relief #emptyModel,body:has(#legend:not([hidden])) #emptyModel,body.noTraffic .transport,.noGround #localInfo,.flat #modelPanel{display:none}
+body.noTraffic .tools{margin-left:auto}
+@media(max-width:660px){#modelLayers{font-size:12px;min-height:34px;padding:0 10px}#modelPanel{top:140px;width:226px;padding:10px 13px;max-height:calc(100dvh - 155px)}#modelList label{min-height:34px;font-size:13px}}
+@media(max-width:388px){.more{gap:3px}.more button:is(#modelLayers,#near,#parks,#layers){padding:0 7px;font-size:11px}}
+@media(max-height:520px){#modelPanel{top:16px;max-height:calc(100dvh - 32px)}}
 </style></head>
 <body>
 <img class="photo" id="poster" alt="" src="shots/0-0.webp"><canvas id="scene" tabindex="0" aria-label="망원역 3D 모형. 드래그로 회전하고 휠로 확대합니다."></canvas><canvas id="profilePoints" hidden></canvas><canvas id="map" hidden></canvas>
 <div id="labels"></div><div class="glass" id="localInfo" hidden></div><header><div><div class="brand"><h1>망원역</h1><span>MANGWON · SEOUL<br><small>2 km × 2 km</small></span></div>
-<div class="tourRow"><button class="glass" id="tour"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V7l9-4v18m0-14 7 3v11M7 10v1m3-2v1m-3 4v1m3-2v1m6 0h1m-1 3h1"/></svg>건축 산책</button><a class="glass" id="expandMap" href="./atlas.html">주변 구역 ↗</a></div><div class="row more"><button id="near" class="glass">동네 정보</button><button class="glass" id="parks">공원</button><button class="glass" id="layers">라벨</button></div></div>
+<div class="tourRow"><button class="glass" id="tour"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V7l9-4v18m0-14 7 3v11M7 10v1m3-2v1m-3 4v1m3-2v1m6 0h1m-1 3h1"/></svg>건축 산책</button><a class="glass" id="expandMap" href="./atlas.html">주변 구역 ↗</a></div><div class="row more"><button id="modelLayers" class="glass" aria-expanded="false" aria-controls="modelPanel">레이어</button><button id="near" class="glass">동네 정보</button><button class="glass" id="parks">공원</button><button class="glass" id="layers">라벨</button></div></div>
 <div class="row"><div id="seasons" class="glass pill"></div>
 <div id="clock" class="glass"><button id="dayPlay" class="circle" aria-label="타임랩스 재생"></button><output>14:30</output><label><input aria-label="서울 시각" id="time" type="range" min="0" max="1439" value="870"><span><b>00</b><b>06</b><b>12</b><b>18</b><b>24</b></span></label><button id="speed" title="하루 재생 시간"><span>하루</span>2분</button></div>
 <button class="glass circle" id="about" aria-label="작품 정보와 조작법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1M11 16h1M12 7.5v.3"/></svg></button></div></header>
@@ -107,10 +129,19 @@ body.relief .tools{margin-left:auto}
 <div class="glass" id="scale"><span></span><div id="bar"></div><div id="elevation" hidden></div></div>
 <footer><div class="transport glass pill"><button id="play" aria-label="이동 일시정지"></button><button id="rate" title="이동 속도">1×</button><button id="volume" aria-label="시간대별 교통량"></button></div>
 <nav id="views" class="glass pill" aria-label="시점"></nav>
-<div class="row tools"><button class="glass" id="heightMode">지형</button><button class="glass" id="roads"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Zm6-2v15m6-12v15"/></svg>도로</button><button id="save" aria-label="현재 장면 저장" class="glass circle"><svg viewBox="0 0 24 24"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v9H4Z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button></div></footer>
+<div class="row tools"><button class="glass" id="heightMode">표고</button><button class="glass" id="roads"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Zm6-2v15m6-12v15"/></svg>도로망</button><button id="save" aria-label="현재 장면 저장" class="glass circle"><svg viewBox="0 0 24 24"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v9H4Z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button></div></footer>
 <div class="glass" id="hint">드래그로 회전 · 휠로 확대 · 스페이스 + 드래그로 이동</div>
 <div class="glass" id="tip" hidden><span></span><button id="follow">따라가기</button></div>
 <aside class="glass" id="reliefKey" hidden>표고 · 등고선 5 m<div></div><small>0　　 20　　 40　　 60 m</small></aside><aside class="glass" id="legend" hidden><strong>망원 도로망</strong><span><i style="color:#62aaa7"></i>주요 도로</span><span><i style="color:#dc862f;border-bottom-style:dashed"></i>지하 6호선</span><span><i style="color:#91b448"></i>자전거길·산책로</span></aside>
+<aside id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
+ <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
+ <fieldset id="modelFields" disabled>
+  <div class="presets"><button data-preset="all">전체 켜기</button><button data-preset="ground">지형만</button><button data-preset="roads">도로만</button></div>
+  <div id="modelList"></div>
+ </fieldset>
+ <p id="modelNote" role="status"></p>
+</aside>
+<div id="emptyModel" class="glass" hidden>레이어에서 지형이나 도로를 켜세요</div>
 <div id="loading" class="glass">망원역과 한강을 준비하고 있습니다</div>
 <dialog><button id="close" aria-label="닫기">×</button><div id="panel"></div></dialog>
 <script type="module" src="viewer.js"></script></body></html>

@@ -14,7 +14,7 @@ export function lineHitsLabel([a,b,,u,t],[x,y,w]){
 const direct=[[0,0]]
 const alternatives=[...direct,[-96,-19],[96,-19],[0,66],[0,-48],[-55,-36],[55,-36],[-55,-69],[55,-69],[0,-98],[-100,-92],[100,-92]]
 
-export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T,span}){
+export function neighborhood({selection3D,buildingTypes,$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T,span}){
  let selected=null,mode='shops'
  const treeIndex=streetIndex(street,canopy)
  const groups=['주요 명소','동네 가게','공원','가로수','화장실','편의점','교통','자전거','공공시설']
@@ -164,8 +164,8 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   action($('.quick'),'지도 보기',()=>dlg.close(),'apply')
   reflect();dlg.showModal()
  }
- const landmarks=[['⑥ 망원역',585,-86,1],['망원시장',229,-128,2],['망리단길',147,48,3]].map(([name,x,z,id])=>{
-  const b=action(labels,name,()=>go(id));b.style.setProperty('--pin',id===1?'#a45120':'#7d4637');b.hidden=true;return {b,x,z}
+ const landmarks=[['⑥ 망원역',585,-86,1,'other'],['망원시장',229,-128,2,'business'],['망리단길',147,48,3,'roads']].map(([name,x,z,id,key])=>{
+  const b=action(labels,name,()=>go(id));b.style.setProperty('--pin',id===1?'#a45120':'#7d4637');b.hidden=true;return {b,x,z,key}
  })
  const badges=Array.from({length:18},()=>{const b=document.createElement('span');labels.append(b);return b})
  const facilities=guide.map(r=>{
@@ -177,7 +177,7 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   const width=innerWidth,height=innerHeight,used=[],scale=span()
   const rail=$('.rail').getBoundingClientRect()
   for(const el of all)el.hidden=true
-  if(!$('#map').hidden)return
+  if(!selection3D.ground||!$('#map').hidden)return
   function place(el,x,z,y,w,priority=false){
    const v=new T.Vector3(x,h(x,z)+y,z).project(camera),u=(1+v.x)*width/2,t=(1-v.y)*height/2
    if(u<0||u>width||t<120||t>height-85)return false
@@ -199,6 +199,7 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
    return false
   }
   function shopPin(s){
+   if(!selection3D[buildingTypes[s.index]])return
    const b=pins[shops.indexOf(s)],f=meters(D.buildings[s.index])
    b.textContent=(mode==='bread'?bread.indexOf(s)+1+' · ':'')+s.name
    place(b,s.x,s.z,f+.5,26+b.textContent.length*13,mode==='bread'||s===selected)
@@ -209,10 +210,12 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   }
   if(guide.includes(selected)&&enabled.has(selected[0]))guidePin(selected)
   if(shops.includes(selected)&&enabled.has('동네 가게'))shopPin(selected)
-  if(mode!=='bread'&&enabled.has('주요 명소')&&scale>260)for(const {b,x,z} of landmarks)place(b,x,z,14,84,true)
+  if(mode!=='bread'&&enabled.has('주요 명소')&&scale>260)for(const {b,x,z,key} of landmarks){
+   if(selection3D[key])place(b,x,z,14,84,true)
+  }
   if(mode!=='bread'&&enabled.has('공원'))parks.forEach((p,i)=>place(parkPins[i],p.x,p.z,10,32+p.name.length*13))
   if(mode!=='bread')for(const r of guide)if(enabled.has(r[0])&&r!==selected)guidePin(r)
-  if(mode!=='bread'&&enabled.has('가로수')&&scale<1200){
+  if(selection3D.trees&&mode!=='bread'&&enabled.has('가로수')&&scale<1200){
    let j=0
    for(const [x,z,s] of street){
     const b=badges[j]

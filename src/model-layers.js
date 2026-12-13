@@ -1,0 +1,100 @@
+// Separate the contents of the 3D model from the thematic map views.
+export const layerNames={
+ ground:'지형 · 땅',roads:'도로',homes:'주택',business:'상업·업무 건물',
+ other:'기타 건물',trees:'나무',traffic:'차량·보행자'
+}
+export const keys=Object.keys(layerNames)
+export function buildingLayer([,,,,use]){
+ if(use==='단독주택'||use==='공동주택')return 'homes'
+ if(use?.includes('근린생활')||['판매시설','업무시설','숙박시설'].includes(use))return 'business'
+ return 'other'
+}
+export function allowed(selection,key){
+ if(key==='roads'||key==='ground')return true
+ return selection.ground&&(key!=='traffic'||selection.roads)
+}
+export function preset(name){
+ return Object.fromEntries(keys.map(key=>[key,name==='all'||key===name]))
+}
+export function toggle(selection,key){
+ if(!allowed(selection,key))return selection
+ const next={...selection,[key]:!selection[key]}
+ for(const id of keys)if(!allowed(next,id))next[id]=false
+ return next
+}
+
+// Repack visible triangles only on a layer change. The first triangles form
+// the terrain skirt. Retain the original building indices for picking and shops.
+export function filterBuildings(geometry,firstFace,ends,types){
+ const index=geometry.index,original=index.array.slice()
+ const visibleEnds=ends.slice()
+ return {
+  apply(selection){
+   let cursor=firstFace
+   for(let i=0;i<ends.length;i++){
+    const start=i?ends[i-1]:firstFace
+    if(selection[types[i]]){
+     index.array.set(original.subarray(start*3,ends[i]*3),cursor*3)
+     cursor+=ends[i]-start
+    }
+    visibleEnds[i]=cursor
+   }
+   geometry.setDrawRange(0,cursor*3)
+   index.needsUpdate=true
+  },
+  pick(face){
+   return face<firstFace?-1:visibleEnds.findIndex(end=>face<end)
+  }
+ }
+}
+
+export function layerPanel($,selection,apply,prepare){
+ const button=$('#modelLayers'),panel=$('#modelPanel'),list=$('#modelList')
+ const rows=keys.map(key=>{
+  const row=document.createElement('label')
+  const input=document.createElement('input')
+  input.type='checkbox';input.id='show-'+key
+  input.onchange=()=>change(toggle(selection,key))
+  row.append(layerNames[key],input);list.append(row)
+  return [key,input]
+ })
+ function reflect(){
+  for(const [key,input] of rows){
+   input.checked=selection[key]
+   input.disabled=!allowed(selection,key)
+  }
+  panel.querySelector('[data-preset="all"]').disabled=!selection.ground
+  const count=keys.filter(key=>selection[key]).length
+  button.textContent=count===keys.length?'레이어':'레이어 '+count
+  $('#modelNote').textContent=!selection.ground
+   ? (selection.roads?'도로를 높이 0 m 평면에 표시합니다.':'표시 중인 레이어가 없습니다.')+' 건물과 나무를 보려면 지형을 켜세요.'
+   : !selection.roads?'차량과 보행자를 보려면 도로를 켜세요.':'지형을 끄면 건물과 나무도 꺼집니다.'
+ }
+ function change(next){
+  Object.assign(selection,next)
+  reflect()
+  apply()
+ }
+ async function open(show){
+  panel.hidden=!show;button.setAttribute('aria-expanded',String(show))
+  if(!show||!$('#modelFields').disabled)return
+  $('#modelNote').textContent='지표와 도로를 준비하고 있습니다.'
+  try{
+   await prepare()
+   $('#modelFields').disabled=false
+   reflect()
+  }catch{
+   $('#modelNote').textContent='자료를 불러오지 못했습니다. 닫았다 다시 열어 주세요.'
+  }
+ }
+ button.onclick=()=>open(panel.hidden)
+ $('#modelClose').onclick=()=>open(false)
+ for(const b of panel.querySelectorAll('[data-preset]'))b.onclick=()=>change(preset(b.dataset.preset))
+ document.addEventListener('pointerdown',e=>{
+  if(!panel.hidden&&e.target!==button&&!panel.contains(e.target))open(false)
+ })
+ document.addEventListener('keydown',e=>{
+  if(!panel.hidden&&e.key==='Escape'){e.preventDefault();open(false);button.focus()}
+ })
+ reflect()
+}
