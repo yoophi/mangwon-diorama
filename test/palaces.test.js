@@ -5,7 +5,7 @@ import {Box3} from 'three'
 import {precincts} from '../src/palace-sites.js'
 import {preparePalaces} from '../src/palace-grounds.js'
 import {makeLandmark} from '../src/landmarks.js'
-import {elevation} from '../src/geography.js'
+import {inside,elevation} from '../src/geography.js'
 import {regions} from '../src/regions.js'
 
 const tiles=new Map()
@@ -14,7 +14,12 @@ function tile(id){
   const q=regions.find(r=>r.id===id)
   const data=JSON.parse(readFileSync('public/tiles/'+id+'.json'))
   const street=JSON.stringify(data.street),roads=JSON.stringify(data.roads)
+  const trees=new Set(data.trees)
   preparePalaces(q,data)
+  const water=data.areas.filter(([,kind])=>kind==='water')
+  for(const point of data.trees)if(!trees.has(point)){
+   assert(!water.some(([p])=>inside(point,p)),id+' '+point)
+  }
   assert.equal(JSON.stringify(data.street),street)
   assert.equal(JSON.stringify(data.roads),roads)
   tiles.set(id,{...q,...data})
@@ -44,5 +49,14 @@ test('전각의 기단과 지표가 만나며 각 원본을 한 번만 교체한
    assert(Math.max(Math.abs(p.x-s.x),Math.abs(p.z-s.z))<=s.width/2,s.name)
   }
   assert(max.y<=s.ground+s.height+1,s.name)
+ }
+})
+test('향원지와 춘당지가 구역 경계에서 같은 수면 높이로 이어진다',()=>{
+ for(const [column,x,y] of [[3,6499,55],[4,8065,39]]){
+  const south=tile('x'+column+'z-1'),north=tile('x'+column+'z-2')
+  for(const offset of [-16,0,16]){
+   assert.equal(elevation(south.terrain,x+offset-south.x,-1000),y)
+   assert.equal(elevation(north.terrain,x+offset-north.x,1000),y)
+  }
  }
 })

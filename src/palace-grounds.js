@@ -3,6 +3,7 @@ import {precincts} from './palace-sites.js'
 // Each patch is in the building's own coordinate system. Keep the original
 // slopes outside its apron, including the hills of Changdeokgung's garden.
 const patches={
+ gyeonghoe:[-34,0,133,117],hyangwon:[0,1,87,81],buyong:[0,-14,76,87],glass:[0,-10,54,83],
  hall:[0,29,118,139],heungnye:[0,-41,116,92],gangnyeong:[29,4,182,148],
  injeong:[-8,34,111,146],seonjeong:[43,-21,112,120],donhwa:[37,-21,118,67],nakseon:[0,-13,112,78],
  myeongjeong:[0,57,98,163],tongmyeong:[40,39,117,117],
@@ -21,12 +22,15 @@ const plots=precincts.map(site=>{
  return {id,x,z,a,ground,distance}
 })
 // Use world coordinates on both sides of 2 km tile boundaries.
+// Chundangji crosses a tile boundary and has no building of its own.
+plots.push({id:'chundang',x:8060,z:-2970,a:0,ground:39,
+ distance:(x,z)=>Math.max(Math.abs(x-8060-(z+2970)*.51)-50,Math.abs(z+2970)-73)})
 function nearby(q){
  return plots.filter(p=>p.distance(q.x,q.z)<1450)
 }
 export function preparePalaces(q,d){
  const local=nearby(q)
- if(!local.length)return
+ if(!local.length||!local.some(p=>p.distance(q.x,q.z)<1100))return
  const last=d.terrain.length-1
  for(let j=0;j<=last;j++)for(let i=0;i<=last;i++){
   const x=q.x-1000+i*2000/last,z=q.z-1000+j*2000/last
@@ -40,7 +44,25 @@ export function preparePalaces(q,d){
    d.terrain[j][i]=+(value+(d.terrain[j][i]-value)*t*t*(3-2*t)).toFixed(2)
   }
  }
- d.trees=d.trees.filter(([x,z])=>local.every(p=>p.distance(q.x+x,q.z+z)>2))
+ d.trees=d.trees.filter(([x,z])=>local.every(p=>{
+  if(p.id==='chundang')return true
+  return p.distance(q.x+x,q.z+z)>4
+ }))
+ // Keep trees on the two small islands. Use world metres so both renderers
+ // plant the same stands without adding any to the surveyed street layer.
+ const gardenTrees=[[6345,-2739],[6346,-2731],[6344,-2710],[6344,-2705],[7900,-2940],
+  [6491,-3017],[6507,-3011],[6495,-3008],[6458,-2981],[6547,-2987],
+  [6209,-1144],[6230,-1153],[6272,-1156],[6276,-1215],[6278,-1199],
+  [5672,-1747],[5764,-1788],[5761,-1773],[5669,-1739]]
+ for(const [a,b,dx,dz,n] of [[6300,-2780,-.4,12,10],[6314,-2653,11,.5,10],
+  [6418,-2632,-.4,13,10],[6564,-2628,-.4,13,10],[6601,-2791,1,11,6],
+  [7797,-2648,9,-1,9],[7983,-2640,-1,10,7],[7968,-3072,2,9,5],[8025,-3094,2,9,4]]){
+  for(let i=0;i<n;i++)gardenTrees.push([a+i*dx+2*Math.sin(i*4),b+i*dz+2*Math.cos(i*7)])
+ }
+ for(const [x,z] of gardenTrees){
+  const a=x-q.x,b=z-q.z
+  if(Math.abs(a)<1000&&Math.abs(b)<1000&&!d.trees.some(([u,v])=>Math.hypot(u-a,v-b)<4))d.trees.push([a,b])
+ }
 }
 function draw(ctx,id){
  function rect(x,z,w,d,color){
@@ -75,6 +97,18 @@ function draw(ctx,id){
  if(id==='myeongjeong'){
   rect(0,104,79,56,sand);rect(0,103,80,9,rim);rect(0,103,80,6,'#7fa39c')
   rect(0,104,7,58,pale)
+ }
+ if(id==='glass'){
+  rect(0,17,40,16,pale)
+  for(const sign of [-1,1]){
+   rect(sign*12,17,14,12,'#739953');rect(sign*12,17,11,9,'#9bb768')
+  }
+  for(const [r,color] of [[4.5,rim],[3.7,'#75a4a2']]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,17,r,0,Math.PI*2);ctx.fill()
+  }
+ }
+ if(id==='buyong'){
+  rect(0,-29,49,7,sand);rect(0,-29,7,8,pale)
  }
  if(id==='seokjo'){
   rect(0,54,55,64,sand)

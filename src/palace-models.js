@@ -189,6 +189,98 @@ export function palaceModel(kit,s){
    house(0,-40,16,9);house(-40,-22,15,8)
    if(!far){house(-40,1,17,8);wing(0,-56,49)}
    break
+  case 'gyeonghoe':
+   box(0,-.31,1.5,39,1.14,46,stone)
+   box(0,.41,0,39,.81,29,white)
+   box(0,5.4,0,38,1,27,0x864732)
+   if(far)box(0,3,0,34,5,23,stone)
+   else for(let i=0;i<8;i++)for(let j=0;j<6;j++){
+    const x=(i-3.5)*5,z=(j-2.5)*4.7
+    if(!near||!i||!j||i===7||j===5)box(x,2.8,z,1,4.6,1,white)
+    else oval(x,2.8,z,1,4.6,1,white,1,false,8)
+    if(near)box(x,8.9,z,.7,6.2,.7,red)
+   }
+   if(!far){
+    box(0,7.8,0,23,4,14,door,true)
+    box(0,11.3,0,37,.8,25,green)
+    if(near)for(const side of [-1,1])box(0,10.5,12*side,36,.47,.53,ochre)
+    for(const z of [-12,12]){
+     box(0,7,z,36,.37,.33,red)
+     if(near)for(let i=-17;i<=17;i++)box(i,6.4,z,.18,1.13,.18,red)
+    }
+    for(const z of [-17,2,21]){
+     box(24.5,.32,z,12,.72,2.7,stone)
+     for(const sign of [-1,1])box(24.5,1.1,z+sign*1.29,12,.78,.26,white)
+    }
+   }
+   roof(0,12,0,42,30,6.4,tile,true)
+   break
+  case 'hyangwon':{
+   oval(0,.14,0,11,1,11,stone,1,false,6)
+   oval(0,3.9,0,6.3,6.6,6.3,door,1,true,6)
+   oval(0,4.1,0,10,.44,10,red,1,false,6)
+   const hex=(i,r,y)=>[Math.sin(i*Math.PI/3)*r,y,Math.cos(i*Math.PI/3)*r]
+   const rings=[[6.4,7.6],[3.4,8.9],[.12,12]].map(([r,y])=>
+    Array.from({length:12},(_,j)=>hex(j/2,j%2?r*.866:r,y+(j%2?0:r*.12))))
+   skin(rings,tile)
+   oval(0,12.3,0,.75,1.2,.75,ridge,.35,false,6)
+   if(!far)for(let i=0;i<6;i++){
+    beam(hex(i,4.5,.58),hex(i,4.5,7.8),.38,red)
+    for(const y of [1.4,5,7.4])beam(hex(i,4.85,y),hex(i+1,4.85,y),.26,y===7.4?green:red)
+    for(let j=0;j<2;j++)beam(rings[j][i*2],rings[j+1][i*2],.23,ridge)
+   }
+   box(0,.45,-25,2.9,.55,29,0xb58b61)
+   for(const sign of [-1,1]){
+    box(1.36*sign,1.5,-25,.17,.17,29,0x8b593a)
+    if(near)for(let i=0;i<=14;i++)box(1.36*sign,.73,-11-i*2,.21,2,.21,0x9c6649)
+   }
+   break
+  }
+  case 'buyong':
+   box(0,1.34,-46,49,3.5,23,stone)
+   house(0,-47,17,10,4.3,{double:true,base:3.12,major:true})
+   house(-22,-44,11,8,4,{base:3.12})
+   house(27,-14,12,8,4);house(-22,0,7,6,3.2)
+   house(-1,15,8,6,3.1)
+   if(!far){
+    house(0,-26,6,4,3,{open:true,base:0})
+    for(let i=0;i<10;i++)box(0,1.45-i*.32,-35+i*.65,6,3.5,.7,white)
+   }
+   break
+  case 'glass':{
+   const pane=0x8bb7bb
+   box(0,.22,0,35,.72,14,stone)
+   box(0,3,0,33,5,13,pane,true)
+   const profile=x=>[-6.6,-5,0,5,6.6].map((z,i)=>[x,[5.5,8.3,11.6,8.3,5.5][i],z])
+   skin([profile(-16.5),profile(16.5)],0xafd3cd,false,true)
+   for(const x of [-16.5,16.5])skin([profile(x),profile(x).map(([u,,v])=>[u,5.5,v])],pane,false,true)
+   box(0,3.6,7,6.4,6.4,3.2,white)
+   box(0,2.9,8.7,3.7,5.1,.33,door,true)
+   if(far)break
+   for(const z of [-23,-45]){
+    box(0,2,z,23,4,10,pane,true)
+    skin([[[-12,4,z-5],[-12,7,z],[-12,4,z+5]],[[12,4,z-5],[12,7,z],[12,4,z+5]]],0xb5cecf,false)
+    if(near)for(let i=-11;i<=11;i+=2)box(i,2,z+5,.21,4,.28,white)
+   }
+   for(const z of [-6.6,6.6])for(const y of [1,3,5.6])box(0,y,z,33.7,.26,.34,white)
+   if(near){
+    for(const z of [-23,-45])for(let i=-11;i<=11;i+=2){
+     for(const sign of [-1,1])beam([i,4,z+sign*5],[i,7,z],.2,white)
+    }
+    for(let i=0;i<=20;i++){
+     const x=i*1.65-16.5,row=profile(x)
+     for(const z of [-6.6,6.6])box(x,3,z,.21,5.6,.22,white)
+     for(let j=1;j<row.length;j++)beam(row[j-1],row[j],.21,white)
+    }
+    for(const [x,y,z] of profile(0))box(x,y,z,33.5,.3,.32,white)
+    for(const sign of [-1,1]){
+     beam([sign*3.5,6.8,8.6],[0,9,8.6],.47,white)
+     box(sign*2.4,3.7,8.6,.42,6.2,.5,stone)
+    }
+    box(0,12.25,0,33,.44,.46,white)
+   }
+   break
+  }
   case 'seokjo':stoneHall();break
  }
  function stoneHall(){
