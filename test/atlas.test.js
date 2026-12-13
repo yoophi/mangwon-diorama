@@ -122,3 +122,20 @@ test('서울 전체 지도의 배경 비율과 서울 경계가 구역 격자와
  assert.ok(inside([0,0],ring))
  assert.ok(!inside([-west*2000,-north*2000],ring))
 })
+
+test('서울 전체 보기에 쓰는 레이어가 같은 격자를 사용하고 대표 이동 경로가 지도 안에 있다',()=>{
+ for(const layer of ['trees','homes','business','other','roads']){
+  const file=readFileSync('dist/seoul-'+layer+'.webp')
+  assert.equal(file.toString('ascii',8,12),'WEBP')
+  assert.equal(file.toString('ascii',12,16),'VP8L')
+  const bits=file.readUInt32LE(21)
+  assert.equal((bits&16383)+1,19*128)
+  assert.equal((bits>>>14&16383)+1,16*128)
+ }
+ const trips=JSON.parse(readFileSync('dist/seoul-trips.json'))
+ assert.ok(trips.length>0&&trips.length<=304*2)
+ for(const [kind,route] of trips){
+  assert.ok(kind==='car'||kind==='walk')
+  assert.ok(route.every(([x,z])=>x>=0&&x<=19*128&&z>=0&&z<=16*128))
+ }
+})

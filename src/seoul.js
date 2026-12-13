@@ -1,3 +1,4 @@
+import {seoulLayers} from './seoul-layers.js'
 import {regions,radius,bounds} from './regions.js'
 
 const $=q=>document.querySelector(q)
@@ -61,6 +62,7 @@ for(const q of ordered){
  }
  map.append(cell);cells.set(q.id,cell)
 }
+const zoomLayers=seoulLayers($,map,cols,rows)
 const compact=s=>s.replace(/\s/g,'')
 function search(){
  const text=compact(field.value)
@@ -90,6 +92,7 @@ function size(){
  const side=level?Math.max(46,base*1.6)*1.55**(level-1):base
  map.style.width=side*cols+'px'
  map.style.height=side*rows+'px'
+ zoomLayers(level)
  $('#less').disabled=!level
  $('#more').disabled=level===3
 }

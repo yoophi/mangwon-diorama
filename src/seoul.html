@@ -4,9 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>서울 전체 지도 · 3D 구역 선택</title>
 <link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./model-layers.css">
 <style>
 *{box-sizing:border-box}
-:root{--ink:#183c3a;--muted:#486764;--wine:#773e53;--line:#183c3a25;--paper:#fffcf5}
+:root{--active:#773e53;--ink:#183c3a;--muted:#486764;--wine:#773e53;--line:#183c3a25;--paper:#fffcf5}
 body{margin:0;height:100dvh;display:grid;grid-template-columns:clamp(284px,24vw,366px) minmax(0,1fr);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);background:#e2eae6}
 a,button,input{font:inherit;color:inherit;letter-spacing:inherit}
 a,button{cursor:pointer;text-decoration:none;touch-action:manipulation}
@@ -37,7 +38,21 @@ header,footer{justify-content:space-between;flex-wrap:wrap}
 button:disabled{opacity:.35;cursor:default}
 #status{font-weight:750;font-size:15px}
 #port{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:12px;display:flex;user-select:none}
-#map{margin:auto;display:grid;position:relative;flex:none;background:#eee9d6 url(seoul.webp) center/100% 100%;box-shadow:0 0 0 1px #203f3966;container-type:inline-size}
+#map{margin:auto;display:grid;position:relative;flex:none;background:#eee9d6 url(seoul.webp) center/100% 100%;box-shadow:0 0 0 1px #203f3966;container-type:inline-size;isolation:isolate}
+#map.noGround{background:#f4f0e7}
+#surfaces,#surfaces>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-size:100% 100%}
+#surfaces{z-index:-1}
+#surfaces .trees{background:#2f6c44;opacity:.24}
+#surfaces .homes{background:#885442;opacity:.28}
+#surfaces .business{background:#964129;opacity:.32}
+#surfaces .other{background:#4c6264;opacity:.27}
+#surfaces .roads{background:#fffef5}
+.noGround #surfaces .roads{background:#535f66}
+#modelPanel{top:70px;left:auto;right:14px;max-height:calc(100dvh - 84px)}
+#modelPanel .detailNote{font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#emptyModel{pointer-events:none;background:var(--paper);border-radius:18px;z-index:2}
+#controls #modelLayers{font-size:13px;padding:0 10px}
+@media(max-width:500px){#status{flex:1;min-width:60px}#controls #modelLayers{font-size:12px;padding:0 6px}}
 .cell{display:grid;place-items:center;min-width:0;min-height:0;position:relative;box-shadow:inset -1px -1px #21494159;touch-action:pan-x pan-y pinch-zoom;-webkit-user-drag:none}
 .cell span{display:none;position:absolute;line-height:1.18;max-width:98%;text-align:center;font-size:clamp(11px,1.6cqw,15px);text-wrap:balance;word-break:break-all;color:#163a35;font-weight:800;text-shadow:0 1px 2px #fff,0 -1px 2px #fff,1px 0 2px #fff,-1px 0 2px #fff;pointer-events:none}
 .cell[aria-current],.cell.match{box-shadow:inset 0 0 0 2px var(--wine);background:#833c5540}
@@ -104,9 +119,9 @@ footer{font-size:13px;color:#385451;font-weight:650}
 </aside>
 <main>
  <header><span id="status" role="status"></span>
- <div id="controls"><button id="less" aria-label="축소">−</button><button id="fit">전체 보기</button><button id="more" aria-label="확대">＋</button></div></header>
+ <div id="controls"><button id="modelLayers">레이어</button><button id="less" aria-label="축소">−</button><button id="fit">전체 보기</button><button id="more" aria-label="확대">＋</button></div></header>
  <div id="port"><div id="map" role="navigation" aria-label="서울 3D 구역 선택"></div></div>
- <footer><div class="legend"><span id="here">현재 구역</span><span>서울 경계</span><span id="water">수면</span></div><span>북쪽 ↑</span></footer>
+ <footer><div class="legend"><span id="here">현재 구역</span><span id="boundary">서울 경계</span><span id="water">수면</span></div><span>북쪽 ↑</span></footer>
 </main>
 <script type="module" src="./seoul.js"></script>
 </html>
