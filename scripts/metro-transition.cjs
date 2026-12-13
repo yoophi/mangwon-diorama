@@ -18,7 +18,7 @@ const assert=require('node:assert/strict')
   await p.goto(url+'#v=1000,20,0,0,0.79,2460')
   const ready=()=>p.waitForFunction(()=>{
    const d=document.body.dataset
-   return +d.visible&&d.visible===d.wanted&&d.covered===d.cells&&!+d.blending
+   return +d.visible&&d.visible===d.wanted&&d.covered===d.cells&&!+d.blending&&!+d.queued
   })
   await ready()
   await p.mouse.move(756,403);await p.mouse.wheel(0,-100)

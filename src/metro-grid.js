@@ -16,7 +16,8 @@ export function fit(w,h,angle=0,elevation=.79){
  return Math.max((width*a+depth*b)/freeW,((width*b+depth*a)*Math.sin(elevation)+850*Math.cos(elevation))*w/h/freeH)
 }
 // Model selection caps the viewport width. Camera zoom always uses the full view.
-export const thresholds=[8,2,.5]
+export const levels=[0,1,1.5,2,3]
+export const thresholds=[8,4,2,.5]
 export const modelWidth=w=>Math.min(w,1200)
 export const zoomLevel=(span,w,h)=>Math.log2(fit(w,h)/span)
 export function shift(v,dx,dy,metres){

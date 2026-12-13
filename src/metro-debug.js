@@ -1,10 +1,11 @@
-import {thresholds,modelWidth,zoomLevel} from './metro-grid.js'
+import {levels as ids,thresholds,modelWidth,zoomLevel} from './metro-grid.js'
 import {layerNames} from './model-layers.js'
 import {seasons} from './map-ui.js'
 
 const levels=[
  ['서울 전경','125 m 표고 격자와 분포 이미지'],
  ['시가지','2 km 구역별 단순 건물'],
+ ['거리 윤곽','1 km 묶음 · 방향과 크기를 반영한 건물·수관'],
  ['건물','500 m 조각별 건물·도로·나무'],
  ['거리 상세','같은 조각에 외벽 장식·차선·이동체 추가']
 ]
@@ -16,9 +17,9 @@ function status(s,layers){
  if(s.elevation)return '표고 모드 · 전경 지형만 사용'
  if(s.missing)return s.missing+'개 조각 재시도 중'
  if(!s.level)return '전경 표시 중 · 추가 모델 요청 없음'
- const unit=s.level===1?'2 km 구역':s.level===1.5?'1 km 묶음':'500 m 조각'
+ const unit=s.level===1.5||s.limited?'모델 묶음':s.level===1?'2 km 구역':'500 m 조각'
  const state=s.visible<s.wanted?'불러오는 중':s.wanted?'표시 완료':'화면 밖'
- const reason=s.limited?' · 상세 조각 한도 초과':!layers.ground?' · 평면 도로':''
+ const reason=s.limited?' · 중심 우선':!layers.ground?' · 평면 도로':''
  return unit+' '+state+reason
 }
 
@@ -41,7 +42,7 @@ export function debugPanel(update){
  }
  const rows=levels.map(([name,description],i)=>{
   const row=document.createElement('li')
-  row.innerHTML='<strong>LOD '+i+' · '+name+'</strong><span></span><small>'+description+'</small>'
+  row.innerHTML='<strong>LOD '+ids[i]+' · '+name+'</strong><span></span><small>'+description+'</small>'
   $('#zoomLevels').append(row)
   return row
  })
@@ -59,17 +60,19 @@ export function debugPanel(update){
    lastWidth=w;lastHeight=h
    const limits=thresholds.map(m=>format(zoomLevel(m*modelWidth(w),w,h)))
    rows.forEach((row,i)=>{
-    const range=i===0?limits[0]+' 이하':i===3?limits[2]+' 초과':limits[i-1]+' ~ '+limits[i]
+    const range=i===0?limits[0]+' 이하':i===limits.length?limits.at(-1)+' 초과':limits[i-1]+' ~ '+limits[i]
     row.querySelector('span').textContent='줌 '+range
    })
   }
   // Use the renderer decision, including hysteresis, relief and cell limits.
-  rows.forEach((row,i)=>row.setAttribute('aria-current',String(!s.disabled&&i===s.level)))
+  rows.forEach((row,i)=>row.setAttribute('aria-current',String(!s.disabled&&ids[i]===s.level)))
   set('lod',s.disabled?'':'LOD '+s.level+' · ')
-  set('quality',s.disabled?'레이어 꺼짐':s.elevation?'서울 표고':s.level===1.5?'거리 윤곽':levels[s.level][0])
+  set('quality',s.disabled?'레이어 꺼짐':s.elevation?'서울 표고':levels[ids.indexOf(s.level)][0])
   set('loadStatus',status(s,layers)+(s.fallback?' · 이전 모델 '+s.fallback+'칸 유지':''))
   set('loadCounts',s.visible+' / '+s.wanted+'개')
   set('warmCounts',s.preloaded+' / '+s.near+'개')
+  set('cellCounts',s.counts.join(' / ')+'칸')
+  set('changing',s.queued+' / '+s.blending+'칸')
   set('jobs',s.busy+' / '+s.workerLimit+'개')
   set('cacheSize',s.cached+'개 · '+s.used.toFixed(1)+' MiB')
   set('resolution',(span/w).toFixed(2)+' / '+(span/modelWidth(w)).toFixed(2)+' m/px')

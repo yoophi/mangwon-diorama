@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {regions} from '../src/regions.js'
 import {labelRegions} from '../src/metro-labels.js'
-import {width,depth,fit,left,north,zoomLevel,modelWidth,thresholds} from '../src/metro-grid.js'
+import {width,depth,fit,left,north,zoomLevel,modelWidth,thresholds,levels} from '../src/metro-grid.js'
 test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화면에 들어간다',()=>{
  const heights=readFileSync('dist/metro-height.bin')
  assert.equal(heights.length,305*257*2)
@@ -37,15 +37,20 @@ test('화면별 전경은 줌 0이며 두 배 확대할 때마다 줌이 1 증�
   for(const [i,m] of thresholds.entries()){
    const limit=zoomLevel(m*modelWidth(w),w,h)
    const lod=z=>levelFor(span/2**z/modelWidth(w))
-   assert.equal(lod(limit-.01),i)
-   assert.equal(lod(limit+.01),i+1)
+   assert.equal(lod(limit-.01),levels[i])
+   assert.equal(lod(limit+.01),levels[i+1])
   }
  }
 })
 test('상세도 전환 경계에서 작은 배율 변화로 모델을 반복 교체하지 않는다',()=>{
  assert.deepEqual([20,4,1,.2].map(m=>levelFor(m)),[0,1,2,3])
  assert.equal(levelFor(2.1,2),2)
- assert.equal(levelFor(1.9,1),1)
+ assert.equal(levelFor(1.9,1.5),1.5)
+ assert.equal(levelFor(2.31,2),1.5)
+ assert.equal(levelFor(3.5,1),1)
+ assert.equal(levelFor(3.39,1),1.5)
+ assert.equal(levelFor(4.5,1.5),1.5)
+ assert.equal(levelFor(4.61,1.5),1)
 })
 test('망원과 홍대입구 32조각의 표고, 건물 소유권, 나무 수를 확인한다',()=>{
  const index=manifest(JSON.parse(readFileSync('dist/metro-data/index.json')))
@@ -164,4 +169,37 @@ test('거리 윤곽은 1 km 묶음을 500 m 단위로 나누고 망원·홍대 �
   }
   for(const [,,,,i,uid] of read(id))assert.equal(owners.get(uid),i)
  }
+})
+
+import {transitionCells,alignEdges} from '../src/metro-transition.js'
+import {PlaneGeometry} from 'three'
+test('중간 단계 교체는 동시 한도를 지키며 역방향으로 이어지고 동작 줄이기에서 즉시 끝난다',()=>{
+ const cells=v=>new Map([[1,v],[2,v]]),fades=new Map()
+ const shown=cells('mid')
+ assert.equal(transitionCells(cells('low'),shown,fades,100,1),1)
+ assert.equal(shown.get(2),'low')
+ assert.equal(transitionCells(shown,cells('low'),fades,150,1),0)
+ assert.deepEqual(fades.get(1),{from:'mid',start:0,reverse:true})
+ transitionCells(cells('low'),cells('low'),fades,200,1)
+ assert.equal(fades.size,0)
+ transitionCells(cells('low'),cells('mid'),fades,300,2)
+ assert.equal(fades.size,2)
+ const fine=cells('high')
+ assert.equal(transitionCells(cells('mid'),fine,fades,325,0),0)
+ assert.equal(fades.size,0)
+ assert.deepEqual(fine,cells('high'))
+})
+test('상세 경계는 이웃의 중간 표고를 보간하고 이웃이 바뀌면 원래 표고를 복원한다',()=>{
+ const floor=n=>({geometry:new PlaneGeometry(500,500,n,n).rotateX(-Math.PI/2)})
+ const a={x:0,z:0},b={x:500,z:0},fine=floor(32),mid=floor(16)
+ const pos=fine.geometry.attributes.position
+ pos.setY(65,7)
+ mid.geometry.attributes.position.setY(17,10)
+ const floors=new Map([[a,fine],[b,mid]])
+ alignEdges(floors,()=>0)
+ assert.equal(pos.getY(65),5)
+ assert.equal(pos.getY(98),10)
+ floors.set(b,floor(32))
+ alignEdges(floors,()=>0)
+ assert.equal(pos.getY(65),7)
 })

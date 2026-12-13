@@ -32,11 +32,19 @@ export function blocks(tile,data,height){
   const o=instance(root,box,mat(),rows[i].length)
   o.position.set(q.x,0,q.z)
   let last
-  function apply(l){
-   const key=[l.homes,l.business,l.other].join()
+  function apply(l,view,grid,level,environment,houses,progress=0){
+   const blend=houses?progress:0
+   const key=[l.homes,l.business,l.other,blend].join()
    if(key===last)return
    last=key;o.count=0
-   for(const [x,z,h,k] of rows[i])if(l[k])put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,34,h+6,31,colors[k])
+   for(const [x,z,h,k,,id] of rows[i])if(l[k]){
+    const match=houses?.get(id)
+    const u=match?blend:0
+    const width=match?34+(match[5]-34)*u:34
+    const depth=match?31+(match[6]-31)*u:31
+    const angle=match?Math.atan(Math.tan(match[7]*Math.PI/180))*u:0
+    put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,width,h+6,depth,colors[k],angle)
+   }
    o.instanceMatrix.needsUpdate=true
    if(o.instanceColor)o.instanceColor.needsUpdate=true
   }
@@ -126,7 +134,7 @@ export function middle(tile,data){
    floor.scale.y=l.ground?1:0
    paint(d,ctx,l,grid,false);map.needsUpdate=true
   }
-  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:d.houses})
+  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
  return {root,units,apply(...args){for(const u of units.values())u.apply(...args)}}
 }

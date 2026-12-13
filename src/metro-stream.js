@@ -1,13 +1,14 @@
+import {transitionCells,coverage,alignEdges} from './metro-transition.js'
 import * as T from 'three'
 import {regions} from './regions.js'
-import {left,north,width,dataVersion,thresholds,modelWidth} from './metro-grid.js'
+import {left,north,width,dataVersion,levels,thresholds,modelWidth} from './metro-grid.js'
 import {blocks,middle,detail,dispose} from './metro-detail.js'
 
 export function levelFor(m,prev=0){
- let level=prev
- while(level<3&&m<thresholds[level]*(level===prev&&prev>0?.85:1))level++
- while(level>0&&m>thresholds[level-1]*1.15)level--
- return level
+ let i=levels.indexOf(prev)
+ while(i<thresholds.length&&m<thresholds[i]*(levels[i]===prev&&i>0?.85:1))i++
+ while(i>0&&m>thresholds[i-1]*1.15)i--
+ return levels[i]
 }
 export function manifest(index){
  return index.map(({id,cells,middle})=>{
@@ -108,7 +109,9 @@ export async function streaming(scene,ground,height,update,renderer){
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
- let shown=new Map()
+ let shown=new Map(),previousScale
+ const fades=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const intermediate=new URLSearchParams(location.search).get('mid')!=='0'
  const failed=new Map()
  function createWorker(){
   const worker=new Worker('./metro-worker.js'+dataVersion,{type:'module'})
@@ -120,7 +123,7 @@ export async function streaming(scene,ground,height,update,renderer){
     item.worker=null
     if(error){
      cache.delete(id);failed.set(id,performance.now()+5000)
-     setTimeout(update,5100)
+     setTimeout(()=>{failed.delete(id);update()},5100)
     }else item.data=data
    }
    update()
@@ -142,17 +145,42 @@ export async function streaming(scene,ground,height,update,renderer){
    previous={x:view.x,z:view.z,time:now}
   }
   const forced=+document.querySelector('#forceLod').value
-  level=elevation||view.span/modelWidth(innerWidth)>9.2?0:forced||levelFor(view.span/modelWidth(innerWidth),level===1.5?1:level)
-  // At grazing angles the same screen can intersect many more cells.
+  const scale=view.span/modelWidth(innerWidth)
+  level=elevation||scale>9.2?0:forced||levelFor(scale,level)
+  if(level===1.5&&!intermediate)level=1
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
   const limited=level>=2&&cells.visible.length>maxCells
-  if(limited)level=1
-  const assetFor=p=>level===1.5?p.midPack||p.coarse:level===1?p.coarse:p
-  const targets=new Map(cells.visible.map(p=>[p,assetFor(p)]))
+  const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse
+  // Retain a small distance advantage for cells already at full detail.
+  if(limited){
+   const rank=p=>Math.hypot(p.x+250-view.x,p.z+250-view.z)-(shown.get(p)?.t===p?100:0)
+   cells.visible.sort((a,b)=>rank(a)-rank(b))
+  }
+  const middleSet=new Set(),targets=new Map()
+  for(const p of cells.visible){
+   let t=level===1?p.coarse:level>=2&&targets.size<maxCells?p:mid(p)
+   if(t.middle){
+    if(middleSet.size<(mobile?16:36)||middleSet.has(t))middleSet.add(t)
+    else t=p.coarse
+   }
+   targets.set(p,t)
+  }
   const visible=[...new Set(targets.values())]
-  let near=[...new Set(cells.near.map(assetFor))].filter(t=>!visible.includes(t)).slice(0,nearLimit)
-  const retained=new Set(ownersFor(targets,cache,shown).values())
+  const edge=p=>level===1?p.coarse:level===1.5||limited?mid(p):p
+  let ahead=[]
+  if(!forced&&previousScale!==undefined&&scale!==previousScale){
+   const inward=scale<previousScale
+   if(inward&&level===1&&scale<4||!inward&&level===2&&scale>2)ahead=cells.visible.map(mid)
+   if(level===1.5&&(inward&&scale<2||!inward&&scale>4))ahead=cells.visible.map(p=>inward?p:p.coarse)
+  }
+  previousScale=scale
+  let near=[...new Set([...ahead.slice(0,2),...cells.near.map(edge)])].filter(t=>!visible.includes(t)).slice(0,nearLimit)
+  const retained=new Set()
+  for(const p of targets.keys()){
+   retained.add(shown.get(p))
+   retained.add(fades.get(p)?.from)
+  }
   const activeIds=new Set(visible.map(t=>t.id))
   if(visible.length&&!workers.length)for(let i=0;i<workerLimit;i++)createWorker()
   if(used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
@@ -209,35 +237,60 @@ export async function streaming(scene,ground,height,update,renderer){
    mesh.root.visible=false;scene.add(mesh.root)
    built=true;update()
   }
-  shown=ownersFor(targets,cache,shown)
+  const prior=shown
+  shown=ownersFor(targets,cache,prior)
+  const queued=transitionCells(prior,shown,fades,now,reduced.matches?0:mobile?4:8)
+  if(fades.size||queued)update()
   ready=[];active=[]
-  const usedPacks=new Set()
+  const usedPacks=new Set(),floors=new Map(),counts=[0,0,0]
   let fallback=0
-  for(const [p,item] of shown){
-   if(item.t!==targets.get(p))fallback++
+  function unitFor(item,p){
    const mesh=item.mesh
    if(!usedPacks.has(item)){
     usedPacks.add(item)
     mesh.root.visible=true
     if(mesh.units)for(const u of mesh.units.values())u.root.visible=false
    }
-   const unit=mesh.units?mesh.units.get(p):mesh
-   if(!unit)continue
+   return mesh.units?mesh.units.get(p):mesh
+  }
+  function display(unit,lo,hi,current,other){
+   if(!unit)return
    unit.root.visible=true
-   unit.apply(layers,view,grid,level,environment)
-   if(unit.floor)ready.push(p)
-   active.push(unit)
+   unit.apply(layers,view,grid,level,environment,other?.houses,1-(hi-lo))
+   coverage(unit,lo,hi)
+   if(unit.floor)unit.floor.visible=current
+   if(current)active.push(unit)
+   else if(unit.move)unit.move(false)
+  }
+  for(const [p,item] of shown){
+   if(item.t!==targets.get(p))fallback++
+   counts[item.t.parts?0:item.t.middle?1:2]++
+   const unit=unitFor(item,p),fade=fades.get(p)
+   const old=fade&&unitFor(fade.from,p)
+   const f=fade?(now-fade.start)/200:1
+   const mix=f*f*(3-2*f)
+   // Preserve the same pixel ownership when reversing a running blend.
+   if(fade?.reverse){
+    display(old,0,1-mix,false,unit)
+    display(unit,1-mix,1,true,old)
+   }else{
+    display(old,mix,1,false,unit)
+    display(unit,0,mix,true,old)
+   }
+   if(unit?.floor){ready.push(p);floors.set(p,unit.floor)}
   }
   for(const item of usedPacks)if(item.mesh.floor){
    const bytes=memory(item.mesh.root)
    used+=bytes-item.bytes;item.bytes=bytes
   }
+  alignEdges(floors,height)
   replace(ready)
-  const state={level,elevation,limited,disabled:!elevation&&!layers.ground&&!layers.roads,
+  const blending=fades.size
+  const state={counts,queued,blending,level,elevation,limited,disabled:!elevation&&!layers.ground&&!layers.roads,
    fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
    busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}
-  Object.assign(document.body.dataset,{lod:level,fallback,covered:shown.size,cells:targets.size,visible:state.visible,wanted:state.wanted,
+  Object.assign(document.body.dataset,{lod:level,counts:counts.join(),queued,blending,fallback,covered:shown.size,cells:targets.size,visible:state.visible,wanted:state.wanted,
    preloaded:state.preloaded,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
   return state
  }
