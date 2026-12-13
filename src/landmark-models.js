@@ -152,26 +152,6 @@ export function arena({oval,dome,near,beam,level},s){
  }
 }
 
-export function hall(kit){
- const {box,near,level}=kit
- for(let i=0;i<2;i++){
-  const w=62-i*10,d=46-i*8,y=2+i*2
-  box(0,y-6,0,w,12,d,0xcac4b7)
-  if(near)for(const side of [-1,1]){
-   for(const x of [-1,1])box(x*w*.3,y+1,d/2*side,w*.36,.35,.32,stone)
-   for(let j=-9;j<=9;j++)if(abs(j)>2)box(j*w/20,y+.63,d/2*side,.35,1.26,.35,stone)
-  }
-  const a=29-i*6,b=19-i*4,v=4+i*7
-  box(0,v+3.1,0,a,6.2,b,0x29624e,true)
-  if(level>1)for(const sign of [-1,1]){
-   for(let j=0;j<=5;j++)box(a*(j/5-.5),v+3,sign*b*.51,1,6.4,1,wood)
-   for(let j=1;j<=3;j++)box(a*sign*.51,v+3,b*(j*.25-.5),1,6.4,1,wood)
-  }
-  box(0,v+5.8,0,a+3,.65,b+3,wood)
-  roof(kit,a+8,b+8,v+6.3,i?7:4)
- }
- if(near)for(let j=0;j<10;j++)box(0,-1-j*.42,18+j,12,10,1.2,stone)
-}
 export function parc({box,near,fine,beam},s){
  const h=s.height,red=0xb93627
  box(0,h*.5-5,0,44,h+10,48,0x477084)

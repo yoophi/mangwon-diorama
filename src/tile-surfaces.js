@@ -1,3 +1,4 @@
+import {palaceGround} from './palace-grounds.js'
 import * as T from 'three'
 
 // Atlas extracts retain shared vertices but not the original OSM node IDs.
@@ -85,7 +86,7 @@ export function roofTexture(D){
   for(const [p] of D.buildings){path(p);ctx.closePath();ctx.stroke()}
  })
 }
-export function tilePaint(D,markings){
+export function tilePaint(D,markings,region){
  const earth=texture(1024,(ctx,path)=>{
   ctx.fillStyle='#c6bca7';ctx.fillRect(-1000,-1000,2000,2000)
   const colors={wood:'#739261',forest:'#739261',school:'#c8c0ad',university:'#c8c0ad',
@@ -93,6 +94,7 @@ export function tilePaint(D,markings){
   for(const [p,kind] of [...D.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water'))){
    ctx.fillStyle=colors[kind]||'#8ea875';path(p);ctx.fill()
   }
+  palaceGround(ctx,region)
  })
  const network=texture(2048,(ctx,path)=>{
   function stroke(p,width,color){

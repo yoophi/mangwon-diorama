@@ -1,5 +1,6 @@
 // World metres east/south of Mangwon. Ground is estimated from local terrain,
 // independent of the streaming LOD. Heights without official data are illustrative.
+import {precincts} from './palace-sites.js'
 export const sites=[]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
  sites.push({id,name,tile,x,z,ground,height,width,angle,rows,alias,layer})
@@ -23,7 +24,7 @@ site('ddp','동대문디자인플라자','x5z-1',9380,-1318,33,36,310,0,{'x5z-1'
 site('peace','세계평화의문','x9z2',18718,4100,19,24,95,42,{},'올림픽공원 평화의광장')
 site('kspo','올림픽체조경기장','x10z2',19781,3991,31,33,173,0,{x10z2:[1278]},'KSPO DOME 올림픽공원')
 site('palace','광화문','x3z-1',6480,-2298,38,24,49,1,{'x3z-1':[5276]},'경복궁 정문')
-site('hall','경복궁 근정전','x3z-1',6494,-2591,44,26,75,2,{},'경복궁')
+sites.push(...precincts)
 site('parc','파크원 타워1','x1z2',2093,3171,21,317.7,92,-38,{x1z2:[2467]},'여의도 Parc1','business')
 site('parc2','파크원 타워2','x1z2',2152,3124,33,245.7,92,-38,{x1z2:[1415]},'여의도 Parc1','business')
 site('museum','국립중앙박물관','x3z2',6788,3474,34,34,450,-2,{x3z2:[910,911]},'용산 박물관')

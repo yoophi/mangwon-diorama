@@ -1,3 +1,4 @@
+import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark} from './landmarks.js'
 import {sites,replacements,outsidePlaza} from './landmark-sites.js'
 import {actorModel} from './actors.js'
@@ -26,6 +27,16 @@ export async function tile(region){
  const {id}=region
  const [D,tex,lines]=await Promise.all([id==='c'?core():read('tiles/'+id),
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
+ preparePalaces(region,D)
+ if(sites.some(s=>s.royal&&s.tile===id)){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=tex.image.width
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(tex.image,0,0)
+  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
+  palaceGround(ctx,region)
+  tex.image=canvas;tex.needsUpdate=true
+ }
  let seed=id.charCodeAt(0)*111
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),pick=a=>a[Math.floor(rand()*a.length)]
  const group=new T.Group(),detail=new T.Group(),h=(x,z)=>elevation(D.terrain,x,z)
@@ -41,7 +52,7 @@ export async function tile(region){
  if(golden)skip.add(golden)
  const markings=lines||tileMarkings(D.roads)
  const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
-  rim:roofTexture(D),paint:()=>tilePaint(D,markings)})
+  rim:roofTexture(D),paint:()=>tilePaint(D,markings,region)})
  model.finish()
  group.add(model.surfaces.flat)
  const {groups}=model

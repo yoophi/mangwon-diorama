@@ -54,7 +54,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
   if(q.site){
-   const {ground,height,width,id,angle}=q.site
+   const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
    const bearing={station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
    goal.a=bearing[id]??(-angle*Math.PI/180+.08)

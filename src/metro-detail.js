@@ -1,3 +1,4 @@
+import {palaceGround} from './palace-grounds.js'
 import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
 import {sixtyThree} from './tower.js'
@@ -53,7 +54,7 @@ export function blocks(tile,data,height){
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
-function paint(d,ctx,l,grid,close,walking){
+function paint(q,d,ctx,l,grid,close,walking){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -62,6 +63,7 @@ function paint(d,ctx,l,grid,close,walking){
   ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#789967',wood:'#789967',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
+ if(l.ground)palaceGround(ctx,q,d)
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
  if(l.roads){
@@ -132,7 +134,7 @@ export function middle(tile,data){
    last=key
    filter.apply(l)
    floor.scale.y=l.ground?1:0
-   paint(d,ctx,l,grid,false);map.needsUpdate=true
+   paint(tile.q,d,ctx,l,grid,false);map.needsUpdate=true
   }
   units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
@@ -171,7 +173,7 @@ export function detail(q,d){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(d,ctx,l,grid,close,view.walking);map.needsUpdate=true
+   paint(q,d,ctx,l,grid,close,view.walking);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
