@@ -1,0 +1,70 @@
+{
+  "e": {
+    "osm": 31,
+    "road": 1,
+    "floors": 3476,
+    "unknown": 473,
+    "register": 4677,
+    "all": 8626
+  },
+  "gangnam": {
+    "osm": 28,
+    "road": 6,
+    "floors": 1323,
+    "register": 2781,
+    "unknown": 412,
+    "all": 4516
+  },
+  "n": {
+    "osm": 24,
+    "road": 1,
+    "register": 1584,
+    "unknown": 307,
+    "floors": 1973,
+    "all": 3864
+  },
+  "ne": {
+    "osm": 9,
+    "floors": 3509,
+    "unknown": 502,
+    "register": 3002,
+    "all": 7013
+  },
+  "nw": {
+    "osm": 45,
+    "floors": 118,
+    "unknown": 58,
+    "register": 23,
+    "all": 199
+  },
+  "s": {
+    "osm": 7,
+    "floors": 1063,
+    "register": 694,
+    "unknown": 226,
+    "all": 1983
+  },
+  "se": {
+    "osm": 7,
+    "road": 1,
+    "floors": 483,
+    "unknown": 60,
+    "register": 379,
+    "all": 922
+  },
+  "sw": {
+    "osm": 2,
+    "floors": 1078,
+    "unknown": 60,
+    "register": 926,
+    "all": 2064
+  },
+  "w": {
+    "road": 2,
+    "osm": 4,
+    "register": 250,
+    "floors": 374,
+    "unknown": 92,
+    "all": 716
+  }
+}

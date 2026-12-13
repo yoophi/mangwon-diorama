@@ -1,0 +1,132 @@
+{
+  "x12z-8": {
+    "osmOther": 320,
+    "ovOther": 338,
+    "all": 658,
+    "register": 0,
+    "floors": 18,
+    "unknown": 640
+  },
+  "x12z-7": {
+    "osmOther": 4,
+    "ovOther": 290,
+    "all": 294,
+    "register": 0,
+    "floors": 0,
+    "unknown": 294
+  },
+  "x12z-6": {
+    "osmOther": 698,
+    "ovOther": 388,
+    "all": 1086,
+    "register": 0,
+    "floors": 42,
+    "unknown": 1044
+  },
+  "x12z-5": {
+    "osmOther": 182,
+    "ovOther": 294,
+    "all": 476,
+    "register": 0,
+    "floors": 2,
+    "unknown": 474
+  },
+  "x12z-4": {
+    "osmOther": 403,
+    "ovOther": 421,
+    "all": 824,
+    "register": 0,
+    "floors": 17,
+    "unknown": 807
+  },
+  "x12z-3": {
+    "osmOther": 610,
+    "ovOther": 289,
+    "all": 899,
+    "register": 0,
+    "floors": 70,
+    "unknown": 829
+  },
+  "x12z-2": {
+    "osmOther": 625,
+    "ovOther": 117,
+    "all": 742,
+    "register": 0,
+    "floors": 38,
+    "unknown": 704
+  },
+  "x12z-1": {
+    "osm": 13,
+    "osmOther": 303,
+    "ovOther": 12,
+    "all": 680,
+    "register": 25,
+    "floors": 263,
+    "unknown": 392
+  },
+  "x12z0": {
+    "osm": 22,
+    "osmOther": 247,
+    "ovOther": 23,
+    "all": 1502,
+    "register": 393,
+    "floors": 614,
+    "unknown": 495
+  },
+  "x12z1": {
+    "osmOther": 254,
+    "ovOther": 635,
+    "all": 978,
+    "register": 33,
+    "floors": 28,
+    "unknown": 917
+  },
+  "x12z2": {
+    "osmOther": 131,
+    "ovOther": 281,
+    "all": 412,
+    "register": 0,
+    "floors": 2,
+    "unknown": 410
+  },
+  "x12z3": {
+    "osmOther": 38,
+    "ovOther": 34,
+    "all": 72,
+    "register": 0,
+    "floors": 19,
+    "unknown": 53
+  },
+  "x12z4": {
+    "osmOther": 111,
+    "ovOther": 4,
+    "all": 115,
+    "register": 0,
+    "floors": 0,
+    "unknown": 115
+  },
+  "x12z5": {
+    "osmOther": 469,
+    "ovOther": 250,
+    "all": 719,
+    "register": 0,
+    "floors": 40,
+    "unknown": 679
+  },
+  "x12z6": {
+    "osmOther": 1482,
+    "ovOther": 439,
+    "all": 1921,
+    "register": 0,
+    "floors": 1383,
+    "unknown": 538
+  },
+  "x12z7": {
+    "osmOther": 589,
+    "ovOther": 196,
+    "all": 785,
+    "register": 0,
+    "floors": 122,
+    "unknown": 663
+  }
+}

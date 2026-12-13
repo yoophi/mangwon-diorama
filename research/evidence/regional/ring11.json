@@ -1,0 +1,244 @@
+{
+  "counts": {
+    "trees": 10186,
+    "limits": 1799,
+    "hidden": 392,
+    "landmarks": 73,
+    "shops": 61,
+    "empty_trees": 10,
+    "empty_landmarks": 0,
+    "sensors": 11,
+    "tiles": 16
+  },
+  "blocks": {
+    "x11z-8": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 4,
+      "shops": 0,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "f69cbdff994a7ace7cbbe8e3624616e147ea55165f4032af4feb3c1d3586848a",
+      "fallback": "B-02",
+      "stations": {
+        "B-02": 8663
+      }
+    },
+    "x11z-7": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 3,
+      "shops": 0,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "629043cf13acc2f74dc8eed40bb3e35d881386295f3365dfbade09dfffb6620b",
+      "fallback": "B-06",
+      "stations": {
+        "B-06": 7321
+      }
+    },
+    "x11z-6": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 5,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "00202afbc03f53bae9825e525fd5dbdaa1041ff0777fc764b92c6a5dfaadf2ee",
+      "fallback": "B-06",
+      "stations": {
+        "B-06": 5933
+      }
+    },
+    "x11z-5": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 5,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "aaacadb79ae33372c2bf878efecffa0c6469b148730fd98f1cb841ee094de72f",
+      "fallback": "B-06",
+      "stations": {
+        "B-06": 4980,
+        "B-05": 5028
+      }
+    },
+    "x11z-4": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 4,
+      "shops": 3,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "b2d11b1a7bdc3836ba7ee2aed62d76e7f0b29efed817e555202a42f2a2033885",
+      "fallback": "B-07",
+      "stations": {
+        "B-07": 4167
+      }
+    },
+    "x11z-3": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 4,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "6aadfbc922cd92019c26fe0900cbda1f4597bd3d57ec026e9d2f51d9683f529f",
+      "fallback": "B-04",
+      "stations": {
+        "B-04": 3484
+      }
+    },
+    "x11z-2": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 4,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "03e52ba3bdaae1bdf951fd7f0f47616e774c70a057e16fd2f9259a00816f4cda",
+      "fallback": "B-04",
+      "stations": {
+        "B-04": 3574,
+        "B-37": 4983
+      }
+    },
+    "x11z-1": {
+      "trees": 635,
+      "limits": 70,
+      "hidden": 8,
+      "landmarks": 4,
+      "shops": 3,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "71577338b85c108f5dc3bce7423a448fab21b11adf5d23021cb5e87776974097",
+      "fallback": "B-10",
+      "stations": {
+        "B-10": 1236,
+        "B-37": 3767
+      }
+    },
+    "x11z0": {
+      "trees": 4537,
+      "limits": 688,
+      "hidden": 294,
+      "landmarks": 5,
+      "shops": 4,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "13bd913b77518dc1eb8ee75704788de1a053e8fe691bc7d6f4e943ebc88ebfd0",
+      "fallback": "B-09",
+      "stations": {
+        "B-09": 2214
+      }
+    },
+    "x11z1": {
+      "trees": 1786,
+      "limits": 429,
+      "hidden": 37,
+      "landmarks": 5,
+      "shops": 3,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "365f12e4c643f0d362e04d2cb9d7e7fdd535ef99ac6cb74998801d33f53ed043",
+      "fallback": "B-08",
+      "stations": {
+        "B-08": 2312,
+        "B-09": 2394
+      }
+    },
+    "x11z2": {
+      "trees": 569,
+      "limits": 64,
+      "hidden": 6,
+      "landmarks": 3,
+      "shops": 4,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "b80f5f501b1a359f1518f55c6abb3fb613a10bd1b44e19ed646d0037e3f2ea32",
+      "fallback": "B-08",
+      "stations": {
+        "B-08": 557
+      }
+    },
+    "x11z3": {
+      "trees": 1200,
+      "limits": 387,
+      "hidden": 26,
+      "landmarks": 5,
+      "shops": 7,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "d62d0bc73d9dd27b27d423ff2ec9df0fe67a7c27196d6f81db4ee5e83d8b0d0e",
+      "fallback": "B-08",
+      "stations": {
+        "B-08": 1809
+      }
+    },
+    "x11z4": {
+      "trees": 1459,
+      "limits": 161,
+      "hidden": 21,
+      "landmarks": 5,
+      "shops": 8,
+      "empty_trees": 0,
+      "empty_landmarks": 0,
+      "building_hash": "d636222d00e00ae3be794fd84bdf831c8c53b45c387e7c35a835bb5cfcd51938",
+      "fallback": "B-12",
+      "stations": {
+        "B-12": 2833
+      }
+    },
+    "x11z5": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 6,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "3969288f685f600cd63ddfa68c4f27578bf2c5999a2386dc0258351907a04a75",
+      "fallback": "B-12",
+      "stations": {
+        "B-12": 2320,
+        "D-40": 4129
+      }
+    },
+    "x11z6": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 2,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "d88d997ca7cf5c24edc61a2caf4a44673104edf7df1dd2fbf6c88af69a963985",
+      "fallback": "B-12",
+      "stations": {
+        "B-12": 3277
+      }
+    },
+    "x11z7": {
+      "trees": 0,
+      "limits": 0,
+      "hidden": 0,
+      "landmarks": 5,
+      "shops": 3,
+      "empty_trees": 1,
+      "empty_landmarks": 0,
+      "building_hash": "5654c6c01803230e2e58b8b88742d9d9fa07d2b35a4ffd8188bbe560b7de2848",
+      "fallback": "B-12",
+      "stations": {
+        "B-12": 4909
+      }
+    }
+  }
+}

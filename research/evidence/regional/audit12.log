@@ -1,0 +1,3 @@
+stale []
+sources Counter({'주요 명소': 1109, '음식점': 349, '카페': 206, '빵집': 76, '아이스크림': 18, '서점': 17, '디저트': 7, '커피 전문점': 4, '중고 의류': 4, '사진 부스': 2, '과자점': 1, '중고 매장': 1}) overlap Counter({'공원': 210, '공공시설': 75, '교통': 38}) empty ['x-5z-4', 'x-6z-1', 'x-3z-7', 'x10z-7']
+total Counter({'trees': 188557, 'limits': 45462, 'hidden': 3662, 'landmarks': 1109, 'shops': 685, 'tiles': 255, 'empty_trees': 130, 'sensors': 90, 'empty_landmarks': 5}) species 67 roads 58 288 range 27 12894

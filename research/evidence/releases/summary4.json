@@ -1,0 +1,13 @@
+{
+  "buildings": 110286,
+  "heights": 39734,
+  "trees": 36101,
+  "guides": 2734,
+  "roads": 22803,
+  "noTrees": 8,
+  "osm": 6736,
+  "overture": 5047,
+  "cols": 9,
+  "rows": 9,
+  "seams": 144
+}

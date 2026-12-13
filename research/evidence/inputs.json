@@ -1,0 +1,57 @@
+[
+  {
+    "file": "research/osm.json",
+    "bytes": 8056092,
+    "sha256": "041e9e0a0629e2288534aa7b4dce6b1adeaffeb65bd92bf7f282b9f40bd46983"
+  },
+  {
+    "file": "research/22424.csv",
+    "bytes": 276444684,
+    "sha256": "14446439e53196e2301975480bd781a0825d4218c9fa2fb8fc1bf3ba94d98df2"
+  },
+  {
+    "file": "research/22586.csv",
+    "bytes": 1242198,
+    "sha256": "fcc2867866e45148a5d308118a6de57aa00db51081909bda064918ea7d6018ac"
+  },
+  {
+    "file": "research/street.xlsx",
+    "bytes": 12928578,
+    "sha256": "a24e0f9d26d1d8a8b2f2cc0eb617f8266bc074b4842ae6c9618f2786636ee31c"
+  },
+  {
+    "file": "research/traffic.xlsx",
+    "bytes": 1579471,
+    "sha256": "4d31587ba43f928141ab3fcd46ce102aaae216673f37f834db85adbfa89b295c"
+  },
+  {
+    "file": "research/mapo.zip",
+    "bytes": 3853539,
+    "sha256": "9762a840f1447781beb91075590a8ed8ca612fcae91e158de8f4f1e2a638a62c"
+  },
+  {
+    "file": "research/adm25.geojson",
+    "bytes": 34644286,
+    "sha256": "74a7ad2bf0263b276fca94fc1e777a5b3abb593ae4f618eb5ea60a49c152da2c"
+  },
+  {
+    "file": "research/seoul-bounds.geojson",
+    "bytes": 1874728,
+    "sha256": "c90ca4db1c97435da3946b4fce738efe65a9cf32936e9685cda2152cdb2cc62b"
+  },
+  {
+    "file": "expansion/geo/korea.osm.pbf",
+    "bytes": 294040428,
+    "sha256": "01e61622be8fd4df1ab2e722486e9319b59b8ce3e0066ea9f67a708de894d288"
+  },
+  {
+    "file": "expansion/geo/seoul.osm.pbf",
+    "bytes": 32215583,
+    "sha256": "36d85802f07ac22c974a4e1676fe67440f137e18eb451f2a26bc0ccc32cf7394"
+  },
+  {
+    "file": "expansion/build/codes.csv",
+    "bytes": 1450210,
+    "sha256": "e5657d4b53a16f72e42e9c0d91e84ff2d647e70dc56b9408da6fd057d0da45c3"
+  }
+]

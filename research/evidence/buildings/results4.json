@@ -1,0 +1,249 @@
+{
+  "x-4z-4": {
+    "osmOther": 1030,
+    "ovOther": 74,
+    "all": 1104,
+    "register": 0,
+    "floors": 91,
+    "unknown": 1013
+  },
+  "x-3z-4": {
+    "osmOther": 1904,
+    "ovOther": 54,
+    "all": 1958,
+    "register": 0,
+    "floors": 570,
+    "unknown": 1388
+  },
+  "x-2z-4": {
+    "osmOther": 151,
+    "ovOther": 183,
+    "all": 334,
+    "register": 0,
+    "floors": 64,
+    "unknown": 270
+  },
+  "x-1z-4": {
+    "osmOther": 347,
+    "ovOther": 226,
+    "all": 573,
+    "register": 0,
+    "floors": 75,
+    "unknown": 498
+  },
+  "x0z-4": {
+    "osmOther": 28,
+    "ovOther": 21,
+    "all": 788,
+    "register": 260,
+    "floors": 375,
+    "unknown": 153
+  },
+  "x1z-4": {
+    "osm": 10,
+    "road": 2,
+    "all": 5232,
+    "register": 1953,
+    "floors": 2838,
+    "unknown": 441
+  },
+  "x2z-4": {
+    "all": 26,
+    "register": 1,
+    "floors": 13,
+    "unknown": 12
+  },
+  "x3z-4": {
+    "osmOther": 1,
+    "all": 25,
+    "register": 0,
+    "floors": 21,
+    "unknown": 4
+  },
+  "x4z-4": {
+    "osmOther": 1,
+    "all": 247,
+    "register": 40,
+    "floors": 143,
+    "unknown": 64
+  },
+  "x-4z-3": {
+    "osmOther": 341,
+    "ovOther": 29,
+    "all": 370,
+    "register": 0,
+    "floors": 2,
+    "unknown": 368
+  },
+  "x4z-3": {
+    "all": 2253,
+    "register": 361,
+    "floors": 1409,
+    "unknown": 483
+  },
+  "x-4z-2": {
+    "osmOther": 58,
+    "ovOther": 2,
+    "all": 240,
+    "register": 15,
+    "floors": 93,
+    "unknown": 132
+  },
+  "x4z-2": {
+    "all": 6885,
+    "register": 2080,
+    "floors": 3926,
+    "unknown": 879
+  },
+  "x-4z-1": {
+    "osm": 14,
+    "all": 3768,
+    "register": 1781,
+    "floors": 1622,
+    "unknown": 365
+  },
+  "x4z-1": {
+    "osm": 17,
+    "all": 9177,
+    "register": 1938,
+    "floors": 5895,
+    "unknown": 1344
+  },
+  "x-4z0": {
+    "osm": 6,
+    "all": 2510,
+    "register": 1414,
+    "floors": 804,
+    "unknown": 292
+  },
+  "x4z0": {
+    "osm": 8,
+    "road": 1,
+    "all": 4556,
+    "register": 1342,
+    "floors": 2542,
+    "unknown": 672
+  },
+  "x-4z1": {
+    "osmOther": 40,
+    "ovOther": 432,
+    "all": 614,
+    "register": 30,
+    "floors": 117,
+    "unknown": 467
+  },
+  "x4z1": {
+    "osm": 1,
+    "road": 1,
+    "all": 8098,
+    "register": 3097,
+    "floors": 3839,
+    "unknown": 1162
+  },
+  "x-4z2": {
+    "osmOther": 338,
+    "ovOther": 1242,
+    "all": 1580,
+    "register": 0,
+    "floors": 95,
+    "unknown": 1485
+  },
+  "x4z2": {
+    "osm": 1,
+    "all": 2236,
+    "register": 674,
+    "floors": 1273,
+    "unknown": 289
+  },
+  "x-4z3": {
+    "osm": 4,
+    "osmOther": 77,
+    "ovOther": 115,
+    "all": 526,
+    "register": 125,
+    "floors": 162,
+    "unknown": 239
+  },
+  "x4z3": {
+    "osm": 11,
+    "all": 1979,
+    "register": 1083,
+    "floors": 650,
+    "unknown": 246
+  },
+  "x-4z4": {
+    "osm": 6,
+    "road": 2,
+    "osmOther": 1015,
+    "ovOther": 465,
+    "all": 1785,
+    "register": 41,
+    "floors": 436,
+    "unknown": 1308
+  },
+  "x-3z4": {
+    "osm": 25,
+    "osmOther": 23,
+    "ovOther": 20,
+    "all": 1187,
+    "register": 249,
+    "floors": 562,
+    "unknown": 376
+  },
+  "x-2z4": {
+    "osm": 1,
+    "osmOther": 1286,
+    "ovOther": 2165,
+    "all": 5283,
+    "register": 878,
+    "floors": 960,
+    "unknown": 3445
+  },
+  "x-1z4": {
+    "osm": 15,
+    "road": 6,
+    "osmOther": 96,
+    "ovOther": 19,
+    "all": 5698,
+    "register": 2314,
+    "floors": 2655,
+    "unknown": 729
+  },
+  "x0z4": {
+    "osm": 13,
+    "road": 1,
+    "all": 8349,
+    "register": 3745,
+    "floors": 4009,
+    "unknown": 595
+  },
+  "x1z4": {
+    "osm": 4,
+    "all": 10541,
+    "register": 5585,
+    "floors": 4436,
+    "unknown": 520
+  },
+  "x2z4": {
+    "osm": 21,
+    "all": 9692,
+    "register": 4347,
+    "floors": 4415,
+    "unknown": 930
+  },
+  "x3z4": {
+    "osm": 10,
+    "road": 1,
+    "all": 8275,
+    "register": 4071,
+    "floors": 3691,
+    "unknown": 513
+  },
+  "x4z4": {
+    "osm": 22,
+    "all": 4397,
+    "register": 2310,
+    "floors": 1740,
+    "unknown": 347
+  }
+}

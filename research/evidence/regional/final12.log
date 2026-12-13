@@ -1,0 +1,16 @@
+modified buildings []
+unique stations 121 species 71 trees 281710 sources 1965
+Counter({'trees': 281710, 'caps': 70746, 'hidden': 5130, 'landmarks': 1280, 'shops': 685, 'tiles': 304, 'empty_trees': 134})
+0 Counter({'trees': 2405, 'caps': 896, 'hidden': 7, 'tiles': 1, 'empty_trees': 0, 'landmarks': 0, 'shops': 0})
+1 Counter({'trees': 19210, 'caps': 4583, 'hidden': 283, 'landmarks': 25, 'tiles': 8, 'empty_trees': 0, 'shops': 0})
+2 Counter({'trees': 32678, 'caps': 7901, 'hidden': 471, 'landmarks': 58, 'tiles': 16, 'empty_trees': 1, 'shops': 0})
+3 Counter({'trees': 38860, 'caps': 11904, 'hidden': 707, 'landmarks': 88, 'tiles': 24, 'empty_trees': 3, 'shops': 0})
+4 Counter({'trees': 36101, 'caps': 10413, 'hidden': 712, 'landmarks': 147, 'shops': 97, 'tiles': 32, 'empty_trees': 8})
+5 Counter({'trees': 27261, 'caps': 8264, 'hidden': 746, 'landmarks': 178, 'shops': 117, 'tiles': 40, 'empty_trees': 16})
+6 Counter({'trees': 30584, 'caps': 8198, 'hidden': 652, 'landmarks': 204, 'shops': 120, 'tiles': 48, 'empty_trees': 29})
+7 Counter({'trees': 29293, 'caps': 5700, 'hidden': 419, 'landmarks': 175, 'shops': 101, 'tiles': 41, 'empty_trees': 24})
+8 Counter({'trees': 21534, 'caps': 5050, 'hidden': 371, 'landmarks': 120, 'shops': 68, 'tiles': 30, 'empty_trees': 15})
+9 Counter({'trees': 14178, 'caps': 1847, 'hidden': 99, 'landmarks': 72, 'shops': 48, 'tiles': 16, 'empty_trees': 6})
+10 Counter({'trees': 15797, 'caps': 3791, 'hidden': 225, 'landmarks': 75, 'shops': 43, 'tiles': 16, 'empty_trees': 9})
+11 Counter({'trees': 10186, 'caps': 1799, 'hidden': 392, 'landmarks': 73, 'shops': 61, 'tiles': 16, 'empty_trees': 10})
+12 Counter({'trees': 3623, 'caps': 400, 'landmarks': 65, 'hidden': 46, 'shops': 30, 'tiles': 16, 'empty_trees': 13})

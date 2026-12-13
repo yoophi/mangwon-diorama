@@ -1,0 +1,593 @@
+{
+  "version": 2,
+  "title": "망원역 3D 디오라마 · 골목과 한강",
+  "documentId": "782dce5f-7742-55b9-ad94-f8c944b6d35c",
+  "nodes": [
+    {
+      "id": "ref",
+      "kind": "task",
+      "title": "남산 원작 조사",
+      "prompt": "AI 활용 갤러리 원문, 실제 화면과 WebGL 확인",
+      "link": "https://namsan-summit.bouncydell16.chatgpt.site/",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "#8bb2bd",
+      "status": "done"
+    },
+    {
+      "id": "data",
+      "kind": "task",
+      "title": "지도·항공사진 대조",
+      "prompt": "OSM, Overture 및 표고를 비교하고 누락 보완",
+      "x": 0.0,
+      "y": 170.0,
+      "color": "#8bb2bd",
+      "status": "done"
+    },
+    {
+      "id": "model",
+      "kind": "task",
+      "title": "2 km × 2 km 디오라마",
+      "prompt": "지상 5,811개 / 대장 높이 3,180개 / 필지선 8,224개 부분",
+      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "x": 250.0,
+      "y": 170.0,
+      "color": "#8bb2bd",
+      "status": "done"
+    },
+    {
+      "id": "ui",
+      "kind": "task",
+      "title": "시점·계절·시각",
+      "prompt": "원작의 조작과 도로 지도, 건축 산책 구현",
+      "x": 500.0,
+      "y": 0.0,
+      "color": "#e3ae78",
+      "status": "done"
+    },
+    {
+      "id": "detail",
+      "kind": "task",
+      "title": "출구·시장·강변",
+      "prompt": "근접 모형과 한강 수면 보완",
+      "x": 500.0,
+      "y": 170.0,
+      "color": "#e3ae78",
+      "status": "done"
+    },
+    {
+      "id": "life",
+      "kind": "task",
+      "title": "교통과 보행",
+      "prompt": "차량, 보행자, 따라가기와 재생 제어",
+      "x": 500.0,
+      "y": 340.0,
+      "color": "#e3ae78",
+      "status": "done"
+    },
+    {
+      "id": "qa",
+      "kind": "task",
+      "title": "브라우저 검증",
+      "prompt": "데스크톱과 모바일에서 기능 및 배치 확인",
+      "x": 750.0,
+      "y": 170.0,
+      "color": "#91b99c",
+      "status": "done"
+    },
+    {
+      "id": "site",
+      "kind": "task",
+      "title": "ChatGPT Sites 배포",
+      "prompt": "비공개 최신 버전 저장 및 배포",
+      "x": 1000.0,
+      "y": 170.0,
+      "color": "#91b99c",
+      "status": "done"
+    },
+    {
+      "id": "doc",
+      "kind": "task",
+      "title": "실험과 검증 일지",
+      "prompt": "29개 작업별 개선과 검증 기록. 원본 비교 및 유의점은 일지에 병기",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/REVIEW.md",
+      "x": 1000.0,
+      "y": 0.0,
+      "color": "#91b99c",
+      "status": "done"
+    },
+    {
+      "id": "key",
+      "kind": "note",
+      "title": "망원역 · 진행 현황",
+      "prompt": "청록 조사·모형 / 주황 상호작용 / 녹색 검증·기록",
+      "x": 0.0,
+      "y": 340.0
+    },
+    {
+      "id": "tree",
+      "kind": "task",
+      "title": "서울 가로수 반영",
+      "prompt": "서울시 자료의 수종과 좌표를 대조",
+      "x": 250.0,
+      "y": 350.0,
+      "status": "done"
+    },
+    {
+      "id": "poi",
+      "kind": "task",
+      "title": "망원동 가게 확인",
+      "prompt": "상호와 주소 출처 확인, 임의 간판 제거",
+      "x": 250.0,
+      "y": 495.0,
+      "status": "done"
+    },
+    {
+      "id": "labels",
+      "kind": "task",
+      "title": "건물 정보 표시",
+      "prompt": "확인된 점포를 모형에 연결하고 출처 제공",
+      "x": 500.0,
+      "y": 495.0,
+      "status": "done"
+    },
+    {
+      "id": "compare",
+      "kind": "task",
+      "title": "남산 비교 개선 10회",
+      "prompt": "10/10 반영 · 준비 화면·저장·대체 보기\n원작의 초기 대체 화면처럼 로딩 중 봄 전경을 먼저 보여 준다. · 저장 파일명에 계절과 시점을 넣고 지형·가게·가로수 라벨을 합성한다. · WebGL 2 미지원 시 계절별 세 시간대 이미지 12개를 선택하고 저장할 수 있다.",
+      "x": 500.0,
+      "y": 660.0,
+      "status": "done"
+    },
+    {
+      "id": "parks",
+      "kind": "task",
+      "title": "공원 안내와 위치",
+      "prompt": "공공 안내와 모형 경계를 비교해 공원 이름과 출처 연결",
+      "x": 500.0,
+      "y": 800.0,
+      "status": "done"
+    },
+    {
+      "id": "github",
+      "kind": "task",
+      "title": "GitHub Pages 공개 배포",
+      "prompt": "main 변경 시 단위 검사 후 gh-pages와 Pages에 배포",
+      "link": "https://github.com/yoophi/mangwon-diorama/actions",
+      "x": 1000.0,
+      "y": 430.0,
+      "status": "done"
+    },
+    {
+      "id": "land",
+      "kind": "task",
+      "title": "용지별 바탕색",
+      "prompt": "지도에 분류된 땅에 색을 지정하고 범례 제공",
+      "x": 1000.0,
+      "y": 610.0,
+      "status": "done"
+    },
+    {
+      "id": "parcel",
+      "kind": "task",
+      "title": "지적 경계와 건물 배치",
+      "prompt": "필지 자료와 건물 외곽선 비교 검증",
+      "x": 1000.0,
+      "y": 800.0,
+      "status": "done"
+    },
+    {
+      "id": "texture",
+      "kind": "task",
+      "title": "실제감 있는 외벽 재질",
+      "prompt": "벽면 표현 방식 비교와 근접 화면 검증",
+      "x": 1000.0,
+      "y": 960.0,
+      "status": "done"
+    },
+    {
+      "id": "register",
+      "kind": "task",
+      "title": "공개 높이 연결",
+      "prompt": "대장·필지·모형을 연결하고 추정값 구분",
+      "x": 1250.0,
+      "y": 200.0,
+      "status": "done"
+    },
+    {
+      "id": "guide",
+      "kind": "task",
+      "title": "가이드와 편의시설",
+      "prompt": "편의점·화장실·교통·시장·편의시설 안내",
+      "x": 1490.0,
+      "y": 200.0,
+      "status": "done"
+    },
+    {
+      "id": "air",
+      "kind": "task",
+      "title": "항공사진 보완",
+      "prompt": "새 외곽선 검토 및 비건폐지 확인",
+      "x": 1250.0,
+      "y": 370.0,
+      "status": "done"
+    },
+    {
+      "id": "soil",
+      "kind": "task",
+      "title": "지면 재질",
+      "prompt": "용지 지도와 구별되는 실제 지면 색과 질감",
+      "x": 1490.0,
+      "y": 370.0,
+      "status": "done"
+    },
+    {
+      "id": "audit",
+      "kind": "task",
+      "title": "목표 점검",
+      "prompt": "정확도와 공개 배포를 검사하고 한계 정리",
+      "x": 1250.0,
+      "y": 540.0,
+      "status": "done"
+    },
+    {
+      "id": "flow",
+      "kind": "task",
+      "title": "시간대별 차량 밀도",
+      "prompt": "서울 TOPIS 4지점 30일 양방향 교통량. 24시간 검증",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/DATA.md",
+      "x": 1000.0,
+      "y": 1110.0,
+      "status": "done"
+    },
+    {
+      "id": "goal",
+      "kind": "context",
+      "title": "프로젝트 목표 · 망원역 3D 가이드",
+      "prompt": "남산 디오라마의 탐색 경험을 망원역과 망원동 2 km × 2 km에 구현한다. 지적도·서울시 건물 외곽선·대장 높이·표고·항공사진으로 검증하고 추정과 사실을 구별한다. 시장과 망리단길, 빵집 투어, 공원·가로수·생활시설을 안내하고 시간대별 교통과 길을 따르는 보행을 재현한다. 원작 비교 10회, 브라우저 검증, 작업 일지, 단계별 공개 커밋과 GitHub Pages 자동 배포로 결과를 확인한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "x": -300.0,
+      "y": 0.0
+    },
+    {
+      "id": "bread",
+      "kind": "task",
+      "title": "대표 라벨과 빵지도",
+      "prompt": "공식 안내와 빵집 투어 자료를 대조하고 지도 축척별로 표시",
+      "x": 1490.0,
+      "y": 720.0,
+      "status": "done"
+    },
+    {
+      "id": "walk",
+      "kind": "task",
+      "title": "보행자 경로",
+      "prompt": "보도와 보행 가능한 길을 우선하고 건물 관통 제거",
+      "x": 1250.0,
+      "y": 720.0,
+      "status": "done"
+    },
+    {
+      "id": "toggles",
+      "kind": "task",
+      "title": "라벨 개별 토글",
+      "prompt": "",
+      "x": 1490.0,
+      "y": 880.0,
+      "status": "done"
+    },
+    {
+      "id": "species",
+      "kind": "task",
+      "title": "수종별 수형과 계절색",
+      "prompt": "",
+      "x": 1250.0,
+      "y": 880.0,
+      "status": "done"
+    },
+    {
+      "id": "smap",
+      "kind": "task",
+      "title": "망원나들목 3D 비교",
+      "prompt": "지하 주차장 분리, 테니스장 4면, 수목 관통과 입면·도로 개선",
+      "link": "https://yoophi.github.io/mangwon-diorama/#mangwon-deck",
+      "x": 1490.0,
+      "y": 1060.0,
+      "status": "done"
+    },
+    {
+      "id": "atlasplan",
+      "kind": "context",
+      "title": "연결 지도 · 강남 별도 지도",
+      "prompt": "망원 기준 서6 동12 북8 남7, 총 304칸. 고리마다 경계와 왕복을 검사하고 공개한다. 강남대로 374는 별도 사례로 유지한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md",
+      "x": -300.0,
+      "y": 240.0
+    },
+    {
+      "id": "atlas9",
+      "kind": "task",
+      "title": "망원 중심 9칸",
+      "prompt": "경계와 8방향 이동 검증. 3D 바닥 클릭·회전·확대 후 이동 가능",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html",
+      "x": -300.0,
+      "y": 465.0,
+      "status": "done"
+    },
+    {
+      "id": "gangnam",
+      "kind": "task",
+      "title": "별도 지도 · 강남대로 374",
+      "prompt": "20층, 대장 높이 98.79m. 망원 격자에서 제외",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam",
+      "x": -300.0,
+      "y": 620.0,
+      "status": "done"
+    },
+    {
+      "id": "outer2",
+      "kind": "task",
+      "title": "두 번째 테두리 · 16칸",
+      "prompt": "망원 중심 25구역. 새 16칸의 표고·도로·수면·건물 단면과 34개 단위 검사 통과. 강남 제외",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x2z1",
+      "x": -300.0,
+      "y": 785.0,
+      "status": "done"
+    },
+    {
+      "id": "outer3",
+      "kind": "task",
+      "title": "세 번째 테두리 · 24칸",
+      "prompt": "49칸 지도. 44개 신규 경계 일치. 서울역·광화문과 외곽 왕복, 배포본 대조 완료.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x3z0",
+      "x": -300.0,
+      "y": 945.0,
+      "status": "done"
+    },
+    {
+      "id": "outer4",
+      "kind": "task",
+      "title": "4단계 · 81칸",
+      "prompt": "81칸 지도. 경계 144곳, 건물 110,286조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0",
+      "x": -595.0,
+      "y": 0.0,
+      "status": "done"
+    },
+    {
+      "id": "outer5",
+      "kind": "task",
+      "title": "5단계 · 121칸",
+      "prompt": "121칸 지도. 경계 220곳, 건물 99,178조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x5z0",
+      "x": -595.0,
+      "y": 175.0,
+      "status": "done"
+    },
+    {
+      "id": "outer6",
+      "kind": "task",
+      "title": "6단계 · 169칸",
+      "prompt": "169칸 지도. 경계 312곳, 건물 94,678조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x6z0",
+      "x": -595.0,
+      "y": 350.0,
+      "status": "done"
+    },
+    {
+      "id": "outer7",
+      "kind": "task",
+      "title": "7단계 · 210칸",
+      "prompt": "210칸 지도. 경계 391곳, 건물 63,196조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x7z0",
+      "x": -595.0,
+      "y": 525.0,
+      "status": "done"
+    },
+    {
+      "id": "outer8",
+      "kind": "task",
+      "title": "8단계 · 240칸",
+      "prompt": "240칸 지도. 경계 449곳, 건물 60,476조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x8z0",
+      "x": -595.0,
+      "y": 700.0,
+      "status": "done"
+    },
+    {
+      "id": "outer9",
+      "kind": "task",
+      "title": "9단계 · 256칸",
+      "prompt": "256칸 지도. 경계 480곳, 건물 18,897조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x9z0",
+      "x": -595.0,
+      "y": 875.0,
+      "status": "done"
+    },
+    {
+      "id": "outer10",
+      "kind": "task",
+      "title": "10단계 · 272칸",
+      "prompt": "272칸 지도. 경계 511곳, 건물 40,431조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x10z0",
+      "x": -880.0,
+      "y": 0.0,
+      "status": "done"
+    },
+    {
+      "id": "outer11",
+      "kind": "task",
+      "title": "11단계 · 288칸",
+      "prompt": "288칸 지도. 경계 542곳, 건물 25,788조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x11z0",
+      "x": -880.0,
+      "y": 175.0,
+      "status": "done"
+    },
+    {
+      "id": "outer12",
+      "kind": "task",
+      "title": "12단계 · 304칸",
+      "prompt": "304칸 지도. 경계 573곳, 건물 12,163조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
+      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x12z0",
+      "x": -880.0,
+      "y": 350.0,
+      "status": "done"
+    }
+  ],
+  "edges": [
+    {
+      "source": "data",
+      "target": "model"
+    },
+    {
+      "source": "ref",
+      "target": "ui"
+    },
+    {
+      "source": "model",
+      "target": "ui"
+    },
+    {
+      "source": "model",
+      "target": "detail"
+    },
+    {
+      "source": "model",
+      "target": "life"
+    },
+    {
+      "source": "ui",
+      "target": "qa"
+    },
+    {
+      "source": "detail",
+      "target": "qa"
+    },
+    {
+      "source": "life",
+      "target": "qa"
+    },
+    {
+      "source": "qa",
+      "target": "site"
+    },
+    {
+      "source": "tree",
+      "target": "qa"
+    },
+    {
+      "source": "poi",
+      "target": "labels"
+    },
+    {
+      "source": "labels",
+      "target": "qa"
+    },
+    {
+      "source": "compare",
+      "target": "qa"
+    },
+    {
+      "source": "parks",
+      "target": "qa"
+    },
+    {
+      "source": "qa",
+      "target": "github"
+    },
+    {
+      "source": "land",
+      "target": "github"
+    },
+    {
+      "source": "parcel",
+      "target": "github"
+    },
+    {
+      "source": "texture",
+      "target": "github"
+    },
+    {
+      "source": "flow",
+      "target": "github"
+    },
+    {
+      "source": "goal",
+      "target": "ref"
+    },
+    {
+      "source": "bread",
+      "target": "github"
+    },
+    {
+      "source": "walk",
+      "target": "github"
+    },
+    {
+      "source": "toggles",
+      "target": "github"
+    },
+    {
+      "source": "species",
+      "target": "github"
+    },
+    {
+      "source": "smap",
+      "target": "github"
+    },
+    {
+      "source": "atlasplan",
+      "target": "atlas9"
+    },
+    {
+      "source": "atlasplan",
+      "target": "gangnam"
+    },
+    {
+      "source": "atlas9",
+      "target": "outer2"
+    },
+    {
+      "source": "outer2",
+      "target": "outer3"
+    },
+    {
+      "source": "outer3",
+      "target": "outer4"
+    },
+    {
+      "source": "outer4",
+      "target": "outer5"
+    },
+    {
+      "source": "outer5",
+      "target": "outer6"
+    },
+    {
+      "source": "outer6",
+      "target": "outer7"
+    },
+    {
+      "source": "outer7",
+      "target": "outer8"
+    },
+    {
+      "source": "outer8",
+      "target": "outer9"
+    },
+    {
+      "source": "outer9",
+      "target": "outer10"
+    },
+    {
+      "source": "outer10",
+      "target": "outer11"
+    },
+    {
+      "source": "outer11",
+      "target": "outer12"
+    }
+  ]
+}

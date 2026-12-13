@@ -1,0 +1,128 @@
+{
+  "x10z-8": {
+    "osmOther": 19,
+    "ovOther": 169,
+    "all": 188,
+    "register": 0,
+    "floors": 9,
+    "unknown": 179
+  },
+  "x10z-7": {
+    "osmOther": 48,
+    "ovOther": 89,
+    "all": 137,
+    "register": 0,
+    "floors": 0,
+    "unknown": 137
+  },
+  "x10z-6": {
+    "osmOther": 507,
+    "ovOther": 90,
+    "all": 597,
+    "register": 0,
+    "floors": 109,
+    "unknown": 488
+  },
+  "x10z-5": {
+    "osmOther": 595,
+    "ovOther": 185,
+    "all": 780,
+    "register": 0,
+    "floors": 330,
+    "unknown": 450
+  },
+  "x10z-4": {
+    "osmOther": 135,
+    "ovOther": 225,
+    "all": 360,
+    "register": 0,
+    "floors": 85,
+    "unknown": 275
+  },
+  "x10z-3": {
+    "osmOther": 464,
+    "ovOther": 471,
+    "all": 935,
+    "register": 0,
+    "floors": 179,
+    "unknown": 756
+  },
+  "x10z-2": {
+    "osmOther": 634,
+    "ovOther": 774,
+    "all": 1408,
+    "register": 0,
+    "floors": 127,
+    "unknown": 1281
+  },
+  "x10z-1": {
+    "osmOther": 58,
+    "ovOther": 124,
+    "all": 192,
+    "register": 5,
+    "floors": 5,
+    "unknown": 182
+  },
+  "x10z0": {
+    "osm": 6,
+    "all": 4295,
+    "register": 2743,
+    "floors": 1355,
+    "unknown": 197
+  },
+  "x10z1": {
+    "osm": 12,
+    "all": 8999,
+    "register": 5670,
+    "floors": 2900,
+    "unknown": 429
+  },
+  "x10z2": {
+    "osm": 11,
+    "ovOther": 2,
+    "all": 1864,
+    "register": 1075,
+    "floors": 528,
+    "unknown": 261
+  },
+  "x10z3": {
+    "osm": 8,
+    "road": 3,
+    "all": 3874,
+    "register": 2139,
+    "floors": 1509,
+    "unknown": 226
+  },
+  "x10z4": {
+    "osm": 11,
+    "osmOther": 1,
+    "all": 1978,
+    "register": 1014,
+    "floors": 647,
+    "unknown": 317
+  },
+  "x10z5": {
+    "osmOther": 841,
+    "ovOther": 67,
+    "all": 950,
+    "register": 10,
+    "floors": 143,
+    "unknown": 797
+  },
+  "x10z6": {
+    "osmOther": 10178,
+    "ovOther": 330,
+    "all": 10508,
+    "register": 0,
+    "floors": 5042,
+    "unknown": 5466
+  },
+  "x10z7": {
+    "osmOther": 2543,
+    "ovOther": 823,
+    "all": 3366,
+    "register": 0,
+    "floors": 187,
+    "unknown": 3179
+  }
+}
