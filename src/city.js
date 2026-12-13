@@ -71,6 +71,20 @@ for(const house of D.buildings){
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
  ends.push(idx.length/3)
+ // Group small services on large flat roofs. Keep them inside the footprint
+ // and below the parapet, away from the central stair enclosure.
+ if(!gym&&l>18&&style>.18){
+  const nx=cos(a),nz=sin(a)
+  const X=x-l*.28*nx,Z=z-l*.28*nz
+  if(fits(p,X,Z,5,2.6,a)){
+   box(X,b+.035,Z,4.9,.07,2.5,0x515457,a)
+   for(const t of [-1.12,1.12]){
+    const u=X+t*nx,v=Z+t*nz
+    box(u,b+.15,v,2.02,.21,1.98,0xe3e2d9,a)
+    box(u,b+.27,v,1.45,.04,1.38,0x69777a,a)
+   }
+  }
+ }
  // The vent, grille and flashing fit below the measured parapet.
  if(height&&!gym&&l>8&&style>.27){
   const offset=l*(style-.65)*.7,X=x+offset*cos(a),Z=z+offset*sin(a)
@@ -148,7 +162,11 @@ cityMat.onBeforeCompile=s=>{
    lightOn=mix(.015,.6+.34*variation,occupied*step(.12,variation));
    if(shop)lightOn=.035+.63*max(late,early);
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
-   glass*=1.-.42*nearFade*smoothstep(.65,.8,f.y);
+   // Darken the glazing in daylight without tinting sills, blinds or lamps.
+   vec3 filterRGB=office?vec3(.39,.53,.67):shop?vec3(.48,.59,.70):
+     apartment?vec3(.58,.68,.79):vec3(.48,.59,.73);
+   glass*=mix(filterRGB,vec3(1.),night);
+   glass*=1.-.52*nearFade*smoothstep(.65,.8,f.y);
    if(variation>.69 && f.y>.49+.25*style)glass=mix(glass,vec3(.57,.56,.46),.58*nearFade);
    float mullion=1.-smoothstep(.009,.012+aa,min(d.x,abs(f.y-.68)));
    glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
@@ -160,7 +178,7 @@ cityMat.onBeforeCompile=s=>{
    }
    if(office){
     float reflection=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normalize(vNormal)))),2.);
-    glass=mix(glass,vec3(.115,.21,.255),.36)+vec3(.095,.125,.15)*reflection;
+    glass=mix(glass,vec3(.061,.131,.183),.32)+vec3(.095,.125,.15)*reflection;
     diffuseColor.rgb*=1.-.22*nearFade*step(.89,f.y);
    }
    if(shop){
@@ -182,7 +200,7 @@ cityMat.onBeforeCompile=s=>{
    glass*=1.-.42*recess;
    vec3 trim=mix(vec3(.075,.08,.08),vec3(.74,.71,.65),step(.5,style));
    diffuseColor.rgb=mix(diffuseColor.rgb,trim,nearFade*frame);
-   diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*.94);
+   diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*mix(.974,.94,night));
    diffuseColor.rgb*=.84+.16*smoothstep(.0,.095,f.y);
    if(edge.x>-.05&&edge.y<0.&&f.y<.5)diffuseColor.rgb*=1.+.33*nearFade*(1.-smoothstep(.02,.07,-edge.y));
  }else if(tile.x < -1.5){
@@ -194,7 +212,7 @@ cityMat.onBeforeCompile=s=>{
    vec2 line=smoothstep(vec2(.488)-aa*.5,vec2(.5)+aa*.5,seam);
    float ao=texture2D(roofRim,vec2(0.,1.)+(wp.xz-roofFrame.xy)*vec2(1.,-1.)/roofFrame.z).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
-   diffuseColor.rgb*=mix(.34,1.,ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
+   diffuseColor.rgb*=mix(.19,1.,ao*ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
  }`).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
  outgoingLight+=lamp*windowPane*night*lightOn;
  #include <opaque_fragment>`)
