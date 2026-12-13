@@ -4,10 +4,18 @@ import * as T from 'three'
 // Atlas extracts retain shared vertices but not the original OSM node IDs.
 // Trim at connected branches only. A projected crossing alone may be a bridge.
 export function tileMarkings(roads){
- const nodes=new Map(),paths=[]
+ const nodes=new Map(),paths=[],approaches=new Map()
+ const bin=x=>Math.floor(x/50)
  const key=([x,z])=>x+','+z
  for(const [p,w,,,kind] of roads){
   if(w<3.5||kind==='pedestrian')continue
+  // Some side streets terminate on an arterial without a matching vertex.
+  // Only consider their endpoints, never a crossing of two interiors.
+  if(w<6&&p.length>1)for(const i of [0,p.length-1]){
+   const cell=p[i].map(bin).join()
+   if(!approaches.has(cell))approaches.set(cell,[])
+   approaches.get(cell).push([p[i],p[i?i-1:1],w])
+  }
   for(let i=0;i<p.length;i++){
    const id=key(p[i])
    const node=nodes.get(id)||{arms:0,width:0}
@@ -36,14 +44,27 @@ export function tileMarkings(roads){
    if(i===p.length-1)break
    const [x,z]=p[i],dx=p[i+1][0]-x,dz=p[i+1][1]-z,len=Math.hypot(dx,dz)
    if(!len)continue
+   for(let m=bin(Math.min(x,x+dx)-1.6);m<=bin(Math.max(x,x+dx)+1.6);m++)
+   for(let n=bin(Math.min(z,z+dz)-1.6);n<=bin(Math.max(z,z+dz)+1.6);n++)
+   for(const [[a,b],[A,B],width] of approaches.get(m+','+n)||[]){
+    if(a<Math.min(x,x+dx)-1.6||a>Math.max(x,x+dx)+1.6||b<Math.min(z,z+dz)-1.6||b>Math.max(z,z+dz)+1.6)continue
+    const t=((a-x)*dx+(b-z)*dz)/len
+    if(t<0||t>len||Math.abs((a-x)*dz-(b-z)*dx)>len*1.6)continue
+    const cos=((A-a)*dx+(B-b)*dz)/(len*Math.hypot(A-a,B-b))
+    if(!Number.isFinite(cos)||Math.abs(cos)>.975)continue
+    const reach=Math.min(2*w,(w/2*Math.abs(cos)+width/2+.7)/Math.sqrt(1-cos*cos))
+    const at=length+t
+    cuts.push([at-(cos<0?reach:width/2+.5),at+(cos>0?reach:width/2+.5)])
+   }
    segments.push({x,z,u:dx/len,v:dz/len,start:length,end:length+len})
    length+=len
   }
+  cuts.sort((a,b)=>a[0]-b[0])
   function stroke(s,a,b){
    const {x,z,u,v,start}=s
    for(const [kind,d] of stripes){
     const point=t=>[x+u*(t-start)-v*d,z+v*(t-start)+u*d]
-    const line=(l,r)=>{if(r-l>.14)paths.push([id,kind,[point(l),point(r)]])}
+    const line=(l,r)=>{if(r-l>(kind==='dash'?.65:.14))paths.push([id,kind,[point(l),point(r)]])}
     if(kind==='dash'){
      for(let t=Math.floor(a/8)*8;t<b;t+=8)line(Math.max(a,t),Math.min(b,t+3.6))
     }else line(a,b)

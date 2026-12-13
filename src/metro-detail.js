@@ -4,7 +4,7 @@ import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
 import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
-import {tileMarkings} from './tile-surfaces.js'
+import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
 import {woodland} from './trees.js'
@@ -55,7 +55,7 @@ export function blocks(tile,data,height){
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
-function paint(q,d,ctx,l,grid,close,walking){
+function paint(q,d,ctx,l,grid,middle=false,walking){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -68,12 +68,15 @@ function paint(q,d,ctx,l,grid,close,walking){
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
  if(l.roads){
-  for(const [p,w] of d.roads)stroke(p,w+(w>=6?3:1),'#e7ddce')
-  for(const [p,w,,,kind] of d.roads)stroke(p,w,w>=6?'#59636b':w>3?'#949390':kind==='cycleway'?'#ca876a':'#efdfc2')
-  if(close){
-   const colors={center:'#f7bf47',edge:'#fff4ce',dash:'#fff6e4',curb:'#b4afa5'}
-   for(const [,k,p] of tileMarkings(d.roads).paths)if(colors[k])stroke(p,k==='curb'?.35:.23,colors[k])
-  }else for(const [p,w,,one] of d.roads)if(w>=6&&!one)stroke(p,.42,'#e7ba63')
+  // Draw footways first. A minor approach must not overpaint the main road.
+  const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
+  const roads=[...d.roads].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
+  for(const [p,w,,,kind] of roads)stroke(p,w+(w>=6&&kind!=='trunk'?4:1),w>=6?'#ded2c1':'#b7ad9d')
+  for(const row of roads){
+   const [p,w,,,kind]=row,r=rank(row)
+   stroke(p,w,r>=4?'#545e69':r===3?'#626b73':r===2?'#777d80':r===1?'#898a86':kind==='cycleway'?'#ca876a':'#f1dfbe')
+  }
+  if(middle)for(const [p,w,,one] of roads)if(w>=6&&!one)stroke(p,.36,'#d9ab58')
  }
  if(l.ground&&d.shadows)contact(ctx,d.shadows,l,walking)
  if(grid){
@@ -136,7 +139,7 @@ export function middle(tile,data){
    last=key
    filter.apply(l)
    floor.scale.y=l.ground?1:0
-   paint(tile.q,d,ctx,l,grid,false);map.needsUpdate=true
+   paint(tile.q,d,ctx,l,grid,true);map.needsUpdate=true
   }
   units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
@@ -162,6 +165,7 @@ export function detail(q,d){
  for(const [x,z] of d.trees)forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  for(const [x,z,name,cap] of d.street)forest.tree(x,z,sizes[name]||.93,name,cap)
+ const stripes=roadPaint(root,d)
  const move=motion(root,d,h,night,put,instance)
  let last=''
  function apply(l,view,grid,level,environment){
@@ -169,13 +173,14 @@ export function detail(q,d){
   night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
-  const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790
+  const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
+  stripes(level>=2&&l.roads,l.ground,view.span,dark)
   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close,!!view.walking].join()
   if(last!==key){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(q,d,ctx,l,grid,close,view.walking);map.needsUpdate=true
+   paint(q,d,ctx,l,grid,false,view.walking);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
