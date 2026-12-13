@@ -3,7 +3,7 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,update,pick,height,places){
+export function navigation(view,{update,pick,height,places,anchorRotation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const from=new URLSearchParams(location.search).get('from')
  const origin=regions.find(q=>q.id===from)
@@ -56,8 +56,12 @@ export function navigation(view,update,pick,height,places){
  function home(){selected=null;$('#selection').hidden=true;fly(overview())}
  $('#home').onclick=home
  $('#back').onclick=()=>{if(historyStack.length)fly(historyStack.pop(),false)}
- $('#top').onclick=()=>fly({e:1.5707})
- $('#north').onclick=()=>fly({a:0})
+ function align(angles){
+  anchorRotation()
+  fly(angles)
+ }
+ $('#top').onclick=()=>align({e:1.5707})
+ $('#north').onclick=()=>align({a:0})
  $('#fit').onclick=()=>focus(selected||at(view.x,view.z))
  function zoom(f,x=innerWidth/2,y=innerHeight/2){
   stop()
@@ -92,7 +96,7 @@ export function navigation(view,update,pick,height,places){
   stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false}
-  else{pinch=distance();start.moved=true}
+  else{pinch=distance();start.moved=true;start.rotating=false}
  }
  // A secondary drag may start over a place label. Keep ordinary label clicks intact.
  $('#labels').onpointerdown=e=>{if(e.button===2)canvas.onpointerdown(e)}
@@ -108,7 +112,11 @@ export function navigation(view,update,pick,height,places){
    zoom(pinch/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d
    Object.assign(view,shift(view,-dx/2,-dy/2,view.span/innerWidth))
   }else if(start.pan)Object.assign(view,shift(view,-dx,-dy,view.span/innerWidth))
-  else{view.a-=dx*.006;view.e=clamp(view.e+dy*.005,.24,1.5707)}
+  else{
+   // Hold this pivot until release, even if finer terrain loads mid-drag.
+   if(!start.rotating){anchorRotation();start.rotating=true}
+   view.a-=dx*.006;view.e=clamp(view.e+dy*.005,.24,1.5707)
+  }
   changed()
  }
  canvas.onpointercancel=e=>pointers.delete(e.pointerId)

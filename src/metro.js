@@ -114,16 +114,20 @@ function drawLabels(){
   if(compact&&used.length>=(mobile?6:10))break
  }
 }
+function positionCamera(){
+ const {x,z,a,e,span}=view,h=span*innerHeight/innerWidth
+ Object.assign(camera,{left:-span/2,right:span/2,top:h/2,bottom:-h/2})
+ const y=elevation||layers.ground?view.y:0
+ camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
+ camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+}
 function update(){
  if(pending||!base)return
  pending=true
  requestAnimationFrame(()=>{
   pending=false
-  const {x,z,a,e,span}=view,h=span*innerHeight/innerWidth
-  Object.assign(camera,{left:-span/2,right:span/2,top:h/2,bottom:-h/2})
-  const y=elevation||layers.ground?view.y:0
-  camera.position.set(x+80000*Math.cos(e)*Math.sin(a),y+80000*Math.sin(e),z+80000*Math.cos(e)*Math.cos(a))
-  camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  const {x,z,a,e,span}=view
+  positionCamera()
   const state=stream?.sync(camera,view,layers,grid,environment,elevation)
   $('#retry').textContent=state?.missing?'일부 재시도 중':''
   showDebug(view,state,layers,grid,pins,environment,renderer)
@@ -155,6 +159,15 @@ function pick(x,y){
  if(!elevation&&!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
  return ray.intersectObjects([ground,...(stream?.floors()||[])],false)[0]?.point
 }
+function anchorRotation(){
+ // Flat roads already pivot on the zero plane. Keep the saved terrain height.
+ if(!ground.scale.y)return
+ if(pending)positionCamera()
+ const point=pick(innerWidth/2,innerHeight/2)
+ // Moving the target along the orthographic centre ray leaves the image
+ // unchanged. If the ray misses at the map edge, retain the current target.
+ if(point)Object.assign(view,{x:point.x,y:point.y,z:point.z})
+}
 async function start(){
  const [raw,image,...masks]=await Promise.all([load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
  heights=new Uint16Array(raw)
@@ -170,7 +183,7 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint);resize()
- nav=navigation(view,update,pick,height,()=>stream?.places||[])
+ nav=navigation(view,{update,pick,height,anchorRotation,places:()=>stream?.places||[]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&layers.traffic&&!pending){
    stream.animate(layers,view,environment)

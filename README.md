@@ -2,7 +2,7 @@
 
 [서울 전체 3D](https://yoophi.github.io/mangwon-diorama/metro.html) · [2D 구역표](https://yoophi.github.io/mangwon-diorama/seoul.html) · [망원 구역 3D](https://yoophi.github.io/mangwon-diorama/atlas.html) · [남산](https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0) · [잠실](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam)
 
-**서울 전체**는 304개 구역을 한 화면에서 연속으로 탐색하는 정사영 지도다. 드래그하면 시점이 회전한다. **스페이스를 누른 채 드래그**하거나 **트랙패드 두 손가락 클릭 후 드래그**하면 방향과 배율을 유지한 채 이동한다. 더블클릭이나 더블탭으로 해당 지점을 화면 중앙에 놓는다. 동작 줄이기를 사용하면 애니메이션을 생략한다.
+**서울 전체**는 304개 구역을 한 화면에서 연속으로 탐색하는 정사영 지도다. 드래그를 시작할 때 화면 중앙에 보이는 지형 지점을 축으로 시점이 회전한다. 북쪽 정렬과 위에서 보기도 같은 기준을 사용한다. **스페이스를 누른 채 드래그**하거나 **트랙패드 두 손가락 클릭 후 드래그**하면 방향과 배율을 유지한 채 이동한다. 더블클릭이나 더블탭으로 해당 지점을 화면 중앙에 놓는다. 동작 줄이기를 사용하면 애니메이션을 생략한다.
 
 - 휠·핀치로 확대하고 검색에서 구역이나 주요 명소로 이동한다. Home은 서울 전체, 0은 구역 맞춤, /는 검색이다. 시야를 공유할 때는 주소를 복사한다.
 - [남산서울타워](https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,340,436,-0.5,0.75,1050) · [잠실](https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,260,4734,-0.5,0.6,1280) · [망원역](https://yoophi.github.io/mangwon-diorama/metro.html#v=585,14,-86,-0.4,0.55,210)
