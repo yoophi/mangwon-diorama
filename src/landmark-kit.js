@@ -6,7 +6,7 @@ export function modelKit(site,level){
  const group=new T.Group()
  const near=level>=2,fine=level>=3
  const parts=[[],[]],rot=new T.Matrix4().makeRotationY(-site.angle*Math.PI/180)
- const segments=level===1?8:near?32:14
+ const segments=level===1?6:near?32:14
  function add(g,c,lit=false){parts[+lit].push([g,c])}
  function box(x,y,z,w,h,d,c,lit=false,angle=0){
   add(new T.BoxGeometry(w,h,d).rotateY(-angle).translate(x,y,z),c,lit)

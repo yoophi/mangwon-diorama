@@ -1,4 +1,4 @@
-// World metres east/south of Mangwon. Ground is sampled from the full grid,
+// World metres east/south of Mangwon. Ground is estimated from local terrain,
 // independent of the streaming LOD. Heights without official data are illustrative.
 export const sites=[]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -22,3 +22,16 @@ site('sung','숭례문','x3z0',6350,-525,53,22,51,44,{x3z0:[1303]},'남대문')
 site('ddp','동대문디자인플라자','x5z-1',9380,-1318,33,36,310,0,{'x5z-1':[5610]},'DDP 동대문DDP')
 site('peace','세계평화의문','x9z2',18718,4100,19,24,95,42,{},'올림픽공원 평화의광장')
 site('kspo','올림픽체조경기장','x10z2',19781,3991,31,33,173,0,{x10z2:[1278]},'KSPO DOME 올림픽공원')
+site('palace','광화문','x3z-1',6480,-2298,38,24,49,1,{'x3z-1':[5276]},'경복궁 정문')
+site('hall','경복궁 근정전','x3z-1',6494,-2591,44,26,75,2,{},'경복궁')
+site('parc','파크원 타워1','x1z2',2093,3171,21,317.7,92,-38,{x1z2:[2467]},'여의도 Parc1','business')
+site('parc2','파크원 타워2','x1z2',2152,3124,33,245.7,92,-38,{x1z2:[1415]},'여의도 Parc1','business')
+site('museum','국립중앙박물관','x3z2',6788,3474,34,34,450,-2,{x3z2:[910,911]},'용산 박물관')
+site('dome','고척스카이돔','x-2z3',-3216,6327,12,66,240,-10,{'x-2z3':[1189]},'고척돔 야구장')
+site('raim','서울로봇인공지능과학관','x6z-6',12894,-11138,30,27,53,0,{'x6z-6':[745]},'창동 RAIM')
+site('east','흥인지문','x5z-1',9384,-1772,26,22,60,-7,{'x5z-1':[5662]},'동대문')
+site('station','문화역서울284','x3z0',6023,-88,32,27,157,-90,{x3z0:[647]},'서울역 구역사 옛서울역')
+site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'세빛둥둥섬 반포')
+site('bridge','반포대교 달빛무지개분수','x4z2',8182,4423,5,15,1390,0,{},'잠수교')
+site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
+site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')

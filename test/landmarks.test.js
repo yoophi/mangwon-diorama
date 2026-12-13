@@ -1,0 +1,47 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {Box3} from 'three'
+import {sites,replacements} from '../src/landmark-sites.js'
+import {makeLandmark,lightLandmark} from '../src/landmarks.js'
+import {regions} from '../src/regions.js'
+
+test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
+ assert.equal(sites.length,20)
+ assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
+ for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
+  const group=makeLandmark(site,level)
+  lightLandmark(group,1)
+  const bounds=new Box3().setFromObject(group)
+  assert(!bounds.isEmpty())
+  assert.deepEqual(group.position.toArray(),[site.x,site.ground,site.z])
+  let triangles=0
+  for(const m of group.children){
+   const g=m.geometry
+   for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite))
+   assert(g.index.array.every(i=>i<g.attributes.position.count))
+   triangles+=g.index.count/3
+  }
+  assert(triangles>0&&triangles<=limit,site.id+' / '+level)
+  if(['lotte','namsan','parc','parc2'].includes(site.id))assert(Math.abs(bounds.max.y-site.ground-site.height)<.6)
+ }
+})
+test('등록된 원본 조각은 대상과 가까우며 세 가지 지도 자료에서 일반 건물로 남지 않는다',()=>{
+ const read=id=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+id+'.bin')))
+ for(const id of new Set(sites.flatMap(s=>Object.keys(s.rows)))){
+  const {x,z}=regions.find(r=>r.id===id)
+  const {buildings}=JSON.parse(readFileSync('public/tiles/'+id+'.json'))
+  const skip=replacements(id,buildings)
+  const coarse=read(id),mid=[0,1,2,3].flatMap(i=>read(id+'-m'+i)).flatMap(d=>d.houses)
+  const detail=new Set(Array.from({length:16},(_,i)=>read(id+'-'+i)).flatMap(d=>d.buildings).map(b=>JSON.stringify(b[0])))
+  for(const s of sites)for(const i of s.rows[id]||[]){
+   const b=buildings[i]
+   assert(skip.has(b))
+   assert(b[0].some(([u,v])=>Math.hypot(u+x-s.x,v+z-s.z)<s.width),s.id)
+   assert(!coarse.some(r=>r[5]===i))
+   assert(!mid.some(r=>r[0]===i))
+   assert(!detail.has(JSON.stringify(b[0])))
+  }
+ }
+})
