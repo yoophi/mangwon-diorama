@@ -1,20 +1,23 @@
 import * as T from 'three'
 import {meters} from './heights.js'
+import {frontage,facadeStyle} from './facades.js'
 import {fits} from './geography.js'
 const {round,hypot,sin,cos,min}=Math
-export function cityModel({D,h,box,mat,mesh,rand,pick,compact=false,custom=null}){
+export function cityModel({D,h,box,mat,mesh,rand,pick,compact=false,custom=null,rim=null}){
+const facing=compact?null:frontage(D.roads)
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
 function wall(a,b,bottom,top,c,n=0){
- const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/(surface>=5?3.9:surface>=4?3.45:2.95))
+ const bay=compact?(surface>=5?3.9:surface>=4?3.45:2.95):[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35][Math.floor(surface)]
+ const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/bay)
  for(const [p,y,u,v] of [[a,bottom,0,0],[a,top,0,n],[b,top,w,n],[b,bottom,w,0]])vert(p[0],y,p[1],c,n?u:-1,v,y===top?1:.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
 }
-function cap(p,y,c){
+function cap(p,y,c,a){
  const i=pos.length/3
  for(const q of T.ShapeUtils.triangulateShape(p.map(([x,z])=>new T.Vector2(x,z)),[]))idx.push(i+q[2],i+q[1],i+q[0])
- for(let [x,z] of p)vert(x,y,z,c)
+ for(let [x,z] of p)vert(x,y,z,c,cos(a)-3,sin(a))
 }
 if(!compact)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  const p=t=>[[t,-1000],[1000,t],[-t,1000],[-1000,-t]][j],a=p(i),b=p(i+7.8125)
@@ -23,7 +26,7 @@ if(!compact)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
 const night={value:0},snow={value:0}
-const roofs=[0x749384,0x599181,0xbe846c,0x928e87,0xa99586,0x79a29e,0xceccc3,0x979b99,0x638978,0xb6afa2,0xb5b9b1,0xa86958]
+const roofs=compact?[0x749384,0x599181,0xbe846c,0x928e87,0xa99586,0x79a29e,0xceccc3,0x979b99,0x638978,0xb6afa2,0xb5b9b1,0xa86958]:[0x86968d,0x739489,0xb28d7a,0x928e87,0xa99586,0x819b98,0xc5c4bc,0x979b99,0x799384,0xb6afa2,0xb5b9b1,0x9a7568]
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
@@ -37,10 +40,12 @@ for(const house of D.buildings){
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
  const brick=k.includes('벽돌')
- surface=(f>7?5:house[4].includes('근린생활')?4:brick?1:k.includes('철근')?2:3)+rand()*.96
+ const family=compact?(f>7?5:house[4].includes('근린생활')?4:brick?1:k.includes('철근')?2:3):facadeStyle(house[4],k)
+ const style=rand()*.96
+ surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=gym?0x687666:brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
- cap(p,compact?b+.32:b,gym?0xb3bdc1:roof)
+ cap(p,compact?b+.32:b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
   const angle=Math.atan2(28.87,31.72)
@@ -51,18 +56,45 @@ for(const house of D.buildings){
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
   if(compact){wall(u,v,foundation,b+.32,c,gym?0:f);continue}
+  const shop=family===4&&facing(u,v)
+  surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
   const len=hypot(v[0]-u[0],v[1]-u[1])
+  if(shop&&len>3.5&&style>.16){
+   const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
+   const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
+   const level=y-.35+(b-y+.35)*.84/f
+   for(const [offset,depth,drop,tint] of [[.34,.72,.1,shade],[.69,.08,.24,shade]]){
+    box((u[0]+v[0])/2-dz*offset,level-drop/2,(u[1]+v[1])/2+dx*offset,len-.45,drop,depth,tint,Math.atan2(dz,dx))
+   }
+  }
   if(len>2.8)box((u[0]+v[0])/2,b+.16,(u[1]+v[1])/2,len+.1,.32,.23,0xd7d3c9,Math.atan2(v[1]-u[1],v[0]-u[0]))
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
  ends.push(idx.length/3)
+ // The vent, grille and flashing fit below the measured parapet.
+ if(!compact&&height&&!gym&&l>8&&style>.27){
+  const offset=l*(style-.65)*.7,X=x+offset*cos(a),Z=z+offset*sin(a)
+  if(fits(p,X,Z,2.55,1.55,a)){
+   box(X,b+.035,Z,2.55,.07,1.55,0x585c58,a)
+   box(X,b+.155,Z,2.28,.21,1.3,0xd9d6c8,a)
+   if(style<.56){
+    for(const t of [-.52,.52])box(X+t*cos(a),b+.275,Z+t*sin(a),.8,.04,.88,0x596564,a)
+   }else{
+    for(const t of [-.32,0,.32])box(X-t*sin(a),b+.275,Z+t*cos(a),1.96,.04,.18,0x77817e,a)
+   }
+  }
+ }
  if(!height&&l>8&&rand()<.7&&fits(p,x,z,min(5,l*.35),tall?4:2.5,a))box(x,b+(tall?1.6:.9),z,min(5,l*.35),tall?3.2:1.8,tall?4:2.5,pick([0xe3ddd0,0xc6cbc6,0x91aa99]),a)
  if(!height&&l>10&&rand()<.4&&fits(p,x+cos(a)*2.6,z+sin(a)*2.6,1.5,1,a))box(x+cos(a)*2.6,b+.45,z+sin(a)*2.6,1.5,.9,1,0xe8e3d5,a)
 }
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow})
+ if(rim){
+  s.uniforms.roofRim={value:rim}
+  s.fragmentShader='#define MANGWON_DETAIL\nuniform sampler2D roofRim;\n'+s.fragmentShader
+ }
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
  s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
@@ -80,23 +112,40 @@ cityMat.onBeforeCompile=s=>{
    diffuseColor.rgb*=1.+detail*((tone-.5)*.21+grout*(wallID<2.?.42:-.21));
    vec2 d=abs(f-vec2(.5,.54));
    bool shop=wallID>=4.&&wallID<5.&&tile.y<1.;
-   bool apartment=wallID>=5.;
+   bool apartment=wallID>=5.&&wallID<6.;
+   bool office=wallID>=6.&&wallID<7.;
    vec2 edge=(shop?vec2(.43,.38):apartment?vec2(.38,.29):vec2(.23+.15*style,.225+.08*style))-d;
    if(apartment&&mod(floor(tile.x),3.)<1.)edge.x-=.15;
-   if(shop&&f.y>.88)diffuseColor.rgb*=vec3(.53,.68,.63);
+   #ifdef MANGWON_DETAIL
+   if(office)edge=vec2(.465,.345)-d;
+   if(wallID<3.&&mod(floor(tile.x)+floor(style*3.),3.)<1.)edge.x-=.095;
+   if(shop){
+    bool door=floor(tile.x)==0.;
+    edge=vec2(door?.34:.445,door?.392:.327)-abs(f-vec2(.5,door?.475:.53));
+    diffuseColor.rgb*=.63+.37*smoothstep(.03,.13,min(f.x,1.-f.x));
+    if(f.y>.86)diffuseColor.rgb*=mix(vec3(.45,.58,.59),vec3(.61,.37,.24),style);
+   }
+   #endif
    float rim=min(edge.x,edge.y);
    float frame=smoothstep(-.038-aa,-.038+aa,rim);
    windowPane=smoothstep(-aa,aa,rim);
-   vec2 wallDirection=abs(normalize(cross(dFdx(wp),dFdy(wp))).xz);
-   float variation=fract(sin(dot(floor(tile)+style+wallDirection,vec2(44.1,38.3)))*253.2);
+   // Keep the light switch constant across both triangles of a window.
+   float variation=fract(sin(dot(floor(tile)+style,vec2(44.1,38.3)))*253.2);
    lightOn=step(.58,variation);
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
    glass*=1.-.42*nearFade*smoothstep(.65,.8,f.y);
    if(variation>.69 && f.y>.49+.25*style)glass=mix(glass,vec3(.57,.56,.46),.58*nearFade);
    float mullion=1.-smoothstep(.009,.012+aa,min(d.x,abs(f.y-.68)));
    glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
+   lightOn*=1.-.82*mullion*nearFade;
    if(apartment&&f.y<.39)glass=mix(glass,vec3(.78,.76,.72),.46);
-   if(shop)glass*=vec3(.72,.87,.76);
+   #ifdef MANGWON_DETAIL
+   if(shop){
+    glass*=vec3(.71,.85,.83)*(.66+.34*(1.-smoothstep(.32,.72,f.y)));
+    if(floor(tile.x)==0.&&abs(d.x-.065)<.012&&abs(f.y-.42)<.09)glass=vec3(.76,.61,.36);
+   }
+   if(office)glass=mix(glass,vec3(.115,.21,.255),.32);
+   #endif
    if(apartment){
     float rail=1.-smoothstep(.012,.017+aa,abs(f.y-.36));
     float bars=(1.-smoothstep(.02,.06+aa*4.,abs(fract(f.x*10.)-.5)))*step(f.y,.36);
@@ -109,7 +158,19 @@ cityMat.onBeforeCompile=s=>{
    diffuseColor.rgb=mix(diffuseColor.rgb,glass,windowPane*.94);
    diffuseColor.rgb*=.84+.16*smoothstep(.0,.095,f.y);
    if(edge.x>-.05&&edge.y<0.&&f.y<.5)diffuseColor.rgb*=1.+.33*nearFade*(1.-smoothstep(.02,.07,-edge.y));
- }else if(abs(normalize(cross(dFdx(wp),dFdy(wp))).y)>.8)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.98,1.),snow);`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
+ }else if(tile.x < -1.5){
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.98,1.),snow);
+   #ifdef MANGWON_DETAIL
+   vec2 axis=tile+vec2(3.,0.);
+   vec2 sheet=vec2(dot(wp.xz,axis),dot(wp.xz,vec2(-axis.y,axis.x)))/vec2(4.,1.25);
+   vec2 seam=abs(fract(sheet)-.5);
+   vec2 aa=fwidth(sheet);
+   vec2 line=smoothstep(vec2(.488)-aa*.5,vec2(.5)+aa*.5,seam);
+   float ao=texture2D(roofRim,vec2(.5)+wp.xz*vec2(.0005,-.0005)).r;
+   float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
+   diffuseColor.rgb*=mix(.34,1.,ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
+   #endif
+ }`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
  #include <opaque_fragment>`)
 }
 const geo=new T.BufferGeometry()

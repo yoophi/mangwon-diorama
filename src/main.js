@@ -3,14 +3,14 @@ import {cityModel} from './city.js'
 import {exitStops,marketAxis,tourSpan} from './locations.js'
 import {elevation,coordinates,fits,landAt} from './geography.js'
 import {promenade} from './deck.js'
-import {species as trees} from './botany.js'
+import {woodland} from './trees.js'
 import {stationStep,advanceWalker,sensor,setDemand,demandByHour,isStationSegment} from './mobility.js'
 import {meters,heightText,provenance} from './heights.js'
 import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
-const $=s=>document.querySelector(s),cv=$('#scene'),D=await fetch('./map.json').then(r=>r.json())
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -31,9 +31,9 @@ function mesh(g,m,cast=true){
 const ground=new T.PlaneGeometry(2000,2000,256,256).rotateX(-PI/2),gp=ground.attributes.position
 for(let i=0;i<gp.count;i++)gp.setY(i,h(gp.getX(i),gp.getZ(i)))
 ground.computeVertexNormals()
-const tex=await new T.TextureLoader().loadAsync('./ground.webp')
+const [tex,rim]=await Promise.all(['ground','rim'].map(name=>new T.TextureLoader().loadAsync(name+'.webp')))
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
-const nearbyRoads=streetMesh(T,D,h);scene.add(nearbyRoads)
+const nearbyRoads=streetMesh(T,D,h,markings);scene.add(nearbyRoads)
 const terrain=mesh(ground,mat({map:tex}),false)
 const dummy=new T.Object3D(),unit=new T.BoxGeometry(),color=new T.Color()
 function inst(g,m,n,cast=true){
@@ -51,23 +51,8 @@ const sh=document.createElement('canvas');sh.width=sh.height=512
 const ctx=sh.getContext('2d');ctx.filter='blur(11px)';ctx.fillStyle='#19242b';ctx.fillRect(33,33,446,446)
 const shade=mesh(new T.PlaneGeometry(2280,2280).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x151a1b,map:new T.CanvasTexture(sh),transparent:true,opacity:.47,depthWrite:false}),false)
 shade.position.set(16,-74,21)
-const {city,ends,firstFace,night,snow}=cityModel({D,h,box,mat,mesh,rand,pick})
-const leaves=inst(new T.IcosahedronGeometry(1,0),mat({flatShading:true}),58000),forest=[]
-function tree(x,z,size=1,species=null,limit=Infinity){
- if(limit<.6)return
- const y=h(x,z),s=min(size*(.8+rand()*.4),limit/4.85),kind=species||pick(['느티나무','기타','회화나무','복자기'])
- const profile=trees[kind]||trees['기타'],[,w,d,rise,top]=profile
- const a0=rand()*PI*2, hue=.91+rand()*.16,lean=(rand()-.5)*.58,cone=kind==='은행나무'
- box(x,y+2.15*s,z,.36*s,4.35*s,.36*s,kind==='양버즘나무'?0x988771:0x694c39)
- const count=species?6+Math.floor(rand()*3):4
- for(let i=0;i<count;i++){
-  const a=a0+i*2.4,b=i?1:0,dist=b*rise*s*(.76+rand()*.38)
-  const height=i?top+rand()*.9-(cone?i*.19:0):top+(cone?2.55:1)
-  const rad=s*(.76+rand()*.34)*(i>4?.72:1)
-  forest.push([profile,hue*(.81+rand()*.28)])
-  put(leaves,x+sin(a)*dist+lean,y+height*s,z+cos(a)*dist,rad*w*(cone&&!i?.76:1),rad*d,rad*w*(.8+rand()*.35),profile[5],a,lean)
- }
-}
+const {city,ends,firstFace,night,snow}=cityModel({D,h,box,mat,mesh,rand,pick,rim})
+const forest=woodland({inst,put,h,mat}),{tree}=forest
 D.trees.forEach(([x,z])=>tree(x,z,1.18))
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 promenade(deck,h,box,tree)
@@ -75,8 +60,7 @@ for(const [i,[x,z,species]] of street.entries()){
  tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species,canopy[i])
 }
 function season(k){
- forest.forEach(([id,v],i)=>leaves.setColorAt(i,color.set(id[k+5]).multiplyScalar(v)))
- leaves.instanceColor.needsUpdate=true;snow.value=k===3?.85:0
+ snow.value=k===3?.85:0
  terrain.material.color.set([0xffffff,0xd9f3cb,0xffdfba,0xeaf6ff][k])
  terrain.material.emissive.set(k===3?0x79828b:0);terrain.material.emissiveIntensity=k===3?.7:0
 }
@@ -176,8 +160,8 @@ for(let i=0;i<2600;i++){
   if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
 }
-blocks.instanceMatrix.needsUpdate=leaves.instanceMatrix.needsUpdate=true
-blocks.instanceColor.needsUpdate=leaves.instanceColor.needsUpdate=true
+blocks.instanceMatrix.needsUpdate=true
+blocks.instanceColor.needsUpdate=true
 
 season(0)
 let view=[0,7,0,-.56,.63,1]
@@ -665,6 +649,7 @@ render=()=>{
   sun.target.position.set(size===1500?0:view[0],15,size===1500?0:view[2])
   sun.position.add(sun.target.position);r.shadowMap.needsUpdate=true
  }
+ if(forest.update(view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
   nearbyRoads.visible=span()<930;cache.setSize(W,H);r.setRenderTarget(cache);r.render(landMode?landScene:relief?reliefScene:scene,camera);r.setRenderTarget(null)
   copy.uniforms.depth.value=cache.depthTexture

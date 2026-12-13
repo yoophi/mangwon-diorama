@@ -59,6 +59,8 @@ function reset(){card.hidden=true;chosen=null;dirty=true}
 function expand(){
  if(!browsing)return
  browsing=false;document.body.classList.remove('browsing')
+ // Reserve space for the newly visible controls before the next animation frame.
+ adjacent?.update(camera,tiles[0].model.night.value,browsing)
  dirty=true
 }
 function overview(){

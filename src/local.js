@@ -2,6 +2,18 @@ import {fromStation,byStation,tourSpan} from './locations.js'
 import {species,streetIndex,seasonalSwatches} from './botany.js'
 import {meters,heightText} from './heights.js'
 import {parks} from './parks.js'
+// b is the CSS anchor, 15 px below the bottom edge of the label.
+export function lineHitsLabel([a,b,,u,t],[x,y,w]){
+ const start=b-(t<b?45:15),dy=t-start
+ const near=(y-50-start)/dy,far=(y-11-start)/dy
+ const lo=Math.max(0,Math.min(near,far)),hi=Math.min(1,Math.max(near,far))
+ if(lo>hi)return false
+ const left=a+(u-a)*lo,right=a+(u-a)*hi
+ return Math.min(left,right)<x+w/2+4&&Math.max(left,right)>x-w/2-4
+}
+const direct=[[0,0]]
+const alternatives=[...direct,[-96,-19],[96,-19],[0,66],[0,-48],[-55,-36],[55,-36],[-55,-69],[55,-69],[0,-98],[-100,-92],[100,-92]]
+
 export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,h,camera,T,span}){
  let selected=null,mode='shops'
  const treeIndex=streetIndex(street,canopy)
@@ -66,7 +78,7 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
   action(panelInfo,'빵집 투어 시작 →',()=>choose(bread[0],true),'startBread')
  }
  function menu(){
-  panel.innerHTML='<h2>동네 정보</h2><p>시장 먹거리와 포은로의 가게를 골랐습니다. 상호를 누르면 주소에 해당하는 건물로 이동합니다. 영업 여부와 재고는 방문 전에 확인하세요.</p><div class="quick"></div><section id="shopList"></section><h3>서울 가로수</h3><p><a href="'+treeUrl+'" target="_blank">서울시 위치정보</a>에 수록된 2,405개 지점입니다. 수관과 계절색은 수종을 구별하기 위한 표현입니다. 색상은 왼쪽부터 봄·여름·가을·겨울 순입니다.</p><div id="botany"></div>'
+  panel.innerHTML='<h2>동네 정보</h2><p>시장 먹거리와 포은로의 가게를 골랐습니다. 상호를 누르면 주소에 해당하는 건물로 이동합니다. 영업 여부와 재고는 방문 전에 확인하세요.</p><div class="quick"></div><section id="shopList"></section><h3>서울 가로수</h3><p><a href="'+treeUrl+'" target="_blank">서울시 위치정보</a>에 수록된 2,405개 지점입니다. 수관과 계절색은 수종을 구별하기 위한 표현입니다. 겨울에는 수종이 확인된 나무의 가지만 남습니다. 색상은 왼쪽부터 봄·여름·가을·겨울 순입니다.</p><div id="botany"></div>'
   const bar=$('.quick')
   action(bar,'망원 빵지도',breadMap,'breadMap')
   action(bar,'생활시설',()=>directory('화장실'),'facilities')
@@ -163,19 +175,23 @@ export function neighborhood({$,shops,guide,street,canopy,D,go,marker,dlg,panel,
  const all=[...landmarks.map(q=>q.b),...pins,...badges,...parkPins,...facilities]
  function update(){
   const width=innerWidth,height=innerHeight,used=[],scale=span()
+  const rail=$('.rail').getBoundingClientRect()
   for(const el of all)el.hidden=true
   if(!$('#map').hidden)return
   function place(el,x,z,y,w,priority=false){
    const v=new T.Vector3(x,h(x,z)+y,z).project(camera),u=(1+v.x)*width/2,t=(1-v.y)*height/2
    if(u<0||u>width||t<120||t>height-85)return false
-   const offsets=priority?[0,-48,56,-98,102,-144,148]:[0]
-   for(const offset of offsets){
-    const a=Math.max(w/2+7,Math.min(width-w/2-7,u)),b=t+offset
-    if(Math.abs(a-u)>65||b<165||b>height-(width<610?166:108)||used.some(([x,y,l])=>Math.abs(x-a)<(l+w)/2+8&&Math.abs(y-b)<44))continue
+   for(const [shift,offset] of priority?alternatives:direct){
+    const a=Math.max(w/2+7,Math.min(width-w/2-7,u+shift)),b=t+offset
+    if(Math.abs(a-u)>105||b<165||b>height-(width<610?166:108)||used.some(([x,y,l])=>Math.abs(x-a)<(l+w)/2+8&&Math.abs(y-b)<44))continue
     if(b<216&&a-w/2<225)continue
+    if(a+w/2>rail.left-6&&b>rail.top&&b-50<rail.bottom)continue
     if(!panelInfo.hidden&&width>620&&a-w/2<300&&b>183&&b<425)continue
-    used.push([a,b,w]);el.hidden=false;el.style.left=a+'px';el.style.top=b+'px'
-    const dx=u-a,dy=t-b+15
+    const candidate=[a,b,w,u,t]
+    if(used.some(other=>lineHitsLabel(other,candidate)||lineHitsLabel(candidate,other)))continue
+    used.push(candidate);el.hidden=false;el.style.left=a+'px';el.style.top=b+'px'
+    const dx=u-a,dy=t-b+(offset>0?45:15)
+    el.style.setProperty('--anchor',offset>0?'0%':'100%')
     el.style.setProperty('--line',Math.hypot(dx,dy)+'px')
     el.style.setProperty('--angle',Math.atan2(-dx,dy)+'rad')
     return true

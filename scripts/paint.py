@@ -39,18 +39,23 @@ for i in range(2):
  for p,w,n,ow,k in sorted(D['roads'],key=lambda x:x[1]):
   if i==0:draw(p,'#e2d9cc' if w>6 else '#c0b8ab',w+(6 if w>6 else 1))
   else:draw(p,'#626971' if w>=6 else '#888886' if w>3 else '#c89073' if k=='cycleway' else '#e8d7be',w)
-for p,w,n,ow,k in D['roads']:
- if w<6:continue
- for (x,y),(X,Y) in zip(p,p[1:]):
-  l=math.hypot(X-x,Y-y)
-  if not l:continue
-  u=(X-x)/l;v=(Y-y)/l
-  def stroke(i,j,t,c):draw([(x+u*i-v*t,y+v*i+u*t),(x+u*j-v*t,y+v*j+u*t)],c,.26)
-  for t in [-1,1]:stroke(0,l,(w/2-.3)*t,'#d8cc99')
-  if not ow:stroke(0,l,0,'#fac05f')
-  if w>=11:
-   for t in [-1,1]:
-    for j in range(1,int(l),8):stroke(j,min(l,j+3.6),t*w/4,'#eee7de')
+if not tile:
+ colors={'edge':'#eee1ba','center':'#fac05f','dash':'#eee7de','curb':'#bfbdb3'}
+ for _,kind,path in json.load(open(base/'markings.json'))['paths']:
+  if kind in colors:draw(path,colors[kind],.26)
+else:
+ for p,w,n,ow,k in D['roads']:
+  if w<6:continue
+  for (x,y),(X,Y) in zip(p,p[1:]):
+   l=math.hypot(X-x,Y-y)
+   if not l:continue
+   u=(X-x)/l;v=(Y-y)/l
+   def stroke(i,j,t,c):draw([(x+u*i-v*t,y+v*i+u*t),(x+u*j-v*t,y+v*j+u*t)],c,.26)
+   for t in [-1,1]:stroke(0,l,(w/2-.3)*t,'#d8cc99')
+   if not ow:stroke(0,l,0,'#fac05f')
+   if w>=11:
+    for t in [-1,1]:
+     for j in range(1,int(l),8):stroke(j,min(l,j+3.6),t*w/4,'#eee7de')
 # ambient occlusion under eaves
 mask=Image.new('L',a.size); m=ImageDraw.Draw(mask)
 for p,*_ in D['buildings']:m.polygon(xy(p),130 if not land else 40)
@@ -65,3 +70,11 @@ a.paste((60,55,57),(0,0,*a.size),mask.filter(ImageFilter.GaussianBlur(s*2)))
 temp=out.with_suffix(".tmp")
 a.resize((2048,2048) if tile else (4096,4096),Image.Resampling.LANCZOS).save(temp,format='WEBP',quality=89 if tile else 92)
 temp.replace(out)
+
+# Approximate contact shadow inside the roof parapets, sampled in map coordinates.
+if not tile and not land:
+ rim=Image.new('L',a.size,255)
+ pen=ImageDraw.Draw(rim)
+ for p,*_ in D['buildings']:
+  pen.line(xy(p+[p[0]]),0,3,joint='curve')
+ rim.filter(ImageFilter.GaussianBlur(1.6)).resize((2048,2048),Image.Resampling.LANCZOS).save('public/rim.webp',quality=90)

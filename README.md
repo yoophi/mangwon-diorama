@@ -10,7 +10,7 @@
 
 ## 망원역 · 골목과 한강
 
-[3D 디오라마 열기](https://yoophi.github.io/mangwon-diorama/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md)
+[3D 디오라마 열기](https://yoophi.github.io/mangwon-diorama/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md) · [남산과의 디자인 비교 및 개선 결과](docs/DESIGN-REVIEW.md)
 
 [![망원동 봄 전경](public/shots/0-0.webp)](https://yoophi.github.io/mangwon-diorama/)
 

@@ -1,41 +1,54 @@
-// A close-range mesh follows the same triangle surface as the terrain.
-export function roads(T,D,h){
- const v=[],colors=[],color=new T.Color()
- function strip(x,z,X,Z,offset,width,lift,c){
-  const len=Math.hypot(X-x,Z-z)
-  if(len<.1)return
-  const u=(Z-z)/len,w=(X-x)/len
+// Heights in metres above the terrain. Paving sits below the carriageway so
+// overlapping corners never cover the asphalt or the hand-built station deck.
+const finish={
+ paving:[2,.035,0xd7cdbb],curb:[.28,.105,0xc4bdae],
+ edge:[.12,.116,0xffedbd],center:[.145,.117,0xffc24e],dash:[.15,.118,0xf4f2df]
+}
+export function roads(T,D,h,markings){
+ const v=[],colors=[],uv=[],indices=[],color=new T.Color()
+ const clamp=x=>Math.max(-1000,Math.min(x,1000))
+ function strip(path,width,lift,c,paved=false){
   color.set(c)
-  for(const j of [0,1,2,2,1,3]){
-   const d=offset+(j%2-.5)*width
-   const a=Math.min(1000,Math.max(-1000,(j>1?X:x)-u*d)),b=Math.min(1000,Math.max(-1000,(j>1?Z:z)+w*d))
-   v.push(a,h(a,b)+lift,b);colors.push(color.r,color.g,color.b)
-  }
- }
- for(const [p,width,name,one] of D.roads){
-  if(width<3.5)continue
-  for(let i=1;i<p.length;i++){
-   const [x,z]=p[i-1],[X,Z]=p[i],n=Math.ceil(Math.hypot(X-x,Z-z)/4.5),dx=(X-x)/n,dz=(Z-z)/n
-   for(let j=0;j<n;j++){
-    const a=x+j*dx,b=z+j*dz
-
-    const draw=(...args)=>strip(a,b,a+dx,b+dz,...args)
-    const y=width>7?.089:.057
-    if(width>=6){
-     for(const sign of [-1,1])draw((width*.5+.14)*sign,.28,y+.006,0xbfbdb3)
+  let distance=0
+  for(let i=1;i<path.length;i++){
+   const [x,z]=path[i-1],[X,Z]=path[i],dx=X-x,dz=Z-z,len=Math.hypot(dx,dz)
+   if(len<.1)continue
+   const steps=Math.ceil(len/4.5)
+   for(let j=0;j<=steps;j++){
+    const t=j/steps,k=v.length/3
+    for(const side of [-.5,.5]){
+     const a=clamp(x+t*dx-side*width*dz/len),b=clamp(z+t*dz+side*width*dx/len)
+     v.push(a,h(a,b)+lift,b)
+     colors.push(color.r,color.g,color.b)
+     uv.push(distance+t*len,paved?side+1.5:0)
     }
-    draw(0,width,y,width>=6?0x59616a:0x838483)
-    if(width>=6){
-     if(!one)draw(0,.135,y+.023,0xfbc462)
-     for(const sign of [-1,1]){
-      draw((width/2-.18)*sign,.12,y+.02,0xe9d9ab)
-      if(width>10&&j%2===0)draw(width/4*sign,.15,y+.025,0xe3e6dd)
-     }
-    }
+    if(j)indices.push(k-2,k-1,k,k,k-1,k+1)
    }
+   distance+=len
   }
  }
+ for(const [p,width] of D.roads){
+  if(width>=3.5)strip(p,width,width>7?.089:.057,width>=6?0x566069:0x838483)
+ }
+ for(const [,kind,path] of markings.paths)strip(path,...finish[kind],kind==='paving')
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
- const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.receiveShadow=true;return m
+ for(const [name,data,n] of [['position',v,3],['color',colors,3],['uv',uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(data,n))
+ g.setIndex(indices);g.computeVertexNormals()
+ const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ material.onBeforeCompile=s=>{
+  s.vertexShader='varying vec4 surfaceCoord;\n'+s.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\n surfaceCoord=vec4(position.xz,uv);')
+  s.fragmentShader='varying vec4 surfaceCoord;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 p=surfaceCoord.xy;
+   float nearView=1.-smoothstep(.10,.38,length(fwidth(p)));
+   float grain=fract(dot(fract(floor(p*16.)*vec2(.1731,.1337)),vec2(45.23,17.17)));
+   diffuseColor.rgb*=1.+nearView*(grain-.5)*.14;
+   vec2 tile=surfaceCoord.zw*vec2(1.25,4.);
+   vec2 joint=abs(fract(tile)-.5);
+   vec2 line=smoothstep(vec2(.48)-fwidth(tile)*.5,vec2(.5)+fwidth(tile)*.5,joint);
+   if(surfaceCoord.w>.5)diffuseColor.rgb*=1.-nearView*.23*max(line.x,line.y);`)
+ }
+ const mesh=new T.Mesh(g,material)
+ mesh.receiveShadow=true
+ return mesh
 }
