@@ -1,11 +1,11 @@
+import {labelRegions} from './metro-labels.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
 import {timeline} from './metro-time.js'
 import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
 import * as T from 'three'
-import {regions} from './regions.js'
-import {width,depth,left,north,cx,cz,fit,clamp} from './metro-grid.js'
+import {width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
@@ -89,21 +89,29 @@ function toggleRelief(){
 }
 $('#relief').onclick=()=>{if(base)toggleRelief()}
 $('#modelLayers').addEventListener('click',()=>{if(elevation)toggleRelief()})
-const important=['c','x4z0','x9z2','x6z3','x-5z0','x7z-6','x-5z-5','x3z6','x10z-3','x3z-1','se','x-2z3']
 function drawLabels(){
  const root=$('#labels');root.replaceChildren()
  if(!pins||(!elevation&&!layers.ground))return
  const used=[]
  const local=view.span<2600?stream?.labels()||[]:[]
- const area=important.map(id=>regions.find(q=>q.id===id))
- if(view.span<18000)area.push(...regions.filter(q=>!important.includes(q.id)))
+ const zoom=zoomLevel(view.span,innerWidth,innerHeight)
+ const compact=zoom>=1.25&&zoom<3
+ const area=labelRegions(zoom,nav.selected)
+ const mobile=innerWidth<=680,miniVisible=!$('#mini').hidden&&innerHeight>550
  for(const q of [...local,...area]){
   const [x,y]=project(q.x,q.y??height(q.x,q.z),q.z),w=13+q.name.length*6
-  if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73||used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
+  if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73)continue
+  if(compact){
+   if(y<(mobile?136:169)&&x+w>innerWidth-275)continue
+   if(mobile&&y>innerHeight-112)continue
+   if(miniVisible&&x-w<(mobile?112:175)&&y>innerHeight-(mobile?210:270))continue
+  }
+  if(used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
   const el=document.createElement('button');el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
   el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q)
   root.append(el);used.push([x,y,w])
+  if(compact&&used.length>=(mobile?6:10))break
  }
 }
 function update(){

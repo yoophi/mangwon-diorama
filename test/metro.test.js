@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {regions} from '../src/regions.js'
+import {labelRegions} from '../src/metro-labels.js'
 import {width,depth,fit,left,north,zoomLevel,modelWidth,thresholds} from '../src/metro-grid.js'
 test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화면에 들어간다',()=>{
  const heights=readFileSync('dist/metro-height.bin')
@@ -106,4 +107,22 @@ test('서울 304개 구역에 저해상도 모델과 상세 4,864개 파일이 �
  assert.deepEqual(found.sort(),['63빌딩','롯데월드타워'])
  const names=source.flatMap(q=>q.places.map(p=>p[0]))
  for(const name of [...found,'서울월드컵경기장','남산서울타워'])assert.ok(names.includes(name))
+})
+
+test('중간 줌에서는 주요 구역부터 간격을 두고 추가하며 선택한 구역이 우선한다',()=>{
+ const groups=[0,1.5,2,2.7,3].map(z=>labelRegions(z))
+ for(let i=1;i<groups.length;i++){
+  const before=groups[i-1],after=groups[i]
+  assert.ok(before.length<after.length)
+  assert.deepEqual(after.slice(0,before.length),before)
+ }
+ const middle=groups[2]
+ for(let i=groups[0].length;i<middle.length;i++){
+  const q=middle[i]
+  assert.ok(middle.slice(0,i).every(p=>Math.hypot(p.x-q.x,p.z-q.z)>=4000))
+ }
+ const hidden=regions.find(q=>!middle.includes(q))
+ assert.equal(labelRegions(2,hidden)[0],hidden)
+ assert.equal(new Set(labelRegions(2,middle[0])).size,middle.length)
+ assert.deepEqual(new Set(groups.at(-1)),new Set(regions))
 })

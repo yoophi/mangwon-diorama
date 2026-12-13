@@ -47,6 +47,17 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict')
  assert.ok(+((await p.innerText('#zoom')).split(' ')[1])>0)
  await toggle.click()
  assert.equal(await p.locator('dialog').isVisible(),false)
+ // The same zoom should leave room for the map on tall and wide screens.
+ await p.goto(url+'#v=6000,0,-1000,0,0.79,'+from[5]/4)
+ await toggle.click()
+ await p.waitForFunction(()=>document.querySelector('#zoom').textContent==='줌 2.00')
+ const labels=await p.locator('#labels button').allTextContents()
+ assert.ok(labels.includes('남산·충무로'))
+ assert.ok(labels.length<=(touch?6:10))
+ await p.click('#pins')
+ await p.waitForFunction(()=>!document.querySelector('#labels').childElementCount)
+ await p.click('#pins')
+ await p.waitForFunction(()=>document.querySelector('#labels').childElementCount>0)
  if(!touch){
   // Both methods must preserve an oblique, rotated pose and must not toggle playback.
   await p.goto(url+'#v=7493,340,436,-0.5,0.75,1050')
