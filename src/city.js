@@ -1,3 +1,4 @@
+import {hanokKey,hanokModel} from './namsangol.js'
 import {finishCode,roofColor,wallColor} from './finishes.js'
 import * as T from 'three'
 import {meters} from './heights.js'
@@ -39,6 +40,17 @@ for(const house of D.buildings){
  }
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
+ const hanok=D.namsan&&hanokKey(house)
+ if(hanok){
+  surface=0
+  hanokModel(hanok,y,foundation,(A,B,C,tint)=>{
+   const i=pos.length/3
+   for(const p of [A,B,C])vert(...p,tint)
+   idx.push(i,i+1,i+2)
+  },true)
+  ends.push(idx.length/3)
+  continue
+ }
  const finish=finishCode(house)
  const family=facadeStyle(house[4],k)
  const style=((finish*83+Math.round(x*39+z*71))&255)*.00375

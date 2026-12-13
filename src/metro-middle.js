@@ -1,3 +1,4 @@
+import {hanokModel} from './namsangol.js'
 import {wallColor,roofColor} from './finishes.js'
 import * as T from 'three'
 import {chunkHeight} from './metro-grid.js'
@@ -17,6 +18,12 @@ export function middleGeometry(d){
   const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
   const p=outline||[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c-v*depth*s)/2,z+(u*w*s+v*depth*c)/2])
   const y=chunkHeight(d,x,z)+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
+  if(d.hanoks?.[id]){
+   hanokModel(d.hanoks[id],y-h,base,tri,false)
+   ends.push(vertices.length/9)
+   types.push(['homes','business','other'][type])
+   continue
+  }
   const top=p.map(([u,v])=>[u,y,v])
   const triangles=outline?T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(...v)),[]):[[0,1,2],[2,3,0]]
   for(const [i,j,k] of triangles)tri(top[k],top[j],top[i],finish==null?roofs[id%4]:roofColor(finish))

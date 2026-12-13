@@ -1,3 +1,4 @@
+import {villageGround} from './namsangol.js'
 import {palaceGround} from './palace-grounds.js'
 import * as T from 'three'
 
@@ -115,6 +116,7 @@ export function tilePaint(D,markings,region){
   for(const [p,kind] of [...D.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water'))){
    ctx.fillStyle=colors[kind]||'#8ea875';path(p);ctx.fill()
   }
+  villageGround(ctx,region)
   palaceGround(ctx,region)
  })
  const network=texture(2048,(ctx,path)=>{

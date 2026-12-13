@@ -1,3 +1,4 @@
+import {villageGround} from './namsangol.js'
 import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
 import {palaceGround} from './palace-grounds.js'
@@ -62,21 +63,42 @@ function shadeGroves(ctx,d){
   shade=document.createElement('canvas')
   shade.width=shade.height=32
   const c=shade.getContext('2d'),r=c.createRadialGradient(16,16,1,16,16,16)
-  r.addColorStop(0,'#142b24d0');r.addColorStop(.55,'#203a2da0');r.addColorStop(1,'#203a2d00')
+  r.addColorStop(0,'#142b24a0');r.addColorStop(.45,'#203a2d66');r.addColorStop(1,'#203a2d00')
   c.fillStyle=r;c.fillRect(0,0,32,32)
  }
+ ctx.save()
+ // Strong shade only under mapped woods. A forested 2 km tile can also
+ // contain open lawns and ponds in neighbouring blocks.
+ ctx.beginPath()
+ for(const [p,k] of d.areas)if(k==='wood'||k==='forest'){
+  ctx.moveTo(...p[0])
+  for(const v of p)ctx.lineTo(...v)
+  ctx.closePath()
+ }
+ ctx.clip()
  for(const [x,z] of d.trees)ctx.drawImage(shade,x-5,z-7,13,13)
+ ctx.restore()
 }
 function paint(q,d,ctx,l,grid,middle=false,walking){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
  ctx.fillStyle=l.ground?'#d7c9af':'#f4f0e7';ctx.fillRect(d.x,d.z,500,500)
- if(l.ground)for(const [p,k] of [...d.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water'))){
+ const areas=l.ground?[...d.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water')):[]
+ let banks=false
+ for(const [p,k] of areas){
+  // Stroke both halves of the island pond before filling either half.
+  if(!banks&&k==='water'&&q.id==='x4z0'){
+   for(const [ring,kind] of areas)if(kind==='water'&&ring.some(([x,z])=>Math.hypot(x+20,z+470)<40)){
+    path(ring);ctx.closePath();ctx.strokeStyle='#b0a282';ctx.lineWidth=2.8;ctx.stroke()
+   }
+   banks=true
+  }
   ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#587a49',wood:'#587a49',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
+ if(l.ground)villageGround(ctx,q)
  if(l.ground)palaceGround(ctx,q,d)
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}

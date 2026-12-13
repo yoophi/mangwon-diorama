@@ -75,6 +75,7 @@ export function chunks(q,d){
  for(const part of parts)for(const [,,,,,station] of part.roads){
   if(!part.rates[station])part.rates[station]=d.flow.stations[station]?.rate
  }
+ if(q.id==='x4z0')for(const p of parts)p.namsan=true
  const areas=q.id==='c'?mangwonAreas(d):d.areas
  for(const r of areas)distribute(r,'areas',r[0])
  for(const [,p] of d.walks)distribute(p,'walks',p)

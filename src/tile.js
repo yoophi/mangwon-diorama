@@ -30,6 +30,7 @@ export async function tile(region){
  const {id}=region
  const [D,tex,lines]=await Promise.all([id==='c'?core():read('tiles/'+id),
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
+ D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
  if(sites.some(s=>s.royal&&s.tile===id)){
