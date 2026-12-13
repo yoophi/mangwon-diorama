@@ -44,3 +44,41 @@ test('후방 카메라는 건물 외벽 앞에서 멈추고 벽이 사라지면 
  assert.equal(clear(origin,position,[]),5)
  assert.equal(position.z,-497)
 })
+
+import {walkCamera} from '../src/walk-camera.js'
+import {Scene} from 'three'
+test('버드뷰는 보행자를 중심에 고정하고 수직 시점에서도 회전과 줌을 유지한다',()=>{
+ const scene=new Scene(),rig=walkCamera(scene)
+ const g=new PlaneGeometry(500,500,32,32).rotateX(-Math.PI/2)
+ const floors=[{geometry:g,parent:{position:new Vector3()}}]
+ const place=(x,z,heading,aspect=1.5)=>{
+  assert.ok(rig.place({x,z,heading},0,false,floors,0,[],aspect))
+  return rig.camera
+ }
+ rig.enter()
+ const rear=place(0,0,0).position.clone()
+ rig.mode='bird'
+ const camera=place(10,-12,0)
+ assert.ok(camera.isOrthographicCamera)
+ assert.ok(new Vector3(10,0,-12).project(camera).x**2<1e-12)
+ assert.ok(new Vector3(11,0,-12).project(camera).y>0)
+ rig.look(100,500)
+ rig.zoom(.5)
+ place(-9,15,Math.PI/2,.5)
+ const centre=new Vector3(-9,0,15).project(camera)
+ assert.ok(Math.hypot(centre.x,centre.y)<1e-8)
+ assert.equal(camera.top-camera.bottom,62.5)
+ assert.ok(camera.getWorldDirection(new Vector3()).y<-.99999)
+ assert.ok(Math.abs(rig.bearing+.5)<1e-8)
+ rig.mode='rear'
+ assert.ok(place(0,0,0).position.distanceTo(rear)<1e-8)
+ rig.mode='first'
+ assert.equal(place(0,0,0).position.y,1.6)
+ rig.mode='bird'
+ assert.equal(place(0,0,0,.5).top,31.25)
+ rig.reset()
+ assert.equal(place(0,0,0,.5).top,62.5)
+ assert.ok(Math.abs(rig.bearing)<1e-8)
+ rig.exit()
+ assert.equal(scene.fog,null)
+})

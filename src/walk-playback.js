@@ -5,6 +5,10 @@ import {at,clamp} from './metro-grid.js'
 const $=id=>document.getElementById(id)
 export function playback({scene,stream,update,nav,edit}){
  const rig=walkCamera(scene),hud=$('walkHud'),pad=$('lookPad'),slider=$('walkSeek')
+ const views={rear:$('walkRear'),first:$('walkFirst'),bird:$('walkBird')}
+ const modes=Object.keys(views)
+ const initial=new URLSearchParams(location.search).get('camera')
+ if(modes.includes(initial))rig.mode=initial
  const pointers=new Map()
  let trail,playing=false,distance=0,last,ready=false
  let speed=1
@@ -12,8 +16,8 @@ export function playback({scene,stream,update,nav,edit}){
  function refresh(){
   const arrived=distance>=trail.length
   $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
-  $('walkRear').setAttribute('aria-pressed',!rig.first)
-  $('walkFirst').setAttribute('aria-pressed',rig.first)
+  for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
+  $('walkBearing').hidden=rig.mode!=='bird'
   $('walkSpeed').textContent=speed+'×'
   update()
  }
@@ -35,11 +39,10 @@ export function playback({scene,stream,update,nav,edit}){
   if(distance>=trail.length)distance=0
   playing=!playing;last=undefined;refresh()
  }
- function switchTo(first){rig.first=first;refresh()}
+ function switchTo(mode){rig.mode=mode;refresh()}
  $('walkMap').onclick=stop
  $('walkPlay').onclick=toggle
- $('walkRear').onclick=()=>switchTo(false)
- $('walkFirst').onclick=()=>switchTo(true)
+ for(const mode of modes)views[mode].onclick=()=>switchTo(mode)
  $('walkReset').onclick=()=>{rig.reset();update()}
  $('walkSpeed').onclick=()=>{speed=speed===16?1:speed*2;refresh()}
  slider.oninput=()=>{
@@ -72,7 +75,7 @@ export function playback({scene,stream,update,nav,edit}){
   e.stopImmediatePropagation()
   if(e.code==='Space'&&e.target.closest('button'))return
   if(e.target===slider&&e.key.startsWith('Arrow'))return
-  const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(!rig.first),KeyR:rig.reset,
+  const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:rig.reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
   const action=keys[e.code]
   if(action){e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))action();update()}
@@ -91,6 +94,7 @@ export function playback({scene,stream,update,nav,edit}){
   rig.follow(point)
   const state=stream.sync(rig.area,view,layers,false,environment,false)
   ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
+  if(rig.mode==='bird')$('walkBearing').style.transform='rotate('+rig.bearing+'rad)'
   $('walkWaiting').hidden=ready
   if(!ready)$('walkWaiting').textContent=state.missing?'길을 다시 불러오는 중…':'거리 모형을 불러오는 중…'
   stream.animate(layers,view,environment)

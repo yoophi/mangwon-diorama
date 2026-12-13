@@ -101,32 +101,58 @@ export function cameraClearance(){
 }
 
 export function walkCamera(scene){
- const camera=new T.PerspectiveCamera(65,1,.055,440)
+ const street=new T.PerspectiveCamera(65,1,.055,440)
+ const bird=new T.OrthographicCamera(-1,1,1,-1,1,3000)
  // Bound streaming around the feet even when the lens points at the horizon.
  const area=new T.OrthographicCamera(-420,420,420,-420,1,3000)
  area.up.set(0,0,-1)
  const clear=cameraClearance()
  const avatar=walker(),fog=new T.Fog(0xeceadf,155,410)
  const direction=new T.Vector3(),target=new T.Vector3()
- let first=false,yaw=0,pitch=0,fov=65,radius=4.6
- function reset(){yaw=pitch=0;fov=65;radius=4.6}
+ let mode='rear',yaw=0,pitch=0,fov=65,radius=4.6
+ // Keep overhead adjustments independent of the two street-level views.
+ const overhead={yaw:0,tilt:0,span:0}
+ function resetBird(){Object.assign(overhead,{yaw:0,tilt:Math.PI/3,span:125})}
+ function resetStreet(){yaw=pitch=0;fov=65;radius=4.6}
+ function reset(){if(mode==='bird')resetBird();else resetStreet()}
  function look(dx,dy){
+  if(mode==='bird'){
+   overhead.yaw+=dx*.005
+   overhead.tilt=clamp(overhead.tilt+dy*.004,Math.PI/4,Math.PI/2)
+   return
+  }
   yaw+=dx*.005
   pitch=clamp(pitch-dy*.004,-1.12,1.12)
  }
  function zoom(factor){
-  if(first)fov=clamp(fov*factor,28,94)
+  if(mode==='bird')overhead.span=clamp(overhead.span*factor,32,310)
+  else if(mode==='first')fov=clamp(fov*factor,28,94)
   else radius=clamp(radius*factor,1.8,11)
  }
- function place({x,z,heading},distance,moving,floors,dark,walls){
+ function place({x,z,heading},distance,moving,floors,dark,walls,aspect=innerWidth/innerHeight){
   const y=floorHeight(floors,x,z)
   if(y===undefined)return false
   fog.color.set(dark>.5?0x394557:0xeceadf)
-  const a=heading+yaw
+  const first=mode==='first'
   avatar.body.visible=!first
   avatar.body.position.set(x,y,z)
   avatar.body.rotation.y=-Math.PI/2-heading
   avatar.move(distance,moving)
+  if(mode==='bird'){
+   const {span,tilt,yaw:rotation}=overhead
+   const a=heading+rotation,back=1600*Math.cos(tilt)
+   // A horizontal up vector keeps the heading stable even directly overhead.
+   bird.up.set(Math.cos(a),0,Math.sin(a))
+   bird.position.set(x-back*Math.cos(a),y+1600*Math.sin(tilt),z-back*Math.sin(a))
+   bird.lookAt(x,y,z)
+   const half=span/2/Math.max(1,aspect)
+   Object.assign(bird,{top:half,bottom:-half,left:-half*aspect,right:half*aspect})
+   bird.updateProjectionMatrix();bird.updateMatrixWorld()
+   fog.near=bird.far;fog.far=bird.far+1
+   return true
+  }
+  fog.near=155;fog.far=410
+  const a=heading+yaw,camera=street
   target.set(x,y+eyeHeight,z)
   if(first){
    camera.position.copy(target)
@@ -143,13 +169,18 @@ export function walkCamera(scene){
    camera.lookAt(target)
   }
   camera.fov=first?fov:58
-  camera.aspect=innerWidth/innerHeight
+  camera.aspect=aspect
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
   return true
  }
- return {camera,area,place,reset,look,zoom,
-  get first(){return first},set first(value){first=value},
-  enter(){scene.fog=fog;scene.add(avatar.body);avatar.body.visible=false;reset()},
+ return {area,place,reset,look,zoom,
+  get camera(){return mode==='bird'?bird:street},
+  get mode(){return mode},set mode(value){mode=value},
+  get bearing(){return Math.atan2(-Math.sin(overhead.yaw),Math.cos(overhead.yaw)*Math.sin(overhead.tilt))},
+  enter(){
+   scene.fog=fog;scene.add(avatar.body);avatar.body.visible=false
+   resetStreet();resetBird()
+  },
   exit(){scene.fog=null;scene.remove(avatar.body)},
   follow({x,z}){
    area.position.set(x,1800,z);area.lookAt(x,0,z);area.updateMatrixWorld()
