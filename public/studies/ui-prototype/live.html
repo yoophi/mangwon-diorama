@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 3D · 지도 UI 시안 체험</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeefe9;color:white;font:600 14px system-ui,sans-serif}
+iframe{border:none;width:100%;height:calc(100dvh - 60px);display:block}
+aside{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:2px;border-radius:28px;background:#21212c;box-shadow:0 4px 15px #15243230;white-space:nowrap}
+button,a{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:grid;place-items:center;height:42px;min-width:44px;border-radius:30px}
+button{font-size:21px}button:hover,a:hover{background:#fff2}a{font-size:12px;padding:0 13px;color:#d2c4ff;text-decoration:none}
+output{min-width:133px;text-align:center}aside span{height:18px;border-right:1px solid #fff4}
+.clean iframe{height:100dvh}.clean aside{display:none}
+</style>
+<iframe title="서울 지도 UI 체험"></iframe>
+<aside aria-label="시안 전환"><button aria-label="이전 시안">←</button><output aria-live="polite"></output><button aria-label="다음 시안">→</button><span></span><a href="./">비교표</a></aside>
+<script type="module" src="live.js"></script>
+</html>

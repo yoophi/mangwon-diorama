@@ -1,0 +1,106 @@
+/* Experimental controls in the comparison frame only. */
+body:has(#proto){--pad:24px;--active:#0b695e;--paper:#fffefffa;color:#193735;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+body:has(#proto)>:is(header,footer,#hint),body:has(#proto) :is(#clockButtons,#elevation),body:is(.editingWalk,.onFoot,.onTrain) #proto{display:none}
+body:has(#proto) #clock{top:88px;z-index:5}
+body:has(#proto) #selection{top:88px;max-width:94vw}
+body:has(#proto) #modelPanel{top:88px;z-index:6;border-radius:20px}
+body:has(#proto) #debugPanel{z-index:6}
+body:has(#proto) #rail{bottom:var(--pad);right:var(--pad);top:auto;transform:none;gap:9px}
+body:has(#proto) #rail button{height:46px;width:46px}
+body:has(#proto) #mapScale{bottom:var(--pad)}
+body:has(#proto) #scale{padding:5px 10px 8px;border-radius:9px;font-size:11px;background:#fffef6df}
+body:has(#proto) #labels button:not(.station){background:#fffefaeb;color:#183832;border:0;padding:4px 10px;box-shadow:0 1px 4px #122a2240}
+body:has(#proto) #labels button:after{border-color:white}
+body:has(#proto) #labels button:not(.station):before{content:"";width:6px;height:6px;border-radius:50%;background:#00997d;margin-right:5px}
+body:has(#proto) #labels button:not(.station):is(.selected,:hover){background:#112f29;color:white}
+body:has(#proto) .glass,body:has(#proto) dialog,.pane{box-shadow:0 2px 4px #091c2514,0 6px 28px #0d29292b}
+.pane{display:flex;align-items:center;position:fixed;z-index:3;background:#fffffff5;backdrop-filter:blur(20px) saturate(1.1);border:1px solid #fff8}
+#proto button{padding:0 12px;gap:9px;min-height:44px;min-width:44px;color:inherit;letter-spacing:-.03em}
+#proto button[aria-pressed=true],#proto button[aria-expanded=true]{background:#d6f3e7;color:#106858}
+#proto button:focus-visible{outline:3px solid #ffad54;outline-offset:1px}
+#proto .place{max-width:135px;font-size:17px;letter-spacing:-.055em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.finder{top:var(--pad);left:var(--pad);padding:4px;gap:4px;border-radius:19px}
+.finder button:first-child svg{width:27px;height:27px}
+.finder button:first-child:after{content:'';height:18px;border-right:1px solid #15212224;margin-left:8px}
+#proto .finder button{border-radius:14px}
+#proto .finder button[data-do=search]{min-width:222px;justify-content:start;color:#586965;font-weight:500;padding-left:4px}
+.finder kbd{margin-left:auto;font:13px system-ui;padding:1px 7px;border:1px solid #10272121;border-radius:6px}
+#proto .finder button:last-child{background:#0b675a;color:white}
+.area{top:var(--pad);left:var(--pad);border-radius:32px;padding:10px 17px 10px 13px;gap:6px}
+.area svg{width:19px;color:#027a65}
+.dock{bottom:var(--pad);left:50%;transform:translateX(-50%);background:#14262df5;color:#fff;border:1px solid #ffffff42;gap:2px;padding:7px;border-radius:25px}
+#proto .dock button{min-width:77px;min-height:59px;flex-direction:column;gap:4px;border-radius:18px;font-size:12px;font-weight:600}
+#proto .dock button:first-child{color:#93f5d5}
+#proto .dock button:hover{background:#ffffff26}
+body:has(#proto):is([data-design=B],[data-design=C]) #rail{top:var(--pad);bottom:auto}
+body:is([data-design=B],[data-design=C]) #rail>div,body[data-design=C] #mapScale{display:none}
+body[data-design=B] #rail>button{color:#16272d}
+body[data-design=C]:not(.onTrain,.onFoot,.editingWalk):before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(transparent 73%,#0c20205c);pointer-events:none}
+.caption{bottom:var(--pad);left:var(--pad);gap:8px;color:white;padding:5px 7px;border:none;border-radius:18px;background:#132826d9}
+#proto .caption button{border-radius:13px;min-height:52px;gap:21px}
+#proto .caption button:last-child{min-height:44px;border-radius:100%;background:#ffffffe8;color:#163432}
+.caption span{display:grid;text-align:left;gap:3px}
+.caption small{font-size:9px;letter-spacing:.14em;color:#c2dfd6}
+#proto .caption .place{font-size:21px;line-height:1.2}
+.caption button:first-child svg{width:17px}
+.sheet{width:min(340px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - 120px);overflow:auto;display:block;padding:10px 16px 14px;left:var(--pad);border-radius:21px;top:calc(var(--pad) + 64px);z-index:7;font-size:14px}
+[data-design=B] .sheet{top:auto;bottom:calc(var(--pad) + 88px);left:50%;transform:translateX(-50%)}
+[data-design=C] .sheet{top:auto;bottom:calc(var(--pad) + 76px)}
+.sheetTitle{font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 3px;margin:0 0 8px}
+#proto .sheetTitle button{font-size:24px}
+.tiles,.toggles,.go{display:grid;gap:5px;grid-auto-flow:column}
+#proto .tiles button{flex-direction:column;gap:6px;background:#e7f0ec;border-radius:14px;font-size:13px;min-height:69px;color:#165a4d;padding:4px}
+#proto .tiles button[aria-pressed=true]{background:#136459;color:white}
+#proto .toggles button{border-radius:12px;background:#eff1ef;padding:2px 6px}
+#proto .toggles button[aria-pressed=true]{background:#126856;color:white}
+.toggles{padding:12px 0;border-bottom:1px solid #152f261c}
+.go{padding:9px 0;grid-template-columns:repeat(2,1fr);grid-auto-flow:row;gap:0}
+#proto .go button{justify-content:start;border-radius:11px}
+#proto .sheet button:hover{box-shadow:inset 0 0 0 1px #075b4f66}
+.sheet details{border-top:1px solid #152f261c;padding:0 10px;font-size:13px;color:#50645e}
+.sheet summary{cursor:pointer;padding:15px 0;min-height:44px}
+.sheet p{font-weight:450;line-height:1.6;word-break:keep-all}
+#proto .sheet details button{background:#e9eeeb}
+body:has(#proto) #mini{width:160px}
+body:has(#proto):has(#routeEditor:not([hidden])) #rail{bottom:200px;top:auto}
+body:has(#proto) #explain{top:95px;left:auto;right:var(--pad)}
+@media(max-width:700px){
+ body:has(#proto){--pad:14px}
+ .finder{right:var(--pad);gap:0}.finder kbd{display:none}
+ #proto .finder button{gap:6px;padding:0 8px;font-size:13px}
+ #proto .finder .place{max-width:20vw;font-size:16px}
+ #proto .finder button[data-do=search]{min-width:0;flex:1}
+ .finder button[data-do=search] span{overflow:hidden;text-overflow:ellipsis}
+ .finder button:first-child:after{margin-left:3px}
+ #proto .dock button{min-width:0;flex:1;padding:0 4px}
+ .dock{width:min(364px,calc(100vw - 24px));padding:5px;border-radius:23px;bottom:max(14px,env(safe-area-inset-bottom))}
+ body[data-design=B] #mapScale{display:none}
+ body:has(#proto) #clock{top:76px}
+ body:has(#proto) #trainTools{gap:3px}
+ body:has(#proto) #trainTools button{padding:0 8px}
+ body:has(#proto) #selection{top:129px}
+ body:has(#proto) #modelPanel{top:78px;max-height:calc(100dvh - 174px)}
+ body:has(#proto) #explain{top:78px}
+ body:has(#proto):has(.sheet:not([hidden])) #explain{visibility:hidden}
+ .sheet{max-height:calc(100dvh - 126px)}
+ #proto .sheet{font-size:13px}
+}
+
+#proto .dock button:is([aria-expanded=true],[aria-pressed=true]){background:#d0f5e6;color:#11352e}
+#proto .caption button[aria-expanded=true] small{color:#285046}
+#proto .finder button[aria-expanded=true]:last-child{background:#143837}
+body:has(#proto) #rail{z-index:2}
+body:has(#proto) #rail #minus{border-radius:0 0 22px 22px}
+body:has(#proto) #rail #plus{border-radius:22px 22px 0 0}
+body:has(#proto) #debugPanel{z-index:7}
+body:has(#proto) #labels button:not(.station){gap:1px}
+body:has(#proto) #labels button:not(.station):before{margin-right:4px}
+body:has(#proto) #routeEditor{z-index:7}
+body:has(#proto) #trainTools{max-width:calc(100vw - 2 * var(--pad))}
+body:has(#proto) #lineChoice{white-space:nowrap}
+body:has(#proto) #selection{z-index:5}
+@media(max-width:680px){
+ body:has(#proto) #selection{top:82px}
+ body:has(#proto):has(#lineKey:not([hidden])) #selection{top:125px}
+ body:has(#proto) #trainTools{flex-wrap:wrap;justify-content:flex-end}
+}
