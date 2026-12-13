@@ -1,13 +1,17 @@
+import {riverField} from './han-field.js'
+import {mangwonAreas} from '../src/geography.js'
+import {gzipSync} from 'node:zlib'
 import {bake} from './metro-chunks.js'
 import fs from 'node:fs'
 import {regions} from '../src/regions.js'
 import {left,north,width,depth} from '../src/metro-grid.js'
 fs.mkdirSync('dist/metro-data',{recursive:true})
-const index=[]
+const index=[],han=riverField()
 const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('public/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
+ han.add(q,q.id==='c'?mangwonAreas(d):d.areas)
  index.push(bake(q,d))
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
   const col=(q.x-1000-left)/125+i,row=(q.z-1000-north)/125+j
@@ -16,3 +20,4 @@ for(const q of regions){
 }
 fs.writeFileSync('dist/metro-height.bin',heights)
 fs.writeFileSync('dist/metro-data/index.json',JSON.stringify(index))
+fs.writeFileSync('dist/han.bin',gzipSync(han.finish()))
