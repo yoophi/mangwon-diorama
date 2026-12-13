@@ -94,3 +94,23 @@ test('라벨 연결선은 다른 이름표의 사각형을 피한다',()=>{
  assert.ok(lineHitsLabel([214,318,84,214,422],label))
  assert.ok(!lineHitsLabel([110,318,84,146,422],label))
 })
+
+test('산지 봄꽃은 일부 군집으로 제한하고 가로수 수종은 그대로 사용한다',async()=>{
+ const {groveStyle}=await import('../src/trees.js')
+ const {outsideTowerBase}=await import('../src/landmark-sites.js')
+ const tile=read('tiles/x4z0')
+ const around=tile.trees.filter(([x,z])=>Math.hypot(x+507.44,z-436.32)<230)
+ const grove=around.filter(outsideTowerBase)
+ assert(grove.length>1000&&grove.length<around.length)
+ const spring=grove.map(([x,z])=>groveStyle(x,z).spring)
+ const count=spring.filter(c=>c>=0xff0000).length
+ assert(count>spring.length*.03&&count<spring.length*.25)
+ const colors=[]
+ const forest=woodland({capacity:1,dense:true,h:()=>0,mat:()=>null,
+  inst:()=>({count:0,instanceMatrix:{}}),put:(o,x,y,z,w,h,d,c)=>{o.count++;colors.push(c.getHex?.())}})
+ forest.tree(1,1,1,'은행나무')
+ forest.update(1,1,450,0)
+ const t=treeProfile(1,1,1,'은행나무')
+ const {Color}=await import('three')
+ assert.equal(colors[1],new Color(t.palette[5]).multiplyScalar(t.hue).getHex())
+})

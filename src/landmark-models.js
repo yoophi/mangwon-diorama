@@ -31,9 +31,25 @@ export function lotte({skin,ring,near,fine,level,beam}){
   beam(point(a,493*j/n,.45),point(a,493*(j+1)/n,.45),1.18,silver)
  }
 }
-export function namsan({oval,near,level,beam}){
+export function namsan({oval,near,level,beam,box,fine}){
  const part=(a,b,w,d,c,lit=false)=>oval(0,(a+b)/2,0,w,b-a,w,c,d/w,lit)
- part(-12,9,45,42,stone);part(9,13,42,32,glass)
+ if(near){
+  // Terraced podium. Insets and overhangs keep the tower leg legible from above.
+  box(0,-5,0,49,13,38,0x897869)
+  box(0,1.65,0,51,.45,40,0xd4c4ae)
+  box(0,4.25,0,43,5,32,0x475968)
+  box(0,6.9,0,47,.55,35,0xb1714e)
+  box(0,7.3,0,46,.26,34,0xe0c8a4)
+  box(0,8.9,0,36,3,27,0x354956)
+  box(0,10.6,0,39,.65,29,0xdad7c9)
+  part(10.92,11.2,26,26,0x817d78)
+  part(11.2,13,22,18,stone)
+  if(fine)for(const side of [-1,1]){
+   for(let i=-6;i<=6;i++)box(i*3.35,4.2,side*16.1,.36,4.95,.52,stone)
+   for(let i=-4;i<=4;i++)box(side*21.6,4.2,i*3.4,.5,4.95,.36,stone)
+   for(let i=0;i<5;i++)box(0,1.61-i*.29,side*(20+i*.65),13+i,.34,.88,0xcbbbb0)
+  }
+ }else{part(-12,9,45,42,stone);part(9,13,42,32,glass)}
  part(13,111,17,12,stone);part(111,118,12,34,stone)
  part(118,135.7,34,30,0x344958,true)
  if(level>1)for(let i=0;i<5;i++)part(118+i*4,119.35+i*4,35-i*.55,35-i*.55,stone)

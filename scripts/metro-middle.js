@@ -1,3 +1,4 @@
+import {hanokKey} from '../src/namsangol.js'
 import {finishCode} from '../src/finishes.js'
 import {buildingLayer} from '../src/model-layers.js'
 import {meters} from '../src/heights.js'
@@ -35,12 +36,14 @@ export function middlePacks(parts,buildings,blocks){
  const ids=new Map(buildings.map((row,i)=>[row,i]))
  const anchors=new Set(blocks.map(b=>b[5]))
  return [0,2,8,10].map(start=>[0,1,4,5].map(offset=>{
-  const i=start+offset,p=parts[i],buckets=new Map(),fixed=[]
+  const i=start+offset,p=parts[i],buckets=new Map(),fixed=[],hanoks={}
   for(const row of p.buildings){
    const poly=row[0],id=ids.get(row)
    const coord=k=>Math.floor(poly.reduce((sum,v)=>sum+v[k],0)/poly.length/25)
    const key=coord(0)+','+coord(1)
-   if(row[6]||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
+   const hanok=p.namsan&&hanokKey(row)
+   if(hanok)hanoks[id]=hanok
+   if(row[6]||hanok||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
    const old=buckets.get(key)
    if(!old||meters(row)>meters(old)){
     if(old!==null)buckets.set(key,row)
@@ -54,7 +57,7 @@ export function middlePacks(parts,buildings,blocks){
   const terrain=p.terrain.filter((_,j)=>j%2===0).map(row=>row.filter((_,j)=>j%2===0).map(round))
   const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
-  return {i,x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
+  return {i,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }

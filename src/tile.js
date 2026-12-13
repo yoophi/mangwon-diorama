@@ -1,3 +1,4 @@
+import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
 import {prepareCampuses,campusGround} from './campuses.js'
 import {prepareDistricts} from './district-sites.js'
@@ -30,6 +31,7 @@ export async function tile(region){
  const {id}=region
  const [D,tex,lines]=await Promise.all([id==='c'?core():read('tiles/'+id),
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
+ D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
  const campus=prepareCampuses(region,D)
@@ -55,6 +57,7 @@ export async function tile(region){
  const floor=new T.Mesh(plane,new T.MeshLambertMaterial({map:tex}));floor.receiveShadow=true;detail.add(floor)
  const golden=id==='x2z2'&&D.buildings.find(b=>b[1]===60&&inside(site63.slice(2),b[0]))
  if(golden)D.guide.unshift(site63)
+ if(id==='x4z0')D.trees=D.trees.filter(outsideTowerBase)
  if(id==='x9z2')D.trees=D.trees.filter(outsidePlaza)
  const skip=replacements(id,D.buildings)
  if(golden)skip.add(golden)

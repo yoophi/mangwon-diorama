@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+ const b=await chromium.launch({channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
  try{
   for(const id of ['gangnam','mangwon']){
    const page=await b.newPage({viewport:{width:960,height:710},reducedMotion:'reduce'})
@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
      counts.push($('#volume').textContent)
     }
-    $('#find').click();$('#body input').value='화장실';$('#body input').dispatchEvent(new Event('input'))
+    $('#near').click();$('#body input').value='화장실';$('#body input').dispatchEvent(new Event('input'))
     const n=document.querySelectorAll('#list small').length
     $('#close').click();return [counts,n]
    })

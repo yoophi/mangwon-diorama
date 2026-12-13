@@ -44,3 +44,9 @@ export function outsidePlaza([x,z]){
  const a=42*Math.PI/180,u=x-718,v=z-100
  return Math.abs(u*Math.cos(a)+v*Math.sin(a))>39||Math.abs(v*Math.cos(a)-u*Math.sin(a))>28
 }
+
+// Keep generated woodland clear of the terraced plaza. Street trees and
+// original point data remain untouched.
+export function outsideTowerBase([x,z]){
+ return Math.abs(x+507.44)>27||Math.abs(z-436.32)>24
+}

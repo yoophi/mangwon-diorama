@@ -86,6 +86,31 @@ export function treeProfile(x,z,size,name,limit=name?5.8:4.8){
   angle:random()*2*PI,hue:.75+random()*.31,deciduous:!!name&&palette!==species['기타']&&!evergreen.has(name),street:!!name}
 }
 
+// A shared faceted crown for distant hillside trees. Keep one instance
+// per mapped tree and grade the lower facets rather than spawning branches.
+function groveCrown(){
+ const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position,tones=[]
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  const shade=.28+.91*(y+1)*.5
+  tones.push(shade*.96,shade,shade*.87)
+  p.setXYZ(i,x*(1-.17*y),.65+.41*y,z*(.91+.12*x))
+ }
+ g.computeVertexNormals()
+ g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+ return g
+}
+
+// These clusters are seasonal scenery, not species observations. Only apply
+// to unnamed trees in dense tiles. Surveyed street clearances are unchanged.
+export function groveStyle(x,z){
+ const wave=sin(x*.041+sin(z*.032))+cos(z*.058-x*.022)+.42*sin(x*.13+z*.1)
+ const seed=Math.imul(Math.floor(x*100),73856093)^Math.imul(Math.floor(z*100),19349663)
+ const u=(seed>>>0)/4294967296
+ const bloom=wave>1.28&&u>.15
+ return {scale:1.1+.38*u+.09*wave,shade:.66+.45*u+.13*wave,
+  spring:bloom?(u>.55?0xffbfd0:0xffe4db):wave<-.46?0x397052:wave<.55?0x659637:0x93bc49}
+}
 export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
  const trees=[],color=new T.Color()
  const levels=[false,true].map(detail=>{
@@ -96,11 +121,18 @@ export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
  // reserving the branching crowns for street trees and nearby groves.
  if(dense)levels.push([
   inst(new T.CylinderGeometry(.024,.06,.72,3,1,true).translate(0,.36,0),mat(),capacity),
-  inst(new T.IcosahedronGeometry(1,0).scale(1,.33,1).translate(0,.7,0),mat(),capacity)
+  inst(groveCrown(),mat({vertexColors:true}),capacity)
  ])
  function tree(x,z,size=1,name=null,limit){
   const profile=treeProfile(x,z,size,name,limit)
-  if(profile)trees.push({...profile,y:h(x,z)})
+  if(!profile)return
+  if(dense&&!profile.street){
+   const g=groveStyle(x,z)
+   profile.spring=g.spring
+   profile.height*=g.scale
+   profile.hue*=g.shade
+  }
+  trees.push({...profile,y:h(x,z)})
  }
  let last=null
  // Only rebuild the instance lists after crossing the padded camera region.
@@ -117,7 +149,7 @@ export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
    const bare=quarter===3&&t.deciduous
    put(wood,t.x,t.y,t.z,t.radius,t.height,t.radius,bare?color.set(t.palette[8]).multiplyScalar(.37):0x72503c,t.angle)
    if(!bare){
-    color.set(quarter===3?0x4d7258:t.palette[quarter+5]).multiplyScalar(t.hue)
+    color.set(quarter===0&&t.spring?t.spring:quarter===3?0x4d7258:t.palette[quarter+5]).multiplyScalar(t.hue)
     put(leaves,t.x,t.y,t.z,t.radius,t.height,t.radius,color,t.angle)
    }
   }
