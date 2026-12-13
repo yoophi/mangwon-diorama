@@ -140,7 +140,7 @@ export async function streaming(scene,ground,height,update,renderer){
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
- let shown=new Map(),previousScale,inward
+ let shown=new Map(),previousScale,inward,mapLevel=0
  const fades=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const intermediate=new URLSearchParams(location.search).get('mid')!=='0'&&source.some(t=>t.middle?.length)
  const failed=new Map()
@@ -177,8 +177,11 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const forced=+document.querySelector('#forceLod').value
   const scale=view.span/modelWidth(innerWidth)
-  level=view.walking?3:elevation||scale>9.2?0:forced||levelFor(scale,level,intermediate)
-  if(level===1.5&&!intermediate)level=1
+  if(!view.walking){
+   mapLevel=elevation||scale>9.2?0:forced||levelFor(scale,mapLevel,intermediate)
+   if(mapLevel===1.5&&!intermediate)mapLevel=1
+  }
+  level=view.walking?3:mapLevel
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
   const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse
@@ -324,5 +327,5 @@ export async function streaming(scene,ground,height,update,renderer){
   for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span)
   return count
  }
- return {sync,animate,places,labels:()=>active.flatMap(m=>m.labels||[]),floors:()=>active.map(e=>e.floor).filter(Boolean)}
+ return {sync,animate,places,facades:()=>active.map(e=>e.facade).filter(Boolean),labels:()=>active.flatMap(m=>m.labels||[]),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

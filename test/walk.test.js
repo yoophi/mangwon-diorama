@@ -29,3 +29,18 @@ test('눈높이 기준 표고는 표시 중인 상세 지형의 두 삼각형과
  assert.ok(Math.abs(floorHeight(floors,2000+step*.75,-2000+step*.75)-5)<1e-6)
  assert.equal(floorHeight(floors,2501,-1700),undefined)
 })
+
+import {cameraClearance} from '../src/walk-camera.js'
+import {Vector3,Mesh,Group} from 'three'
+test('후방 카메라는 건물 외벽 앞에서 멈추고 벽이 사라지면 추적 거리를 회복한다',()=>{
+ const clear=cameraClearance()
+ const wall=new Mesh(new PlaneGeometry(20,10)),region=new Group()
+ region.position.set(2000,0,-500)
+ region.add(wall)
+ const origin=new Vector3(2000,1.6,-502),position=new Vector3(2000,1.6,-497)
+ assert.ok(clear(origin,position,[wall])<2)
+ assert.ok(position.z< -500)
+ position.z=-497
+ assert.equal(clear(origin,position,[]),5)
+ assert.equal(position.z,-497)
+})

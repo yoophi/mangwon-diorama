@@ -1,3 +1,4 @@
+import {floorHeight} from './walk-camera.js'
 import {playback} from './walk-playback.js'
 import {marketWalk,route} from './walk-route.js'
 import {left,right,north,south,encodePose} from './metro-grid.js'
@@ -18,7 +19,7 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   while(markers.length>points.length)markers.pop().remove()
   while(markers.length<points.length){
    const i=markers.length,b=document.createElement('button')
-   b.textContent=i+1
+   b.hidden=true;b.textContent=i+1
    b.setAttribute('aria-label','경유지 '+(i+1)+' 이동')
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);e.preventDefault()}
    b.onpointermove=e=>{
@@ -51,8 +52,9 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   $('walkStart').disabled=!trail.length||!enabled()
   $('walkNote').textContent=enabled()?'길을 따라 순서대로 클릭 · 번호를 끌어 위치 조정':'표고 모드를 끄고 지형 레이어를 켜세요'
 
+  const floors=stream.floors()
   const coords=points.map(([x,z],i)=>{
-   const [u,v]=project(x,height(x,z),z)
+   const [u,v]=project(x,floorHeight(floors,x,z)??height(x,z),z)
    const b=markers[i]
    b.style.left=u+'px';b.style.top=v+'px'
    b.hidden=u<0||u>innerWidth||v<0||v>innerHeight

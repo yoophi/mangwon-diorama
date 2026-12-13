@@ -63,11 +63,49 @@ function walker(){
   }
  }}
 }
+// Only test walls near the walker's orbit. Cache a small triangle list until
+// we move 8 m, a neighbouring cell arrives or the visible layer set changes.
+export function cameraClearance(){
+ const ray=new T.Ray(),hit=new T.Vector3(),centre=new T.Vector3()
+ let key,triangles=[]
+ function collect(origin,walls){
+  centre.copy(origin)
+  triangles=[]
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
+  for(const wall of walls){
+   const g=wall.geometry,idx=g.index.array,pos=g.attributes.position
+   const offset=wall.parent.position
+   for(let i=0;i<Math.min(idx.length,g.drawRange.count);i+=3){
+    a.fromBufferAttribute(pos,idx[i]).add(offset)
+    b.fromBufferAttribute(pos,idx[i+1]).add(offset)
+    c.fromBufferAttribute(pos,idx[i+2]).add(offset)
+    if(Math.min(a.x,b.x,c.x)>origin.x+20||Math.max(a.x,b.x,c.x)<origin.x-20||
+       Math.min(a.z,b.z,c.z)>origin.z+20||Math.max(a.z,b.z,c.z)<origin.z-20)continue
+    triangles.push([a.clone(),b.clone(),c.clone()])
+   }
+  }
+ }
+ return (origin,position,walls)=>{
+  const id=walls.map(w=>w.id+':'+w.geometry.index.version).sort().join()
+  if(key!==id||centre.distanceToSquared(origin)>64){
+   collect(origin,walls);key=id
+  }
+  ray.origin.copy(origin);ray.direction.subVectors(position,origin).normalize()
+  let limit=origin.distanceTo(position)
+  for(const [a,b,c] of triangles){
+   if(ray.intersectTriangle(a,b,c,false,hit))limit=Math.min(limit,Math.max(.12,origin.distanceTo(hit)-.24))
+  }
+  ray.at(limit,position)
+  return limit
+ }
+}
+
 export function walkCamera(scene){
  const camera=new T.PerspectiveCamera(65,1,.055,440)
  // Bound streaming around the feet even when the lens points at the horizon.
  const area=new T.OrthographicCamera(-420,420,420,-420,1,3000)
  area.up.set(0,0,-1)
+ const clear=cameraClearance()
  const avatar=walker(),fog=new T.Fog(0xeceadf,155,410)
  const direction=new T.Vector3(),target=new T.Vector3()
  let first=false,yaw=0,pitch=0,fov=65,radius=4.6
@@ -80,7 +118,7 @@ export function walkCamera(scene){
   if(first)fov=clamp(fov*factor,28,94)
   else radius=clamp(radius*factor,1.8,11)
  }
- function place({x,z,heading},distance,moving,floors,dark){
+ function place({x,z,heading},distance,moving,floors,dark,walls){
   const y=floorHeight(floors,x,z)
   if(y===undefined)return false
   fog.color.set(dark>.5?0x394557:0xeceadf)
@@ -100,7 +138,9 @@ export function walkCamera(scene){
    camera.position.set(x-back*Math.cos(a),y+1.2+radius*Math.sin(tilt),z-back*Math.sin(a))
    const under=floorHeight(floors,camera.position.x,camera.position.z)
    camera.position.y=Math.max(camera.position.y,(under??y)+.45)
-   camera.lookAt(x,y+1.15+radius*.085,z)
+   target.y=y+1.15+radius*.085
+   avatar.body.visible=clear(target,camera.position,walls)>1.1
+   camera.lookAt(target)
   }
   camera.fov=first?fov:58
   camera.aspect=innerWidth/innerHeight

@@ -19,7 +19,7 @@ export function playback({scene,stream,update,nav,edit}){
  }
  function start(route){
   nav.stop();trail=route;distance=0;last=undefined;ready=false
-  playing=true;slider.max=trail.length
+  playing=true;slider.max=trail.length;slider.value=0
   hud.hidden=false
   document.body.classList.add('onFoot')
   $('walkWaiting').hidden=false
@@ -90,7 +90,7 @@ export function playback({scene,stream,update,nav,edit}){
   const view={...point,span:120,walking:true}
   rig.follow(point)
   const state=stream.sync(rig.area,view,layers,false,environment,false)
-  ready=rig.place(point,distance,playing,stream.floors(),environment.dark)
+  ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
   $('walkWaiting').hidden=ready
   if(!ready)$('walkWaiting').textContent=state.missing?'길을 다시 불러오는 중…':'거리 모형을 불러오는 중…'
   stream.animate(layers,view,environment)
@@ -98,7 +98,7 @@ export function playback({scene,stream,update,nav,edit}){
   $('walkRegion').textContent=location
   $('walkNext').textContent=distance>=trail.length?'도착':(point.next+1)+'번째 지점까지 '+Math.ceil(trail.stops[point.next]-distance)+' m'
   slider.value=distance
-  $('walkMeters').textContent=Math.floor(distance)+' / '+Math.round(trail.length)+' m'
+  $('walkMeters').textContent=Math.round(distance)+' / '+Math.round(trail.length)+' m'
   if(playing&&ready)update()
   return ready?rig.camera:null
  }

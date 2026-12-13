@@ -96,9 +96,10 @@ function buildings(root,d,material){
  const geometry=new T.BufferGeometry()
  for(const [name,[array,size]] of Object.entries(attributes))geometry.setAttribute(name,new T.BufferAttribute(array,size))
  geometry.setIndex(new T.BufferAttribute(index,1))
- root.add(new T.Mesh(geometry,material))
+ const mesh=new T.Mesh(geometry,material)
+ root.add(mesh)
  delete d.city
- return filterBuildings(geometry,0,ends,types)
+ return {mesh,...filterBuildings(geometry,0,ends,types)}
 }
 function landmark(root,d,h){
  const special=new T.Group();root.add(special)
@@ -179,7 +180,7 @@ export function detail(q,d){
   trees.visible=l.trees
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
  }
- return {root,apply,floor,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
+ return {root,apply,floor,facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
 }
 export function dispose(entry){
  if(!entry)return
