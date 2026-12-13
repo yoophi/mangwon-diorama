@@ -9,6 +9,11 @@ import {cityModel} from '../src/city.js'
 import {buildingLayer} from '../src/model-layers.js'
 import {replacements} from '../src/landmark-sites.js'
 
+import {chunkHeight} from '../src/metro-grid.js'
+import {middleGeometry} from '../src/metro-middle.js'
+import {halls,hallFor} from '../src/campus-sites.js'
+import {meters,heightText} from '../src/heights.js'
+
 const tile=id=>JSON.parse(readFileSync('public/tiles/'+id+'.json'))
 const read=id=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+id+'.bin')))
 const region=id=>regions.find(r=>r.id===id)
@@ -103,4 +108,74 @@ test('대표 건물은 한 번씩 렌더링되고 홍문관과 ECC 가운데는 
   g.dispose()
  }
  assert.deepEqual(kinds.sort(),['ecc','gate','hall','korea','portico','underwood'])
+})
+
+test('시청 건물 행 순서와 무관하게 학교, 위치, 외곽 면적을 모두 대조한다',()=>{
+ for(const h of halls.filter(h=>h.site)){
+  const d=tile(h.tile)
+  const matches=d.buildings.reverse().filter(([p])=>hallFor(h.site,h.tile,p)===h)
+  assert.equal(matches.length,1,h.id)
+  assert.equal(hallFor('unknown',h.tile,matches[0][0]),undefined)
+  const [x,z]=h.anchor
+  assert.equal(hallFor(h.site,h.tile,[[x-1,z-1],[x+1,z-1],[x,z+1]]),undefined)
+ }
+})
+
+test('일반 대학 건물은 단계별 기단과 지붕이 일치하고 양쪽 지형의 외곽 꼭짓점을 덮는다',()=>{
+ let generic=0,registered=0,stepped=0
+ for(const id of new Set(campuses.flatMap(c=>Object.keys(c.rows)))){
+  const middle=new Map(Array.from({length:4},(_,i)=>read(id+'-m'+i)).flat()
+   .flatMap(d=>d.houses.filter(r=>r[9]).map(r=>[r[0],[d,r[9]]])))
+  const original=tile(id).buildings
+  const indices=new Map(original.map((r,i)=>[JSON.stringify(r[0]),i]))
+  for(let j=0;j<16;j++){
+   const d=read(id+'-'+j)
+   for(const row of d.buildings.filter(b=>b[6]&&!b[6].kind)){
+    const i=indices.get(JSON.stringify(row[0])),m=row[6],[md,b]=middle.get(i)
+    assert.equal(m.height,meters(original[i]))
+    if(original[i][3]!=null)registered++
+    if(m.wings)stepped++
+    for(const key of ['y','height','base','wings'])assert.deepEqual(m[key],b[key])
+    for(const zone of m.wings||[{...m,p:row[0]}]){
+     assert(zone.base<zone.y)
+     for(const [x,z] of zone.p)for(const cell of [d,md])
+      assert(zone.y+m.height>chunkHeight(cell,x,z),id+':'+i)
+    }
+    generic++
+   }
+  }
+ }
+ assert.deepEqual([generic,registered],[1622,44])
+ assert(stepped>0)
+})
+
+test('공개 기록이 있는 대표동의 규모와 중간 모델 홍문관 통로를 유지한다',()=>{
+ for(const h of halls){
+  const d=tile(h.tile)
+  prepareCampuses(region(h.tile),d)
+  const index=d.buildings.findIndex(b=>b[6]?.id===h.id)
+  assert(index>=0)
+  const row=d.buildings[index]
+  assert.equal(heightText(row),h.note)
+  if(h.floors)assert.equal(row[1],h.floors)
+  if(h.height)assert.equal(meters(row),h.height)
+  if(h.kind==='ecc'){
+   const [,a,b,c,e]=row[0]
+   assert(Math.abs(Math.hypot(a[0]-e[0],a[1]-e[1])-20)<.001)
+   assert(Math.abs(Math.hypot(b[0]-a[0],b[1]-a[1])-230)<.001)
+  }
+  const cells=[0,1,2,3].flatMap(i=>read(h.tile+'-m'+i))
+  const cell=cells.find(c=>c.houses.some(r=>r[0]===index))
+  const j=cell.houses.findIndex(r=>r[0]===index)
+  const pack={houses:[cell.houses[j]],finishes:[cell.finishes[j]]}
+  middleGeometry(pack)
+  const pos=pack.city.attributes.position[0]
+  assert(pos.length>0&&pos.every(Number.isFinite))
+  if(h.kind==='gate')for(let k=0;k<pos.length;k+=9){
+   if([1,4,7].some(t=>pos[k+t]<45)){
+    const edges=[0,3,6].map(t=>pos[k+t]-pos[k+t+2])
+    assert(Math.max(...edges)<-442.9||Math.min(...edges)>-408.1)
+   }
+  }
+ }
 })

@@ -11,7 +11,7 @@ const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
 function wall(a,b,bottom,top,c,n=0){
- const bay=[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35][Math.floor(surface)]
+ const bay=[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35,4.2,4.8][Math.floor(surface)]
  const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/bay)
  const slope=typeof top==='function'
  const left=slope?top(a):top,right=slope?top(b):top
@@ -47,13 +47,13 @@ for(const house of D.buildings){
  const foundation=min(...p.map(q=>h(...q)))-.6
  const finish=finishCode(house)
  const campus=house[6]
- const family=campus?(campus.kind==='gate'||campus.kind==='ecc'?6:3):facadeStyle(house[4],k)
+ const family=campus?(campus.facade??3):facadeStyle(house[4],k)
  const style=((finish*83+Math.round(x*39+z*71))&255)*.00375
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=wallColor(finish),roof=roofColor(finish)
  if(campus){
-  campusModel({...campus,p,base:foundation,y,b,f,c,roof,a,wall,cap,box})
+  campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a),box})
   ends.push(idx.length/3)
   continue
  }
@@ -136,6 +136,13 @@ cityMat.onBeforeCompile=s=>{
    vec2 edge=(shop?vec2(.43,.38):apartment?vec2(.38,.29):vec2(.23+.15*style,.225+.08*style))-d;
    if(apartment&&mod(floor(tile.x),3.)<1.)edge.x-=.15;
    if(office)edge=vec2(.465,.345)-d;
+   if(wallID>=8.&&wallID<9.){
+    // Stone bays, paired lights, horizontal string courses.
+    edge=vec2(.31,.336)-d;
+    edge.x=min(edge.x,d.x-.021);
+    diffuseColor.rgb*=1.-.15*(1.-smoothstep(.018,.06+aa,f.y));
+   }
+   if(wallID>=9.)edge=vec2(.39,.16)-abs(f-vec2(.5,.72));
    if(wallID<3.&&mod(floor(tile.x)+floor(style*3.),3.)<1.)edge.x-=.095;
    if(shop){
     bool door=floor(tile.x)==0.;

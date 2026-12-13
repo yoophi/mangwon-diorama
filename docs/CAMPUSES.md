@@ -29,7 +29,7 @@
 
 ## 검증과 재생성
 
-일반 빌드는 저장된 JSON을 사용한다. 원본 타일의 건물 순서를 바꿀 때는 [생성 스크립트](../scripts/campuses.py)로 자료를 다시 만들고 [대표 건물 행 번호](../src/campuses.js)를 확인한다. 생성에는 Python 3.12, osmium 4, Shapely 2와 같은 시점의 한국 OSM PBF가 필요하다.
+일반 빌드는 저장된 JSON을 사용한다. 원본 타일의 건물 순서를 바꿀 때는 [생성 스크립트](../scripts/campuses.py)로 자료를 다시 만들고 [대표 건물의 기준점과 면적](../src/campuses.js)를 확인한다. 생성에는 Python 3.12, osmium 4, Shapely 2와 같은 시점의 한국 OSM PBF가 필요하다.
 
 ```sh
 python3 scripts/campuses.py /path/to/korea.osm.pbf
@@ -47,3 +47,18 @@ Playwright와 Chrome이 있는 환경에서 서버를 실행한 채 별도 터�
 ```sh
 CHROME_CHANNEL=chrome node scripts/campuses-smoke.cjs http://127.0.0.1:4197/
 ```
+
+## 대표 건물의 공개 자료와 모델 기준
+
+2026-12-14 대조. 서울시 [건물 윤곽 자료와 대장 결합 방식](BUILDINGS.md)을 유지한다. 기존 캠퍼스 1,627개 조각 중 대장 높이가 있는 44개는 그 값을 우선한다. 아래 여섯 동에는 대장 높이가 없다. 자료에 기록된 층수, 준공 당시 소개 수치, 도면 비례 추정치를 구분한다. 원본 CAD 치수나 현장 측량 성과를 확보한 범위는 없다.
+
+| 건물 | 자료 | 적용값과 한계 |
+|---|---|---|
+| 홍익대 홍문관 | [SBS 준공 보도](https://news.sbs.co.kr/news/endPage.do?news_id=N1000196309) | 지상 16층, 보도 높이 45 m를 적용했다. 보도 폭 56 m는 문 개구부 너비로 해석하지 않았다. 하부 통과 높이 16 m는 모형값이다. |
+| 연세대 언더우드관 | 국가유산청 국가유산 디지털 서비스, [2013년 기록화 A1009 정면도](https://digital.khs.go.kr/record/recordDetailDwg.do?ichDataUid=13897468805333909157&bizId=BIZ201300002321&pageSe=bizDetail) · [A1008·A1017](https://digital.khs.go.kr/buis/buisDetail.do?bizUid=13898748264911900297&ctptNo=1331102760000&ctptUid=13898859676287300893&page=2) · [한국민족문화대백과](https://encykorea.aks.ac.kr/Article/E0036828) | 지상 3층과 5층 중앙탑, 전면 돌출창, 양쪽 경사지붕을 반영했다. 공개 정면도에서 폭 약 164에 처마까지 약 33, 중앙탑 폭 약 30의 비율을 서울시 외곽 폭 약 52 m에 맞췄다. 처마 10.5 m와 탑 폭 9.5 m는 근삿값이다. |
+| 고려대 본관 | 국가유산청 [2011년 기록화 A-108 정면도, A-109 측면도](https://digital.khs.go.kr/buis/buisDetail.do?bizUid=13898748264141900228&ctptNo=1331102850000&ctptUid=13898859676390300902&page=2) · [국가유산 설명](https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859676390300902) | 3층 본체, 6층 중앙탑, 양끝 박공과 화강석 표현을 적용했다. 공개 정면도의 폭 약 202와 처마 높이 약 37, 탑 높이 약 65의 비율을 외곽 폭 약 73 m에 맞춰 13.3 m, 약 23.4 m로 추정했다. |
+| 경희대 본관 | [경희대 총동문회보 2008년 1월 17면](https://www.khua.or.kr/data/file/magazine/3534908345_w9PBT1m6_1aed15b975d1888b808b0612be0cab134ed363c1.pdf#page=17) · [경희대 설명](https://give.khu.ac.kr/bbs/board.php?bo_table=Photos_05&wr_id=55) | 기록상 4층, 18.2 m를 본체에 적용했다. 열주와 삼각 박공, 계단의 치수는 모형이다. |
+| 서강대 본관 | [서강대 개교 회고](https://pr.sogang.ac.kr/front/boardview.do?bbsConfigFK=262&pkid=854262) | 1960년 4층까지의 용도 기록을 참고해 4층형으로 표현했다. 현재 높이와 증축 이력은 미확인이다. |
+| 이화여대 ECC | [이화동창회보 28면](https://cms.ewha.ac.kr/user/ewhaalum/ebook/pdf/137.pdf#page=28) · [지상부 외곽](https://www.openstreetmap.org/way/349149573) | 회보가 건물 전체와 계곡을 구분해 제시한 계곡 폭 20 m, 길이 230 m를 사용했다. [준공 당시 기사](https://www.donga.com/news/amp/all/20080703/8597671/1)의 25 × 250 m와 차이가 있다. 옥상 정원의 경사와 식재는 추정이다. |
+
+도면은 국가유산청이 공개한 미리보기로 형상과 비례를 확인했다. 원본 도면을 저장소에 재배포하지 않는다. [건물 정의](../src/campus-sites.js)는 교내 기준점과 면적을 검사하고 [건물별 함수](../src/campus-models.js)는 중간·상세 단계에 같은 구조를 생성한다. 한 건물의 지붕과 기단은 2 km 원본 지형에서 함께 계산해 구역 경계의 표고 잘림과 단계 간 높이 차이를 줄였다. 경사가 큰 일반 건물은 두 개의 단순한 외곽선으로 나눌 수 있을 때 단차를 둔다. 지형 원본과 일감호 수면은 변경하지 않는다.

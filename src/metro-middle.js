@@ -1,3 +1,4 @@
+import {campusModel} from './campus-models.js'
 import {wallColor,roofColor} from './finishes.js'
 import * as T from 'three'
 import {chunkHeight} from './metro-grid.js'
@@ -12,9 +13,24 @@ export function middleGeometry(d){
   tint.set(k)
   for(let i=0;i<3;i++)colors.push(tint.r,tint.g,tint.b)
  }
- for(const [id,x,z,h,type,w,depth,deg,outline] of d.houses){
+ function face(u,v,base,top,tint){
+  const high=p=>[p[0],typeof top==='function'?top(p):top,p[1]]
+  const low=p=>[p[0],base,p[1]]
+  tri(low(u),high(u),high(v),tint);tri(low(u),high(v),low(v),tint)
+ }
+ function cap(ring,h,tint){
+  const point=([x,z],i)=>[x,typeof h==='function'?h(ring[i]):h,z]
+  const top=ring.map(point)
+  for(const [i,j,k] of T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]))tri(top[k],top[j],top[i],tint)
+ }
+ for(const [id,x,z,h,type,w,depth,deg,outline,campus] of d.houses){
   const finish=d.finishes?.[ends.length]
   const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  if(campus){
+   campusModel({...campus,p:outline,a,c:wallColor(finish),roof:roofColor(finish),wall:face,cap,detail:false})
+   ends.push(vertices.length/9);types.push('other')
+   continue
+  }
   const p=outline||[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c-v*depth*s)/2,z+(u*w*s+v*depth*c)/2])
   const y=chunkHeight(d,x,z)+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
   const top=p.map(([u,v])=>[u,y,v])

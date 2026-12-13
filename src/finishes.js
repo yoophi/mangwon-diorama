@@ -12,6 +12,9 @@ export function finishCode([p,f,k,,,name,campus]){
  if(campus){
   if(campus.kind==='ecc')return 20*16+15
   if(campus.kind==='gate')return 20*16+14
+  if(campus.kind==='hall')return 19*16+11
+  if(campus.kind==='underwood')return 21*16+6
+  if(campus.kind==='portico')return 12*16+11
   if(campus.kind)return 21*16+14
   return (17+(h&3))*16+13+((h>>>8)&1)
  }

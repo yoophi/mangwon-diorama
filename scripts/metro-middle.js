@@ -24,7 +24,10 @@ function footprint(row,id){
  // Preserve concave footprints instead of covering neighbouring streets.
  const poly=Math.max(w,d)>32&&Math.abs(area)<1.45*w*d
  const box=[id,round(x),round(z),Math.max(1,round(meters(row))),kind,Math.max(1,round(w)),Math.max(1,round(d)),round(angle*180/Math.PI)]
- if(row[6])box.push(p)
+ if(row[6]){
+  const {kind,y,base,height,wings}=row[6]
+  box.push(p,{kind,y,base,height,wings})
+ }
  else if(poly)box.push(coords(p))
  return box
 }

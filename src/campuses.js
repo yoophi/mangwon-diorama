@@ -1,3 +1,4 @@
+import {halls,hallFor,campusPlacement} from './campus-sites.js'
 import {prepareIlgam} from './ilgam.js'
 import data from './campuses.json' with {type:'json'}
 
@@ -57,13 +58,6 @@ export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000){
 
 // The same indices feed atlas picking, shadows and both streamed meshes.
 // Additional geometry is attached to its source row, never a second owner.
-const halls={
- 'e:2081':['홍문관','gate'],
- 'x2z-1:1071':['언더우드관','underwood'],
- 'x6z-2:7511':['고려대학교 본관','korea'],
- 'x7z-2:2694':['경희대학교 본관','portico'],
- 'x2z0:3182':['서강대학교 본관','hall']
-}
 const names=new Set(campuses.map(c=>c.name))
 export function prepareCampuses(q,d){
  if(q.id==='x8z1')prepareIlgam(d)
@@ -78,14 +72,18 @@ export function prepareCampuses(q,d){
   for(const pt of c.trees)if(owns(pt))(d.campusTrees??=[]).push([pt[0]-q.x,pt[1]-q.z])
   for(const [i,top] of c.rows[q.id]||[]){
    const row=d.buildings[i]
-   const [name,kind]=halls[q.id+':'+i]||[]
-   row[5]=name||row[5]||c.name.split(' ')[0]
-   row[6]={kind,top}
-   if(kind){
-    const x=row[0].reduce((sum,p)=>sum+p[0],0)/row[0].length
-    const z=row[0].reduce((sum,p)=>sum+p[1],0)/row[0].length
-    d.guide.unshift(['주요 명소',name,x,z,c.name,'건물 외관은 추정'])
+   const hall=hallFor(c.osm,q.id,row[0])
+   row[5]=hall?.name||row[5]||c.name.split(' ')[0]
+   row[6]={top}
+   if(hall){
+    row[1]=hall.floors
+    row[4]='교육연구시설'
+    Object.assign(row[6],{kind:hall.kind,id:hall.id,note:hall.note,height:hall.height})
+    d.guide.unshift(['주요 명소',hall.name,...hall.anchor,c.name,hall.note,hall.url])
    }
+   if(hall)row[6].facade={gate:6,underwood:8,korea:8,portico:8,hall:1}[hall.kind]
+   else if(['운동시설','문화및집회시설'].includes(row[4]))row[6].facade=9
+   campusPlacement(row,d.terrain)
   }
   if(owns(c.center)){
    const ref=c.osm.split(',')[0]
@@ -98,8 +96,15 @@ export function prepareCampuses(q,d){
   // promenade. The municipal source tile contains no above-ground row.
   const p=[[3716,-576],[3719,-569],[3851,-757],[3872,-744],[3737,-558],[3780,-559],
    [3898,-739],[3838,-776],[3755,-660],[3757,-646],[3716,-604]]
-  d.guide.unshift(['주요 명소','이화캠퍼스복합단지 ECC',-196,-665,'이화여자대학교','지상부 모형','https://www.openstreetmap.org/way/349149573'])
-  d.buildings.push([p.map(([x,z])=>[x-q.x,z-q.z]),2,'철근콘크리트구조',null,'교육연구시설','이화캠퍼스복합단지 ECC',{kind:'ecc'}])
+  const ecc=halls.find(h=>h.kind==='ecc')
+  // Preserve the OSM axis and entrance. The inner faces are 20 m apart.
+  const [x,z]=[3728,-564],u=132/Math.hypot(132,188),v=-188/Math.hypot(132,188)
+  const face=(t,w)=>[x+t*u-w*v,z+t*v+w*u]
+  p.splice(1,4,face(0,-10),face(230,-10),face(230,10),face(0,10))
+  d.guide.unshift(['주요 명소',ecc.name,-196,-665,'이화여자대학교',ecc.note,ecc.url])
+  const row=[p.map(([x,z])=>[x-q.x,z-q.z]),2,'철근콘크리트구조',null,'교육연구시설',ecc.name,{kind:ecc.kind,id:ecc.id,note:ecc.note,facade:6}]
+  campusPlacement(row,d.terrain)
+  d.buildings.push(row)
  }
  return active
 }

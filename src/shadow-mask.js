@@ -1,3 +1,4 @@
+import {gateSupports} from './campus-models.js'
 import {buildingLayer} from './model-layers.js'
 
 // The roof mask covers all owned footprints, including overhang into adjacent
@@ -11,11 +12,15 @@ export function maskEdges(d){
  c.fillStyle='white';c.fillRect(0,0,512,512)
  c.scale(512/span,512/span);c.translate(2-x,2-z);c.beginPath()
  for(const row of d.buildings){
-  const path=paths[buildingLayer(row)],p=row[0]
+  const path=paths[buildingLayer(row)],p=row[0],gate=row[6]?.kind==='gate'
+  // Keep the whole roof rim, but ground contact only at the two piers.
+  if(gate)for(const wing of gateSupports(p))for(let j=0;j<wing.length;j++)
+   path.push(...wing[j],...wing[(j+1)%wing.length])
   for(let i=0;i<p.length;i++){
    const [a,b]=p[i],[r,t]=p[(i+1)%p.length]
    if(a===r&&Math.abs(a)===1000||b===t&&Math.abs(b)===1000)continue
-   path.push(a,b,r,t);c.moveTo(a,b);c.lineTo(r,t)
+   if(!gate)path.push(a,b,r,t)
+   c.moveTo(a,b);c.lineTo(r,t)
   }
  }
  for(const [width,tone] of [[2.2,'#bebebe'],[1,'#787878']]){
