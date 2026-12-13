@@ -52,3 +52,9 @@ export function landAt(q,land,parcels){
 export function localPosition(lat,lng){
  return [(lng-126.9035)*88360,(37.5552-lat)*111000]
 }
+
+// The original Mangwon map stores the Han separately for ripple placement.
+// Other tiles already include their water polygons in areas.
+export function mangwonAreas({areas,water}){
+ return [...areas,[water,'water']]
+}

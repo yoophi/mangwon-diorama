@@ -3,7 +3,7 @@ import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark} from './landmarks.js'
 import {sites,replacements,outsidePlaza} from './landmark-sites.js'
 import {actorModel} from './actors.js'
-import {inside} from './geography.js'
+import {inside,mangwonAreas} from './geography.js'
 import {site63,sixtyThree} from './tower.js'
 import * as T from 'three'
 import {diorama} from './diorama.js'
@@ -22,7 +22,7 @@ async function read(name){
 async function core(){
  const [D,street,canopy,guide,walks,flow,shops]=await Promise.all(['map','trees','canopy','guide','walks','flow','places'].map(read))
  const main=[['주요 명소','망원역',585,-86],['주요 명소','망원시장',229,-128],['주요 명소','망리단길',147,48]]
- return {...D,street,canopy,walks,flow,guide:[...main,...parks.map(p=>['공원',p.name,p.x,p.z,'',p.desc,p.source]),...shops.map(p=>[p.kind,p.name,p.x,p.z,p.addr,p.tip,p.source]),...guide]}
+ return {...D,areas:mangwonAreas(D),street,canopy,walks,flow,guide:[...main,...parks.map(p=>['공원',p.name,p.x,p.z,'',p.desc,p.source]),...shops.map(p=>[p.kind,p.name,p.x,p.z,p.addr,p.tip,p.source]),...guide]}
 }
 export async function tile(region){
  const {id}=region

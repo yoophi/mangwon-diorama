@@ -7,7 +7,7 @@ import {gzipSync} from 'node:zlib'
 import {buildingLayer} from '../src/model-layers.js'
 import {meters} from '../src/heights.js'
 import {sensor} from '../src/mobility.js'
-import {elevation,inside} from '../src/geography.js'
+import {elevation,inside,mangwonAreas} from '../src/geography.js'
 
 const clamp=n=>Math.max(0,Math.min(3,Math.floor((n+1000)/500)))
 const read=name=>JSON.parse(fs.readFileSync('public/'+name+'.json'))
@@ -75,7 +75,8 @@ export function chunks(q,d){
  for(const part of parts)for(const [,,,,,station] of part.roads){
   if(!part.rates[station])part.rates[station]=d.flow.stations[station]?.rate
  }
- for(const r of d.areas)distribute(r,'areas',r[0])
+ const areas=q.id==='c'?mangwonAreas(d):d.areas
+ for(const r of areas)distribute(r,'areas',r[0])
  for(const [,p] of d.walks)distribute(p,'walks',p)
  return {parts,blocks:[...boxes.values()]}
 }
