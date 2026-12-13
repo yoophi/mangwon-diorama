@@ -2,11 +2,15 @@
 
 [서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html) · [기준 버전 bde54a9](https://github.com/yoophi/mangwon-diorama/tree/bde54a9) · [일반 건물 개선 전략](BUILDING-RENDERING.md) · [확대와 축소 설계](LOD_TRANSITION.md)
 
+## 자치구별 대표 명소
+
+[25곳 선정과 망원 수면 복구](DISTRICTS.md) · [자치구별 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#gu-opera)
+
 ## 5대 궁궐 확장
 
 [고궁 조사와 적용 결과](PALACES.md) · [고궁 10장면 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#gb)
 
-기존 근정전을 다시 만들고 고궁 15개 지점을 추가해 전체 검색 지점이 35개로 늘었다. 아래는 첫 20개 지점 작업 당시 기록이다.
+기존 근정전을 다시 만들고 고궁 15개 지점을 추가해 검색 지점이 35개로 늘었고 이후 자치구별 명소를 더해 총 60개가 됐다. 아래는 첫 20개 지점 작업 당시 기록이다.
 
 ## 2026-12-14 적용 결과
 
