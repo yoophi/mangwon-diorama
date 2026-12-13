@@ -1,3 +1,4 @@
+import {districtModel} from './district-models.js'
 import {palaceModel} from './palace-models.js'
 import {lotte,namsan,gate,ddp,peace,arena,parc,museum,raim,station,islands,bridge,tanks,garden} from './landmark-models.js'
 import * as T from 'three'
@@ -33,7 +34,8 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,bridge,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.royal)palaceModel(kit,s)
+ if(s.district)districtModel(kit,s)
+ else if(s.royal)palaceModel(kit,s)
  else builders[s.id](kit,s)
  const group=kit.finish()
  group.position.set(s.x,s.ground,s.z)
