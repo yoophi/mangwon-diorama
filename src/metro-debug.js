@@ -18,8 +18,8 @@ function status(s,layers){
  if(s.missing)return s.missing+'개 조각 재시도 중'
  if(!s.level)return '전경 표시 중 · 추가 모델 요청 없음'
  const unit=s.level===1.5||s.limited?'모델 묶음':s.level===1?'2 km 구역':'500 m 조각'
- const state=s.visible<s.wanted?'불러오는 중':s.wanted?'표시 완료':'화면 밖'
- const reason=s.limited?' · 중심 우선':!layers.ground?' · 평면 도로':''
+ const state=s.visible<s.wanted?'불러오는 중':s.queued||s.blending?'교체 중':s.wanted?'표시 완료':'화면 밖'
+ const reason=s.limited?' · '+s.reason+'로 중심 우선':!layers.ground?' · 평면 도로':''
  return unit+' '+state+reason
 }
 

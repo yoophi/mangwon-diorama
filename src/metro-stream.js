@@ -98,6 +98,34 @@ export function ownersFor(targets,cache,previous){
  return shown
 }
 
+// Use conservative transfer-size estimates until a mesh has been built.
+// Hold space for boundary packs, old owners and the next replacement.
+export function allocateCells(cells,level,mid,maxCells,maxPacks,cap){
+ const targets=new Map(),packs=new Set()
+ let total=0,fine=0,reason=''
+ for(const p of cells){
+  let t=p.coarse
+  if(level>=2){
+   const cost=p.cost??(1.7*1048576+p.size*88)
+   if(fine>=maxCells)reason||='상세 칸 한도'
+   else if(fine&&total+cost>cap*.74)reason='캐시 목표'
+   else{t=p;total+=cost;fine++}
+  }
+  if(level>1&&t!==p){
+   const pack=mid(p)
+   if(packs.has(pack))t=pack
+   else if(pack.middle){
+    const cost=pack.cost??(1.6*1048576+pack.size*62)
+    if(packs.size>=maxPacks)reason||='중간 묶음 한도'
+    else if(total+cost>cap*.91)reason='캐시 목표'
+    else{t=pack;packs.add(pack);total+=cost}
+   }
+  }
+  targets.set(p,t)
+ }
+ return {targets,reason}
+}
+
 export async function streaming(scene,ground,height,update,renderer){
  const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
  const index=manifest(source)
@@ -109,7 +137,7 @@ export async function streaming(scene,ground,height,update,renderer){
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
  let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
- let shown=new Map(),previousScale
+ let shown=new Map(),previousScale,inward
  const fades=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const intermediate=new URLSearchParams(location.search).get('mid')!=='0'
  const failed=new Map()
@@ -150,27 +178,19 @@ export async function streaming(scene,ground,height,update,renderer){
   if(level===1.5&&!intermediate)level=1
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
-  const limited=level>=2&&cells.visible.length>maxCells
   const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse
-  // Retain a small distance advantage for cells already at full detail.
-  if(limited){
+  // Give existing detailed cells a 100 m advantage near a budget boundary.
+  if(level>=2){
    const rank=p=>Math.hypot(p.x+250-view.x,p.z+250-view.z)-(shown.get(p)?.t===p?100:0)
    cells.visible.sort((a,b)=>rank(a)-rank(b))
   }
-  const middleSet=new Set(),targets=new Map()
-  for(const p of cells.visible){
-   let t=level===1?p.coarse:level>=2&&targets.size<maxCells?p:mid(p)
-   if(t.middle){
-    if(middleSet.size<(mobile?16:36)||middleSet.has(t))middleSet.add(t)
-    else t=p.coarse
-   }
-   targets.set(p,t)
-  }
+  const {targets,reason}=allocateCells(cells.visible,level,mid,maxCells,mobile?16:36,cap)
+  const limited=!!reason
   const visible=[...new Set(targets.values())]
   const edge=p=>level===1?p.coarse:level===1.5||limited?mid(p):p
   let ahead=[]
-  if(!forced&&previousScale!==undefined&&scale!==previousScale){
-   const inward=scale<previousScale
+  if(previousScale!==undefined&&scale!==previousScale)inward=scale<previousScale
+  if(!forced&&inward!==undefined&&!limited){
    if(inward&&level===1&&scale<4||!inward&&level===2&&scale>2)ahead=cells.visible.map(mid)
    if(level===1.5&&(inward&&scale<2||!inward&&scale>4))ahead=cells.visible.map(p=>inward?p:p.coarse)
   }
@@ -227,6 +247,7 @@ export async function streaming(scene,ground,height,update,renderer){
    item.data=null;item.mesh=mesh
    mesh.apply(layers,view,grid,level,environment)
    item.bytes=memory(mesh.root);used+=item.bytes
+   t.cost=item.bytes
    // Warm only a nearby candidate, once. It stays hidden during the main pass.
    if(!visible.includes(t)){
     warm.add(mesh.root)
@@ -239,7 +260,7 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const prior=shown
   shown=ownersFor(targets,cache,prior)
-  const queued=transitionCells(prior,shown,fades,now,reduced.matches?0:mobile?4:8)
+  const queued=transitionCells(prior,shown,fades,now,reduced.matches||used>=cap?0:mobile?4:8)
   if(fades.size||queued)update()
   ready=[];active=[]
   const usedPacks=new Set(),floors=new Map(),counts=[0,0,0]
@@ -286,7 +307,7 @@ export async function streaming(scene,ground,height,update,renderer){
   alignEdges(floors,height)
   replace(ready)
   const blending=fades.size
-  const state={counts,queued,blending,level,elevation,limited,disabled:!elevation&&!layers.ground&&!layers.roads,
+  const state={counts,queued,blending,level,elevation,limited,reason,disabled:!elevation&&!layers.ground&&!layers.roads,
    fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
    busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}

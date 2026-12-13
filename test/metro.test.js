@@ -203,3 +203,15 @@ test('상세 경계는 이웃의 중간 표고를 보간하고 이웃이 바뀌�
  alignEdges(floors,()=>0)
  assert.equal(pos.getY(65),7)
 })
+
+import {allocateCells} from '../src/metro-stream.js'
+test('캐시 목표와 조각 한도에 맞춰 중심 상세, 같은 중간 묶음, 외곽 시가지 순으로 배정한다',()=>{
+ const coarse={},pack={middle:true,cost:15},edge={middle:true,cost:10}
+ const cells=[pack,pack,pack,edge].map(midPack=>({coarse,midPack,cost:45}))
+ const mid=p=>p.midPack
+ const plan=(max,packs,cap)=>allocateCells(cells,2,mid,max,packs,cap)
+ assert.deepEqual([...plan(1,1,300).targets.values()],[cells[0],pack,pack,coarse])
+ assert.equal(plan(4,2,100).reason,'캐시 목표')
+ assert.deepEqual([...plan(4,2,100).targets.values()],[cells[0],pack,pack,edge])
+ assert.deepEqual([...allocateCells(cells,1.5,p=>p.coarse,4,2,100).targets.values()],cells.map(()=>coarse))
+})
