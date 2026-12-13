@@ -258,7 +258,7 @@ export async function streaming(scene,ground,height,update,renderer){
    const mesh=t.middle===true?middle(t,item.data):t.parts?blocks(t,item.data,height):detail(t.q,item.data)
    item.data=null;item.mesh=mesh
    mesh.apply(layers,view,grid,level,environment)
-   item.bytes=memory(mesh.root);used+=item.bytes
+   item.bytes=memory(mesh.root)+(mesh.maskBytes||0);used+=item.bytes
    t.cost=item.bytes
    // Warm only a nearby candidate, once. It stays hidden during the main pass.
    if(!visible.includes(t)){
@@ -313,7 +313,7 @@ export async function streaming(scene,ground,height,update,renderer){
    if(unit?.floor){ready.push(p);floors.set(p,unit.floor)}
   }
   for(const item of usedPacks)if(item.mesh.floor){
-   const bytes=memory(item.mesh.root)
+   const bytes=memory(item.mesh.root)+(item.mesh.maskBytes||0)
    used+=bytes-item.bytes;item.bytes=bytes
   }
   alignEdges(floors,height)

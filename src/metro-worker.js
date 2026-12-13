@@ -1,3 +1,4 @@
+import {maskEdges} from './shadow-mask.js'
 import {middleGeometry} from './metro-middle.js'
 import {cityModel} from './city.js'
 import {buildingLayer} from './model-layers.js'
@@ -12,8 +13,9 @@ function build(d){
   rand,pick:a=>a[Math.floor(rand()*a.length)],boxFor:b=>(...args)=>boxes[buildingLayer(b)].push(args),skirt:false})
  const attributes=Object.fromEntries(Object.entries(g.attributes).map(([k,v])=>[k,[v.array,v.itemSize]]))
  d.city={attributes,index:g.index.array,types:d.buildings.map(buildingLayer),boxes,ends}
+ const shadows=maskEdges(d)
  delete d.buildings
- return [g.index.array.buffer,...Object.values(attributes).map(([a])=>a.buffer)]
+ return [...shadows,g.index.array.buffer,...Object.values(attributes).map(([a])=>a.buffer)]
 }
 const jobs=new Map()
 self.onmessage=async({data:{id,token,coarse,middle,cancel}})=>{

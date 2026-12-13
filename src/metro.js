@@ -1,3 +1,4 @@
+import {renderDistrict} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
@@ -146,7 +147,7 @@ function update(){
    highlight.visible=false;highlighted=undefined
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
-   renderer.render(scene,camera)
+   renderDistrict(renderer,scene,camera,sun,pose,layers)
    ride.draw(renderer,camera,pose)
    return
   }
@@ -157,7 +158,7 @@ function update(){
   showDebug(view,state,layers,grid,pins,environment,renderer)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
-  renderer.render(scene,camera)
+  renderDistrict(renderer,scene,camera,sun,view,layers)
   nav.sync();drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
@@ -212,7 +213,7 @@ async function start(){
   if(stream&&layers.traffic&&!pending){
    if(walk?.tour.active()||ride?.active()){update();return}
    stream.animate(layers,view,environment)
-   renderer.render(scene,camera)
+   renderDistrict(renderer,scene,camera,sun,view,layers)
   }
  })
  paint();status.hidden=true

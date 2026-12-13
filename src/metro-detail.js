@@ -1,3 +1,4 @@
+import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
 import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
@@ -52,7 +53,7 @@ export function blocks(tile,data,height){
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
-function paint(d,ctx,l,grid,close){
+function paint(d,ctx,l,grid,close,walking){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -71,6 +72,7 @@ function paint(d,ctx,l,grid,close){
    for(const [,k,p] of tileMarkings(d.roads).paths)if(colors[k])stroke(p,k==='curb'?.35:.23,colors[k])
   }else for(const [p,w,,one] of d.roads)if(w>=6&&!one)stroke(p,.42,'#e7ba63')
  }
+ if(l.ground&&d.shadows)contact(ctx,d.shadows,l,walking)
  if(grid){
   ctx.lineWidth=3;ctx.strokeStyle='#24484299'
   for(const x of [-1000,1000])stroke([[x,-1000],[x,1000]],3,'#244842aa')
@@ -97,7 +99,7 @@ function buildings(root,d,material){
  for(const [name,[array,size]] of Object.entries(attributes))geometry.setAttribute(name,new T.BufferAttribute(array,size))
  geometry.setIndex(new T.BufferAttribute(index,1))
  const mesh=new T.Mesh(geometry,material)
- mesh.receiveShadow=true;root.add(mesh)
+ mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
  delete d.city
  return {mesh,...filterBuildings(geometry,0,ends,types)}
 }
@@ -141,7 +143,8 @@ export function detail(q,d){
  root.position.set(q.x,0,q.z);root.add(trees,extras)
  const h=(x,z)=>chunkHeight(d,x,z)
  const {floor,map,ctx,surface}=surfaceMesh(root,d,512)
- const rim=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);rim.needsUpdate=true
+ const rim=roofMask(d);rim.needsUpdate=true
+ rim.userData.frame=d.rimFrame
  const {boxes}=d.city
  const night={value:0},snow={value:0}
  const filter=buildings(root,d,cityMaterial(mat,night,snow,rim))
@@ -163,12 +166,12 @@ export function detail(q,d){
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level===3&&view.span<600&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<790
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close].join()
+  const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,close,!!view.walking].join()
   if(last!==key){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(d,ctx,l,grid,close);map.needsUpdate=true
+   paint(d,ctx,l,grid,close,view.walking);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
@@ -177,7 +180,7 @@ export function detail(q,d){
   trees.visible=l.trees
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
  }
- return {root,apply,floor,facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
+ return {root,apply,floor,maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
 }
 export function dispose(entry){
  if(!entry)return

@@ -29,7 +29,19 @@ export function chunks(q,d){
   else if(q.id==='x2z2'&&row[1]===60&&inside([-752.69,-75.99],p)){
    part.golden=true;part.guide.push(['주요 명소','63빌딩',-752.69,-75.99]);b[4]+=250
   }else if(row[5]==='서울월드컵경기장'){part.arena=row;b[4]+=50}
-  else part.buildings.push(row)
+  else{
+   part.buildings.push(row)
+   // Share only segments which can reach another ground texture.
+   for(let i=0;i<p.length;i++){
+    const [a,b]=p[i],[r,t]=p[(i+1)%p.length]
+    if(a===r&&Math.abs(a)===1000||b===t&&Math.abs(b)===1000)continue
+    for(let j=clamp(Math.min(b,t)-2);j<=clamp(Math.max(b,t)+2);j++)
+     for(let k=clamp(Math.min(a,r)-2);k<=clamp(Math.max(a,r)+2);k++){
+      const dest=parts[j*4+k]
+      if(dest!==part)(dest.edgeShadows??=[]).push([buildingLayer(row),a,b,r,t])
+     }
+   }
+  }
   for(const [u,v] of p){
    b[0]=Math.min(b[0],u);b[1]=Math.min(b[1],v);b[2]=Math.max(b[2],u);b[3]=Math.max(b[3],v)
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))

@@ -101,7 +101,8 @@ const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow})
  s.uniforms.roofRim={value:rim}
- s.fragmentShader='uniform sampler2D roofRim;\n'+s.fragmentShader
+ s.uniforms.roofFrame={value:new T.Vector3(...(rim?.userData?.frame||[-1000,-1000,2000]))}
+ s.fragmentShader='uniform sampler2D roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
  s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
@@ -168,7 +169,7 @@ cityMat.onBeforeCompile=s=>{
    vec2 seam=abs(fract(sheet)-.5);
    vec2 aa=fwidth(sheet);
    vec2 line=smoothstep(vec2(.488)-aa*.5,vec2(.5)+aa*.5,seam);
-   float ao=texture2D(roofRim,vec2(.5)+wp.xz*vec2(.0005,-.0005)).r;
+   float ao=texture2D(roofRim,vec2(0.,1.)+(wp.xz-roofFrame.xy)*vec2(1.,-1.)/roofFrame.z).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
    diffuseColor.rgb*=mix(.34,1.,ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
  }`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;

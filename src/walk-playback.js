@@ -1,9 +1,11 @@
+import {renderDistrict,invalidateShadow} from './building-shadows.js'
 import {walkCamera} from './walk-camera.js'
 import {sizes,walkingSpeed,renderGiantShadow} from './walk-giant.js'
 import {at,clamp} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
 export function playback({scene,stream,update,nav,edit}){
+ let shadowView,shadowLayers
  const rig=walkCamera(scene),hud=$('walkHud'),pad=$('lookPad'),slider=$('walkSeek')
  const views={rear:$('walkRear'),first:$('walkFirst'),bird:$('walkBird')}
  const modes=Object.keys(views)
@@ -114,6 +116,7 @@ export function playback({scene,stream,update,nav,edit}){
   }
   const point=trail.sample(distance,Math.max(1.6,rig.height*.28))
   const view={...point,span:Math.max(120,rig.height*4.2),walking:true}
+  shadowView=view;shadowLayers=layers
   view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)
   ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
@@ -133,8 +136,10 @@ export function playback({scene,stream,update,nav,edit}){
   return ready?rig.camera:null
  }
  function render(renderer,sun,camera){
-  if(rig.caster)renderGiantShadow(renderer,scene,camera,sun,rig.caster,rig.height)
-  else renderer.render(scene,camera)
+  if(rig.caster){
+   invalidateShadow(sun)
+   renderGiantShadow(renderer,scene,camera,sun,rig.caster,rig.height)
+  }else renderDistrict(renderer,scene,camera,sun,shadowView,shadowLayers)
  }
  return {start,frame,active,render}
 }
