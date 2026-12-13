@@ -27,6 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,150));errors.push(m.text().slice(0,90))}})
   await p.goto((process.argv[2]||'http://127.0.0.1:4177/')+'atlas.html')
   const {north,east,west}=bounds(radius)
+  const checked=new Set()
   for(const [i,id] of ids.entries()){
    if(i===1||i===ids.length-1)await p.click('#'+id,{timeout:70000})
    else if(i)await p.evaluate(id=>document.getElementById(id).click(),id)
@@ -34,6 +35,29 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    const [count,volume,title]=await p.evaluate(()=>[document.querySelectorAll('#grid button:enabled').length,document.querySelector('#volume').textContent,document.querySelector('h1').textContent])
    const q=regions.find(t=>t.id===id)
    assert.equal(title,q.name)
+   if(process.env.CHECK_LAYERS&&!checked.has(id)){
+    const ok=await p.evaluate(async()=>{
+     const $=s=>document.querySelector(s)
+     const frame=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))
+     $('#modelLayers').click()
+     await Promise.resolve()
+     $('#show-ground').click()
+     await frame()
+     const locked=['homes','business','other','trees','traffic'].every(k=>{
+      const input=$('#show-'+k)
+      return input.disabled&&!input.checked
+     })
+     const roads=$('#show-roads').checked&&!$('#pins').children.length
+     $('#show-ground').click()
+     const clear=!$('#show-homes').checked&&!$('#show-business').checked
+     $('[data-preset="all"]').click()
+     $('#modelClose').click()
+     await frame()
+     return locked&&roads&&clear&&$('#show-business').checked
+    })
+    assert.ok(ok,id)
+    checked.add(id)
+   }
    assert.equal(count,neighbors(q).filter(n=>n.target&&!n.center).length)
    if(process.env.SHOTS&&['x'+east+'z0','x'+east+'z-'+north,'x-'+west+'z-'+north].includes(id))await p.screenshot({path:process.env.SHOTS+'/area-'+id+'.png',timeout:90000})
    console.log(id,count,volume)
@@ -41,6 +65,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    if(id==='x'+east+'z-'+north)await p.setViewportSize(desktop)
    assert.deepEqual(errors,[])
   }
+  if(process.env.CHECK_LAYERS)console.log('Layer switching OK in',checked.size,'regions')
   console.log('round trip',ids.length,'views,',regions.length,'regions OK')
  }finally{await b.close()}
 })()

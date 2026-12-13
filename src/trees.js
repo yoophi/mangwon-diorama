@@ -1,5 +1,8 @@
 import * as T from 'three'
 import {species} from './botany.js'
+import {extraSpecies} from './species.js'
+
+const evergreen=new Set(['소나무','향나무','선주목','반송','코니카가문비','측백나무','잣나무류','금강송','히말라야시다','구상나무'])
 
 const {sin,cos,min,PI}=Math
 function randomSequence(seed){
@@ -77,18 +80,25 @@ export function treeProfile(x,z,size,name,limit=name?5.8:4.8){
  if(limit<.6)return null
  const random=randomSequence(Math.imul(Math.round(x*100),73856093)^Math.imul(Math.round(z*100),19349663))
  const kind=name||['느티나무','기타','회화나무','복자기'][Math.floor(random()*4)]
- const palette=species[kind]||species['기타'],[,w,d,rise,top]=palette
+ const palette=species[kind]||extraSpecies[kind]||species['기타'],[,w,d,rise,top]=palette
  const s=size*(.8+random()*.4),radius=min((w+rise)*s,limit)
  return {x,z,palette,radius,height:(top+d+(kind==='은행나무'?2:1))*min(s,limit/4.85),
-  angle:random()*2*PI,hue:.75+random()*.31,deciduous:!!name&&palette!==species['기타']}
+  angle:random()*2*PI,hue:.75+random()*.31,deciduous:!!name&&palette!==species['기타']&&!evergreen.has(name),street:!!name}
 }
 
-export function woodland({inst,put,h,mat}){
+export function woodland({inst,put,h,mat,capacity=7500}){
  const trees=[],color=new T.Color()
  const levels=[false,true].map(detail=>{
   const [trunk,crown]=template(detail)
-  return [inst(trunk,mat(),7500),inst(crown,mat({vertexColors:true}),7500)]
+  return [inst(trunk,mat(),capacity),inst(crown,mat({vertexColors:true}),capacity)]
  })
+ // A dense hillside can have over 43,000 trees. Keep every location,
+ // reserving the branching crowns for street trees and nearby groves.
+ const dense=capacity>7500
+ if(dense)levels.push([
+  inst(new T.CylinderGeometry(.024,.06,.72,3,1,true).translate(0,.36,0),mat(),capacity),
+  inst(new T.IcosahedronGeometry(1,0).scale(1,.33,1).translate(0,.7,0),mat(),capacity)
+ ])
  function tree(x,z,size=1,name=null,limit){
   const profile=treeProfile(x,z,size,name,limit)
   if(profile)trees.push({...profile,y:h(x,z)})
@@ -101,8 +111,10 @@ export function woodland({inst,put,h,mat}){
   last={x,z,close,quarter}
   for(const mesh of levels.flat())mesh.count=0
   for(const t of trees){
-   const detailed=close&&Math.hypot(t.x-x,t.z-z)<close
-   const [wood,leaves]=levels[+detailed]
+   const distance=close?Math.hypot(t.x-x,t.z-z):Infinity
+   const grove=dense&&!t.street
+   const detailed=distance<(grove?min(close,140):close)
+   const [wood,leaves]=levels[grove&&distance>=close?2:detailed?1:0]
    const bare=quarter===3&&t.deciduous
    put(wood,t.x,t.y,t.z,t.radius,t.height,t.radius,bare?color.set(t.palette[8]).multiplyScalar(.37):0x72503c,t.angle)
    if(!bare){

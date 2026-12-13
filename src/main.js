@@ -1,16 +1,14 @@
-import {buildingLayer,filterBuildings,keys,layerPanel,preset} from './model-layers.js'
-import {layerSurfaces} from './layer-surfaces.js'
+import {actorModel} from './actors.js'
+import {layerPanel,layerSelection} from './model-layers.js'
+import {diorama} from './diorama.js'
 import {spacePan} from './space-pan.js'
 import {home,homeSpan,pose,projectedSquare,drawGrid} from './overview.js'
 import {path} from './path.js'
-import {cityModel} from './city.js'
 import {exitStops,marketAxis,tourSpan} from './locations.js'
 import {elevation,coordinates,fits,landAt} from './geography.js'
 import {promenade} from './deck.js'
-import {woodland} from './trees.js'
 import {stationStep,advanceWalker,sensor,setDemand,demandByHour,isStationSegment} from './mobility.js'
 import {meters,heightText,provenance} from './heights.js'
-import {roads as streetMesh} from './streets.js'
 import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
@@ -37,21 +35,11 @@ for(let i=0;i<gp.count;i++)gp.setY(i,h(gp.getX(i),gp.getZ(i)))
 ground.computeVertexNormals()
 const [tex,rim]=await Promise.all(['ground','rim'].map(name=>new T.TextureLoader().loadAsync(name+'.webp')))
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
-const nearbyRoads=streetMesh(T,D,h,markings);scene.add(nearbyRoads)
 const terrain=mesh(ground,mat({map:tex}),false)
-const dummy=new T.Object3D(),unit=new T.BoxGeometry(),color=new T.Color()
-function inst(g,m,n,cast=true){
- const o=new T.InstancedMesh(g,m,n);o.castShadow=cast;o.receiveShadow=true;o.count=0;o.frustumCulled=false;scene.add(o);return o
-}
-function put(o,x,y,z,w,b,d,c,a=0,tilt=0){
- dummy.position.set(x,y,z);dummy.scale.set(w,b,d);dummy.rotation.set(tilt,-a,0,'YXZ');dummy.updateMatrix()
- o.setMatrixAt(o.count,dummy.matrix);o.setColorAt(o.count++,color.set(c))
-}
-const selection3D=preset('all'),surfaces=layerSurfaces(terrain)
-const groups=Object.fromEntries(keys.map(key=>[key,new T.Group()]))
-scene.add(...Object.values(groups))
-const pendingBoxes=Object.fromEntries(keys.map(key=>[key,[]]))
-const boxes=Object.fromEntries(keys.map(key=>[key,(...args)=>pendingBoxes[key].push(args)]))
+const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
+const model=diorama({root:scene,terrain,D:{...D,street,canopy},h,rand,pick,markings,rim})
+const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
+const selection3D=layerSelection()
 const box=boxes.ground
 box(0,-28,0,2000,56,2000,0xab8065);box(0,-57,0,2001,13,2001,0x433c39);box(0,-67,0,2003,9,2003,0x22363f)
 
@@ -59,26 +47,7 @@ const sh=document.createElement('canvas');sh.width=sh.height=512
 const ctx=sh.getContext('2d');ctx.filter='blur(11px)';ctx.fillStyle='#19242b';ctx.fillRect(33,33,446,446)
 const shade=mesh(new T.PlaneGeometry(2280,2280).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x151a1b,map:new T.CanvasTexture(sh),transparent:true,opacity:.47,depthWrite:false}),false)
 shade.position.set(16,-74,21)
-const {city,ends,firstFace,night,snow}=cityModel({D,h,box,mat,mesh,rand,pick,rim,
- boxFor:house=>boxes[buildingLayer(house)]})
-const buildingTypes=D.buildings.map(buildingLayer)
-const buildings=filterBuildings(city.geometry,firstFace,ends,buildingTypes)
-const forest=woodland({put,h,mat,inst:(...args)=>{
- const batch=inst(...args)
- groups.trees.add(batch)
- return batch
-}}),{tree}=forest
-D.trees.forEach(([x,z])=>tree(x,z,1.18))
-const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 promenade(deck,h,box,tree)
-for(const [i,[x,z,species]] of street.entries()){
- tree(x,z,({'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}[species]||.93),species,canopy[i])
-}
-function season(k){
- snow.value=k===3?.85:0
- terrain.material.color.set([0xffffff,0xd9f3cb,0xffdfba,0xeaf6ff][k])
- terrain.material.emissive.set(k===3?0x79828b:0);terrain.material.emissiveIntensity=k===3?.7:0
-}
 // Objects placed along a street use metres tangent and transverse to the centreline.
 function local(x,z,a,key){
  const at=(u,v)=>[x+cos(a)*u-sin(a)*v,z+sin(a)*u+cos(a)*v]
@@ -177,14 +146,7 @@ for(let i=0;i<2600;i++){
   if(y<6.5)box(x,y+.12,z,1+rand()*9,.08,.28+rand()*.65,pick([0x96d4d6,0x4d9baa,0xaadee3]),-.22)
  }
 }
-for(const [key,rows] of Object.entries(pendingBoxes)){
- if(!rows.length)continue
- const batch=inst(unit,mat(),rows.length)
- groups[key].add(batch)
- for(const row of rows)put(batch,...row)
- rows.length=0
-}
-
+model.finish()
 season(0)
 let view=home(),layer=null,layerBefore
 function resize(){
@@ -545,8 +507,6 @@ function frame(t){
 }
 addEventListener('resize',()=>{if(!map.hidden||id===7)view=top();dirty=true})
 // Moving vehicles share a road curve and a distance along it. Positions are in metres.
-const movers=inst(unit,mat(),30000,false),lights=inst(unit,new T.MeshBasicMaterial(),3400,false)
-const wheels=inst(new T.CylinderGeometry(.5,.5,1,12).rotateX(PI/2),mat(),3000,false)
  const actors=new T.Scene()
  const glowMat=new T.MeshBasicMaterial({color:0xffc476,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
  const lightCanvas=document.createElement('canvas');lightCanvas.width=lightCanvas.height=64
@@ -563,7 +523,6 @@ const wheels=inst(new T.CylinderGeometry(.5,.5,1,12).rotateX(PI/2),mat(),3000,fa
    }
  }
  actors.add(warmPools)
-actors.add(movers,lights,wheels)
 const fill=new T.HemisphereLight(),beam=new T.DirectionalLight()
 actors.add(fill,beam)
 seed=11317 // Changing roofs or trees must not change the traffic sample.
@@ -610,15 +569,11 @@ for(const [kind,points] of walking){
 }
 setDemand(traffic,flow.stations,clock)
 let seconds=0
-function part(o,x,z,a){
- const rise=(h(x+cos(a)*1.8,z+sin(a)*1.8)-h(x-cos(a)*1.8,z-sin(a)*1.8))/3.6
- const ground=h(x,z)+.24
- return (u,v,y,w,b,d,c,angle=0)=>put(o,x+u*cos(a)-v*sin(a),ground+y+rise*u,z+u*sin(a)+v*cos(a),w,b,d,c,a+angle)
-}
+const motion=actorModel(actors,model,h,traffic,walkers)
 animate=dt=>{
  seconds+=dt
  const amber=seconds%28>15&&seconds%28<=18,red=seconds%28>18,range=span()*.85
- movers.count=lights.count=wheels.count=0
+ motion.begin()
  for(const car of traffic){
   if(!car.active)continue
   const {line,v,lane,key,c}=car,dir=Math.sign(v),bus=key===5
@@ -633,39 +588,16 @@ animate=dt=>{
   if(dir<0)a+=PI
   if(hypot(x-view[0],z-view[2])>range+60&&range>250&&innerWidth>=innerHeight)continue
   if(span()<300&&hypot(x-view[0],z-view[2])>max(200,span()*2))continue
-  const add=part(movers,x,z,a),lamp=part(lights,x,z,a),l=bus?10.8:4.28,w=bus?2.45:1.87
-  add(0,0,.66,l,.84,w,c)
-  add(-.15,0,bus?1.92:1.32,bus?l-.36:2.57,bus?1.62:.68,w-.12,0x223746)
-  add(-.15,0,bus?2.78:1.66,bus?l-.35:2.44,.16,w-.1,bus?0xdbe5e9:c)
-  if(key===6)add(-.12,0,1.86,.52,.23,.6,0xffec92)
-  if(bus){
-   add(-.6,0,3,3.5,.38,1.6,0xe3e2da)
-   add(0,0,1.22,l,.39,w,c)
-   for(let i=-4.8;i<5;i+=1.6)add(i,0,1.98,.13,1.56,w-.06,steel)
-  }
-  for(let side of [-1,1]){
-   if(range<520||key){
-    for(let pos of [-1,1]){
-     const wheel=part(wheels,x,z,a)
-     wheel(pos*l*.315,side*w*.48,.31,bus?.91:.69,bus?.91:.69,.17,0x1f2226)
-     wheel(pos*l*.315,side*w*.51,.31,.36,.36,.18,0xb1b3ae)
-    }
-    lamp(l/2,side*w*.35,.74,.09,.16,.38,0xfff2c7)
-    lamp(-l/2,side*w*.35,.74,.09,.16,.38,0xff4c29)
-   }
-   if(night.value>.4)lamp(l*.52,side*w*.35,.75,.35,.35,.48,0xffebac)
-  }
+  motion.vehicle(x,z,a,c,key,range)
  }
  for(const ped of walkers){
   advanceWalker(ped,dt)
   const [x,z,a]=ped.line.at(ped.t,ped.lane)
   if(range<390&&hypot(x-view[0],z-view[2])>max(150,span()*2))continue
-  const add=part(movers,x,z,a+(ped.v<0?PI:0)),swing=sin(seconds*6+ped.t)*.17
-  add(0,0,1.11,.42,.74,.54,ped.c);add(0,0,1.62,.36,.39,.36,0xf3c29b);add(-.02,0,1.81,.41,.19,.39,0x42342c)
-  for(let j of [-1,1]){add(swing*j,j*.13,.44,.18,.75,.2,0x373d49);add(-swing*j,j*.33,1.06,.18,.57,.13,ped.c)}
+  motion.pedestrian(x,z,a,ped,seconds)
  }
- for(const [x,z] of signal)for(let k=-1;k<=1;k++)part(lights,x,z,axis)(k*.57,0,5.58,.34,.34,.46,k===(red?-1:amber?0:1)?(red?0xff452a:amber?0xffc43c:0x4af78c):0x192426)
- for(const o of [movers,lights,wheels])o.instanceMatrix.needsUpdate=o.instanceColor.needsUpdate=true
+ for(const [x,z] of signal)for(let k=-1;k<=1;k++)motion.lamp(x,z,axis)(k*.57,0,5.58,.34,.34,.46,k===(red?-1:amber?0:1)?(red?0xff452a:amber?0xffc43c:0x4af78c):0x192426)
+ motion.finish()
 }
 animate(0)
 // Reuse the depth and colour of the neighbourhood between camera or lighting changes.
@@ -682,7 +614,7 @@ const copy=new T.ShaderMaterial({
  }`
 })
 backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
-let stamp='',shadowZone=null,flatRoads
+let stamp='',shadowZone=null
 render=()=>{
  updateCamera()
  const W=cv.width,H=cv.height,stamp2=[layer,...view,W,H,quarter,clock|0].join('/')
@@ -696,16 +628,10 @@ render=()=>{
   sun.target.position.set(size===1500?0:view[0],15,size===1500?0:view[2])
   sun.position.add(sun.target.position);r.shadowMap.needsUpdate=true
  }
- if(selection3D.trees&&forest.update(view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
+ if(model.update(selection3D,view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
-  nearbyRoads.visible=selection3D.roads&&span()<930
-  if(!selection3D.ground&&nearbyRoads.visible&&!flatRoads){
-   flatRoads=streetMesh(T,D,h,markings,true)
-   surfaces.flat.add(flatRoads)
-  }
-  if(flatRoads)flatRoads.visible=nearbyRoads.visible
-  const model=selection3D.ground?scene:selection3D.roads?surfaces.flat:emptyScene
-  const active=layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:model
+  const display=selection3D.ground?scene:selection3D.roads?surfaces.flat:emptyScene
+  const active=layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:display
   cache.setSize(W,H);r.setRenderTarget(cache);r.render(active,camera);r.setRenderTarget(null)
   copy.uniforms.depth.value=cache.depthTexture
   stamp=stamp2;sync()
@@ -720,15 +646,16 @@ function applyLayers(){
  if(!selection3D.traffic)follow=false
  body.classList.toggle('noGround',!selection3D.ground)
  body.classList.toggle('noTraffic',!selection3D.traffic)
- $('#emptyModel').hidden=selection3D.ground||selection3D.roads
- for(const key of keys)groups[key].visible=selection3D[key]
- buildings.apply(selection3D)
- surfaces.select(selection3D)
+ model.select(selection3D)
  season(quarter);lighting();group()
  neighborhoodUI.clear(id)
  stamp='';dirty=true
 }
 layerPanel($,selection3D,applyLayers,surfaces.prepare)
+if(Object.values(selection3D).includes(false)){
+ await surfaces.prepare()
+ applyLayers()
+}
 function openScene(){
  if(location.hash==='#mangwon-deck'){
   const [,x,z,w,a]=nadulmok

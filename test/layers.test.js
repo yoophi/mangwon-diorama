@@ -66,3 +66,42 @@ test('단독 도로의 차도, 보도, 차선은 모두 표고 0 m에 놓인다'
  assert.equal(geometry.boundingBox.min.y,0)
  assert.equal(geometry.boundingBox.max.y,0)
 })
+
+test('구역 도로의 분기점에서 차선을 끊고 꼭짓점을 공유하지 않는 입체 교차는 보존한다',async()=>{
+ const {tileMarkings}=await import('../src/tile-surfaces.js')
+ const {paths}=tileMarkings([
+  [[[-20,0],[0,0],[20,0]],8,'',false,'primary'],
+  [[[0,0],[0,20]],6,'',false,'secondary'],
+  [[[12,-20],[12,20]],12,'',true,'trunk']
+ ])
+ const center=paths.filter(([i,type])=>i===0&&type==='center').map(r=>r[2])
+ assert.equal(center.length,2)
+ assert.ok(center[0][1][0]<-4&&center[1][0][0]>4)
+ assert.ok(center[1][0][0]<12&&center[1][1][0]>12)
+ assert.ok(paths.some(([i,type])=>i===2&&type==='dash'))
+ assert.ok(!paths.some(([i,type])=>i===2&&['center','paving'].includes(type)))
+})
+
+test('확장 구역 수종과 조밀한 산지의 나무는 거리와 계절이 바뀌어도 수량을 유지한다',async()=>{
+ const {woodland,treeProfile}=await import('../src/trees.js')
+ assert.equal(treeProfile(0,0,1,'소나무').deciduous,false)
+ assert.equal(treeProfile(0,0,1,'메타세쿼이아').deciduous,true)
+ const meshes=[]
+ const forest=woodland({capacity:8000,h:()=>10,mat:()=>null,inst:(g,m,capacity)=>{
+  const batch={count:0,instanceMatrix:{},capacity}
+  meshes.push(batch)
+  return batch
+ },put:m=>m.count++})
+ for(let i=0;i<7998;i++)forest.tree(i%100,Math.floor(i/100))
+ forest.tree(5,5,1,'향나무')
+ forest.tree(10,10,1,'은행나무 암나무')
+ for(const span of [2200,265,80]){
+  for(const k of [0,3]){
+   forest.update(0,0,span,k)
+   assert.ok(meshes.every(m=>m.count<=m.capacity))
+   const total=offset=>meshes.filter((_,i)=>i%2===offset).reduce((n,m)=>n+m.count,0)
+   assert.equal(total(0),8000)
+   assert.equal(total(1),k===3?7999:8000)
+  }
+ }
+})

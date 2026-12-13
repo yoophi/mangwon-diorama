@@ -1,3 +1,4 @@
+import {layerPanel,layerSelection,preset} from './model-layers.js'
 import {spacePan} from './space-pan.js'
 import {lotteSource,towerSource} from './tower.js'
 import * as T from 'three'
@@ -40,9 +41,10 @@ const spaceHeld=spacePan(canvas,dialog,{
 })
 ctl.screenSpacePanning=false;ctl.minZoom=.12;ctl.maxZoom=27;ctl.maxPolarAngle=1.33;ctl.minPolarAngle=.001
 const tiles=[],pins=$('#pins'),card=$('#card')
-let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,flat=false,show=true
+let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,show=true
 let focus=home,chosen=null,minutes=870,last=0
 let browsing=false,loading=false
+const layers=layerSelection()
 const adjacent=solo?null:neighborPlane(scene,$('#grid'),navigate,()=>{dirty=true})
 const span=()=>2000/camera.zoom
 function resize(){
@@ -54,6 +56,7 @@ function resize(){
 window.onresize=()=>{resize();if(browsing)overview()}
 resize()
 function move(x,z,w,y=20,angle=-.38,tilt=.74){
+ if(!layers.ground)y=0
  ctl.target.set(x,y,z)
  camera.position.copy(ctl.target).add(new T.Vector3().setFromSphericalCoords(14500,tilt,angle))
  camera.zoom=max(.12,min(27,2000/w));camera.updateProjectionMatrix();ctl.update()
@@ -75,7 +78,7 @@ function overview(){
  const small=innerWidth<660
  const width=min(innerWidth*(small?.68:.69),innerHeight*.8)
  const height=min(width*.78,innerHeight*(small?.44:.48))
- const ground=focus.D?.terrain
+ const ground=layers.ground&&focus.D?.terrain
  const peak=ground?max(...ground.map(row=>max(...row))):0
  const rise=max(0,peak-120)
  move(focus.x,focus.z,(2000+rise*.38)*innerWidth/width,10+rise*.42,small?-.09:-.16,Math.acos(height/width))
@@ -87,6 +90,7 @@ function navigate(q){
 }
 function release(old){
  scene.remove(old.group)
+ old.model.surfaces.dispose();old.model.rim.dispose()
  old.group.traverse(o=>{
   if(o.isInstancedMesh)o.dispose()
   o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()
@@ -103,6 +107,7 @@ async function select(){
   for(const old of tiles)release(old)
   tiles.length=0;focus=t;tiles.push(t);sides(t);scene.add(t.group)
   base.position.set(t.x,-60,t.z)
+  applyLayers()
   adjacent?.reset(t)
   // The independent Gangnam model's centre lies in the Yeoksam cell (EXPANSION.md).
   cityLink.href='./seoul.html#'+(solo?'x6z3':q.id)
@@ -140,6 +145,7 @@ function place(tile,p){
  dialog.close();expand();chosen=p;focus=tile
  const height=p===tile.landmark?tile.landmarkHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
+ if(!layers.ground||onlyTerrain()||p===tile.landmark&&!layers[tile.towerLayer]){reset();return}
  if(p===tile.landmark){
   if(tile.golden)details(name,[addr,'고층부 60층 · 대장 249.58 m','OSM 동별 외곽 · 저층부 높이와 유리는 모형'],url)
   else if(tile.id==='x9z2')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
@@ -155,7 +161,7 @@ function category(v){return groupNames.includes(v)?v:'가게'}
 function objectUrl(p){return p[6]?.match(/openstreetmap\.org\/(?:node|way|relation)\/\d+/)?.[0]}
 function refreshLabels(){
  pins.replaceChildren()
- if(!show||flat||span()>4800&&!browsing)return
+ if(!show||!layers.ground||onlyTerrain()||span()>4800&&!browsing)return
  camera.updateMatrixWorld()
  const marked=new Set()
  const controls=[...document.querySelectorAll('#grid button,#card:not([hidden]),nav button')].map(b=>b.getBoundingClientRect()).filter(b=>b.width)
@@ -164,7 +170,11 @@ function refreshLabels(){
   const [kind,name,x,z]=p
   const url=objectUrl(p)
   if(marks.length>=limit||!name||url&&marked.has(url))return
-  const high=kind==='주요 명소'?t.D.buildings.find(b=>inside([x,z],b[0])):null
+  if(p===t.landmark&&!layers[t.towerLayer])return
+  if(!layers.roads&&(kind==='교통'||kind==='자전거'))return
+  const i=kind==='주요 명소'||category(kind)==='가게'?t.D.buildings.findIndex(b=>inside([x,z],b[0])):-1
+  if(i>=0&&p!==t.landmark&&!layers[t.model.buildingTypes[i]])return
+  const high=t.D.buildings[i]
   const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?t.landmarkHeight:high?meters(high):10),t.z+z).project(camera)
   const a=(v.x+1)*innerWidth/2,b=(1-v.y)*innerHeight/2-14
   if(browsing&&Math.abs(a-innerWidth/2)>innerWidth*1000/span()-49)return
@@ -182,6 +192,7 @@ function refreshLabels(){
   for(const kind of groupNames){
    if(!enabled.has(kind)||marks.length>=limit)continue
    if(kind==='가로수'){
+    if(!layers.trees)continue
     if(span()<1100)for(const [x,z,s,road] of t.D.street){pin(t,[kind,s,x,z,road,'서울시 가로수','https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do']);if(marks.length>=limit)break}
    }else for(const p of t.D.guide)if(p!==chosen&&category(p[0])===kind&&(kind==='주요 명소'||span()<1800))pin(t,p)
   }
@@ -195,7 +206,7 @@ function lighting(){
  document.body.classList.toggle('night',v<.45)
  for(const t of tiles){
   t.model.night.value=1-v
-  if(t.seasonIndex!==quarter){t.season(quarter);t.seasonIndex=quarter}
+  t.model.season(quarter,v)
  }
  $('#time').value=minutes;$('output').value=[Math.floor(minutes/60),Math.floor(minutes%60)].map(x=>String(x).padStart(2,'0')).join(':')
  shadow=dirty=true
@@ -212,13 +223,13 @@ function sides(t){
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
- t.group.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xba9576,side:T.DoubleSide})))
+ t.detail.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xba9576,side:T.DoubleSide})))
 }
 function render(now){
  requestAnimationFrame(render)
  if(document.hidden||dialog.open||!tiles.length)return
  const dt=min(.25,(now-last)/1000)
- if(!dirty&&(!day&&(!playing||flat)||now-last<66))return
+ if(!dirty&&(!day&&(!playing||!layers.traffic)||now-last<66))return
  last=now
  if(day){minutes=(minutes+dt*12)%1440;lighting()}
  const target=ctl.target,range=span()
@@ -226,10 +237,10 @@ function render(now){
 
  let count=0
  for(const t of tiles){
-  t.detail.visible=!flat
-  if(!flat)count+=t.move(playing?dt*speed:0,minutes)
+  if(dirty&&t.model.update(layers,target.x-t.x,target.z-t.z,range,quarter))shadow=true
+  if(layers.traffic)count+=t.move(playing?dt*speed:0,minutes,range)
  }
- $('#volume').textContent=flat?'교통량':'차량 '+count+'대'
+ $('#volume').textContent=!layers.traffic?'교통량':'차량 '+count+'대'
  if(shadow){
   const w=min(extent*1.45,max(280,range*.85))
   sun.position.sub(sun.target.position).add(target);sun.target.position.copy(target)
@@ -276,7 +287,7 @@ if(!solo)btn('#views','구역표',()=>{
  }
  update()
 })
-btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
+const homeButton=btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
 link($('#views'),'망원 상세','./')
 link($('#views'),solo?'망원권 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
 ;['봄','여름','가을','겨울'].forEach((name,i)=>{
@@ -292,7 +303,37 @@ for(const [id,k] of [['plus',.69],['minus',1.45],['north',1],['top',1]])$('#'+id
  expand();const {x,y,z}=ctl.target
  move(x,z,span()*k,y,id==='north'||id==='top'?0:ctl.getAzimuthalAngle(),id==='top'?.002:ctl.getPolarAngle())
 }
-$('#flat').onclick=e=>{flat=!flat;press(e.currentTarget,flat);reset();shadow=true}
+const layerButton=btn('#views','레이어',null)
+layerButton.id='modelLayers'
+if(solo)homeButton.after(layerButton)
+else cityLink.after(layerButton)
+const changeLayers=layerPanel($,layers,applyLayers)
+let previous
+function onlyTerrain(){
+ return layers.ground&&Object.values(layers).filter(Boolean).length===1
+}
+function applyLayers(){
+ reset()
+ if(base.visible!==layers.ground&&tiles.length){
+  const v=ctl.target,y=layers.ground?focus.h(v.x-focus.x,v.z-focus.z)+2:0
+  camera.position.y+=y-v.y;v.y=y;ctl.update()
+ }
+ base.visible=layers.ground
+ for(const t of tiles){
+  t.select(layers)
+  t.model.season(quarter,1-t.model.night.value)
+ }
+ $('#play').hidden=$('#speed').hidden=!layers.traffic
+ press($('#flat'),onlyTerrain())
+ shadow=dirty=true
+}
+$('#flat').onclick=()=>{
+ if(onlyTerrain())changeLayers(previous||preset('all'))
+ else{
+  previous=layers.ground?{...layers}:null
+  changeLayers(preset('ground'))
+ }
+}
 $('#save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL();a.download=document.title+'.png';a.click()}
 $('#labels').onclick=()=>{
  modal('지도 라벨')
@@ -329,6 +370,7 @@ $('#find').onclick=()=>{
 }
 $('#about').onclick=()=>{
  modal('자료와 조작법')
+ add(body,'p','레이어에서 지형, 도로, 주택, 상업·업무 건물, 기타 건물, 나무, 차량·보행자를 선택합니다. 지형을 꺼도 도로는 높이 0 m 평면에서 볼 수 있습니다. 같은 탭에서 구역을 바꿔도 선택을 유지합니다.')
  const t=tiles[0]
  if(t){
   const d=t.D,b=d.buildings
@@ -367,17 +409,18 @@ canvas.addEventListener('pointerleave',()=>adjacent?.clear())
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY,spaceHeld()])
 canvas.addEventListener('pointerup',e=>{
  if(e.button||!down||down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
- if(flat){adjacent?.click(e,camera);return}
+ if(!layers.ground||onlyTerrain()){adjacent?.click(e,camera);return}
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)
  const hit=ray.intersectObjects(candidates.map(t=>t.model.city),false)[0]
- for(const t of candidates)if(t.tower){
+ for(const t of candidates)if(t.tower&&layers[t.towerLayer]){
   const top=ray.intersectObject(t.tower,true)[0]
   if(top&&(!hit||top.distance<hit.distance)){place(t,t.landmark);return}
  }
  if(!hit){if(!adjacent?.click(e,camera))reset();return}
  const t=candidates.find(t=>t.model.city===hit.object)
- const row=t.D.buildings[t.model.ends.findIndex(v=>v>hit.faceIndex)]
+ const row=t.D.buildings[t.model.buildings.pick(hit.faceIndex)]
+ if(!row)return
  details(row[5]||row[4]||'건물 정보',[heightText(row),row[2],provenance(row),sourceOf(t,row),t.name+' 구역'])
 })
 let revision=0

@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>망원역 · 골목과 한강 | 2 × 2 km 3D 디오라마</title>
 <link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./model-layers.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{height:100dvh;margin:0;overflow:hidden;background:radial-gradient(ellipse at 45% 70%,#fffaef,#c5d4d7);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--ink:#183637;--paper:#fffef8f2;--active:#693d4d;--pad:clamp(16px,2.5vw,40px);--contrast:white;user-select:none}
 body.night{--ink:#fff4dd;--paper:#192940f5;--active:#f6d8a8!important;--contrast:#1c2d43}
@@ -93,27 +94,11 @@ body.relief .tools{margin-left:auto}
 @media(max-width:800px){#planeKey{font-size:11px;padding:8px 10px;top:110px}}
 @media(max-height:515px){#planeKey{top:56px;font-size:10px;padding:6px}#planeKey small{display:none}}
 #modelLayers{margin-top:7px;min-height:37px}
-#modelLayers[aria-expanded=true]{background:var(--active);color:var(--contrast)}
-#modelPanel{display:block;position:fixed;z-index:5;left:var(--pad);top:174px;width:254px;border-radius:20px;padding:13px 16px;max-height:calc(100dvh - 192px);overflow:auto;overscroll-behavior:contain}
-#modelPanel fieldset{border:none;margin:0;padding:0}
-#modelPanel .title{display:flex;justify-content:space-between;align-items:center}
-#modelPanel .title button{font-size:20px;min-height:29px;padding:0 6px}
-#modelPanel .presets{display:flex;gap:4px;margin:9px 0}
-#modelPanel .presets button{background:#77948e22;flex:1;padding:0 5px;min-height:32px;font-size:12px}
-#modelList label{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:37px;font-size:14px;cursor:pointer}
-#modelList label:nth-child(3),#modelList label:nth-child(6){border-top:1px solid #83958f45;margin-top:4px;padding-top:4px}
-#modelPanel button:disabled,#modelList label:has(:disabled){opacity:.46;cursor:not-allowed}
-#modelList input{appearance:none;margin:0;width:34px;height:20px;border-radius:20px;background:#82949088;cursor:inherit;padding:3px}
-#modelList input:checked{background:var(--active)}
-#modelList input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--contrast)}
-#modelList input:checked:before{transform:translateX(14px)}
-#modelNote{font-size:12px;line-height:1.5;margin:10px 0 0;font-weight:500}
-#emptyModel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 18px;font-size:14px;white-space:nowrap}
 body.relief #emptyModel,body:has(#legend:not([hidden])) #emptyModel,body.noTraffic .transport,.noGround #localInfo,.flat #modelPanel{display:none}
 body.noTraffic .tools{margin-left:auto}
-@media(max-width:660px){#modelLayers{font-size:12px;min-height:34px;padding:0 10px}#modelPanel{top:140px;width:226px;padding:10px 13px;max-height:calc(100dvh - 155px)}#modelList label{min-height:34px;font-size:13px}}
+@media(max-width:660px){#modelLayers{font-size:12px;min-height:34px;padding:0 10px}}
 @media(max-width:388px){.more{gap:3px}.more button:is(#modelLayers,#near,#parks,#layers){padding:0 7px;font-size:11px}}
-@media(max-height:520px){#modelPanel{top:16px;max-height:calc(100dvh - 32px)}}
+
 </style></head>
 <body>
 <img class="photo" id="poster" alt="" src="shots/0-0.webp"><canvas id="scene" tabindex="0" aria-label="망원역 3D 모형. 드래그로 회전하고 휠로 확대합니다."></canvas><canvas id="profilePoints" hidden></canvas><canvas id="map" hidden></canvas>
@@ -133,15 +118,6 @@ body.noTraffic .tools{margin-left:auto}
 <div class="glass" id="hint">드래그로 회전 · 휠로 확대 · 스페이스 + 드래그로 이동</div>
 <div class="glass" id="tip" hidden><span></span><button id="follow">따라가기</button></div>
 <aside class="glass" id="reliefKey" hidden>표고 · 등고선 5 m<div></div><small>0　　 20　　 40　　 60 m</small></aside><aside class="glass" id="legend" hidden><strong>망원 도로망</strong><span><i style="color:#62aaa7"></i>주요 도로</span><span><i style="color:#dc862f;border-bottom-style:dashed"></i>지하 6호선</span><span><i style="color:#91b448"></i>자전거길·산책로</span></aside>
-<aside id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
- <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
- <fieldset id="modelFields" disabled>
-  <div class="presets"><button data-preset="all">전체 켜기</button><button data-preset="ground">지형만</button><button data-preset="roads">도로만</button></div>
-  <div id="modelList"></div>
- </fieldset>
- <p id="modelNote" role="status"></p>
-</aside>
-<div id="emptyModel" class="glass" hidden>레이어에서 지형이나 도로를 켜세요</div>
 <div id="loading" class="glass">망원역과 한강을 준비하고 있습니다</div>
 <dialog><button id="close" aria-label="닫기">×</button><div id="panel"></div></dialog>
 <script type="module" src="viewer.js"></script></body></html>

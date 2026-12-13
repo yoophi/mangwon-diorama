@@ -2,8 +2,9 @@ import * as T from 'three'
 
 // Default ground.webp contains roads and baked shadows. Load clean layers
 // only for the layer panel, keeping normal startup and the original view intact.
-export function layerSurfaces(terrain){
+export function layerSurfaces(terrain,paint){
  const original=terrain.material,clean=original.clone()
+ clean.map=null
  const flat=new T.Scene()
  const paper=new T.MeshBasicMaterial({color:0xf4f0e7})
  flat.add(new T.Mesh(new T.PlaneGeometry(2000,2000).rotateX(-Math.PI/2),paper))
@@ -26,6 +27,7 @@ export function layerSurfaces(terrain){
  }
  let loading
  function prepare(){
+  if(paint)return
   if(!loading)loading=Promise.all(['earth','network'].map(async name=>{
    const tex=await new T.TextureLoader().loadAsync(name+'.webp')
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
@@ -37,7 +39,17 @@ export function layerSurfaces(terrain){
  }
  function select(layers){
   enabled.value=layers.roads
-  terrain.material=layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees?original:clean
+  const full=layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees
+  if(!full&&paint&&!roads.value){
+   const [earth,network]=paint()
+   clean.map=earth;roads.value=paper.map=network
+  }
+  terrain.material=full?original:clean
  }
- return {flat,prepare,select}
+ function dispose(){
+  // The active material and the flat mesh are released by the scene owner.
+  const inactive=terrain.material===original?clean:original
+  inactive.map?.dispose();inactive.dispose()
+ }
+ return {flat,prepare,select,dispose}
 }

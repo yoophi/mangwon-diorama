@@ -1,0 +1,108 @@
+import * as T from 'three'
+
+// Atlas extracts retain shared vertices but not the original OSM node IDs.
+// Trim at connected branches only. A projected crossing alone may be a bridge.
+export function tileMarkings(roads){
+ const nodes=new Map(),paths=[]
+ const key=([x,z])=>x+','+z
+ for(const [p,w,,,kind] of roads){
+  if(w<3.5||kind==='pedestrian')continue
+  for(let i=0;i<p.length;i++){
+   const id=key(p[i])
+   const node=nodes.get(id)||{arms:0,width:0}
+   node.arms+=i===0||i===p.length-1?1:2
+   node.width=Math.max(node.width,w)
+   nodes.set(id,node)
+  }
+ }
+ roads.forEach(([p,w,,one,kind],id)=>{
+  if(w<6)return
+  const stripes=[]
+  if(!one)stripes.push(['center',0])
+  for(const side of [-1,1]){
+   if(kind!=='trunk')stripes.push(['paving',side*(w/2+1)])
+   stripes.push(['curb',side*(w/2+.14)],['edge',side*(w/2-.18)])
+   if(w>10)stripes.push(['dash',side*w/4])
+  }
+  const cuts=[],segments=[]
+  let length=0
+  for(let i=0;i<p.length;i++){
+   const node=nodes.get(key(p[i]))
+   if(node?.arms>=3){
+    const r=node.width/2+.42
+    cuts.push([length-r,length+r])
+   }
+   if(i===p.length-1)break
+   const [x,z]=p[i],dx=p[i+1][0]-x,dz=p[i+1][1]-z,len=Math.hypot(dx,dz)
+   if(!len)continue
+   segments.push({x,z,u:dx/len,v:dz/len,start:length,end:length+len})
+   length+=len
+  }
+  function stroke(s,a,b){
+   const {x,z,u,v,start}=s
+   for(const [kind,d] of stripes){
+    const point=t=>[x+u*(t-start)-v*d,z+v*(t-start)+u*d]
+    const line=(l,r)=>{if(r-l>.14)paths.push([id,kind,[point(l),point(r)]])}
+    if(kind==='dash'){
+     for(let t=Math.floor(a/8)*8;t<b;t+=8)line(Math.max(a,t),Math.min(b,t+3.6))
+    }else line(a,b)
+   }
+  }
+  for(const s of segments){
+   let a=s.start
+   for(const [l,r] of cuts){
+    if(l>=s.end)break
+    if(r<=a)continue
+    if(l>a)stroke(s,a,l)
+    a=Math.max(a,r)
+   }
+   if(a<s.end)stroke(s,a,s.end)
+  }
+ })
+ return {paths}
+}
+
+// Rasterise only the active 2 km tile, from its own local x/z coordinates.
+function texture(size,draw){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=size
+ const ctx=canvas.getContext('2d')
+ ctx.translate(size/2,size/2);ctx.scale(size/2000,size/2000)
+ ctx.lineJoin=ctx.lineCap='round'
+ function path(points){
+  ctx.beginPath()
+  for(const [x,z] of points)ctx.lineTo(x,z)
+ }
+ draw(ctx,path)
+ const tex=new T.CanvasTexture(canvas)
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ return tex
+}
+export function roofTexture(D){
+ return texture(2048,(ctx,path)=>{
+  ctx.fillStyle='white';ctx.fillRect(-1000,-1000,2000,2000)
+  ctx.strokeStyle='#797979';ctx.lineWidth=1.3
+  for(const [p] of D.buildings){path(p);ctx.closePath();ctx.stroke()}
+ })
+}
+export function tilePaint(D,markings){
+ const earth=texture(1024,(ctx,path)=>{
+  ctx.fillStyle='#c6bca7';ctx.fillRect(-1000,-1000,2000,2000)
+  const colors={wood:'#739261',forest:'#739261',school:'#c8c0ad',university:'#c8c0ad',
+   water:'#477d83',swimming_pool:'#609eaa',pitch:'#92aa72',stadium:'#ab9f91',sports_centre:'#ab9f91'}
+  for(const [p,kind] of [...D.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water'))){
+   ctx.fillStyle=colors[kind]||'#8ea875';path(p);ctx.fill()
+  }
+ })
+ const network=texture(2048,(ctx,path)=>{
+  function stroke(p,width,color){
+   ctx.lineWidth=width;ctx.strokeStyle=color;path(p);ctx.stroke()
+  }
+  const sorted=[...D.roads].sort((a,b)=>a[1]-b[1])
+  for(const [p,w] of sorted)stroke(p,w+(w>6?6:1),w>6?'#e2d9cc':'#b3aa9d')
+  for(const [p,w,,,k] of sorted)stroke(p,w,w>=6?'#626971':w>3?'#888886':k==='cycleway'?'#c89073':'#e8d7be')
+  const colors={center:'#fac05f',edge:'#eee1ba',dash:'#eee7de',curb:'#bfbdb3'}
+  for(const [,kind,p] of markings.paths)if(colors[kind])stroke(p,.32,colors[kind])
+ })
+ return [earth,network]
+}

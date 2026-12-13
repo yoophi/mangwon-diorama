@@ -48,8 +48,32 @@ export function filterBuildings(geometry,firstFace,ends,types){
  }
 }
 
-export function layerPanel($,selection,apply,prepare){
+const storageKey='seoul-3d-layers'
+export function layerSelection(){
+ const state=preset('all')
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(storageKey))
+  if(saved&&keys.every(k=>typeof saved[k]==='boolean'&&(!saved[k]||allowed(saved,k)))){
+   for(const k of keys)state[k]=saved[k]
+  }
+ }catch{}
+ return state
+}
+
+export function layerPanel($,selection,apply,prepare=()=>{}){
+ document.body.insertAdjacentHTML('beforeend',`<section id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
+ <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
+ <fieldset id="modelFields" disabled>
+  <div class="presets"><button data-preset="all">전체 켜기</button><button data-preset="ground">지형만</button><button data-preset="roads">도로만</button></div>
+  <div id="modelList"></div>
+ </fieldset>
+ <p id="modelNote" role="status"></p>
+</section>
+<div id="emptyModel" class="glass" hidden>레이어에서 지형이나 도로를 켜세요</div>`)
+
  const button=$('#modelLayers'),panel=$('#modelPanel'),list=$('#modelList')
+ button.setAttribute('aria-expanded','false')
+ button.setAttribute('aria-controls','modelPanel')
  const rows=keys.map(key=>{
   const row=document.createElement('label')
   const input=document.createElement('input')
@@ -64,6 +88,7 @@ export function layerPanel($,selection,apply,prepare){
    input.disabled=!allowed(selection,key)
   }
   panel.querySelector('[data-preset="all"]').disabled=!selection.ground
+  $('#emptyModel').hidden=selection.ground||selection.roads
   const count=keys.filter(key=>selection[key]).length
   button.textContent=count===keys.length?'레이어':'레이어 '+count
   $('#modelNote').textContent=!selection.ground
@@ -72,6 +97,7 @@ export function layerPanel($,selection,apply,prepare){
  }
  function change(next){
   Object.assign(selection,next)
+  try{sessionStorage.setItem(storageKey,JSON.stringify(selection))}catch{}
   reflect()
   apply()
  }
@@ -96,5 +122,16 @@ export function layerPanel($,selection,apply,prepare){
  document.addEventListener('keydown',e=>{
   if(!panel.hidden&&e.key==='Escape'){e.preventDefault();open(false);button.focus()}
  })
+ // The browser may restore an old map from its back/forward cache.
+ window.addEventListener('pageshow',async event=>{
+  if(!event.persisted)return
+  const next=layerSelection()
+  if(keys.every(k=>next[k]===selection[k]))return
+  try{await prepare()}catch{return}
+  Object.assign(selection,next)
+  reflect()
+  apply()
+ })
  reflect()
+ return change
 }

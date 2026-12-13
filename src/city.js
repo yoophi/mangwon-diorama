@@ -3,13 +3,13 @@ import {meters} from './heights.js'
 import {frontage,facadeStyle} from './facades.js'
 import {fits} from './geography.js'
 const {round,hypot,sin,cos,min}=Math
-export function cityModel({D,h,box,mat,mesh,rand,pick,boxFor=()=>box,compact=false,custom=null,rim=null}){
-const facing=compact?null:frontage(D.roads)
+export function cityModel({D,h,mat,mesh,rand,pick,boxFor,skirt=true,custom=null,rim}){
+const facing=frontage(D.roads)
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
 function wall(a,b,bottom,top,c,n=0){
- const bay=compact?(surface>=5?3.9:surface>=4?3.45:2.95):[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35][Math.floor(surface)]
+ const bay=[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35][Math.floor(surface)]
  const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/bay)
  for(const [p,y,u,v] of [[a,bottom,0,0],[a,top,0,n],[b,top,w,n],[b,bottom,w,0]])vert(p[0],y,p[1],c,n?u:-1,v,y===top?1:.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
@@ -19,18 +19,18 @@ function cap(p,y,c,a){
  for(const q of T.ShapeUtils.triangulateShape(p.map(([x,z])=>new T.Vector2(x,z)),[]))idx.push(i+q[2],i+q[1],i+q[0])
  for(let [x,z] of p)vert(x,y,z,c,cos(a)-3,sin(a))
 }
-if(!compact)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
+if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  const p=t=>[[t,-1000],[1000,t],[-t,1000],[-1000,-t]][j],a=p(i),b=p(i+7.8125)
  const k=pos.length/3
  for(const [p,y] of [[a,-1],[a,h(...a)],[b,h(...b)],[b,-1]])vert(p[0],y,p[1],0xb39876)
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
 const night={value:0},snow={value:0}
-const roofs=compact?[0x749384,0x599181,0xbe846c,0x928e87,0xa99586,0x79a29e,0xceccc3,0x979b99,0x638978,0xb6afa2,0xb5b9b1,0xa86958]:[0x86968d,0x739489,0xb28d7a,0x928e87,0xa99586,0x819b98,0xc5c4bc,0x979b99,0x799384,0xb6afa2,0xb5b9b1,0x9a7568]
+const roofs=[0x86968d,0x739489,0xb28d7a,0x928e87,0xa99586,0x819b98,0xc5c4bc,0x979b99,0x799384,0xb6afa2,0xb5b9b1,0x9a7568]
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
- if(house===custom||compact&&house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
+ if(house===custom||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const box=boxFor(house)
  const [p,floors,k,height]=house,f=floors||2
  let x=0,z=0,l=0,a=0,y=0
@@ -41,12 +41,12 @@ for(const house of D.buildings){
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
  const brick=k.includes('벽돌')
- const family=compact?(f>7?5:house[4].includes('근린생활')?4:brick?1:k.includes('철근')?2:3):facadeStyle(house[4],k)
+ const family=facadeStyle(house[4],k)
  const style=rand()*.96
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=gym?0x687666:brick?pick([0xbd7459,0x99574a,0xb77664,0xae6554,0x95594c]):tall?pick([0xf1efdf,0xe8e3d9,0xcbd2d3]):pick(facades),roof=tall?0xb2b8b7:pick(roofs)
- cap(p,compact?b+.32:b,gym?0xb3bdc1:roof,a)
+ cap(p,b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
   const angle=Math.atan2(28.87,31.72)
@@ -56,7 +56,6 @@ for(const house of D.buildings){
  }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  if(compact){wall(u,v,foundation,b+.32,c,gym?0:f);continue}
   const shop=family===4&&facing(u,v)
   surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
@@ -74,7 +73,7 @@ for(const house of D.buildings){
  }
  ends.push(idx.length/3)
  // The vent, grille and flashing fit below the measured parapet.
- if(!compact&&height&&!gym&&l>8&&style>.27){
+ if(height&&!gym&&l>8&&style>.27){
   const offset=l*(style-.65)*.7,X=x+offset*cos(a),Z=z+offset*sin(a)
   if(fits(p,X,Z,2.55,1.55,a)){
    box(X,b+.035,Z,2.55,.07,1.55,0x585c58,a)
@@ -92,10 +91,8 @@ for(const house of D.buildings){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow})
- if(rim){
-  s.uniforms.roofRim={value:rim}
-  s.fragmentShader='#define MANGWON_DETAIL\nuniform sampler2D roofRim;\n'+s.fragmentShader
- }
+ s.uniforms.roofRim={value:rim}
+ s.fragmentShader='uniform sampler2D roofRim;\n'+s.fragmentShader
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
  s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
@@ -117,7 +114,6 @@ cityMat.onBeforeCompile=s=>{
    bool office=wallID>=6.&&wallID<7.;
    vec2 edge=(shop?vec2(.43,.38):apartment?vec2(.38,.29):vec2(.23+.15*style,.225+.08*style))-d;
    if(apartment&&mod(floor(tile.x),3.)<1.)edge.x-=.15;
-   #ifdef MANGWON_DETAIL
    if(office)edge=vec2(.465,.345)-d;
    if(wallID<3.&&mod(floor(tile.x)+floor(style*3.),3.)<1.)edge.x-=.095;
    if(shop){
@@ -126,7 +122,6 @@ cityMat.onBeforeCompile=s=>{
     diffuseColor.rgb*=.63+.37*smoothstep(.03,.13,min(f.x,1.-f.x));
     if(f.y>.86)diffuseColor.rgb*=mix(vec3(.45,.58,.59),vec3(.61,.37,.24),style);
    }
-   #endif
    float rim=min(edge.x,edge.y);
    float frame=smoothstep(-.038-aa,-.038+aa,rim);
    windowPane=smoothstep(-aa,aa,rim);
@@ -140,13 +135,11 @@ cityMat.onBeforeCompile=s=>{
    glass=mix(glass,vec3(.61,.65,.65),mullion*nearFade);
    lightOn*=1.-.82*mullion*nearFade;
    if(apartment&&f.y<.39)glass=mix(glass,vec3(.78,.76,.72),.46);
-   #ifdef MANGWON_DETAIL
    if(shop){
     glass*=vec3(.71,.85,.83)*(.66+.34*(1.-smoothstep(.32,.72,f.y)));
     if(floor(tile.x)==0.&&abs(d.x-.065)<.012&&abs(f.y-.42)<.09)glass=vec3(.76,.61,.36);
    }
    if(office)glass=mix(glass,vec3(.115,.21,.255),.32);
-   #endif
    if(apartment){
     float rail=1.-smoothstep(.012,.017+aa,abs(f.y-.36));
     float bars=(1.-smoothstep(.02,.06+aa*4.,abs(fract(f.x*10.)-.5)))*step(f.y,.36);
@@ -161,7 +154,6 @@ cityMat.onBeforeCompile=s=>{
    if(edge.x>-.05&&edge.y<0.&&f.y<.5)diffuseColor.rgb*=1.+.33*nearFade*(1.-smoothstep(.02,.07,-edge.y));
  }else if(tile.x < -1.5){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.98,1.),snow);
-   #ifdef MANGWON_DETAIL
    vec2 axis=tile+vec2(3.,0.);
    vec2 sheet=vec2(dot(wp.xz,axis),dot(wp.xz,vec2(-axis.y,axis.x)))/vec2(4.,1.25);
    vec2 seam=abs(fract(sheet)-.5);
@@ -170,7 +162,6 @@ cityMat.onBeforeCompile=s=>{
    float ao=texture2D(roofRim,vec2(.5)+wp.xz*vec2(.0005,-.0005)).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
    diffuseColor.rgb*=mix(.34,1.,ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
-   #endif
  }`).replace('#include <opaque_fragment>',`outgoingLight+=vec3(1.,.58,.21)*windowPane*night*lightOn;
  #include <opaque_fragment>`)
 }
