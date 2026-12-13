@@ -7,9 +7,9 @@ export function exitStops(guide){
 }
 export const tourSpan=(w,width,height)=>Math.max(w,width/height*(w===500?343:w*.58))
 
-export function mapKey(e){
+export function mapKey(e,{allowButtons=false}={}){
  return !(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||
-  e.target.matches('input, textarea, select')||e.code==='Space'&&e.target.matches('button, a'))
+  e.target.matches('input, textarea, select')||!allowButtons&&e.code==='Space'&&e.target.matches('button, a'))
 }
 
 export const fromStation=(x,z)=>Math.hypot(x-585,z+86)

@@ -1,3 +1,4 @@
+import {spacePan} from './space-pan.js'
 import {lotteSource,towerSource} from './tower.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -34,6 +35,9 @@ const sky=new T.HemisphereLight(0xf3faff,0xe1c9b9,1.9),sun=new T.DirectionalLigh
 scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth>700?2048:1024)
 sun.shadow.bias=-.00012;sun.shadow.normalBias=.26
 const ctl=new OrbitControls(camera,canvas)
+const spaceHeld=spacePan(canvas,dialog,{
+ change:held=>{ctl.mouseButtons.LEFT=held?T.MOUSE.PAN:T.MOUSE.ROTATE}
+})
 ctl.screenSpacePanning=false;ctl.minZoom=.12;ctl.maxZoom=27;ctl.maxPolarAngle=1.33;ctl.minPolarAngle=.001
 const tiles=[],pins=$('#pins'),card=$('#card')
 let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,flat=false,show=true
@@ -109,7 +113,7 @@ async function select(){
   document.body.dataset.ready=q.id
   $('#load').hidden=true;loading=false
   if(tiles[0].D.street.length===0&&!solo)$('#caption').textContent='서울시 가로수 자료 없음 · 녹지 수목은 모형입니다.'
-  else $('#caption').textContent='드래그로 회전 · 우클릭으로 이동 · 휠로 확대 · 건물 선택'
+  else $('#caption').textContent='드래그로 회전 · 스페이스 + 드래그로 이동 · 휠로 확대 · 건물 선택'
  }catch(error){
   if(ticket!==revision)return
   loading=false;$('#load').textContent='지도를 불러오지 못했습니다. 눌러서 다시 시도'
@@ -357,9 +361,9 @@ $('#volume').onclick=()=>{
 let down
 canvas.addEventListener('pointermove',e=>adjacent?.pointer(e,camera))
 canvas.addEventListener('pointerleave',()=>adjacent?.clear())
-canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY,spaceHeld()])
 canvas.addEventListener('pointerup',e=>{
- if(e.button||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+ if(e.button||!down||down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
  if(flat){adjacent?.click(e,camera);return}
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)

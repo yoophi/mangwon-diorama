@@ -1,3 +1,4 @@
+import {spacePan} from './space-pan.js'
 import {home,homeSpan,pose,projectedSquare,drawGrid} from './overview.js'
 import {path} from './path.js'
 import {cityModel} from './city.js'
@@ -386,10 +387,12 @@ $('#plus').onclick=()=>zoom(.74);$('#minus').onclick=()=>zoom(1.35)
 $('#north').onclick=()=>fly(view.map((v,i)=>i===3?0:v))
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.002),e.clientX,e.clientY)}
 cv.oncontextmenu=e=>e.preventDefault()
+const spaceHeld=spacePan(cv,dlg,{tap:()=>$('#play').click()})
 const pointers=new Map()
+addEventListener('blur',()=>pointers.clear())
 const pinch=()=>{let [a,b]=[...pointers.values()];return [(a.x+b.x)/2,(a.y+b.y)/2,hypot(a.x-b.x,a.y-b.y)]}
 let lastTap=null
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cv.focus();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey,moved:false})}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cv.focus();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey||spaceHeld(),moved:false})}
 cv.onpointermove=e=>{
  const p=pointers.get(e.pointerId);if(!p)return
  if(!p.moved&&e.pointerType==="touch"&&hypot(p.x-e.clientX,p.y-e.clientY)<5)return
@@ -447,11 +450,10 @@ cv.onpointercancel=e=>pointers.delete(e.pointerId)
 function inspect(e){
  stop(true);shift(e.clientX-innerWidth/2,e.clientY-innerHeight/2);fly([...view.slice(0,5),max(12,span()*.37)])
 }
-cv.ondblclick=e=>{if(!e.sourceCapabilities?.firesTouchEvents)inspect(e)}
+cv.ondblclick=e=>{if(!spaceHeld()&&!e.sourceCapabilities?.firesTouchEvents)inspect(e)}
 onkeydown=e=>{
  if(dlg.open||!mapKey(e))return
  if(e.code==='KeyT')$('#dayPlay').click()
- if(e.code==='Space'&&!e.target.matches('button:focus-visible')){e.preventDefault();$('#play').click()}
  if(e.key==='Home'||e.key==='0')go(0)
  if(e.key==='Escape'){if(layer)toggleLayer(layer);else if(!map.hidden)$('#roads').click();else if(!$('#localInfo').hidden)$('#dismiss')?.click();else stop(true)}
  if('+=-'.includes(e.key))zoom(e.key==='-'?1.28:.78)
@@ -493,7 +495,7 @@ $('#tour').onclick=()=>{
 }
 $('#about').onclick=()=>{
  panel.innerHTML=`<h2>망원역 · 골목과 한강</h2><p>마포구 망원동 일대의 동서 2 km, 남북 2 km를 담았습니다. 월드컵로의 6호선 망원역에서 서쪽으로 이어지는 시장과 포은로, 한강변을 둘러보세요.</p>
- <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그와 두 손가락 이동으로 중심을 옮기고, 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다. 평면을 누르면 높이 0 m인 지도에서 정사영을 확인할 수 있습니다. 마주 보는 변의 화면 길이를 픽셀 단위로 표시합니다.</p>
+ <h3>조작법</h3><p>드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 스페이스바를 누른 채 드래그하거나 우클릭 드래그로 화면을 이동합니다. 터치 화면에서는 두 손가락으로 이동합니다. 두 번 누르면 그 지점을 확대합니다. 0 키는 전경으로 돌아갑니다. 평면을 누르면 높이 0 m인 지도에서 정사영을 확인할 수 있습니다. 마주 보는 변의 화면 길이를 픽셀 단위로 표시합니다.</p>
  <p>상단의 서울 시각과 타임랩스(T)는 햇빛을 바꿉니다. 왼쪽 아래 재생(스페이스)은 차량과 보행자를 제어합니다. 버스와 택시를 선택한 후 따라가기를 누르세요. Esc로 추적을 끝냅니다.</p>
  <h3>제작 기준</h3><p><a href="https://urban.seoul.go.kr/view/map/main.html" target="_blank">서울시 건물 외곽선</a> 5,811개를 <a href="https://www.data.go.kr/data/15162460/fileData.do" target="_blank">마포구 지적도</a>와 비교했습니다. 3,180개는 <a href="https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do" target="_blank">건축물대장</a> 높이입니다. 나머지는 층당 3.18 m에 0.5 m를 더했고 층수 미상 209개는 2층을 가정했습니다. 확대 후 건물을 누르면 확인할 수 있습니다. 표고는 약 15.6 m 간격의 보간값입니다. 출구와 아케이드의 형태, 공원 수목, 교통과 일조는 모형을 위한 재구성입니다. 가게 표시는 출처에 기재된 주소를 기준으로 하며 건물 외관·높이와 출입구는 실제와 다를 수 있습니다.</p>
  <h3>가로수와 동네 가게</h3><p><a href="https://data.seoul.go.kr/dataList/OA-23040/F/1/datasetView.do" target="_blank">2026 서울시 가로수 위치정보</a>에서 공분 17개를 제외한 2,405개 지점의 수종과 좌표를 반영했습니다. 나무의 크기와 형태는 추정했습니다. 건물에 겹치는 7개 지점은 수관을 생략했습니다. 가게 목록의 개별 출처에서 주소를 확인할 수 있습니다. 동네 정보에서 가게나 가로수를 선택하고 공원에서 위치와 안내를 확인하세요. 용지 색은 지도에 기록된 토지 이용을 나타내며 법정 용도지역과 다를 수 있습니다.</p>
