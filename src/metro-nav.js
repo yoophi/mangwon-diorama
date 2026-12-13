@@ -54,8 +54,11 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
   if(q.site){
-   const {ground,height,width}=q.site
-   Object.assign(goal,{y:ground+height*.46,e:.54,span:Math.max(width*1.85,(height+width*.6)*1.55*innerWidth/innerHeight)})
+   const {ground,height,width,id,angle}=q.site
+   // Approach gates from their open side and keep the whole tower in frame.
+   const bearing={station:1.57,ddp:.89,lotte:1.08,peace:2.35,parc:.35,parc2:.35}
+   goal.a=bearing[id]??(-angle*Math.PI/180+.08)
+   Object.assign(goal,{y:ground+height*.46,e:id==="station"?.86:height>200?.46:.66,span:Math.max(width*1.65,(height+width*.6)*1.55*innerWidth/innerHeight)})
   }
   if(animate)fly(goal)
   else Object.assign(view,goal)
@@ -143,10 +146,16 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  function search(){
   const term=field.value.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
-  const items=term?[...regions,...places()]:regions
-  for(const q of items.filter(q=>(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
+  const sitesOnly=term==='랜드마크'
+  $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
+  const items=sitesOnly?places().filter(q=>q.site):term?[...regions,...places()]:regions
+  for(const q of items.filter(q=>sitesOnly||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
+   else if(q.site){
+    b.className='site'
+    b.textContent=q.name
+   }
    else b.textContent=q.poi?q.name+' · '+q.region:q.name
    b.onclick=()=>{dialog.close();focus(q)}
    list.append(b)
@@ -154,6 +163,10 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
+ $('#findSites').onclick=()=>{
+  field.value=field.value==='랜드마크'?'':'랜드마크'
+  search();list.scrollTop=0
+ }
  field.oninput=search
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button')?.click()}}
  $('#close').onclick=()=>dialog.close()
