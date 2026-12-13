@@ -16,7 +16,7 @@ const assert=require('node:assert/strict')
    url.hash='v=-655,6,640,0,1.5707,'+span
    url.searchParams.set('check',level)
    await p.goto(url.href)
-   await p.waitForSelector('#walk:enabled')
+   await p.waitForSelector('#walk:enabled',{state:'attached'})
    await p.waitForFunction(level=>{
     const d=document.body.dataset
     return +d.lod===level&&(!level||(+d.visible&&d.visible===d.wanted&&!+d.blending))
@@ -46,6 +46,7 @@ const assert=require('node:assert/strict')
     },{points:level>=2?probes.slice(0,1):probes,span})
    }
    water(await sample(),'LOD '+level)
+   await p.click('#menuToggle')
    await p.click('#modelLayers')
    await p.uncheck('#show-waves')
    await p.waitForTimeout(200)
