@@ -1,0 +1,38 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
+ try{
+  for(const [width,height] of [[1170,740],[390,844]]){
+   const p=await b.newPage({viewport:{width,height}})
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,250))})
+   const url=new URL('metro.html',process.argv[2]||'http://127.0.0.1:4177/')
+   await p.goto(url+'#v=230,15,-130,0,1.25,650')
+   const click=id=>p.click('#'+id)
+   await click('walk')
+   const marks=p.locator('#walkMarks button')
+   for(const d of [-80,0,80])await p.mouse.click(width/2+d,height/2+d)
+   assert.equal(await marks.count(),3)
+   const marker=marks.nth(1)
+   const rect=await marker.boundingBox()
+   await p.mouse.move(rect.x+13,rect.y+13)
+   await p.mouse.down()
+   await p.mouse.move(rect.x+73,rect.y+13,{steps:5})
+   await p.mouse.up()
+   await p.waitForFunction(x=>document.querySelectorAll('#walkMarks button')[1].getBoundingClientRect().left>x+45,rect.x)
+   await click('walkUndo')
+   assert.equal(await marks.count(),2)
+   await click('walkClear')
+   assert.equal(await marks.count(),0)
+   await click('walkExample')
+   assert.equal(await marks.count(),3)
+   await click('walkDone')
+   assert.equal(await p.isVisible('#routeEditor'),false)
+   assert.deepEqual(errors,[])
+   console.log(width,'walk controls OK')
+   await p.close()
+  }
+ }finally{await b.close()}
+})()

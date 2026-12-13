@@ -1,3 +1,4 @@
+import {walking} from './metro-walk.js'
 import {labelRegions} from './metro-labels.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
@@ -10,7 +11,7 @@ import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update)
-let nav,stream,environment
+let nav,stream,environment,walk
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -134,7 +135,7 @@ function update(){
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
   renderer.render(scene,camera)
-  nav.sync();drawLabels()
+  nav.sync();drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
   $('#distance').textContent=n>=1000?n/1000+' km':n+' m'
@@ -191,6 +192,9 @@ async function start(){
   }
  })
  paint();status.hidden=true
- stream=await streaming(scene,ground,height,update,renderer);update()
+ stream=await streaming(scene,ground,height,update,renderer)
+ walk=walking({view,pick,project,height,nav,update})
+ nav.attachWalk(walk)
+ update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

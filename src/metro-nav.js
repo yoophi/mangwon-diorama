@@ -13,6 +13,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
  })
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const historyStack=[],pointers=new Map()
+ let walk
  let frame,timer,start,lastTap,pinch,selected
  const overview=()=>({x:cx,y:0,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)})
  const changed=()=>{update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)}
@@ -81,6 +82,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   fly({x:point.x,y:point.y,z:point.z})
  }
  function select(x,y){
+  if(walk?.editing){walk.add(pick(x,y));return}
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
   selected=at(point.x,point.z)
@@ -90,7 +92,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
  }
  $('#go').onclick=()=>focus(selected)
  $('#cancel').onclick=()=>{selected=null;$('#selection').hidden=true;update()}
- canvas.ondblclick=e=>{if(!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
+ canvas.ondblclick=e=>{if(!walk?.editing&&!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
   stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
@@ -124,7 +126,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   pointers.delete(e.pointerId)
   if(!start||start.moved||start.pan)return
   const x=e.clientX,y=e.clientY,time=performance.now()
-  if(e.pointerType==='touch'){
+  if(!walk?.editing&&e.pointerType==='touch'){
    if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<25){
     lastTap=null;center(x,y);return
    }
@@ -148,6 +150,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
  $('#close').onclick=()=>dialog.close()
  window.addEventListener('keydown',e=>{
   if(dialog.open||!mapKey(e))return
+  if(walk?.editing&&e.key==='Escape'){walk.close();return}
   const actions={Home:home,'0':()=>$('#fit').click(),'+':()=>zoom(.68),'=':()=>zoom(.68),'-':()=>zoom(1/.68),Escape:()=>$('#cancel').click(),'/':()=>$('#search').click()}
   if(Object.hasOwn(actions,e.key))actions[e.key]()
   else if(e.key.startsWith('Arrow')){
@@ -191,5 +194,5 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
   ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
  }
- return {focus,sync,get selected(){return selected}}
+ return {focus,sync,stop,attachWalk(w){walk=w},get selected(){return selected}}
 }

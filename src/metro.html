@@ -94,6 +94,20 @@ body.panning #scene{cursor:move}
 @media(max-height:550px){#mini{display:none}}
 .modelChoice{display:flex;align-items:center;justify-content:space-between}
 #forceLod{font:inherit;color:inherit;background:#e7efe9;border:0;padding:4px 8px;border-radius:8px}
+#walkMarks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#walkMarks button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;cursor:move;border:2px solid white;background:var(--active);box-shadow:0 2px 7px #14282e55;color:white;min-width:29px;min-height:29px;padding:0 6px;font-size:13px}
+#walkMarks button:first-of-type{background:#176554}
+#routeEditor{position:fixed;z-index:3;bottom:var(--pad);left:50%;transform:translateX(-50%);padding:10px 15px;max-width:calc(100vw - 24px);border-radius:22px}
+#routeEditor>div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#routeEditor button{padding:0 10px;min-height:34px}
+#routeEditor small{display:block;color:#526763;white-space:nowrap;margin:1px 4px 9px}
+#routeEditor strong{font-size:16px;margin:0 5px}
+#routeStats{margin-right:auto;font-size:12px}
+#walkDone{font-size:21px}
+#walkExample{background:#e4efe7;color:#245749}
+.editingWalk footer,.editingWalk #hint,.editingWalk #labels,.editingWalk #selection{display:none}
+.editingWalk #scene{cursor:crosshair}
+@media(max-width:680px){#clockButtons{gap:4px}#clockButtons button{padding:0 10px}.editingWalk #mapScale{bottom:155px}.editingWalk #mini{display:none}#routeEditor{padding:8px;width:min(375px,94vw)}#routeEditor button{padding:0 6px}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
@@ -106,6 +120,12 @@ body.panning #scene{cursor:move}
 <footer><nav class="glass pill" id="views"><button id="home">서울 전체</button><button id="back" disabled>이전 시야</button><button id="fit">구역 맞춤</button><button id="top">위에서</button></nav>
 <div class="glass pill" id="tools"><a id="focus">구역 상세 ↗</a><a id="table" href="./seoul.html">2D 구역표 ↗</a></div></footer>
 <div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구역 확대</button><a id="openTile">상세 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
+<div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg></div>
+<section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
+ <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
+ <small>길을 따라 순서대로 클릭 · 번호를 끌어 위치 조정</small>
+ <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button></div>
+</section>
 <div id="hint" class="glass">드래그 회전 · 스페이스 또는 우클릭 드래그 이동 · 더블클릭 중심 이동</div>
 <div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
 <section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
@@ -141,7 +161,7 @@ body.panning #scene{cursor:move}
   </dl>
  </details>
 </section>
-<div id="clock"><div id="clockButtons"><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
+<div id="clock"><div id="clockButtons"><button class="glass" id="walk" aria-pressed="false" disabled><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.6" fill="currentColor"/><path d="M4 11l3-4 4-1 3 5 3 1M11 6l-2 7 4 3 1 5M9 13l-2 5-4 2"/></svg>걷기</button><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
 <div id="timeline" class="glass" hidden>
  <div id="seasons"></div>
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
@@ -151,4 +171,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=10"></script></body></html>
+<script type="module" src="metro.js?v=11"></script></body></html>
