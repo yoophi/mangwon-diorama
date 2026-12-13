@@ -183,7 +183,6 @@ export function walkCamera(scene){
   get mode(){return mode},set mode(value){mode=value},
   get tilt(){return Math.round(overhead.tilt*180/Math.PI)},
   set tilt(degrees){setTilt(degrees*Math.PI/180)},
-  get bearing(){return Math.atan2(-Math.sin(overhead.yaw),Math.cos(overhead.yaw)*Math.sin(overhead.tilt))},
   enter(){
    scene.fog=fog;scene.add(avatar.body);avatar.body.visible=false
    resetStreet();resetBird()

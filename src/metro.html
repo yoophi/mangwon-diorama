@@ -116,7 +116,6 @@ body.panning #scene{cursor:move}
 #walkHud{z-index:5;font-variant-numeric:tabular-nums}
 #lookPad{touch-action:none;cursor:grab;outline:none}
 #lookPad:active{cursor:grabbing}
-#walkBearing{position:absolute;left:calc(50% - 24px);top:calc(50% - 24px);width:48px;height:48px;pointer-events:none;filter:drop-shadow(0 1px 3px #192c2b70)}
 #walkWaiting{display:grid;place-items:center;background:#e6efeb;pointer-events:none}
 #walkTop{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #walkTop>div{display:flex;align-items:center;padding:4px;pointer-events:auto}
@@ -153,13 +152,6 @@ body.panning #scene{cursor:move}
 </section>
 <section id="walkHud" aria-label="걷기 모드" hidden>
  <div id="lookPad" tabindex="0" aria-label="드래그로 둘러보기, 휠로 줌"></div>
- <div id="walkBearing" aria-hidden="true" hidden>
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round">
-   <circle cx="24" cy="24" r="13" stroke="#174941" stroke-width="5"/>
-   <circle cx="24" cy="24" r="13"/>
-   <path d="M24 1L32 12L24 9L16 12Z" fill="#db572d"/>
-  </svg>
- </div>
  <div id="walkWaiting" role="status">거리 모형을 불러오는 중…</div>
  <div id="walkTop">
   <div class="glass"><button id="walkMap">‹ 경로 편집</button><strong id="walkRegion"></strong></div>
@@ -217,4 +209,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소 검색" aria-label="구역·명소 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=15"></script></body></html>
+<script type="module" src="metro.js?v=16"></script></body></html>

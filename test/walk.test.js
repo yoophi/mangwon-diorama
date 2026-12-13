@@ -69,7 +69,7 @@ test('버드뷰는 보행자를 중심에 고정하고 수직 시점에서도 �
  assert.ok(Math.hypot(centre.x,centre.y)<1e-8)
  assert.equal(camera.top-camera.bottom,62.5)
  assert.ok(camera.getWorldDirection(new Vector3()).y<-.99999)
- assert.ok(Math.abs(rig.bearing+.5)<1e-8)
+ assert.ok(Math.abs(camera.up.x+Math.sin(.5))<1e-8)
  rig.mode='rear'
  assert.ok(place(0,0,0).position.distanceTo(rear)<1e-8)
  rig.mode='first'
@@ -78,7 +78,7 @@ test('버드뷰는 보행자를 중심에 고정하고 수직 시점에서도 �
  assert.equal(place(0,0,0,.5).top,31.25)
  rig.reset()
  assert.equal(place(0,0,0,.5).top,62.5)
- assert.ok(Math.abs(rig.bearing)<1e-8)
+ assert.ok(Math.abs(camera.up.x-1)<1e-8)
  rig.exit()
  assert.equal(scene.fog,null)
 })

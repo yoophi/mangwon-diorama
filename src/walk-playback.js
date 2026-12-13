@@ -19,7 +19,7 @@ export function playback({scene,stream,update,nav,edit}){
   const arrived=distance>=trail.length
   $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
   for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
-  $('walkBearing').hidden=$('birdAngle').hidden=rig.mode!=='bird'
+  $('birdAngle').hidden=rig.mode!=='bird'
   $('walkHelp').hidden=rig.mode==='bird'
   $('walkSpeed').textContent=speed+'×'
   update()
@@ -98,7 +98,6 @@ export function playback({scene,stream,update,nav,edit}){
   const state=stream.sync(rig.area,view,layers,false,environment,false)
   ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
   if(rig.mode==='bird'){
-   $('walkBearing').style.transform='rotate('+rig.bearing+'rad)'
    if(tilt.valueAsNumber!==rig.tilt)tilt.value=rig.tilt
    $('birdDegrees').textContent=rig.tilt+'°'
   }
