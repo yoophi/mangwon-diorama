@@ -66,6 +66,10 @@ for t in tiles:
         pts = points(route)
         if len(pts)>1:
             trips.append([kind,pts])
+    # As in geography.mangwonAreas, the original Mangwon file stores the
+    # Han separately from parks, pitches and small bodies of water.
+    if t['id'] == 'c':
+        tile['areas'].append([tile['water'], 'water'])
     for path,kind in sorted(tile['areas'],key=lambda pair:pair[1]=='water'):
         if len(path)>=3 and (kind=='water' or kind in green):
             cover.polygon(points(path), 2 if kind=='water' else 1)

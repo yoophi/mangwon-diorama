@@ -22,7 +22,7 @@ header>*,footer>*{pointer-events:auto}.brand{display:flex;align-items:center;gap
 [hidden]{display:none!important}
 @media(max-width:760px){body{--pad:12px;font-size:12px}h1{font-size:28px}.brand small{display:none}button,a{padding:0 10px;min-height:33px}#rail button{width:38px;height:38px}#views{position:static;transform:none}#labels button{font-size:11px;padding:3px 6px}}
 button:disabled{opacity:.4;cursor:default}
-#mini{width:130px;border:3px solid var(--paper);border-radius:13px;background:url(seoul.webp) center/100% 100%;cursor:crosshair;box-shadow:0 3px 16px #1233}
+#mini{width:130px;border:3px solid var(--paper);border-radius:13px;background:url(seoul.webp?v=2) center/100% 100%;cursor:crosshair;box-shadow:0 3px 16px #1233}
 #selection{position:fixed;top:calc(var(--pad) + 60px);left:50%;transform:translateX(-50%);padding-left:18px}#go{background:var(--active);color:var(--contrast);margin-left:12px}
 dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;backdrop-filter:blur(4px)}#close{float:right;font-size:20px}h2{margin:4px 0 16px}#query{width:100%;padding:10px;border:1px solid #779588;border-radius:14px;font-size:16px}#results{display:flex;gap:7px;flex-wrap:wrap;max-height:46dvh;overflow:auto;margin-top:16px}#results button{background:#78877520}
 @media(max-width:1040px){#views{position:static;transform:none}.brand small{display:none}h1{font-size:28px}}
@@ -313,4 +313,4 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=28"></script></body></html>
+<script type="module" src="metro.js?v=29"></script></body></html>
