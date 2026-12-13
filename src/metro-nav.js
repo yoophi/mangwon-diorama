@@ -53,6 +53,10 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
+  if(q.site){
+   const {ground,height,width}=q.site
+   Object.assign(goal,{y:ground+height*.46,e:.54,span:Math.max(width*1.85,(height+width*.6)*1.55*innerWidth/innerHeight)})
+  }
   if(animate)fly(goal)
   else Object.assign(view,goal)
  }

@@ -30,7 +30,7 @@ const roofs=[0x86968d,0x739489,0xb28d7a,0x928e87,0xa99586,0x819b98,0xc5c4bc,0x97
 const facades=[0xecdac4,0xddd7d1,0xe5d7cc,0xca9681,0xc78468,0xab735e,0xb4a499,0xdbbd9e,0xdcd7c3,0xb6c3c4]
 const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
- if(house===custom||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
+ if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const box=boxFor(house)
  const [p,floors,k,height]=house,f=floors||2
  let x=0,z=0,l=0,a=0,y=0

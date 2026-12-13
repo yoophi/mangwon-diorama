@@ -1,3 +1,4 @@
+import {lightLandmark} from './landmarks.js'
 import {seasons,seasonButtons,showPlayback,nextDayDuration,updateTime,mapScale,saveScene,groups as groupNames,labelSelection,labelDialog} from './map-ui.js'
 import {atlasMaps} from './atlas-maps.js'
 import {homeSpan} from './overview.js'
@@ -147,6 +148,14 @@ function place(tile,p){
  const [kind,name,x,z,addr,info,url]=p
  const b=tile.D.buildings.find(row=>row!==tile.golden&&inside([x,z],row[0]))
  dialog.close();closeMode(true);expand();chosen=p;focus=tile
+ const monument=tile.monuments.get(p)
+ if(monument){
+  const {s}=monument
+  if(!layers.ground||onlyTerrain()||!layers[s.layer]){reset();return}
+  move(s.x,s.z,max(s.width*1.7,(s.height+s.width*.5)*innerWidth/innerHeight*1.45),s.ground+s.height*.43)
+  details(name,[kind,addr,info],url)
+  return
+ }
  const height=p===tile.landmark?tile.landmarkHeight:b?.[5]==='서울월드컵경기장'?49.4:b?meters(b):10
  move(tile.x+x,tile.z+z,max(245,height*3.3)*max(1,innerWidth/innerHeight*.78),tile.h(x,z)+height*.43)
  if(!layers.ground||onlyTerrain()||p===tile.landmark&&!layers[tile.towerLayer]){reset();return}
@@ -175,12 +184,14 @@ function refreshLabels(){
   const [kind,name,x,z]=p
   const url=objectUrl(p)
   if(marks.length>=limit||!name||url&&marked.has(url))return
+  const monument=t.monuments.get(p)?.s
+  if(monument&&!layers[monument.layer])return
   if(p===t.landmark&&!layers[t.towerLayer])return
   if(!layers.roads&&(kind==='교통'||kind==='자전거'))return
   const i=kind==='주요 명소'||category(kind)==='동네 가게'?t.D.buildings.findIndex(b=>inside([x,z],b[0])):-1
-  if(i>=0&&p!==t.landmark&&!layers[t.model.buildingTypes[i]])return
+  if(!monument&&i>=0&&p!==t.landmark&&!layers[t.model.buildingTypes[i]])return
   const high=t.D.buildings[i]
-  const v=new T.Vector3(t.x+x,t.h(x,z)+(p===t.landmark?t.landmarkHeight:high?meters(high):10),t.z+z).project(camera)
+  const v=new T.Vector3(t.x+x,monument?monument.ground+monument.height:t.h(x,z)+(p===t.landmark?t.landmarkHeight:high?meters(high):10),t.z+z).project(camera)
   const x0=(v.x+1)*innerWidth/2,y0=(1-v.y)*innerHeight/2
   if(x0<0||x0>innerWidth||y0<0||y0>innerHeight)return
   const maxChars=Math.floor(Math.min(innerWidth*.76-28,286)/13)
@@ -227,6 +238,7 @@ function lighting(){
  document.body.classList.toggle('night',v<.45)
  for(const t of tiles){
   t.model.night.value=1-v
+  for(const {obj} of t.monuments.values())lightLandmark(obj,1-v)
   t.model.season(quarter,v)
  }
  updateTime(Math.floor(minutes),l,d)
@@ -502,6 +514,13 @@ canvas.addEventListener('pointerup',e=>{
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  const candidates=tiles.filter(t=>t.group.visible)
  const hit=ray.intersectObjects(candidates.map(t=>t.model.city),false)[0]
+ let closest
+ for(const t of candidates)for(const [pin,{obj,s}] of t.monuments){
+  if(!layers[s.layer])continue
+  const h=ray.intersectObject(obj,true)[0]
+  if(h&&h.distance<(hit?.distance??Infinity)&&h.distance<(closest?.distance??Infinity))closest={t,pin,distance:h.distance}
+ }
+ if(closest){place(closest.t,closest.pin);return}
  for(const t of candidates)if(t.tower&&layers[t.towerLayer]){
   const top=ray.intersectObject(t.tower,true)[0]
   if(top&&(!hit||top.distance<hit.distance)){place(t,t.landmark);return}

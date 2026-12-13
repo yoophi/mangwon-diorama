@@ -1,0 +1,74 @@
+import * as T from 'three'
+import {sites} from './landmark-sites.js'
+import {modelKit} from './landmark-kit.js'
+
+function assembly({box,oval,dome,near,fine,beam,level}){
+ const stone=0xe4dfcd,glass=0x49626c,copper=0x609b8a
+ box(0,-15,0,196,38,110,0x938d80)
+ box(0,5,0,204,3,118,0xd4cbbc)
+ box(0,21,0,179,30,92,glass,true)
+ box(0,39,0,198,6,112,stone)
+ oval(0,44,0,68,6,68,0x9fafa4)
+ dome(0,47,0,67,18,67,copper)
+ if(level===1)return
+ box(0,36,0,197,1.6,110,0x958e83)
+ box(0,42.5,0,193,1,106,0xc5c6ba)
+ for(const z of [-52,52])for(let i=0;i<8;i++)box(i*26-91,21,z,5,31,5,stone)
+ for(const x of [-92,92])for(let i=0;i<4;i++)box(x,21,i*21-31.5,5,31,5,stone)
+ if(!near)return
+ for(let i=0;i<6;i++)box(0,9+i*4.7,0,181,.7,94,0xa6b3b1)
+ for(let i=0;i<20;i++)box(0,-7-i*.95,55+i*1.35,51,27,1.6,stone)
+ for(const z of [-46.3,46.3])for(let i=-22;i<=22;i++)box(i*4,21,z,.52,28,.8,0xb8b9af)
+ for(let i=0;i<(fine?32:20);i++){
+  const a=i*2*Math.PI/(fine?32:20)
+  function point(j){
+   const t=j*Math.PI/16,r=33.6*Math.cos(t)
+   return [r*Math.cos(a),47+17.93*Math.sin(t),r*Math.sin(a)]
+  }
+  for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
+ }
+}
+const builders={assembly}
+export function makeLandmark(s,level){
+ const kit=modelKit(s,level)
+ builders[s.id](kit,s)
+ const group=kit.finish()
+ group.position.set(s.x,s.ground,s.z)
+ group.name=s.id
+ return group
+}
+export function lightLandmark(group,dark){
+ const m=group.userData.lamp
+ if(m){m.emissive.set(0xffcf92);m.emissiveIntensity=dark*.42}
+}
+export const sitePlace=s=>({name:s.name,alias:s.alias,x:s.x,z:s.z,y:s.ground+s.height,poi:true,site:s,region:'랜드마크'})
+export const siteNames=new Set(sites.map(s=>s.name))
+
+// One owner per site, even while neighbouring chunks or LODs overlap.
+export function landmarkScene(scene){
+ const live=new Map(),matrix=new T.Matrix4(),frustum=new T.Frustum()
+ const bounds=sites.map(s=>new T.Box3(
+  new T.Vector3(s.x-s.width/2,s.ground-40,s.z-s.width/2),
+  new T.Vector3(s.x+s.width/2,s.ground+s.height,s.z+s.width/2)))
+ function sync(camera,view,layers,level,dark){
+  frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  sites.forEach((s,i)=>{
+   const old=live.get(s)
+   const visible=level&&layers.ground&&layers[s.layer]&&(frustum.intersectsBox(bounds[i])||view.sight?.intersectsBox(bounds[i]))
+   const lod=visible?(Math.hypot(s.x-view.x,s.z-view.z)>900?Math.min(level,2):level):0
+   if(old&&old.level!==lod){
+    old.group.removeFromParent()
+    for(const m of old.group.children){m.geometry.dispose();m.material.dispose()}
+    live.delete(s)
+   }
+   if(!lod)return
+   if(!live.has(s)){
+    const group=makeLandmark(s,lod)
+    scene.add(group);live.set(s,{level:lod,group})
+   }
+   lightLandmark(live.get(s).group,dark)
+  })
+  document.body.dataset.landmarks=[...live.keys()].map(s=>s.id).join(',')
+ }
+ return {sync,labels:()=>[...live.keys()].map(sitePlace),walls:()=>[...live.values()].flatMap(v=>v.group.children)}
+}

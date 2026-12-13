@@ -1,3 +1,4 @@
+import {replacements} from '../src/landmark-sites.js'
 import {middlePacks} from './metro-middle.js'
 import fs from 'node:fs'
 import {gzipSync} from 'node:zlib'
@@ -18,8 +19,9 @@ export function chunks(q,d){
   return {dense:d.trees.length+d.street.length+64>7500,rates:{},bounds:[x,z,x+500,z+500,high],x,z,terrain,buildings:[],trees:[],street:[],roads:[],areas:[],walks:[],guide:[]}
  })
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
- const boxes=new Map()
+ const boxes=new Map(),custom=replacements(q.id,d.buildings)
  for(const [id,row] of d.buildings.entries()){
+  if(custom.has(row))continue
   const p=row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds

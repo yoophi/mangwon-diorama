@@ -1,3 +1,5 @@
+import {makeLandmark} from './landmarks.js'
+import {sites,replacements} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside} from './geography.js'
 import {seoulTower,lotteTower,towerHeight,site63,sixtyThree} from './tower.js'
@@ -37,12 +39,26 @@ export async function tile(region){
  const golden=id==='x2z2'&&D.buildings.find(b=>b[1]===60&&inside(site63.slice(2),b[0]))
  if(golden)D.guide.unshift(site63)
  const custom=golden||jamsil&&D.buildings.find(b=>b[1]===123&&b[3]===555&&inside(jamsil.slice(2),b[0]))
+ const skip=replacements(id,D.buildings)
+ if(custom)skip.add(custom)
  const markings=lines||tileMarkings(D.roads)
- const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom,skirt:false,markings,
+ const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
   rim:roofTexture(D),paint:()=>tilePaint(D,markings)})
  model.finish()
  group.add(model.surfaces.flat)
  const {groups}=model
+ const monuments=new Map()
+ for(const s of sites){
+  if(s.tile!==id&&!s.rows[id])continue
+  const obj=makeLandmark(s,3)
+  obj.position.x-=region.x;obj.position.z-=region.z
+  groups[s.layer].add(obj)
+  const old=D.guide.find(p=>p[1]===s.name)
+  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md#'+s.id]
+  if(old)D.guide.splice(D.guide.indexOf(old),1)
+  D.guide.unshift(pin)
+  monuments.set(pin,{s,obj})
+ }
  const landmark=golden?site63:custom?jamsil:namsan
  const towerLayer=custom?'business':'other'
  const tower=golden?sixtyThree(groups.business,h):custom?lotteTower(groups.business,h,custom):namsan?seoulTower(groups.other,h,namsan):null
@@ -89,5 +105,5 @@ export async function tile(region){
   motion.finish()
   return count
  }
- return {...region,D,group,detail,h,model,plane,tex,hourly:()=>demandByHour(cars,D.flow.stations),landmark,landmarkHeight,golden,tower,towerLayer,select,move}
+ return {...region,monuments,D,group,detail,h,model,plane,tex,hourly:()=>demandByHour(cars,D.flow.stations),landmark,landmarkHeight,golden,tower,towerLayer,select,move}
 }
