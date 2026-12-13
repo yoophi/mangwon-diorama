@@ -4,7 +4,7 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,height,places,anchorRotation}){
+export function navigation(view,{update,pick,height,places,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const from=new URLSearchParams(location.search).get('from')
  const origin=regions.find(q=>q.id===from)
@@ -46,6 +46,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation}){
   frame=requestAnimationFrame(tick)
  }
  function focus(q,animate=true){
+  if(q.lines)revealStation(q)
   selected=null;$('#selection').hidden=true
   const goal={x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
   if(q.poi||q.kind){

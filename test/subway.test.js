@@ -33,3 +33,10 @@ test('paths preserve loops, branches and intermediate stations',()=>{
  assert.deepEqual(next(6,'구산역'),['응암역'])
  assert.deepEqual(next(8,'복정역'),['남위례역'])
 })
+
+import {network} from '../src/metro-subway.js'
+test('shared tracks draw every line and filtering removes the other colors',()=>{
+ const shared=network(routes).links.find(({a,b})=>[a.name,b.name].sort().join()==='왕십리역,청량리역')
+ assert.deepEqual(shared.colors,routes.filter(l=>['경의','수인'].includes(l.badge)).map(l=>l.color))
+ assert.equal(network([routes[5]]).stops.length,39)
+})

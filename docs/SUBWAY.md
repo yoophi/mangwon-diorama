@@ -15,3 +15,9 @@
 2. `src/subway-lines.js`에서 호선별 운행 순서와 색상을 확인한다. 숫자는 CSV 첫 열의 식별자다. 환승역 중 일부는 다른 노선의 식별자를 공유한다. 경부·경인·경원 구간과 2·5호선 지선, 6호선 순환 등은 ID 정렬만으로 복원할 수 없다.
 3. `node scripts/subway.js stations.csv > src/subway-data.js`로 다시 생성한다. 누락된 ID, 범위 밖 좌표, 550 m 넘게 떨어진 동명역은 직접 확인한다. 일반 빌드는 외부 자료를 다시 받지 않는다.
 4. `npm run build`와 `npm test`를 실행한다. 역 수나 연결 관계 변경 시 차이를 확인한 뒤 테스트와 문서를 갱신한다.
+
+## 노선 보기
+
+[지하철을 켠 서울 지도](https://yoophi.github.io/mangwon-diorama/metro.html?subway=1)에서 우측 상단 **전체 노선**을 눌러 한 노선만 고를 수 있다. 예를 들어 [6호선](https://yoophi.github.io/mangwon-diorama/metro.html?subway=1&line=6)을 고르면 합정역에는 환승 가능한 2호선 배지도 남는다. 여러 노선이 공유하는 구간은 나란히 표시한다. 역 중심 사이를 직선으로 연결하므로 지하 선로나 터널의 실제 형상과 다르다.
+
+**라벨**을 끄면 역명은 사라지고 선과 정차 지점은 남는다. 지하철을 끄면 일반 지도로 돌아간다. 화면을 확대하면 일반 지도에서도 역명이 보인다. `scripts/metro-subway.cjs`로 데스크톱과 모바일의 색상, 호선 필터, 동명역 검색을 확인한다.

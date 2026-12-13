@@ -144,8 +144,23 @@ body.panning #scene{cursor:move}
 #labels button.station:hover,#results button.station:hover{outline:2px solid #184843}
 .station span{display:inline-grid;place-items:center;font:800 11px/1 system-ui,sans-serif;min-width:18px;height:18px;padding:0 4px;border-radius:12px;letter-spacing:-.04em}
 .station span:last-of-type{margin-right:2px}
+#tracks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body:has(#tracks:not([hidden])):not(.onFoot):not(.editingWalk) #scene{filter:saturate(.43) brightness(1.07)}
+.onFoot #tracks,.editingWalk #tracks,.editingWalk #subway,.editingWalk #lineKey{display:none}
+#lineKey{position:relative;font-size:13px}
+#lineChoice{cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 12px;list-style:none}
+#lineChoice::-webkit-details-marker{display:none}
+#lineChoice:after{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);margin:0 2px}
+#lineChoice:before,#lineMenu button:before{content:"";width:14px;height:14px;background:var(--swatch,conic-gradient(#0052a4,#00a84d,#ef7c1c,#0052a4));border-radius:50%;box-shadow:0 0 0 1px #132d3220}
+#linePanel{position:absolute;right:0;top:calc(100% + 6px);padding:10px;border-radius:19px;background:#fffefa;max-height:calc(100dvh - 205px);overflow:auto;overscroll-behavior:contain}
+#lineMenu{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+#lineMenu button{justify-content:start;min-height:33px;padding:0 10px}
+#lineMenu button[aria-pressed=true]{background:#dfece7;color:#173737}
+#linePanel small{display:block;text-align:center;color:#516664;margin-top:6px}
+@media(max-width:680px){#clockButtons button{padding:0 8px;gap:4px}}
+@media(max-width:365px){#clockButtons button svg{display:none}#clockButtons button{padding:0 6px}}
 </style></head><body>
-<canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
+<canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
 <header><div class="brand"><h1>서울</h1><small>SEOUL · 3D<br>38 km × 32 km</small></div>
 <div class="glass pill" id="options"><button id="search">⌕ 검색</button><button id="modelLayers">레이어</button><button id="relief" aria-pressed="false">표고</button><button id="grid" aria-pressed="false">구역선</button><button id="pins" aria-pressed="true">라벨</button></div></header>
 <div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button><div class="glass"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div></div>
@@ -213,7 +228,8 @@ body.panning #scene{cursor:move}
   </dl>
  </details>
 </section>
-<div id="clock"><div id="clockButtons"><button class="glass" id="walk" aria-pressed="false" disabled><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.6" fill="currentColor"/><path d="M4 11l3-4 4-1 3 5 3 1M11 6l-2 7 4 3 1 5M9 13l-2 5-4 2"/></svg>걷기</button><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
+<div id="clock"><div id="clockButtons"><button class="glass" id="subway" aria-controls="tracks lineKey" aria-pressed="false" title="역 사이를 직선으로 연결한 노선 보기"><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2" width="14" height="15" rx="4"/><path d="M3 10h14M7 6h6M6 17l-3 3m11-3 3 3M7 13.5h.1m5.9 0h.1"/></svg>지하철</button><button class="glass" id="walk" aria-pressed="false" disabled><svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.6" fill="currentColor"/><path d="M4 11l3-4 4-1 3 5 3 1M11 6l-2 7 4 3 1 5M9 13l-2 5-4 2"/></svg>걷기</button><button class="glass" id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그<i aria-hidden="true"></i></button><button id="timeToggle" class="glass" aria-expanded="false" aria-controls="timeline">계절 · <span id="timeLabel">14:30</span></button></div>
+<details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>역 사이를 직선으로 연결한 안내도</small></div></details>
 <div id="timeline" class="glass" hidden>
  <div id="seasons"></div>
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
@@ -223,4 +239,4 @@ body.panning #scene{cursor:move}
 <input id="query" placeholder="구역·명소·역명·호선 검색" aria-label="구역·명소·역명·호선 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></dialog>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=20"></script></body></html>
+<script type="module" src="metro.js?v=21"></script></body></html>

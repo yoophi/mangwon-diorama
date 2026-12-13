@@ -1,0 +1,116 @@
+import {routes,stations} from './subway.js'
+
+// Draw shared track once, with one parallel stripe per service. Canonical
+// endpoint order keeps opposite route directions in the same group.
+export function network(routes){
+ const links=new Map(),stops=new Set()
+ for(const route of routes)for(const path of route.paths){
+  for(const [i,q] of path.entries()){
+   stops.add(q)
+   if(!i)continue
+   const p=path[i-1],[a,b]=p.x<q.x||p.x===q.x&&p.z<q.z?[p,q]:[q,p]
+   const key=[a.x,a.z,b.x,b.z].join(',')
+   if(!links.has(key))links.set(key,{a,b,colors:[]})
+   links.get(key).colors.push(route.color)
+  }
+ }
+ return {links:[...links.values()],stops:[...stops]}
+}
+
+function draw(ctx,graph,points,scale,single){
+ const weight=(single?1:0)+Math.min(5,Math.max(2,scale/32))
+ ctx.lineCap='round'
+ for(const {a,b,colors} of graph.links){
+  const [x,y]=points.get(a),[u,v]=points.get(b)
+  if(Math.max(x,u)<-12||Math.min(x,u)>innerWidth+12||Math.max(y,v)<-12||Math.min(y,v)>innerHeight+12)continue
+  const length=Math.hypot(x-u,y-v)||1
+  function stroke(color,width,offset){
+   const dx=(y-v)*offset/length,dy=(u-x)*offset/length
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
+   ctx.moveTo(x+dx,y+dy);ctx.lineTo(u+dx,v+dy);ctx.stroke()
+  }
+  stroke('#ffffffee',weight*colors.length+2,0)
+  colors.forEach((c,i)=>stroke(c,weight,(i-(colors.length-1)/2)*weight))
+ }
+ for(const q of graph.stops){
+  const [x,y]=points.get(q)
+  if(x< -10||x>innerWidth+10||y< -10||y>innerHeight+10)continue
+  const transfer=q.lines.length>1
+  if(scale<16&&!single&&!transfer)continue
+  ctx.beginPath()
+  ctx.arc(x,y,weight*(transfer?1.24:.87),0,Math.PI*2)
+  ctx.fillStyle='white';ctx.fill()
+  ctx.strokeStyle=transfer?'#1c363d':q.lines[0].color
+  ctx.lineWidth=weight*.45+.55;ctx.stroke()
+ }
+}
+
+export function subwayOverlay($,update){
+ const canvas=$('#tracks'),ctx=canvas.getContext('2d')
+ const toggle=$('#subway'),key=$('#lineKey'),summary=$('#lineChoice'),menu=$('#lineMenu')
+ const query=new URLSearchParams(location.search)
+ let enabled=query.get('subway')==='1',chosen,graph
+ const buttons=new Map()
+ function select(route,fit=false){
+  chosen=route
+  graph=network(route?[route]:routes)
+  key.open=false
+  summary.textContent=route?.name||'전체 노선'
+  summary.style.setProperty('--swatch',route?.color||'linear-gradient(90deg,#0052a4 33%,#00a84d 33% 67%,#ef7c1c 67%)')
+  for(const [item,b] of buttons)b.setAttribute('aria-pressed',item===route)
+  // Keep a closer view if it already contains part of this line.
+  if(fit&&route&&!graph.stops.some(q=>visible.has(q)))$('#home').click()
+  update()
+ }
+ const visible=new Set()
+ for(const route of [undefined,...routes]){
+  const b=document.createElement('button')
+  b.textContent=route?.name||'전체 노선'
+  if(route)b.style.setProperty('--swatch',route.color)
+  b.onclick=()=>{select(route,true);summary.focus()}
+  buttons.set(route,b)
+  menu.append(b)
+ }
+ function sync(){
+  toggle.setAttribute('aria-pressed',enabled)
+  key.hidden=!enabled;key.open=false
+  if(!enabled)canvas.hidden=true
+  update()
+ }
+ toggle.onclick=()=>{enabled=!enabled;sync()}
+ document.addEventListener('pointerdown',e=>{if(!key.contains(e.target))key.open=false})
+ key.onkeydown=e=>{if(e.key==='Escape'){key.open=false;summary.focus()}}
+ select(routes.find(r=>r.badge===query.get('line')))
+ sync()
+ return {
+  reveal(q){
+   if(enabled&&chosen&&!graph.stops.includes(q))select()
+  },
+  render(project,height,scale,show){
+   canvas.hidden=!enabled||!show
+   if(canvas.hidden)return
+   const ratio=Math.min(devicePixelRatio,2)
+   const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+   ctx.setTransform(ratio,0,0,ratio,0,0)
+   ctx.clearRect(0,0,innerWidth,innerHeight)
+   const points=new Map()
+   visible.clear()
+   for(const q of stations){
+    const p=project(q.x,height(q.x,q.z),q.z)
+    points.set(q,p)
+    if(p[0]>=0&&p[0]<=innerWidth&&p[1]>=0&&p[1]<=innerHeight)visible.add(q)
+   }
+   draw(ctx,graph,points,scale,!!chosen)
+   // Favor large interchanges at city scale. At street scale the station
+   // nearest the centre takes precedence, including after a search.
+   const score=q=>{
+    const [x,y]=points.get(q)
+    return Math.hypot(x-innerWidth/2,y-innerHeight/2)-(scale<155?q.lines.length*85:0)
+   }
+   const labels=graph.stops.filter(q=>visible.has(q)&&(chosen||scale>=70||q.lines.length>=(scale<32?4:2)))
+   const limit=scale<35?6:scale<85?11:25
+   return {labels:labels.sort((a,b)=>score(a)-score(b)),limit}
+  }
+ }
+}

@@ -1,3 +1,4 @@
+import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
 import {walking} from './metro-walk.js'
 import {labelRegions} from './metro-labels.js'
@@ -91,18 +92,20 @@ function toggleRelief(){
 }
 $('#relief').onclick=()=>{if(base)toggleRelief()}
 $('#modelLayers').addEventListener('click',()=>{if(elevation)toggleRelief()})
+const subway=subwayOverlay($,update)
 function drawLabels(){
+ const rail=subway.render(project,ground.scale.y?height:()=>0,1000*innerWidth/view.span,ground.visible&&!walk?.editing)
  const root=$('#labels');root.replaceChildren()
- if(!pins||(!elevation&&!layers.ground))return
+ if(!pins||(!rail&&!elevation&&!layers.ground))return
  const used=[]
  const local=view.span<2600?(stream?.labels()||[]).filter(nonStation):[]
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
  const mobile=innerWidth<=680,miniVisible=!$('#mini').hidden&&innerHeight>550
- const stops=zoom>=3&&!elevation?stations:[]
- for(const q of [...stops,...local,...area]){
-  const [x,y]=project(q.x,q.y??height(q.x,q.z),q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+8+l.badge.length*3,0)||0)
+ const stops=rail?.labels||(zoom>=3&&!elevation?stations:[])
+ for(const q of rail?stops:[...stops,...local,...area]){
+  const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-52||y<105||y>innerHeight-73)continue
   if(compact||q.lines){
    if(y<(mobile?136:169)&&x+w>innerWidth-(mobile?315:390))continue
@@ -116,7 +119,7 @@ function drawLabels(){
   el.style.left=x+'px';el.style.top=y+'px'
   el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q)
   root.append(el);used.push([x,y,w])
-  if(compact&&used.length>=(mobile?6:10))break
+  if(rail?used.length>=rail.limit:compact&&used.length>=(mobile?6:10))break
  }
 }
 function positionCamera(){
@@ -193,7 +196,7 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint);resize()
- nav=navigation(view,{update,pick,height,anchorRotation,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
+ nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&layers.traffic&&!pending){
    if(walk?.tour.active()){update();return}
