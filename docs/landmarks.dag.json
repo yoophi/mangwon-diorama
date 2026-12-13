@@ -1,0 +1,510 @@
+{
+  "version": 2,
+  "title": "서울 3D 디오라마 · 랜드마크 기본 6곳과 추가 제안 10곳",
+  "documentId": "b4792750-8152-437f-9e20-bf377046fb66",
+  "nodes": [
+    {
+      "id": "scope",
+      "kind": "context",
+      "title": "서울 3D · 제작 원칙",
+      "prompt": "망원 디오라마의 정사영·실제 축척과 색을 유지한다. 기본 6곳을 먼저 제작한다. 추가 10곳은 제안이며 선택한 후보만 구현한다. 선은 선행 작업 관계다. 선택하지 않은 후보는 대기로 둔다. 각 작업은 같은 시점의 전후 화면을 브라우저에서 확인하고 개별 커밋과 푸시로 기록한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 0,
+      "y": 0,
+      "color": "#E5D7AF"
+    },
+    {
+      "id": "ref",
+      "kind": "task",
+      "title": "기준 화면과 좌표",
+      "prompt": "기본 여섯 곳의 버드뷰·보행·야간 기준 화면을 저장한다. 각 시설의 공식 치수와 위치, 방향, 원본 건물 조각, 자료 사용 조건을 기록하고 추정값과 구분한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 285,
+      "y": 0,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "base",
+      "kind": "task",
+      "title": "공통 모델과 레이어",
+      "prompt": "서울 전체와 구역 상세가 고정 ID와 모델 목록을 공유하게 한다. 여러 칸에 닿아도 한 번만 그린다. 기존 4종을 이관하고 검색·선택·지형 잠금·도로 평면 및 LOD별 대체 모델을 검증한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 570,
+      "y": 0,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "assembly",
+      "kind": "task",
+      "title": "국회의사당 본관",
+      "prompt": "첫 시범이다. s:787과 se:649의 접합부를 대조하고 청록색 돔, 기단, 24개 기둥을 만든다. 한쪽 구역을 늦게 불러와도 같은 본관이 한 번만 보이고 기단이 뜨지 않아야 한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=939,80,2590,-0.55,0.58,840",
+      "x": 855,
+      "y": 0,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "pilot",
+      "kind": "task",
+      "title": "경계·전환 검증",
+      "prompt": "시범 모델의 500 m 칸과 2 km 경계를 왕복한다. LOD 0에서 추가 요청은 0건이어야 한다. LOD 1·1.5·2·3에서 중심축과 지붕 높이를 비교한다. 지연과 실패 시 일반 건물 또는 단순 형상을 유지한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 1140,
+      "y": 0,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "sung",
+      "kind": "task",
+      "title": "숭례문 · 남대문",
+      "prompt": "석축에 홍예 통로를 내고 두 겹 지붕, 기둥, 단청을 추가한다. 1.6 m 시점으로 아치 너머가 보이는지, 후방 카메라가 벽을 뚫지 않는지 검사한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=6349,62,-532,-0.72,0.42,180",
+      "x": 0,
+      "y": 270,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "lotte",
+      "kind": "task",
+      "title": "롯데월드타워",
+      "prompt": "기존 555 m 높이와 바닥을 유지한다. 단면 변화와 두 갈래 상단, 세로 띠를 정리하고 인접 몰과 겹치지 않는지 확인한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,300,4734,0.44,0.46,1500",
+      "x": 285,
+      "y": 270,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "namsan",
+      "kind": "task",
+      "title": "남산서울타워",
+      "prompt": "기존 총 236.7 m를 유지하고 전망대와 철탑의 비율을 수정한다. 지표가 중복 가산되지 않고 밤에도 전망대와 철탑이 구별되는지 확인한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,380,436,-0.5,0.52,880",
+      "x": 570,
+      "y": 270,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "olympic",
+      "kind": "task",
+      "title": "올림픽공원",
+      "prompt": "세계평화의문과 평화의광장을 우선 제작하고 KSPO DOME과 산책로로 넓힌다. 공원 중심과 개별 시설 좌표를 구분한다. 구역 경계와 수목·도로 레이어를 검증한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=19282,40,3988,-0.36,0.81,2350",
+      "x": 855,
+      "y": 270,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "ddp",
+      "kind": "task",
+      "title": "동대문 DDP",
+      "prompt": "x5z-1:5610은 후보 윤곽이다. 배치도 대조 후 은빛 연속 곡면과 광장을 모델링한다. 보행 통로가 열리고 GLB 로딩 실패 때 대체 모델이 남는지 확인한다.",
+      "link": "https://yoophi.github.io/mangwon-diorama/metro.html#v=9384,48,-1299,0.45,0.74,850",
+      "x": 1140,
+      "y": 270,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "palace",
+      "kind": "task",
+      "title": "광화문·근정전",
+      "prompt": "숭례문의 지붕과 석축을 활용하되 홍예 세 개와 궁궐의 중심축을 살리면 도심 전경과 보행 장면에서 모두 구별된다. 광화문부터 만들고 근정전의 별도 윤곽과 월대를 확인한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=6478,54,-2301,0,0.63,840",
+      "link": "https://royal.khs.go.kr/user/board/R101020000_view_storyBoard.ajax?id=20231025073503888740&siteCode=ROYAL",
+      "x": 0,
+      "y": 725,
+      "color": "#F4CD8F"
+    },
+    {
+      "id": "parc",
+      "kind": "task",
+      "title": "여의도 파크원",
+      "prompt": "한강 원경에서 붉은 외부 기둥과 높이가 다른 두 동으로 여의도를 식별하기 좋다. 타워1의 기존 높이 317.7 m를 보존하고 타워2의 윤곽을 따로 대조한다. 국회·63빌딩과 함께 비교한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=2095,175,3168,0.4,0.52,1250",
+      "link": "https://rshp.com/projects/mixed-use/parc-1/",
+      "x": 285,
+      "y": 725,
+      "color": "#F4CD8F"
+    },
+    {
+      "id": "museum",
+      "kind": "task",
+      "title": "국립중앙박물관",
+      "prompt": "긴 건물 가운데 열린마당을 비우면 거울못 쪽에서 남산을 바라보는 구도가 생긴다. 건물의 실제 개구부와 수면을 확인하고 보행 시점에서 남산 방향 시야를 검증한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=6787,50,3467,0,0.44,980",
+      "link": "https://www.sisul.or.kr/open_content/publicity/bbs/bbsMsgDetail.do?bcd=pub_news&msg_seq=152",
+      "x": 570,
+      "y": 725,
+      "color": "#F4CD8F"
+    },
+    {
+      "id": "dome",
+      "kind": "task",
+      "title": "고척스카이돔",
+      "prompt": "큰 지붕은 서남권 버드뷰에서 효과가 크다. 경기장 외곽 구조를 활용해 고척 고유의 비대칭 지붕을 만든다. 기존 4층 건물의 높이 추정을 지붕 높이로 쓰지 않고 독립 검증한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=-3219,44,6328,-0.43,0.65,760",
+      "link": "https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
+      "x": 855,
+      "y": 725,
+      "color": "#F4CD8F"
+    },
+    {
+      "id": "raim",
+      "kind": "task",
+      "title": "서울로봇인공지능과학관",
+      "prompt": "둥근 은빛 외피와 날개형 입구가 창동의 저층 건물 사이에서 눈에 띈다. DDP의 곡면 처리 방식을 작은 규모에 적용한다. 기존 원형 윤곽과 대조하고 보행 시점에서 진입부를 확인한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=12894,43,-11138,0.46,0.53,260",
+      "link": "https://science.seoul.go.kr/RAIM/bbsctt/view.do?bbscttSn=2412060001&key=2310160007",
+      "x": 1140,
+      "y": 725,
+      "color": "#F4CD8F"
+    },
+    {
+      "id": "east",
+      "kind": "task",
+      "title": "흥인지문",
+      "prompt": "숭례문에서 만든 부재를 활용해 반달형 옹성과 도로를 보존한다. DDP와 함께 동대문 일대의 역사·현대 건축을 보행 경로로 비교할 수 있다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=9376,42,-1766,-0.55,0.62,320",
+      "link": "https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0",
+      "x": 0,
+      "y": 925,
+      "color": "#C7CFEB"
+    },
+    {
+      "id": "station",
+      "kind": "task",
+      "title": "문화역서울284",
+      "prompt": "붉은 벽돌과 청록색 지붕이 현대 서울역과 대조된다. 국회에서 만든 돔 생성 방식을 검토하고 옛 역사 건물 위치부터 확인한다. 지하철 이동 화면에서 역 라벨과 분리한다.",
+      "link": "https://mediahub.seoul.go.kr/archives/2019080",
+      "x": 285,
+      "y": 925,
+      "color": "#C7CFEB"
+    },
+    {
+      "id": "banpo",
+      "kind": "task",
+      "title": "세빛섬·반포대교",
+      "prompt": "한강의 평평한 수면을 활용해 야경의 초점을 만든다. 세빛섬 조명과 보행 연결부를 먼저 검증하고 교량 높이 확인 후 분수 연출을 별도 옵션으로 시험한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=8077,15,4825,-0.37,0.54,1220",
+      "link": "https://hangang.seoul.go.kr/www/contents/832.do?mid=626",
+      "x": 570,
+      "y": 925,
+      "color": "#C7CFEB"
+    },
+    {
+      "id": "tank",
+      "kind": "task",
+      "title": "문화비축기지",
+      "prompt": "원통형 탱크를 반복해 망원과 상암 주변의 산업유산을 표현할 수 있다. 공원 중심과 개별 탱크의 위치를 구별하고 매봉산 경사면에서 각 시설의 높이를 검증한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=-825,45,-1758,0.4,0.68,780",
+      "link": "https://parks.seoul.go.kr/content.do?key=2604300014",
+      "x": 855,
+      "y": 925,
+      "color": "#C7CFEB"
+    },
+    {
+      "id": "garden",
+      "kind": "task",
+      "title": "서울식물원 온실",
+      "prompt": "오목한 꽃잎 지붕은 위에서 쉽게 구별되며 마곡에 새로운 볼거리가 생긴다. 공원 좌표와 온실 실측 중심을 분리해 확인하고 유리 반사와 수목 겹침을 시험한다. 조사할 지도 https://yoophi.github.io/mangwon-diorama/metro.html#v=-6082,28,-1761,-0.3,0.77,1060",
+      "link": "https://mediahub.seoul.go.kr/archives/1187700",
+      "x": 1140,
+      "y": 925,
+      "color": "#C7CFEB"
+    },
+    {
+      "id": "checks",
+      "kind": "context",
+      "title": "시설별 검증 기준",
+      "prompt": "기본 및 선정된 후보 각각에서 레이어·검색·선택·낮밤·겨울·보행·지하철과 확대 축소 10회를 비교한다. 같은 장비에서 3회 이상 측정하고 프레임 간격 95백분위가 10% 넘게 증가하면 해당 장식을 줄인다. 작은 화면과 실제 모바일 결과를 구분한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 1420,
+      "y": 0,
+      "color": "#E5D7AF"
+    },
+    {
+      "id": "review",
+      "kind": "task",
+      "title": "기본 6곳 통합 검증",
+      "prompt": "기본 여섯 곳에 대해 변경 전후와 성능 결과, 표시 누락과 중복 여부를 기록한다. 기기별 미검증 항목을 밝히고 이상이 있는 개별 시설은 기존 모델로 되돌린다. 후보 채택 여부와 독립적으로 기본 계획을 검토한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 570,
+      "y": 497,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "options",
+      "kind": "context",
+      "title": "추가 후보 검토 원칙",
+      "prompt": "추가 제안은 기본 계획과 구별한다. 각 노드의 링크에서 근거를 보고, 1차는 인지도와 지역 분산, 2차는 참조 자료와 제작 여건을 비교한다. 문화역서울284는 서울역과 별개로 옛 역사 좌표부터 확인한다.",
+      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/docs/LANDMARKS.md",
+      "x": 10,
+      "y": 497,
+      "color": "#E5D7AF"
+    },
+    {
+      "id": "legend",
+      "kind": "note",
+      "title": "색상 안내",
+      "prompt": "녹색   기본 작업\n주황   우선 제안\n보라   후속 제안\n베이지   공통 지침",
+      "x": 1420,
+      "y": 925,
+      "color": "#E4E1D8"
+    },
+    {
+      "id": "select",
+      "kind": "task",
+      "title": "추가 후보 선정",
+      "prompt": "기본 모델의 제작 비용과 효과를 바탕으로 추가 10곳을 검토한다. 선택된 장소만 다음 제작 범위로 표시한다. 미선정 장소는 제안 상태로 남긴다.",
+      "x": 855,
+      "y": 497,
+      "color": "#B5D7CB"
+    },
+    {
+      "id": "late",
+      "kind": "task",
+      "title": "후속 범위 확인",
+      "prompt": "추가 선정 결과 중 후속 다섯 곳의 현장 자료와 모델 재사용 가능성을 확인한다. 우선 제안의 구현 여부와 독립적으로 판단한다.",
+      "x": 1420,
+      "y": 497,
+      "color": "#B5D7CB"
+    }
+  ],
+  "edges": [
+    {
+      "source": "ref",
+      "target": "base"
+    },
+    {
+      "source": "base",
+      "target": "assembly"
+    },
+    {
+      "source": "assembly",
+      "target": "pilot"
+    },
+    {
+      "source": "pilot",
+      "target": "sung",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "pilot",
+      "target": "lotte",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "pilot",
+      "target": "namsan",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "pilot",
+      "target": "olympic",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "pilot",
+      "target": "ddp",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "sung",
+      "target": "review",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "lotte",
+      "target": "review",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "namsan",
+      "target": "review",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "olympic",
+      "target": "review",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "ddp",
+      "target": "review",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "review",
+      "target": "select"
+    },
+    {
+      "source": "select",
+      "target": "palace",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "select",
+      "target": "parc",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "select",
+      "target": "museum",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "select",
+      "target": "dome",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "select",
+      "target": "raim",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "select",
+      "target": "late"
+    },
+    {
+      "source": "late",
+      "target": "east",
+      "bend": {
+        "x": 0,
+        "y": 115
+      },
+      "shape": "step",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "late",
+      "target": "station",
+      "bend": {
+        "x": 0,
+        "y": 125
+      },
+      "shape": "step",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "late",
+      "target": "banpo",
+      "bend": {
+        "x": 0,
+        "y": 135
+      },
+      "shape": "step",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "late",
+      "target": "tank",
+      "bend": {
+        "x": 0,
+        "y": 145
+      },
+      "shape": "step",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    },
+    {
+      "source": "late",
+      "target": "garden",
+      "bend": {
+        "x": 0,
+        "y": 155
+      },
+      "shape": "step",
+      "sourceSide": "bottom",
+      "targetSide": "top"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "prep",
+      "title": "01   공통 기반과 첫 시범",
+      "color": "#E4F0EC",
+      "x": -26,
+      "y": -49,
+      "width": 1410,
+      "height": 173,
+      "members": [
+        "scope",
+        "ref",
+        "base",
+        "assembly",
+        "pilot"
+      ]
+    },
+    {
+      "id": "main",
+      "title": "02   기본 계획 · 시범 통과 후 나머지 다섯 곳",
+      "color": "#E4F0EC",
+      "x": -26,
+      "y": 213,
+      "width": 1410,
+      "height": 177,
+      "members": [
+        "sung",
+        "lotte",
+        "namsan",
+        "olympic",
+        "ddp"
+      ]
+    },
+    {
+      "id": "first",
+      "title": "03   우선 제안 5곳 · 선택한 장소만 제작",
+      "color": "#FCF1DF",
+      "x": -26,
+      "y": 668,
+      "width": 1410,
+      "height": 170,
+      "members": [
+        "palace",
+        "parc",
+        "museum",
+        "dome",
+        "raim"
+      ]
+    },
+    {
+      "id": "next",
+      "title": "04   후속 제안 5곳 · 위치와 제작 범위 검토",
+      "color": "#ECEFFA",
+      "x": -26,
+      "y": 868,
+      "width": 1410,
+      "height": 170,
+      "members": [
+        "east",
+        "station",
+        "banpo",
+        "tank",
+        "garden"
+      ]
+    },
+    {
+      "id": "qa",
+      "title": "기본 계획 평가 및 추가 대상 검토",
+      "color": "#E4F0EC",
+      "x": 542,
+      "y": 447,
+      "width": 560,
+      "height": 167,
+      "members": [
+        "review",
+        "select"
+      ]
+    }
+  ]
+}
