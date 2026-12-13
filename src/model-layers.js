@@ -4,7 +4,8 @@ export const layerNames={
  other:'기타 건물',trees:'나무',traffic:'차량·보행자'
 }
 export const keys=Object.keys(layerNames)
-export function buildingLayer([,,,,use]){
+export function buildingLayer([,,,,use,,campus]){
+ if(campus)return 'other'
  if(use==='단독주택'||use==='공동주택')return 'homes'
  if(use?.includes('근린생활')||['판매시설','업무시설','숙박시설'].includes(use))return 'business'
  return 'other'

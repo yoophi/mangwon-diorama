@@ -1,3 +1,4 @@
+import {campusModel} from './campus-models.js'
 import {finishCode,roofColor,wallColor} from './finishes.js'
 import * as T from 'three'
 import {meters} from './heights.js'
@@ -12,13 +13,18 @@ function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.
 function wall(a,b,bottom,top,c,n=0){
  const bay=[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35][Math.floor(surface)]
  const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/bay)
- for(const [p,y,u,v] of [[a,bottom,0,0],[a,top,0,n],[b,top,w,n],[b,bottom,w,0]])vert(p[0],y,p[1],c,n?u:-1,v,y===top?1:.64)
+ const slope=typeof top==='function'
+ const left=slope?top(a):top,right=slope?top(b):top
+ vert(a[0],bottom,a[1],c,n?0:-1,0,.64)
+ vert(a[0],left,a[1],c,n?0:-1,n)
+ vert(b[0],right,b[1],c,n?w:-1,n)
+ vert(b[0],bottom,b[1],c,n?w:-1,0,.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
 }
 function cap(p,y,c,a){
  const i=pos.length/3
  for(const q of T.ShapeUtils.triangulateShape(p.map(([x,z])=>new T.Vector2(x,z)),[]))idx.push(i+q[2],i+q[1],i+q[0])
- for(let [x,z] of p)vert(x,y,z,c,cos(a)-3,sin(a))
+ for(let [x,z] of p)vert(x,typeof y==='function'?y([x,z]):y,z,c,cos(a)-3,sin(a))
 }
 if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  const p=t=>[[t,-1000],[1000,t],[-t,1000],[-1000,-t]][j],a=p(i),b=p(i+7.8125)
@@ -40,11 +46,17 @@ for(const house of D.buildings){
  x/=p.length;z/=p.length;y/=p.length
  const foundation=min(...p.map(q=>h(...q)))-.6
  const finish=finishCode(house)
- const family=facadeStyle(house[4],k)
+ const campus=house[6]
+ const family=campus?(campus.kind==='gate'||campus.kind==='ecc'?6:3):facadeStyle(house[4],k)
  const style=((finish*83+Math.round(x*39+z*71))&255)*.00375
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=wallColor(finish),roof=roofColor(finish)
+ if(campus){
+  campusModel({...campus,p,base:foundation,y,b,f,c,roof,a,wall,cap,box})
+  ends.push(idx.length/3)
+  continue
+ }
  cap(p,b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.

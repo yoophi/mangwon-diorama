@@ -1,3 +1,4 @@
+import {prepareCampuses} from '../src/campuses.js'
 import {prepareDistricts} from '../src/district-sites.js'
 import {preparePalaces} from '../src/palace-grounds.js'
 import {replacements,outsidePlaza} from '../src/landmark-sites.js'
@@ -15,6 +16,7 @@ export function chunks(q,d){
  preparePalaces(q,d)
  prepareDistricts(q,d)
  if(q.id==='c')Object.assign(d,{street:read('trees'),canopy:read('canopy'),walks:read('walks'),flow:read('flow'),guide:[['주요 명소','망원역',585,-86],['주요 명소','망원시장',229,-128],['주요 명소','망리단길',147,48],...read('guide')]})
+ prepareCampuses(q,d)
  const h=(x,z)=>elevation(d.terrain,x,z)
  const parts=Array.from({length:16},(_,id)=>{
   const i=id%4,j=Math.floor(id/4),x=i*500-1000,z=j*500-1000
@@ -55,6 +57,7 @@ export function chunks(q,d){
   if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }
  for(const p of d.trees)if(q.id!=="x9z2"||outsidePlaza(p))owner(...p).trees.push(p)
+ for(const p of d.campusTrees||[])(owner(...p).campusTrees??=[]).push(p)
  d.street.forEach(([x,z,name],i)=>owner(x,z).street.push([x,z,name,d.canopy[i]??5.8]))
  for(const p of d.guide){
   if(!['주요 명소','공원','교통'].includes(p[0]))continue

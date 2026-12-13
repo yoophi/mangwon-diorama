@@ -1,4 +1,5 @@
 import {riverMaterial} from './han-water.js'
+import {prepareCampuses,campusGround} from './campuses.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark} from './landmarks.js'
@@ -31,12 +32,15 @@ export async function tile(region){
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
  preparePalaces(region,D)
  prepareDistricts(region,D)
- if(sites.some(s=>s.royal&&s.tile===id)){
+ const campus=prepareCampuses(region,D)
+ if(D.campusTrees)D.trees.push(...D.campusTrees)
+ if(campus||sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width
   const ctx=canvas.getContext('2d')
   ctx.drawImage(tex.image,0,0)
   ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
+  if(campus)campusGround(ctx,region,D.areas)
   palaceGround(ctx,region)
   tex.image=canvas;tex.needsUpdate=true
  }

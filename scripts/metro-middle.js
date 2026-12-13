@@ -24,7 +24,8 @@ function footprint(row,id){
  // Preserve concave footprints instead of covering neighbouring streets.
  const poly=Math.max(w,d)>32&&Math.abs(area)<1.45*w*d
  const box=[id,round(x),round(z),Math.max(1,round(meters(row))),kind,Math.max(1,round(w)),Math.max(1,round(d)),round(angle*180/Math.PI)]
- if(poly)box.push(coords(p))
+ if(row[6])box.push(p)
+ else if(poly)box.push(coords(p))
  return box
 }
 export function middlePacks(parts,buildings,blocks){
@@ -36,7 +37,7 @@ export function middlePacks(parts,buildings,blocks){
    const poly=row[0],id=ids.get(row)
    const coord=k=>Math.floor(poly.reduce((sum,v)=>sum+v[k],0)/poly.length/25)
    const key=coord(0)+','+coord(1)
-   if(anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
+   if(row[6]||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
    const old=buckets.get(key)
    if(!old||meters(row)>meters(old)){
     if(old!==null)buckets.set(key,row)
@@ -44,7 +45,7 @@ export function middlePacks(parts,buildings,blocks){
   }
   const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>footprint(row,ids.get(row)))
   const trees=new Map()
-  for(const [points,step,r] of [[p.trees,27,11],[p.street,16,5]]){
+  for(const [points,step,r] of [[p.trees,27,11],[p.campusTrees||[],18,6],[p.street,16,5]]){
    for(const [x,z] of points)trees.set([r,Math.floor(x/step),Math.floor(z/step)].join(),[round(x),round(z),r])
   }
   const terrain=p.terrain.filter((_,j)=>j%2===0).map(row=>row.filter((_,j)=>j%2===0).map(round))

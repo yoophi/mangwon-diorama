@@ -1,5 +1,6 @@
 import {mapMenu} from './metro-menu.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
+import {campuses,campusGround} from './campuses.js'
 import {renderDistrict} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
@@ -50,7 +51,12 @@ function height(x,z){
 function paint(){
  const w=textureCanvas.width,h=textureCanvas.height
  ctx.fillStyle='#f4f0e7';ctx.fillRect(0,0,w,h)
- if(layers.ground)ctx.drawImage(base,0,0)
+ if(layers.ground){
+  ctx.drawImage(base,0,0)
+  ctx.save();ctx.scale(w/width,h/depth);ctx.translate(-left,-north)
+  campusGround(ctx,{x:0,z:0},null,Math.max(width,depth),left,north)
+  ctx.restore()
+ }
  for(const k of keys)if(layers[k]){
   ctx.globalAlpha=k==='roads'?1:k==='trees'?.38:.32
   ctx.drawImage(map[k],0,0)
@@ -108,13 +114,14 @@ function drawLabels(){
  const root=$('#labels');root.replaceChildren()
  if(!pins||(!rail&&!elevation&&!layers.ground))return
  const used=[]
+ const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
  const local=view.span<2600?(stream?.labels()||[]).filter(nonStation):[]
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
  const mobile=innerWidth<=680
  const stops=rail?.labels||(zoom>=3&&!elevation?stations:[])
- for(const q of rail?stops:[...stops,...local,...area]){
+ for(const q of rail?stops:[...stops,...universities,...local,...area]){
   const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
   if(y<110&&x+w>innerWidth-90)continue
@@ -216,7 +223,7 @@ async function start(){
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
  base=image;layerPanel($,layers,paint,undefined,waves);resize()
- nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
+ nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

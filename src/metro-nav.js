@@ -53,6 +53,10 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
+  if(q.campus){
+   const w=2*Math.max(q.right-q.x,q.x-q.left),d=2*Math.max(q.south-q.z,q.z-q.north)
+   Object.assign(goal,{a:0,e:.87,span:Math.max(260,w*1.24,(d*.8+90)*1.24*innerWidth/innerHeight)})
+  }
   if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
@@ -151,17 +155,23 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   list.classList.toggle('districts',byDistrict)
   $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
+  const universities=term==='대학교'||term==='캠퍼스'
+  $('#findCampuses').setAttribute('aria-pressed',String(universities))
   $('#findPalaces').setAttribute('aria-pressed',String(palaces))
   $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
   let items=regions
   if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
+  else if(universities)items=places().filter(q=>q.campus)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
-  else if(term)items=[...regions,...places()]
-  for(const q of items.filter(q=>byDistrict||sitesOnly||palaces||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
+  else if(term){
+   const all=places()
+   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus)]
+  }
+  for(const q of items.filter(q=>byDistrict||sitesOnly||palaces||universities||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
-   else if(q.site){
+   else if(q.site||q.campus){
     b.className='site'
     b.textContent=q.name
     if(byDistrict){
@@ -177,7 +187,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findSites','랜드마크'],['#findPalaces','고궁']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','자치구 25'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findCampuses','대학교']])$(id).onclick=()=>{
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search();list.scrollTop=0
  }

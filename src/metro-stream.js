@@ -1,3 +1,4 @@
+import {campuses} from './campuses.js'
 import {landmarkScene,siteNames,sitePlace} from './landmarks.js'
 import {sites} from './landmark-sites.js'
 import {transitionCells,coverage,alignEdges} from './metro-transition.js'
@@ -136,7 +137,8 @@ export async function streaming(scene,ground,height,update,renderer){
  const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
  const index=manifest(source)
  const custom=landmarkScene(scene)
- const places=sites.map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!siteNames.has(p.name)))
+ const named=new Set([...siteNames,...campuses.map(c=>c.name)])
+ const places=sites.map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
  const cache=new Map(),replace=replaceCells(ground)
@@ -332,5 +334,5 @@ export async function streaming(scene,ground,height,update,renderer){
   for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span)
   return count
  }
- return {sync,animate,places,facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!siteNames.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
+ return {sync,animate,places,facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!named.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

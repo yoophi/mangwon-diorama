@@ -1,4 +1,5 @@
 import {riverMaterial} from './han-water.js'
+import {campusGround} from './campuses.js'
 import {palaceGround} from './palace-grounds.js'
 import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
@@ -64,7 +65,7 @@ function paint(q,d,ctx,l,grid,close,walking){
   ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#789967',wood:'#789967',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
- if(l.ground)palaceGround(ctx,q,d)
+ if(l.ground){campusGround(ctx,q,d.areas,500,d.x,d.z);palaceGround(ctx,q,d)}
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
  if(l.roads){
@@ -158,6 +159,7 @@ export function detail(q,d){
   for(const args of parts)put(o,...args)
  }
  const special=landmark(root,d,h)
+ if(d.campusTrees)d.trees.push(...d.campusTrees)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
  for(const [x,z] of d.trees)forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
