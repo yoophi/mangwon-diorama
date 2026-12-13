@@ -1,3 +1,4 @@
+import {riverMaterial} from './han-water.js'
 import {palaceGround} from './palace-grounds.js'
 import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
@@ -92,6 +93,7 @@ function surfaceMesh(root,d,size){
  const ctx=surface.getContext('2d'),map=new T.CanvasTexture(surface)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const floor=new T.Mesh(g,mat({map}))
+ if(d.areas.some(([,kind])=>kind==='water'))riverMaterial(floor.material)
  floor.receiveShadow=true;root.add(floor)
  return {floor,map,ctx,surface}
 }

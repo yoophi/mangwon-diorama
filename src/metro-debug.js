@@ -52,7 +52,7 @@ export function debugPanel(update){
   if(node.textContent!==text)node.textContent=text
  }
  let lastWidth,lastHeight
- return (view,s,layers,grid,pins,environment,renderer)=>{
+ return (view,s,layers,grid,pins,environment,renderer,wet)=>{
   if(panel.hidden)return
   const {span,x,y,z,a,e}=view,w=innerWidth,h=innerHeight
   set('zoom','줌 '+format(zoomLevel(span,w,h)))
@@ -83,6 +83,7 @@ export function debugPanel(update){
   set('cellLimit',s.maxCells+'개')
   set('warmLimit',s.nearLimit+'개')
   set('cacheLimit',s.cap+' MiB')
+  set('waterMode',!wet?'비활성':span/w>=4.2?'강변 색상':'물결 · 윤슬')
   set('sunTime',seasons[environment.quarter]+' · '+$('#timeLabel').textContent)
   set('overlays',[grid&&'구역선',pins&&'라벨',s.elevation&&'표고'].filter(Boolean).join(', ')||'없음')
   set('enabledLayers',Object.keys(layerNames).filter(k=>layers[k]).map(k=>layerNames[k]).join(', ')||'없음')

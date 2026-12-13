@@ -60,7 +60,7 @@ export function layerSelection(){
  return state
 }
 
-export function layerPanel($,selection,apply,prepare=()=>{}){
+export function layerPanel($,selection,apply,prepare=()=>{},waves){
  document.body.insertAdjacentHTML('beforeend',`<section id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
  <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
  <fieldset id="modelFields" disabled>
@@ -82,7 +82,18 @@ export function layerPanel($,selection,apply,prepare=()=>{}){
   row.append(layerNames[key],input);list.append(row)
   return [key,input]
  })
+ let water
+ if(waves){
+  const row=document.createElement('label')
+  water=document.createElement('input');water.id='show-waves';water.type='checkbox'
+  water.onchange=()=>{waves.enabled=water.checked;apply()}
+  row.append('한강 물결 효과',water);list.append(row)
+ }
  function reflect(){
+  if(water){
+   water.disabled=!selection.ground||!waves.available()
+   water.checked=!water.disabled&&waves.enabled
+  }
   for(const [key,input] of rows){
    input.checked=selection[key]
    input.disabled=!allowed(selection,key)

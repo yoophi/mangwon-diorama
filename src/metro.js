@@ -1,3 +1,4 @@
+import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {renderDistrict} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
@@ -15,6 +16,7 @@ import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update)
+let wetView=false
 let nav,stream,environment,walk,ride
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
@@ -65,6 +67,7 @@ function paint(){
 const ground=new T.Mesh(new T.PlaneGeometry(width,depth,width/125,depth/125).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:texture}))
 ground.position.set(cx,0,cz)
 scene.add(ground)
+riverMaterial(ground.material)
 const normal=ground.material,relief=makeRelief(T,ground.geometry,[0,820]).material
 let elevation=false
 const highlight=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x893148,depthTest:false}))
@@ -136,6 +139,7 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
+  riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
   if(walk?.tour.active()){
    const lens=walk.tour.frame(now,layers,environment)
    if(lens)walk.tour.render(renderer,sun,lens)
@@ -155,7 +159,8 @@ function update(){
   positionCamera()
   const state=stream?.sync(camera,view,layers,grid,environment,elevation)
   $('#retry').textContent=state?.missing?'일부 재시도 중':''
-  showDebug(view,state,layers,grid,pins,environment,renderer)
+  wetView=layers.ground&&!elevation&&riverVisible(camera)
+  showDebug(view,state,layers,grid,pins,environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
   renderDistrict(renderer,scene,camera,sun,view,layers)
@@ -194,7 +199,7 @@ function anchorRotation(){
  if(point)Object.assign(view,{x:point.x,y:point.y,z:point.z})
 }
 async function start(){
- const [raw,image,...masks]=await Promise.all([load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
+ const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin').then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
  heights=new Uint16Array(raw)
  textureCanvas.width=image.width;textureCanvas.height=image.height
  map={}
@@ -207,12 +212,15 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- base=image;layerPanel($,layers,paint);resize()
+ base=image;layerPanel($,layers,paint,undefined,waves);resize()
  nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
-  if(stream&&layers.traffic&&!pending){
+  if(stream&&!pending){
+   const traffic=layers.traffic&&document.body.dataset.lod==='3'
+   if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
+   riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
    if(walk?.tour.active()||ride?.active()){update();return}
-   stream.animate(layers,view,environment)
+   if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)
   }
  })

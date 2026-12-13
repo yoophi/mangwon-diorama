@@ -38,7 +38,7 @@ body.night{background:radial-gradient(ellipse at 45% 68%,#36485a,#101b30)}
 #timeline>div{display:flex;align-items:center;justify-content:space-between}
 #timeline svg{width:17px;height:17px;fill:currentColor}#timeline i{width:9px;height:9px;background:var(--s);border-radius:50%}
 #timeline button{padding:0 10px}#time{min-width:0;flex:1;appearance:none;height:9px;border-radius:10px;accent-color:#173737}
-#timeline output{margin-right:10px}#timeline small{margin-right:auto}#timeToggle{font-variant-numeric:tabular-nums}
+#timeline output{margin-right:10px}#timeline small{margin-right:auto}#timeToggle{font-variant-numeric:tabular-nums}#timeToggle:hover{background:var(--paper);box-shadow:0 0 0 2px var(--active)}
 #hint{position:fixed;bottom:calc(var(--pad) + 62px);left:50%;transform:translateX(-50%);padding:7px 13px;font-size:12px;pointer-events:none}
 @media(max-width:840px),(max-height:550px){#hint{display:none}#clock{top:calc(var(--pad) + 48px)}#selection{top:104px}#timeline{width:min(350px,93vw)}}
 #analysis{margin:0 0 10px}#analysis a{color:var(--active);padding:0 8px}
@@ -267,6 +267,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
    <dt>상세 조각 제한</dt><dd id="cellLimit"></dd>
    <dt>주변 준비 한도</dt><dd id="warmLimit"></dd>
    <dt>캐시 목표</dt><dd id="cacheLimit"></dd>
+   <dt>한강 수면</dt><dd id="waterMode"></dd>
    <dt>계절 · 시각</dt><dd id="sunTime"></dd>
    <dt>표시 옵션</dt><dd id="overlays"></dd>
    <dt>켜진 레이어</dt><dd id="enabledLayers"></dd>
@@ -313,4 +314,4 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=29"></script></body></html>
+<script type="module" src="metro.js?v=30"></script></body></html>

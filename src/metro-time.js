@@ -39,7 +39,7 @@ export function timeline(sun,sky,update,animate){
   if(document.hidden||$('dialog').open)return
   if(playing)state.elapsed+=dt*rate
   if(day){state.minutes=(state.minutes+dt*1440/duration)%1440;lighting()}
-  else if(playing&&document.body.dataset.lod==='3')animate()
+  else if(playing)animate()
  },80)
  lighting()
  return state
