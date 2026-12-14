@@ -532,14 +532,22 @@ function school(k){
 function pavilion(k){
  const {s,solid,box,beam,skin,near,fine,far}=k
  const post=0x873f2d,tile=0x424958,green=0x34766b
- solid(rect(0,0,11.7,9.25),-s.depth,.42,0xada596,stone)
+ // Long stone piers face the river (+Z), a shorter rear plinth
+ // carries the stair landing on the uphill side.
+ solid(rect(0,-3.22,11.85,2.97),-s.depth,1.12,0xa69b89,stone)
+ if(near)for(let i=0;i<6;i++){
+  const h=1.92-i*.208
+  box(3.61,(h-1)/2,-4.72-i*.38,2.13,h+1,.39,stone)
+ }
  box(0,1.76,0,11.7,.36,9.25,post)
  for(let i=0;i<4;i++)for(let j=0;j<3;j++){
   if(far&&(!(i===0||i===3)||j===1))continue
   const x=i*3.7-5.55,z=(j-1)*4.24
-  box(x,2.46,z,.35,4.34,.35,post)
+  const foot=j===0?1.19:1.64
+  box(x,(foot-s.depth)/2,z,.46,foot+s.depth,.46,0xc9c4b9)
+  box(x,(foot+4.63)/2,z,.35,4.63-foot,.35,post)
   if(near){
-   box(x,.68,z,.56,.52,.56,stone)
+   box(x,foot-.11,z,.59,.21,.59,stone)
    box(x,4.36,z,.82,.43,.84,green)
   }
  }
@@ -555,19 +563,122 @@ function pavilion(k){
   box(x,4.08,sign*4.1,.43,.09,.43,post)
  }
  for(const sign of [-1,1]){
+  box(0,4.42,sign*4.97,12.6,.09,.13,0xbe813b)
+  if(near)for(let x=-5.94;x<6.1;x+=.36){
+   box(x,4.56+Math.abs(x)*.044,sign*5.28,.13,.12,.93,0x478578)
+   box(x,4.56+Math.abs(x)*.044,sign*5.76,.14,.13,.05,stone)
+  }
   box(0,4.12,sign*4.38,2.27,.64,.14,0x2c4850)
   for(const y of [2.12,2.73]){
-   box(0,y,4.48*sign,11.75,.12,.12,post)
+   if(sign>0)box(0,y,4.48,11.75,.12,.12,post)
+   else box(-1.69,y,-4.48,8.37,.12,.12,post)
    box(5.75*sign,y,0,.12,.12,8.96,post)
   }
   if(!near)continue
-  for(let x=-5.5;x<=5.5;x+=.44)box(x,2.42,sign*4.48,.074,.6,.074,post)
+  for(let x=-5.5;x<=5.5;x+=.44)if(sign>0||x<2.55)box(x,2.42,sign*4.48,.074,.6,.074,post)
   for(let z=-4.2;z<=4.2;z+=.44)box(5.75*sign,2.42,z,.074,.6,.074,post)
   for(let x=-1.65;x<=1.65;x+=.31)box(x,2.95,-1.32+sign*2.45,.06,2.06,.07,post)
  }
  if(near)for(let i=0;i<8;i+=2)for(let j=1;j<3;j++)beam(rings[j][i],rings[j+1][i],.16,0x626876)
  if(fine)for(let x=-6;x<=6;x+=.27)for(const sign of [-1,1])
   beam([x,4.82+.49*Math.abs(x)/7.46,sign*5.75],[x*.74,6.7,sign*.13],.063,0x535964)
+}
+
+// The surveyed path crosses the long axis of the SE portal. Leave
+// the taller middle bay open and step the tiled side roofs down.
+function sammun({s,box,quad,beam,solid,far,near,fine}){
+ const red=0x98422e,green=0x246c61,tile=0x414552
+ solid(rect(0,0,9.34,4.7),-s.depth,.22,0xaaa398,stone)
+ for(const x of [-4.42,-1.63,1.63,4.42]){
+  for(const z of [-1.42,1.42]){
+   box(x,1.58,z,.29,2.74,.29,red)
+   if(near)box(x,.42,z,.52,.39,.52,0xb7b0a4)
+  }
+ }
+ for(const x of [-3.15,0,3.15]){
+  const w=x?1.68:1.87,h=x?3.82:5.2,d=x?2.74:3.3
+  box(x,h-1.32,0,w*1.87,.37,3.58,green)
+  box(x,h-.12,0,w*2,.24,.27,0x303540)
+  if(x)box(x,1.31,0,2.78,2.19,.18,red)
+  for(const side of [-1,1]){
+   const edge=(u,z,y)=>[x+u,h-y,side*z]
+   quad(edge(-w,0,.15),edge(w,0,.15),edge(w,d,1.31),edge(-w,d,1.31),tile)
+   if(far)continue
+   box(x,h-1.37,side*d,w*2,.17,.15,tile)
+   if(x){
+    for(const y of [.66,1.95])box(x,y,side*.13,2.62,.12,.08,0x572f29)
+    if(near)for(let i=-5;i<=5;i++)box(x+i*.22,1.3,side*.105,.022,2.07,.03,0x743624)
+   }else{
+    box(0,3.59,side*1.79,1.48,.42,.08,0x233c44)
+    for(const sign of [-1,1]){
+     box(sign*1.64,3.31,side*1.42,.31,.88,.31,red)
+     box(sign*1.27,3.26,side*1.42,.21,.38,.21,0xffce81,true)
+    }
+   }
+   if(near)for(let i=-8;i<=8;i+=fine?1:2)
+    beam(edge(i*w/8,.11,.18),edge(i*w/8,d,1.29),.069,0x656977)
+  }
+ }
+}
+
+function jwHouse(k){
+ const {s,outline,solid,join,box,far,near,fine}=k
+ const trim=0x433d3b
+ solid(outline,-s.depth,.61,0x716968,stone)
+ solid(outline,.61,8.84,0x904f3f,0x699686)
+ join(outline,outline,8.84,s.height,trim)
+ if(far)return
+ elevations(k,outline,({l,panel,ledge,nz})=>{
+  if(l<2.6)return
+  const stair=l>14
+  if(stair){
+   panel(l/2,.66,2.38,8.14,.045,trim)
+   panel(l/2,1,1.24,7.55,.08,0x53646b,true)
+   if(near)for(let j=0;j<8;j++)panel(l/2,1+j,1.29,.07,.12,metal)
+  }
+  if(l<3)return
+  for(let i=0;i<3;i++){
+   const count=l>14?4:l>6?2:1,y=1.24+2.73*i
+   for(let j=0;j<count;j++){
+    const t=l*(j+.5)/count+(stair?j<2?-.55:.55:0)
+    const w=Math.min(l/count-.85,i===2?2.63:1.97)
+    panel(t,y-.08,w+.16,1.62,.05,trim)
+    panel(t,y,w,1.46,.09,0x526570,(i+j)%3===1)
+    if(near){
+     ledge(t,y-.11,w+.26,.09,.19,stone)
+     panel(t,y,.065,1.47,.12,metal)
+     if(fine)panel(t,y+1.1,w,.05,.13,metal)
+    }
+   }
+  }
+  if(near&&nz<-.8)ledge(l/2,8.73,l,.14,.19,trim)
+ })
+ if(near){
+  box(-.32,1.42,-2.84,1.86,2.42,.12,0x3e494e,true)
+  box(-.32,2.68,-3.19,2.49,.14,1.16,metal)
+ }
+}
+
+// The western half of the historic L-shaped trace is open ground today.
+function gardenEdge({s,box,solid,far,near,fine}){
+ const wall=0x97aaa9,rail=0x45453e
+ solid(rect(1.51,-1.35,6.56,3.72),-s.depth,2.61,wall,0x858981)
+ for(const sign of [-1,1]){
+  box(1.51,2.96,-1.35+sign*1.8,6.58,.68,.12,rail)
+  box(1.51+sign*3.22,2.96,-1.35,.11,.68,3.46,rail)
+ }
+ if(far)return
+ for(const x of [-.62,1.5,3.62]){
+  box(x,2.13,.52,.86,.43,.06,stone)
+  box(x,2.13,.56,.71,.31,.04,0x455859,true)
+  if(near)box(x,2.13,.59,.065,.34,.03,stone)
+ }
+ box(4.81,1.22,-1.5,.08,2.32,1.12,metal)
+ if(!near)return
+ for(let x=-1.7;x<4.8;x+=1.08)box(x,1.32,.514,.025,2.57,.012,metal)
+ for(let x=-1.67;x<4.8;x+=fine?.18:.43)box(x,2.96,.526,.06,.63,.05,0x70604f)
+ for(const x of [-4.9,-3.4,-1.9,-.4])box(x,.48,1.11,.07,1.68,.07,0x74925c)
+ for(const y of [.38,.86,1.25])box(-2.65,y,1.11,4.55,.04,.04,0x6c8956)
 }
 
 function towers(k){
@@ -866,7 +977,7 @@ function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
  }
 }
 
-const localProfiles={daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
+const localProfiles={sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}

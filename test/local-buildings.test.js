@@ -18,7 +18,7 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
   [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6],
-  [2722,4.5],[3042,33.9]])
+  [2722,4.5],[3042,33.9],[1625,5.2],[5138,9.1],[1627,3.3]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -161,5 +161,37 @@ test('망원로2길 59는 한 행에 지상 두 층과 반지하 채광창을 �
    bands[y<2?0:y<5?1:2]++
   }
   assert.deepEqual(bands,[32,32,32])
+ }
+})
+
+test('망원정 터·주택·서편 시설의 소유 행, 높이 근거와 보행 윤곽을 분리한다',()=>{
+ const raw=JSON.parse(readFileSync('public/map.json'))
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ for(const [i,id,profile,floors,source,layer] of [
+  [1626,33908443,'pavilion',2,'estimate','other'],
+  [1625,33908442,'sammun',0,'estimate','other'],
+  [5138,33908441,'jwHouse',3,'register','homes'],
+  [1627,33908445,'gardenEdge',0,'estimate','other']
+ ]){
+  const s=localSites.find(v=>v.id==='local-'+id)
+  assert.deepEqual([s.rows,s.profile,s.floors,s.source,s.layer],[{c:[i]},profile,floors,source,layer])
+  assert.match(sitePlace(s).alias,/합정동/)
+  assert.deepEqual(walk[i],raw.buildings[i][0])
+ }
+})
+
+test('망원정 보정 지형은 15 m 등고선과 표고점을 따르고 수관이 마당을 비워 둔다',async()=>{
+ const {crowns}=await import('../scripts/mangwonjeong.js')
+ const {inside}=await import('../src/geography.js')
+ const d=JSON.parse(readFileSync('dist/map.json'))
+ const y=(x,z)=>elevation(d.terrain,x,z)
+ for(const [x,z,h] of [[76.19,595.24,15],[109.4,622.69,15],[118.88,626.76,15],[26.53,564.34,14.4],[104.51,524.24,11.02]])
+  assert(Math.abs(y(x,z)-h)<.3)
+ assert(y(92.65,590.67)>y(110.2,575.7)+3)
+ const garden=d.areas.find(([p,k])=>k==='garden'&&inside([92.65,590.67],p))[0]
+ assert.deepEqual(d.trees.filter(t=>inside(t,garden)),crowns)
+ for(const t of crowns){
+  assert(!d.buildings.some(([p])=>inside(t,p)))
+  assert(t[2]>2&&t[2]<6)
  }
 })

@@ -45,12 +45,19 @@ export function middlePacks(parts,buildings,blocks,q){
   return roseDistance(x*c+z*s,z*c-x*s)
  }
  function terrainHeight(x,z,h){
+  // Retain the surveyed approach and ease the single high sample
+  // over the wider cell so it does not bury the lower gate.
+  if(q.id==='c'&&x>=0&&x<=156.25&&z>=500&&z<=656.25){
+   if(x===93.75&&z===593.75)return 16.35
+   return h
+  }
   if(q.id!==roseSite.tile||clearance(x,z)>32)return round(h)
   x+=q.x-roseSite.x;z+=q.z-roseSite.z
   return roseSite.ground+(Math.hypot(x,z)<60?0:round(grade(z*c-x*s)*100)/100)
  }
  const ids=new Map(buildings.map((row,i)=>[row,i]))
  const anchors=new Set(blocks.map(b=>b[5]))
+ const compact=new Set(q.id==='c'?[3049,1628]:[])
  return [0,2,8,10].map(start=>[0,1,4,5].map(offset=>{
   const i=start+offset,p=parts[i],buckets=new Map(),fixed=[],hanoks={}
   for(const row of p.buildings){
@@ -65,10 +72,18 @@ export function middlePacks(parts,buildings,blocks,q){
     if(old!==null)buckets.set(key,row)
    }
   }
-  const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>footprint(row,ids.get(row)))
+  const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>{
+   const id=ids.get(row),house=footprint(row,id)
+   if(compact.has(id))house[8]=row[0]
+   return house
+  })
   const trees=new Map()
   for(const [points,step,r] of [[p.trees,27,11],[p.campusTrees||[],18,6],[p.campusPlanting||[],18,5],[p.street,16,5]]){
-   for(const [x,z] of points){
+   for(const [x,z,crown] of points){
+    if(points===p.trees&&typeof crown==='number'&&crown>0){
+     trees.set([x,z].join(),[x,z,crown])
+     continue
+    }
     const radius=q.id===roseSite.tile?Math.min(r,Math.max(2,Math.floor(clearance(x,z)))):r
     trees.set([r,Math.floor(x/step),Math.floor(z/step)].join(),[round(x),round(z),radius])
    }

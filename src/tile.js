@@ -26,7 +26,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus6'
+ const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus7'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -103,6 +103,9 @@ export async function tile(region){
   if(s.localSite){
    pin[4]=s.address
    pin[5]=s.profile==='brickRow'?'지상 2층 · 지하 1층 · 옥상 포함 높이 '+s.height+' m 추정 · 외관 재구성':
+    s.profile==='gardenEdge'?'구 주택 자리 · 인접 시설과 녹지 재구성 · 용도 미확인 · 3.3 m 추정':
+    s.profile==='sammun'?'망원정 터 동남쪽 삼문으로 추정 · 5.2 m 추정':
+    s.profile==='pavilion'?'2층 누각 · 높이 6.9 m 추정 · 등고선과 계단에 맞춘 언덕':
     s.profile==='greenBank'?'옹벽과 수목 재구성 · 수관까지 약 '+s.height+' m · 건물 현황 미확인':
     !s.floors?'층수 미상 · 모형 높이 '+s.height+' m 추정 · 외관 재구성':
     s.towers?'101동 10층 32.6 m · 102동 13층 42.8 m · 대장 높이 · 외관 추정':

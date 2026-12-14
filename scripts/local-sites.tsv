@@ -44,3 +44,6 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 33871644	c:2680		희우정로10안길 5-6 골목집	마포구 희우정로10안길 5-6	13	0	3.6	homes	alleyHouse	cream	estimate
 33875667	c:2722	1015127698	망원1차대림아파트 상가	마포구 희우정로10길 15	2	1	4.5	business	daelimShops	sand	register
 34199484	c:3042	1015127695	망원1차대림아파트 103동	마포구 망원로2길 103	2	12	33.9	business	daelim103	ice	register
+33908442	c:1625		망원정 솟을삼문	마포구 동교로8안길 23	2	0	5.2	other	sammun	jade	estimate
+33908441	c:5138	1015124227	JW.HOUSE	마포구 동교로8안길 19	3	3	9.1	homes	jwHouse	brick	register
+33908445	c:1627		망원정마당 서편 녹지와 소형 시설	마포구 합정동 455-10	0	0	3.3	other	gardenEdge	steel	estimate

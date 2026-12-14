@@ -104,6 +104,14 @@ export function chunks(q,d){
  for(const r of d.campusCover||[])distribute(r,'campusCover',r[0])
  for(const r of areas)distribute(r,'areas',r[0])
  for(const [,p] of d.walks)distribute(p,'walks',p)
+ // Default 34 × 31 m overview blocks would swallow the neighbouring
+ // house and garden. Retain compact, oriented proxies on these two lots.
+ if(q.id==='c')for(const b of boxes.values()){
+  const fit=b[5]===3049?[128,611,16,8,-15]:b[5]===1628?[53,530,6,4,42]:null
+  if(!fit)continue
+  const [x,z,w,d,degrees]=fit,y=h(x,z)
+  b[0]=x;b[1]=z;b[6]=[w,d,degrees*Math.PI/180,y,y-3]
+ }
  return {parts,blocks:[...boxes.values()]}
 }
 export function bake(q,d){

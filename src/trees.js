@@ -127,7 +127,12 @@ export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
   const namedGrove=typeof groveKind==='string'&&!!(species[groveKind]||extraSpecies[groveKind])
   const profile=treeProfile(x,z,size,namedGrove?groveKind:name,namedGrove?4.8:limit)
   if(!profile)return
-  if(namedGrove){
+  // Numeric grove entries carry an estimated crown radius in metres.
+  if(typeof groveKind==='number'&&groveKind>0){
+   profile.radius=groveKind
+   profile.height=groveKind*2.35
+   profile.deciduous=true
+  }else if(namedGrove){
    profile.street=false
    if(!profile.deciduous){profile.radius*=.78;profile.height*=1.16}
    else if(groveKind==='느티나무')profile.radius*=1.07

@@ -31,6 +31,8 @@ export function neighbourhoodGround(ctx,q){
   ctx.beginPath();ctx.ellipse(x,z,w,d,.52,0,2*Math.PI);ctx.fillStyle=tint;ctx.fill()
  }
  ctx.restore()
+ // Low vegetation west of the alley steps at Mangwonjeong Madang.
+ fill([[32,546],[40,551],[48,550],[55,559],[52,566],[43,559],[36,552]],'#92aa72')
  fill(field,'#e3cda0')
  ctx.strokeStyle='#cdb78e';ctx.lineWidth=.8;ctx.stroke()
 }
