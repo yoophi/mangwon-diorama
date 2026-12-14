@@ -1,3 +1,4 @@
+import {dining} from './river-dining.js'
 import {hallHeight} from './borough-sites.js'
 import {clearWaterfront} from './waterfront-sites.js'
 import {prepareTourSites} from './tour-sites.js'
@@ -89,6 +90,12 @@ export async function tile(region){
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  const visits=dining.filter(v=>v.id===s.id)
+  if(visits.length){
+   pin[4]=visits[0].address
+   pin[5]=visits.map(v=>v.area+' · '+v.name+' · '+v.feature).join(' / ')
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/RIVER-DINING.md'
+  }
   if(s.hall){
    pin[4]=s.address
    pin[5]=s.feature+' · '+hallHeight(s)+' · 외관 재구성'

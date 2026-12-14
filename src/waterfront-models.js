@@ -1,3 +1,4 @@
+import {floatingModel,addDiningDetail} from './dining-models.js'
 import {path} from './path.js'
 const ivory=0xf8f1d9,teal=0x24616c,glass=0x376472,wood=0xba8053,slate=0x405666,steel=0x9aadb5,red=0xce5236
 const sides=[-1,1]
@@ -136,8 +137,17 @@ function wave(k){
  box(0,1,0,54,3,26,slate)
  pavilion(k,0,2.5,0,47,21,6.5,ivory)
  pavilion(k,3,9,2,34,14,4.4,ivory)
- for(let i=-3;i<=3;i++)box(i*7,10+1.6*Math.sin(i),-11,7.2,2,2,ivory,false,.06)
- if(level>1)for(let i=-11;i<=11;i++)beam([i*2,2.6,-11],[i*2+1,10+1.6*Math.sin(i/3.5),-12],.35,ivory)
+ const n=level===1?9:k.near?48:22
+ const y=x=>10.1+1.72*Math.sin(x/7)
+ const edge=(z,h)=>Array.from({length:n+1},(_,i)=>{
+  const x=49*(i/n-.5)
+  return [x,y(x)+h,z]
+ })
+ k.skin([edge(-10,.86),edge(-13,.86),edge(-13,-.86),edge(-10,-.86)],ivory,false)
+ if(level>1){
+  k.skin([edge(-13.04,-.46),edge(-13.04,-.65)],0xffdea7,false,true)
+  for(let i=-11;i<=11;i++)beam([i*2,2.6,-11],[i*2+1,y(i*2+1),-12],.25,ivory)
+ }
 }
 function worm({level,near,fine,skin,ring,beam}){
  const line=path([[53,-84],[44,-32],[24,13],[6,49],[-12,67],[-32,72],[-49,61],[-56,30]])
@@ -154,4 +164,8 @@ function worm({level,near,fine,skin,ring,beam}){
  }
 }
 const builders={shipPark,marina,waterStage:stage,yeouidoPier:pier,yeouidoSouth:pier,jamsilPier:pier,nodeulHall:nodeul,waveArt:wave,worm}
-export const waterfrontModel=(k,s)=>builders[s.id](k,s)
+export function waterfrontModel(k,s){
+ if(s.floating)return floatingModel(k,s)
+ builders[s.id](k,s)
+ addDiningDetail(k,s)
+}

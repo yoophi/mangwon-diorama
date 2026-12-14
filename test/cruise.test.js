@@ -10,7 +10,7 @@ import {cols,step,north,west} from '../src/han-grid.js'
 import {at} from '../src/metro-grid.js'
 
 test('한강 명소 좌표가 등록된 타일에 있으며 유람선은 여의도 선착장 옆에서 출발해 같은 위치로 돌아온다',()=>{
- assert.equal(waterfront.length,9)
+ assert.equal(waterfront.filter(s=>!s.floating).length,9)
  for(const s of waterfront)assert.equal(s.tile,at(s.x,s.z).id)
  const pier=waterfront.find(s=>s.id==='yeouidoPier')
  assert.equal(cruises.length,3)

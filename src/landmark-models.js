@@ -1,3 +1,4 @@
+import {islandTerrace} from './dining-models.js'
 import * as T from 'three'
 const {cos,sin,PI,abs}=Math
 const silver=0xc8d4d6,glass=0x477182,stone=0xe2daca,slate=0x384550,wood=0xa14732,jade=0x367369
@@ -245,8 +246,10 @@ export function station({box,dome,oval,near,level}){
  }
  box(0,5.7,19,25,.65,6,patina)
 }
-export function islands({oval,near,beam,level}){
+export function islands(k){
+ const {oval,near,beam,level}=k
  for(const [x,z,w,d,h,c] of [[-25,49,78,84,22,0x42858b],[64,-29,67,62,17,0x58779c],[-33,-40,56,35,13,0x906992]]){
+  islandTerrace(k,x,z,w,d,h)
   oval(x,0,z,w+5,3,d+5,0x908d81)
   oval(x,h/2,z,w*.82,h,d*.82,c,1.17,true)
   oval(x,h,z,w,.9,d,silver)
