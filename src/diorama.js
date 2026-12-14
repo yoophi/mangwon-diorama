@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {cityModel} from './city.js'
+import {protectedStand} from './protected-trees.js'
 import {woodland} from './trees.js'
 import {roads} from './streets.js'
 import {buildingLayer,filterBuildings,keys} from './model-layers.js'
 import {layerSurfaces} from './layer-surfaces.js'
 
 // All model geometry uses tile-local metres. Only the parent knows its atlas offset.
-export function diorama({root,terrain,D,h,rand,pick,markings,rim,custom,skirt,paint}){
+export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,markings,rim,custom,skirt,paint}){
  const groups=Object.fromEntries(keys.map(key=>[key,new T.Group()]))
  root.add(...Object.values(groups))
  const mat=(p={})=>new T.MeshLambertMaterial(p)
@@ -37,14 +38,15 @@ export function diorama({root,terrain,D,h,rand,pick,markings,rim,custom,skirt,pa
  const model=cityModel({D,h,mat,mesh,rand,pick,custom,skirt,rim,boxFor:house=>boxes[buildingLayer(house)]})
  const buildingTypes=D.buildings.map(buildingLayer)
  const buildings=filterBuildings(model.city.geometry,model.firstFace,model.ends,buildingTypes)
+ const heritage=protectedStand(groups.trees,region,h)
  const forest=woodland({put,h,mat,capacity:D.trees.length+D.street.length+64,inst:(...args)=>{
   const batch=inst(...args)
   groups.trees.add(batch)
   return batch
  }})
- for(const [x,z] of D.trees)forest.tree(x,z,1.18)
+ for(const [x,z] of D.trees)if(heritage.free(x,z))forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
- D.street.forEach(([x,z,name],i)=>forest.tree(x,z,sizes[name]||.93,name,D.canopy[i]))
+ D.street.forEach(([x,z,name],i)=>heritage.free(x,z)&&forest.tree(x,z,sizes[name]||.93,name,D.canopy[i]))
  const surfaces=layerSurfaces(terrain,paint)
  const streets={}
  function update(selection,x,z,span,quarter){
@@ -59,6 +61,7 @@ export function diorama({root,terrain,D,h,rand,pick,markings,rim,custom,skirt,pa
   return selection.trees&&forest.update(x,z,span,quarter)
  }
  function season(k,light=1){
+  heritage.update(k)
   model.snow.value=k===3?.85:0
   terrain.material.color.set([0xffffff,0xd9f3cb,0xffdfba,0xeaf6ff][k])
   terrain.material.emissive.set(k===3?0x79828b:0);terrain.material.emissiveIntensity=k===3?.68*light:0

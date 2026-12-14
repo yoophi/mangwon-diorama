@@ -1,11 +1,12 @@
 import {halls} from './campus-sites.js'
+import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
 import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,height,places,anchorRotation,revealStation}){
+export function navigation(view,{update,pick,height,places,treesVisible,showTrees,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const campuses=places().filter(q=>q.campus)
  // Temporary review bar. Use the same order and framing as the university filter.
@@ -34,22 +35,38 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  })
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const historyStack=[],pointers=new Map()
- let walk
+ let walk,treePlace
+ const card=$('#treeInfo')
+ function showTree(q){
+  treePlace=q
+  card.hidden=!q
+  if(!q)return
+  const fields=treeDetails(q)
+  card.querySelectorAll('[data-field]').forEach((el,i)=>el.textContent=fields[i])
+  $('#treeEnable').hidden=treesVisible()
+ }
+ $('#treeClose').onclick=()=>{showTree();history.replaceState(null,'',encodePose(view))}
+ $('#treeEnable').onclick=showTrees
  let frame,timer,start,lastTap,pinch,selected,activeCampus
  const overview=()=>({x:cx,y:0,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)})
- const changed=()=>{update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)}
+ const changed=()=>{
+  if(treePlace&&(view.span>700||Math.hypot(view.x-treePlace.x,view.z-treePlace.z)>view.span*.4))showTree()
+  update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)
+ }
  function stop(){
   cancelAnimationFrame(frame);clearTimeout(timer)
  }
- function fly(goal,remember=true){
+ function fly(goal,remember=true,destination){
   stop()
   reviewAt(goal)
   const from={...view},end={...view,...goal}
+  const hash=destination?.hash||encodePose(end)
+  showTree(destination)
   if(remember){
    if(historyStack.length>=30)historyStack.shift()
    historyStack.push(from)
-   history.replaceState(null,'',encodePose(from))
-   history.pushState(null,'',encodePose(end))
+   if(!location.hash.startsWith('#tree='))history.replaceState(null,'',encodePose(from))
+   history.pushState(null,'',hash)
   }
   $('#back').disabled=!historyStack.length
   const d=end.a-from.a,arc=Math.atan2(Math.sin(d),Math.cos(d))
@@ -62,7 +79,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    if(t===1)Object.assign(view,end)
    update()
    if(t<1)frame=requestAnimationFrame(tick)
-   else history.replaceState(null,'',encodePose(view))
+   else history.replaceState(null,'',treePlace?.hash||encodePose(view))
   }
   frame=requestAnimationFrame(tick)
  }
@@ -94,8 +111,10 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
    goal.a=bearing[id]??(-angle*Math.PI/180+.08)
    Object.assign(goal,{y:ground+height*.46,e:id==="station"?.86:height>200?.46:.66,span:Math.max(width*1.65,(height+width*.6)*1.55*innerWidth/innerHeight)})
   }
-  if(animate)fly(goal)
-  else Object.assign(view,goal)
+  const destination=q.tree?q:undefined
+  if(q.tree)Object.assign(goal,treePose(q.tree,innerWidth/innerHeight))
+  if(animate)fly(goal,true,destination)
+  else{showTree(destination);Object.assign(view,goal)}
  }
  function home(){activeCampus=null;selected=null;$('#selection').hidden=true;fly(overview())}
  $('#home').onclick=home
@@ -127,6 +146,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  function select(x,y){
   activeCampus=null
   if(walk?.editing){walk.add(x,y);return}
+  if(treePlace)$('#treeClose').click()
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
   selected=at(point.x,point.z)
@@ -135,7 +155,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   update()
  }
  $('#go').onclick=()=>focus(selected)
- $('#cancel').onclick=()=>{activeCampus=null;selected=null;$('#selection').hidden=true;update()}
+ $('#cancel').onclick=()=>{if(treePlace)$('#treeClose').click();activeCampus=null;selected=null;$('#selection').hidden=true;update()}
  canvas.ondblclick=e=>{if(!walk?.editing&&!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
@@ -190,18 +210,30 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   $('#findCampuses').setAttribute('aria-pressed',String(universities))
   $('#findPalaces').setAttribute('aria-pressed',String(palaces))
   $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
+  const treesOnly=term==='보호수'
+  $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
   if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
   else if(universities)items=places().filter(q=>q.campus)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
+  else if(treesOnly)items=treePlaces
   else if(term){
    const all=places()
-   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus)]
+   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus),...treePlaces]
   }
-  for(const q of items.filter(q=>byDistrict||sitesOnly||palaces||universities||(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase().includes(term))){
+  for(const q of items){
+   const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
+   if(!universities&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
+   else if(q.tree){
+    b.className='treeResult'
+    const title=document.createElement('strong'),note=document.createElement('small')
+    title.textContent=q.title
+    note.textContent=q.tree.age+'년 · '+q.status
+    b.append(title,note)
+   }
    else if(q.site||q.campus){
     b.className='site'
     b.textContent=q.name
@@ -218,7 +250,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findCampuses','대학교']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','자치구 25'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findCampuses','대학교'],['#findTrees','보호수']])$(id).onclick=()=>{
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search();list.scrollTop=0
  }
@@ -239,6 +271,9 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
  })
  function restore(){
   stop();selected=null;$('#selection').hidden=true
+  const tree=treePlaces.find(p=>p.hash===location.hash)
+  if(tree){focus(tree,false);update();return}
+  showTree()
   const q=regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
@@ -255,6 +290,7 @@ export function navigation(view,{update,pick,height,places,anchorRotation,reveal
   fly({x,z,y:height(x,z)})
  }
  function sync(){
+  if(treePlace)$('#treeEnable').hidden=treesVisible()
   const q=at(view.x,view.z)
   const whole=view.span>=30000
   $('#areaName').textContent=whole?'서울':q.name

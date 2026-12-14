@@ -62,7 +62,7 @@ export async function tile(region){
  const skip=replacements(id,D.buildings)
  if(golden)skip.add(golden)
  const markings=lines||tileMarkings(D.roads)
- const model=diorama({root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
+ const model=diorama({region,root:detail,terrain:floor,D,h,rand,pick,custom:skip,skirt:false,markings,
   rim:roofTexture(D),paint:()=>tilePaint(D,markings,region)})
  if(id!=='gangnam'&&D.areas.some(([,k])=>k==='water')){
   for(const m of model.surfaces.materials)riverMaterial(m)

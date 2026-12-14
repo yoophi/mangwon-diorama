@@ -1,3 +1,4 @@
+import {treePlaces} from './protected-places.js'
 import {mapMenu} from './metro-menu.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {campuses,campusGround} from './campuses.js'
@@ -116,6 +117,7 @@ function drawLabels(){
  const used=[]
  const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
  const local=view.span<2600?(stream?.labels()||[]).filter(nonStation):[]
+ if(!rail&&!elevation&&layers.trees&&view.span<700)local.unshift(...treePlaces)
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
@@ -227,8 +229,14 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- base=image;layerPanel($,layers,paint,undefined,waves);resize()
- nav=navigation(view,{update,pick,height,anchorRotation,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
+ base=image
+ const setLayers=layerPanel($,layers,paint,undefined,waves)
+ function showTrees(){
+  if(elevation)toggleRelief()
+  if(!layers.trees)setLayers({...layers,ground:true,trees:true})
+ }
+ resize()
+ nav=navigation(view,{update,pick,height,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

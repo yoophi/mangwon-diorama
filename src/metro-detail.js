@@ -10,6 +10,7 @@ import {stadium} from './stadium.js'
 import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
+import {protectedStand} from './protected-trees.js'
 import {woodland} from './trees.js'
 import {filterBuildings} from './model-layers.js'
 import {chunkHeight} from './metro-grid.js'
@@ -163,11 +164,13 @@ export function middle(tile,data){
   const {floor,map,ctx}=surfaceMesh(group,d,256)
   const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
   const special=landmark(group,d,h)
+  const heritage=protectedStand(group,tile.q,h,d,false)
   const trees=instance(group,new T.IcosahedronGeometry(1),mat(),d.trees.length)
-  for(const [x,z,r] of d.trees)put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
+  for(const [x,z,r] of d.trees)if(heritage.free(x,z))put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
   let last
   function apply(l,view,grid,level,{quarter,campus}){
    special.visible=d.lotte||d.golden?l.business:l.other
+   heritage.update(quarter,l.trees)
    trees.visible=l.trees
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
    floor.material.color.set(seasonTint[quarter])
@@ -200,10 +203,11 @@ export function detail(q,d){
  const special=landmark(root,d,h)
  if(d.campusTrees)d.trees.push(...d.campusTrees)
  if(d.campusPlanting)d.trees.push(...d.campusPlanting)
+ const heritage=protectedStand(trees,q,h,d)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
- for(const p of d.trees)if(q.id!=='x4z0'||outsideTowerBase(p))forest.tree(p[0],p[1],1.18)
+ for(const p of d.trees)if(heritage.free(p[0],p[1])&&(q.id!=='x4z0'||outsideTowerBase(p)))forest.tree(p[0],p[1],1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
- for(const [x,z,name,cap] of d.street)forest.tree(x,z,sizes[name]||.93,name,cap)
+ for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
  const stripes=roadPaint(root,d)
  const move=motion(root,d,h,night,put,instance)
  let last=''
@@ -226,6 +230,7 @@ export function detail(q,d){
   }
   extras.visible=level===3
   trees.visible=l.trees
+  heritage.update(quarter)
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
  }
  return {root,apply,floor,maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}

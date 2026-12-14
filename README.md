@@ -8,6 +8,7 @@
 - 기본 화면에서는 라벨을 숨긴다. **지도 메뉴 → 라벨**에서 켤 수 있다. 지하철을 열면 처음에는 역명을 표시하고, 지하철을 닫으면 일반 지도의 라벨 설정으로 돌아온다.
 - 휠·핀치로 확대하고 돋보기 검색에서 구역이나 주요 명소로 이동한다. Home은 서울 전체, 0은 구역 맞춤, /는 검색이다. 시야를 공유할 때는 주소를 복사한다.
 - [남산서울타워](https://yoophi.github.io/seoul-tour/metro.html#v=7493,340,436,-0.5,0.75,1050) · [잠실](https://yoophi.github.io/seoul-tour/metro.html#v=17600,260,4734,-0.5,0.6,1280) · [망원역](https://yoophi.github.io/seoul-tour/metro.html#v=585,14,-86,-0.4,0.55,210)
+- **장소 검색 → 보호수**에서 수종, 동 이름, 지정번호로 나무를 찾을 수 있다. [합정동 은행나무](https://yoophi.github.io/seoul-tour/metro.html#tree=14-16) · [도곡동 느티나무](https://yoophi.github.io/seoul-tour/metro.html#tree=23-1) · [방학동 은행나무](https://yoophi.github.io/seoul-tour/metro.html#tree=banghak) · [자료 출처와 위치 보정](docs/PROTECTED-TREES.md)
 - **걷기**를 누르고 길 위에 출발점부터 순서대로 두 곳 이상 찍은 뒤 **걷기 시작**을 누른다. 선 위나 구간의 ＋를 누르면 두 지점 사이에 경유지가 추가된다. C를 누를 때마다 후방 → 1인칭 → 버드뷰 순서로 전환한다. 드래그로 주변을 보고 휠로 줌을 조절한다. [망원시장 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market) · [버드뷰 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market&camera=bird) · [걷기 모드 설계와 조작법](docs/WALK_MODE.md)
 - **거대괴물**은 산책 경로 편집 창의 걷기 모드에서 선택한다. 키 10·30·150 m에 맞춰 모델과 눈높이, 보폭, 속도가 바뀐다. 이동 중에도 왼쪽 위에서 바꿀 수 있다. [150 m 후방](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150) · [150 m 1인칭](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150&camera=first)
 - [망원 한강](https://yoophi.github.io/seoul-tour/metro.html#v=-450,7,410,-.6,.61,950)에서 **레이어 → 한강 물결 효과**로 강변 색과 윤슬을 켜거나 끌 수 있다. [전후 화면과 수면 구현](docs/HAN-RIVER.md)
