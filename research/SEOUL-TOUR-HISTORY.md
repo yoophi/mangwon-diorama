@@ -30,6 +30,7 @@
 | 12/14 15:15–15:33 | 여의도 건물 83곳을 전용 모형으로 교체했다. 건물 교체 규칙을 정리하고 저해상도 지도의 지류·호수 표현을 개선했다. | [26ef5b1](https://github.com/yoophi/seoul-tour/commit/26ef5b1086b20fb643f22274aceeaca6ac6cad6d) · [673f65a](https://github.com/yoophi/seoul-tour/commit/673f65adab7c9b0ca2cc4e4c98d3ef116132c090) · [946bb19](https://github.com/yoophi/seoul-tour/commit/946bb19bbd35e0b251ff758b4ef628e0fce4ad3f) |
 | 12/14 15:53 | 여의도 도로 돌출을 재현했다. 서울 도심·수변 지형, 건물 기단과 교량 아래 지면을 함께 보정했다. | [b4dc06a](https://github.com/yoophi/seoul-tour/commit/b4dc06a1764380960fe4d5b7b93edb84748a6d61) |
 | 12/14 16:13 | 서울 실시간 시계로 계절·조명·교통량을 연동하고, 수동 날짜·시각·계절을 지도 간에 유지하도록 했다. | [fa14db1](https://github.com/yoophi/seoul-tour/commit/fa14db1b3fd3acba3a7f7316ce46ead63977f19c) |
+| 12/14 16:38 | [공원 8곳과 광장 2곳의 전용 모형 23곳](../docs/PARK-FACILITIES.md)을 추가하고 검색과 구역 지도를 연결했다. 기존 도형 8개 행을 교체하고 6개 시점을 비교했다. | [8b32c86](https://github.com/yoophi/seoul-tour/commit/8b32c862a03e96f0e67fea19b0e2e7e928252273) |
 
 ## 실시간 연동과 수동 시각 저장
 

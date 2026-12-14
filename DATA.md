@@ -70,3 +70,7 @@ python3 scripts/walks.py
 node scripts/campus-directory.js /path/to/campuses.json /path/to/sig.geojson
 node --test test/campus-search.test.js
 ```
+
+## 공원과 광장 시설
+
+[시설 23곳의 위치·제원과 한계](docs/PARK-FACILITIES.md)에서 서울시·국가유산청·운영기관의 자료와 © OpenStreetMap 기여자의 객체 번호를 확인할 수 있다. [시설 좌표](src/park-sites.js)의 OSM 파생 자료에는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 적용한다. [전용 모형](src/park-models.js)은 이 프로젝트에서 직접 제작했다.
