@@ -1,6 +1,6 @@
 # 한강 수면과 망원 구역 경계
 
-[망원 전경](https://yoophi.github.io/mangwon-diorama/metro.html#v=221,7,341,-.6,.61,5400) · [강변 확대](https://yoophi.github.io/mangwon-diorama/metro.html#v=-450,7,410,-.6,.61,950) · [노을을 볼 방향](https://yoophi.github.io/mangwon-diorama/metro.html#v=-477,6,623,1.73,.52,1300)
+[망원 전경](https://yoophi.github.io/seoul-tour/metro.html#v=221,7,341,-.6,.61,5400) · [강변 확대](https://yoophi.github.io/seoul-tour/metro.html#v=-450,7,410,-.6,.61,950) · [노을을 볼 방향](https://yoophi.github.io/seoul-tour/metro.html#v=-477,6,623,1.73,.52,1300)
 
 **레이어 → 한강 물결 효과**를 끄면 기본 수면이 보인다. 지형을 끄거나 도로만 표시하면 물결도 꺼진다. 시간 패널에서 재생을 멈추면 물결도 정지한다.
 

@@ -1,16 +1,16 @@
 # 서울 3D 지도 · 망원역에서 시작하는 304구역
 
-[서울 전체 3D](https://yoophi.github.io/mangwon-diorama/metro.html) · [2D 구역표](https://yoophi.github.io/mangwon-diorama/seoul.html) · [망원 구역 3D](https://yoophi.github.io/mangwon-diorama/atlas.html) · [남산](https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0) · [잠실](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam)
+[서울 전체 3D](https://yoophi.github.io/seoul-tour/metro.html) · [2D 구역표](https://yoophi.github.io/seoul-tour/seoul.html) · [망원 구역 3D](https://yoophi.github.io/seoul-tour/atlas.html) · [남산](https://yoophi.github.io/seoul-tour/atlas.html#x4z0) · [잠실](https://yoophi.github.io/seoul-tour/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/seoul-tour/atlas.html?gangnam)
 
 **서울 전체**는 304개 구역을 한 화면에서 연속으로 탐색하는 정사영 지도다. 드래그를 시작할 때 화면 중앙에 보이는 지형 지점을 축으로 시점이 회전한다. 북쪽 정렬과 위에서 보기도 같은 기준을 사용한다. **스페이스를 누른 채 드래그**하거나 **트랙패드 두 손가락 클릭 후 드래그**하면 방향과 배율을 유지한 채 이동한다. 더블클릭이나 더블탭으로 해당 지점을 화면 중앙에 놓는다. 동작 줄이기를 사용하면 애니메이션을 생략한다.
 
 - 왼쪽 아래 **현재 구역명**을 누르면 지도 메뉴가 열린다. 레이어, 걷기, 지하철, 시간, 시점 이동을 여기서 선택한다. 메뉴 밖을 누르거나 Esc로 닫는다.
 - 기본 화면에서는 라벨을 숨긴다. **지도 메뉴 → 라벨**에서 켤 수 있다. 지하철을 열면 처음에는 역명을 표시하고, 지하철을 닫으면 일반 지도의 라벨 설정으로 돌아온다.
 - 휠·핀치로 확대하고 돋보기 검색에서 구역이나 주요 명소로 이동한다. Home은 서울 전체, 0은 구역 맞춤, /는 검색이다. 시야를 공유할 때는 주소를 복사한다.
-- [남산서울타워](https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,340,436,-0.5,0.75,1050) · [잠실](https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,260,4734,-0.5,0.6,1280) · [망원역](https://yoophi.github.io/mangwon-diorama/metro.html#v=585,14,-86,-0.4,0.55,210)
-- **걷기**를 누르고 길 위에 출발점부터 순서대로 두 곳 이상 찍은 뒤 **걷기 시작**을 누른다. 선 위나 구간의 ＋를 누르면 두 지점 사이에 경유지가 추가된다. C를 누를 때마다 후방 → 1인칭 → 버드뷰 순서로 전환한다. 드래그로 주변을 보고 휠로 줌을 조절한다. [망원시장 예시 열기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market) · [버드뷰 예시 열기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&camera=bird) · [걷기 모드 설계와 조작법](docs/WALK_MODE.md)
-- **거대괴물**은 산책 경로 편집 창의 걷기 모드에서 선택한다. 키 10·30·150 m에 맞춰 모델과 눈높이, 보폭, 속도가 바뀐다. 이동 중에도 왼쪽 위에서 바꿀 수 있다. [150 m 후방](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150) · [150 m 1인칭](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150&camera=first)
-- [망원 한강](https://yoophi.github.io/mangwon-diorama/metro.html#v=-450,7,410,-.6,.61,950)에서 **레이어 → 한강 물결 효과**로 강변 색과 윤슬을 켜거나 끌 수 있다. [전후 화면과 수면 구현](docs/HAN-RIVER.md)
+- [남산서울타워](https://yoophi.github.io/seoul-tour/metro.html#v=7493,340,436,-0.5,0.75,1050) · [잠실](https://yoophi.github.io/seoul-tour/metro.html#v=17600,260,4734,-0.5,0.6,1280) · [망원역](https://yoophi.github.io/seoul-tour/metro.html#v=585,14,-86,-0.4,0.55,210)
+- **걷기**를 누르고 길 위에 출발점부터 순서대로 두 곳 이상 찍은 뒤 **걷기 시작**을 누른다. 선 위나 구간의 ＋를 누르면 두 지점 사이에 경유지가 추가된다. C를 누를 때마다 후방 → 1인칭 → 버드뷰 순서로 전환한다. 드래그로 주변을 보고 휠로 줌을 조절한다. [망원시장 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market) · [버드뷰 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market&camera=bird) · [걷기 모드 설계와 조작법](docs/WALK_MODE.md)
+- **거대괴물**은 산책 경로 편집 창의 걷기 모드에서 선택한다. 키 10·30·150 m에 맞춰 모델과 눈높이, 보폭, 속도가 바뀐다. 이동 중에도 왼쪽 위에서 바꿀 수 있다. [150 m 후방](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150) · [150 m 1인칭](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150&camera=first)
+- [망원 한강](https://yoophi.github.io/seoul-tour/metro.html#v=-450,7,410,-.6,.61,950)에서 **레이어 → 한강 물결 효과**로 강변 색과 윤슬을 켜거나 끌 수 있다. [전후 화면과 수면 구현](docs/HAN-RIVER.md)
 - **지도 메뉴 → 위치와 조작 도움말 → 디버그 데이터** 스위치를 켜면 현재 줌, 실제 모델 단계, 화면과 주변의 로딩 상태를 볼 수 있다. [줌과 모델 로딩 기준](#줌과-모델-로딩-기준)에서 각 수치의 의미를 설명한다.
 - 전경은 125 m 표고 격자와 분포 이미지를 쓴다. 확대하면 2 km 단위의 단순 건물에서 1 km 단위의 거리 윤곽을 거쳐 500 m 단위의 상세 건물·나무로 바뀐다. 화면 바깥은 이동 방향과 가까운 순서로 일부만 미리 준비한다. 가까운 거리에서만 차량과 보행자가 움직이며 이동은 모의 표현이다.
 - **표고**는 서울 전체에 적용된다. 레이어에서 **도로만**을 선택하면 평면에 그려진다. 검색창에서 선택 구역의 평면·용지·도로망을 열고 브라우저 뒤로 가기로 돌아온다.
@@ -21,7 +21,7 @@
 - 구역 이름을 검색하면 일치하는 칸이 강조된다. Enter로 첫 결과를 연다. 지도에 키보드 초점을 두면 방향키로 칸을 옮기고 Enter로 이동할 수 있다.
 - 구역 화면에서 **서울 전체 → 2D 구역표**를 열면 현재 구역을 자주색으로 표시한다. 강남대로 374 독립 모형에서는 그 중심을 포함하는 역삼역 칸을 표시한다. 기존 구역표와 이웃 구역의 점선 바닥으로도 이동할 수 있다.
 
-[자치구 25곳 선정과 적용](docs/DISTRICTS.md) · [5대 궁궐 조사와 적용](docs/PALACES.md) · [고궁·랜드마크·건물 56장면 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/mangwon-diorama/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
+[자치구 25곳 선정과 적용](docs/DISTRICTS.md) · [5대 궁궐 조사와 적용](docs/PALACES.md) · [고궁·랜드마크·건물 56장면 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/seoul-tour/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
 
 [개발 이력과 연구 자료](research/README.md) · [FluffyDAG 계획과 검토 순서](research/fluffy-dag/README.md) · [구현·배포 커밋 대조표](research/COMMITS.md)
 
@@ -29,9 +29,9 @@
 
 ## 줌과 모델 로딩 기준
 
-[망원·홍대입구 거리 윤곽 열기](https://yoophi.github.io/mangwon-diorama/metro.html#v=1000,20,0,0,0.79,3100) · [전환 설계와 검증 결과](docs/LOD_TRANSITION.md)
+[망원·홍대입구 거리 윤곽 열기](https://yoophi.github.io/seoul-tour/metro.html#v=1000,20,0,0,0.79,3100) · [전환 설계와 검증 결과](docs/LOD_TRANSITION.md)
 
-[서울 전체 3D](https://yoophi.github.io/mangwon-diorama/metro.html)에서 **디버그**는 기본적으로 꺼져 있다. 켜면 왼쪽에 실시간 수치가 표시된다. **줌별 모델 로딩 기준**을 펼치면 현재 창에 맞춰 계산한 경계와 실제 선택된 단계를 볼 수 있다. **렌더링 설정**에는 화면 크기와 렌더러 픽셀 배율, 카메라 중심 좌표(m), 조각과 캐시 한도, 계절·시각·레이어가 표시된다. 스위치 상태는 공유 주소에 저장하지 않는다.
+[서울 전체 3D](https://yoophi.github.io/seoul-tour/metro.html)에서 **디버그**는 기본적으로 꺼져 있다. 켜면 왼쪽에 실시간 수치가 표시된다. **줌별 모델 로딩 기준**을 펼치면 현재 창에 맞춰 계산한 경계와 실제 선택된 단계를 볼 수 있다. **렌더링 설정**에는 화면 크기와 렌더러 픽셀 배율, 카메라 중심 좌표(m), 조각과 캐시 한도, 계절·시각·레이어가 표시된다. 스위치 상태는 공유 주소에 저장하지 않는다.
 
 **줌**은 이 지도에서 서울 전체를 맞춘 시야를 0으로 둔다. 1 증가하면 화면 가로 길이가 절반이 되고 두 배 확대된다. 전경보다 멀리 축소하면 음수가 된다. **LOD**는 렌더러가 선택한 모델 상세 단계다. 이미 표시 중인 칸은 다음 모델이 준비될 때까지 유지한다. 처음 방문하는 곳은 전경 지형 위에 준비되는 대로 모델을 표시한다.
 
@@ -67,13 +67,13 @@
 
 ## 망원역 · 골목과 한강
 
-[3D 디오라마 열기](https://yoophi.github.io/mangwon-diorama/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md) · [남산과의 디자인 비교 및 개선 결과](docs/DESIGN-REVIEW.md)
+[3D 디오라마 열기](https://yoophi.github.io/seoul-tour/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md) · [남산과의 디자인 비교 및 개선 결과](docs/DESIGN-REVIEW.md)
 
-[![망원동 봄 전경](public/shots/0-0.webp)](https://yoophi.github.io/mangwon-diorama/)
+[![망원동 봄 전경](public/shots/0-0.webp)](https://yoophi.github.io/seoul-tour/)
 
 망원역에서 시장, 망리단길, 한강까지 2 km × 2 km를 정사영으로 둘러보는 Three.js 모형이다. [남산 정상과 골목](https://namsan-summit.bouncydell16.chatgpt.site/)의 조작과 시점 전환을 참고해 새로 구현했다.
 
-- [건축 산책 → 강변과 공원 → 망원나들목](https://yoophi.github.io/mangwon-diorama/#mangwon-deck)에서 체육관과 주차장 상부 녹지, 테니스장을 확인한다.
+- [건축 산책 → 강변과 공원 → 망원나들목](https://yoophi.github.io/seoul-tour/#mangwon-deck)에서 체육관과 주차장 상부 녹지, 테니스장을 확인한다.
 - **망원역**에서 출구와 가로수를 확대해 본다. 건물을 누르면 층수와 높이 출처를 볼 수 있다.
 - **동네 정보 → 망원 빵지도**에서 다섯 곳을 차례로 둘러본다. **생활시설**에서는 화장실, 편의점, 지하철 출구, 자전거 대여소, 공공시설을 선택한다.
 - **라벨**에서 아홉 가지 표시 항목을 개별 선택하거나 한꺼번에 끈다. 지도가 복잡해지면 겹치는 이름을 줄인다.
@@ -116,7 +116,7 @@ main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성�
 
 [구역별 높이 자료와 지표·도로·가로수 집계](COVERAGE.md)
 
-[망원 중심 304구역](https://yoophi.github.io/mangwon-diorama/atlas.html) · [강남대로 374](https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/mangwon-diorama/atlas.html#n)
+[망원 중심 304구역](https://yoophi.github.io/seoul-tour/atlas.html) · [강남대로 374](https://yoophi.github.io/seoul-tour/atlas.html?gangnam) · [서울월드컵경기장](https://yoophi.github.io/seoul-tour/atlas.html#n)
 
 3D 점선 바닥 또는 가장자리의 지명을 눌러 이동한다. 현재 2 × 2 km 구역 한 개만 입체로 보인다. 가장자리 ‘준비중입니다’는 아직 데이터가 없는 방향이다. 회전과 확대 중에도 방향 버튼은 유지되며 ‘시야 복원’으로 시야를 복원한다. 구역표에서는 위치를 직접 고를 수 있다. 강남은 독립된 2 × 2 km 지도다.
 

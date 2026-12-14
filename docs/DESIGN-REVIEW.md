@@ -1,6 +1,6 @@
 # 망원 디오라마 디자인 비교와 개선 결과
 
-2026년 12월 13일 · [남산 정상과 골목](https://namsan-summit.bouncydell16.chatgpt.site/)과 [망원역 골목과 한강](https://yoophi.github.io/mangwon-diorama/)을 Chrome에서 비교했다. 망원 쪽 구현은 `e183acd` 기준이다.
+2026년 12월 13일 · [남산 정상과 골목](https://namsan-summit.bouncydell16.chatgpt.site/)과 [망원역 골목과 한강](https://yoophi.github.io/seoul-tour/)을 Chrome에서 비교했다. 망원 쪽 구현은 `e183acd` 기준이다.
 
 **망원 상세 지도에 반영했다.** 포은로와 망원로 사거리에서 차선이 교차로 앞에 멈춘다. 겨울 망원역에서는 잎이 진 가지 사이로 출구와 창이 보인다. 망원시장에서는 1층 점포와 주택의 창 간격, 차양, 옥상 마감이 달라졌다. 아래 관찰과 계획은 변경 전 기준이며 [구현과 검증](#구현과-검증)에 변경 결과를 기록했다.
 

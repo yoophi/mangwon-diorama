@@ -29,7 +29,7 @@
       "kind": "task",
       "title": "2 km × 2 km 디오라마",
       "prompt": "지상 5,811개 / 대장 높이 3,180개 / 필지선 8,224개 부분",
-      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "link": "https://yoophi.github.io/seoul-tour/",
       "x": 250.0,
       "y": 170.0,
       "color": "#8bb2bd",
@@ -90,7 +90,7 @@
       "kind": "task",
       "title": "실험과 검증 일지",
       "prompt": "원작 비교 10회, 데이터 조인, S-MAP 대조, 실패와 수정 기록",
-      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/WORKLOG.md",
+      "link": "https://github.com/yoophi/seoul-tour/blob/main/WORKLOG.md",
       "x": 1000.0,
       "y": 0.0,
       "color": "#91b99c",
@@ -154,7 +154,7 @@
       "kind": "task",
       "title": "GitHub Pages 공개 배포",
       "prompt": "14개 단계 커밋. main 푸시 시 9개 테스트 후 gh-pages와 Pages 자동 배포",
-      "link": "https://github.com/yoophi/mangwon-diorama/actions/runs/49018054494",
+      "link": "https://github.com/yoophi/seoul-tour/actions/runs/49018054494",
       "x": 1000.0,
       "y": 430.0,
       "status": "done"
@@ -236,7 +236,7 @@
       "kind": "task",
       "title": "시간대별 차량 밀도",
       "prompt": "서울 TOPIS 4지점 30일 양방향 교통량. 24시간 검증",
-      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/DATA.md",
+      "link": "https://github.com/yoophi/seoul-tour/blob/main/DATA.md",
       "x": 1000.0,
       "y": 1110.0,
       "status": "done"
@@ -246,7 +246,7 @@
       "kind": "context",
       "title": "프로젝트 목표 · 망원역 3D 가이드",
       "prompt": "남산 디오라마의 탐색 경험을 망원역과 망원동 2 km × 2 km에 구현한다. 지적도·서울시 건물 외곽선·대장 높이·표고·항공사진으로 검증하고 추정과 사실을 구별한다. 시장과 망리단길, 빵집 투어, 공원·가로수·생활시설을 안내하고 시간대별 교통과 길을 따르는 보행을 재현한다. 원작 비교 10회, 브라우저 검증, 작업 일지, 단계별 공개 커밋과 GitHub Pages 자동 배포로 결과를 확인한다.",
-      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "link": "https://yoophi.github.io/seoul-tour/",
       "x": -300.0,
       "y": 0.0
     },
@@ -291,7 +291,7 @@
       "kind": "task",
       "title": "망원나들목 3D 비교",
       "prompt": "지하 주차장 분리, 테니스장 4면, 수목 관통과 입면·도로 개선",
-      "link": "https://yoophi.github.io/mangwon-diorama/#mangwon-deck",
+      "link": "https://yoophi.github.io/seoul-tour/#mangwon-deck",
       "x": 1490.0,
       "y": 1060.0,
       "status": "done"

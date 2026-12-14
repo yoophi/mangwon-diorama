@@ -481,12 +481,12 @@ $('#about').onclick=()=>{
   add(region,'div','건물 윤곽 '+fmt(b.length)+'개 · 대장 높이 '+fmt(levels)+'개')
   add(region,'div','층수로 추정 '+fmt(b.length-levels-missing)+'개 · 층수 미상 '+fmt(missing)+'개')
   add(region,'div',d.street.length?'서울시 가로수 좌표 '+fmt(d.street.length)+'개':'서울시 가로수 기록 없음')
-  if(!solo)link(region,'구역별 자료 비교 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/COVERAGE.md')
+  if(!solo)link(region,'구역별 자료 비교 ↗','https://github.com/yoophi/seoul-tour/blob/main/COVERAGE.md')
  }
  for(const s of [solo?'강남대로 374 중심의 독립된 2 × 2 km 지도입니다.':'점선 바닥을 누르면 이웃 구역으로 이동합니다. 확대 중에는 화면 가장자리의 이름으로도 이동할 수 있습니다.', '드래그로 회전하고 오른쪽 드래그나 두 손가락으로 지도를 옮기세요. 건물을 누르면 층수와 높이 근거가 보입니다.',
  '서울시 건물 윤곽과 건축물대장을 대조하고 시계 밖은 OSM과 Overture로 보완했습니다. 대장 높이가 없으면 층수로 추정하고 층수도 모르면 2층을 가정합니다. 옥상·외벽과 공원 수목은 모형입니다.',
  '지표는 AWS Terrain Tiles의 보정값입니다. 도로·토지·시설은 © OpenStreetMap 기여자, 서울시 가로수와 화장실 자료를 사용했습니다.','지도의 가장자리는 잘린 건물 일부를 포함합니다. 입구·실시간 영업 여부·정확한 길 안내는 제공하지 않습니다.'])add(body,'p',s)
- link(body,'출처와 정확도 ↗','https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md')
+ link(body,'출처와 정확도 ↗','https://github.com/yoophi/seoul-tour/blob/main/EXPANSION.md')
  link(body,'Overture Maps ↗','https://overturemaps.org/attribution/')
  link(body,'© OpenStreetMap ↗','https://www.openstreetmap.org/copyright')
 }

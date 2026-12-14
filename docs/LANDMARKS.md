@@ -1,20 +1,20 @@
 # 서울 주요 랜드마크 커스텀 모델
 
-[서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html) · [기준 버전 bde54a9](https://github.com/yoophi/mangwon-diorama/tree/bde54a9) · [일반 건물 개선 전략](BUILDING-RENDERING.md) · [확대와 축소 설계](LOD_TRANSITION.md)
+[서울 전체 지도](https://yoophi.github.io/seoul-tour/metro.html) · [기준 버전 bde54a9](https://github.com/yoophi/seoul-tour/tree/bde54a9) · [일반 건물 개선 전략](BUILDING-RENDERING.md) · [확대와 축소 설계](LOD_TRANSITION.md)
 
 ## 자치구별 대표 명소
 
-[25곳 선정과 망원 수면 복구](DISTRICTS.md) · [자치구별 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#gu-opera)
+[25곳 선정과 망원 수면 복구](DISTRICTS.md) · [자치구별 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/#gu-opera)
 
 ## 5대 궁궐 확장
 
-[고궁 조사와 적용 결과](PALACES.md) · [고궁 10장면 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#gb)
+[고궁 조사와 적용 결과](PALACES.md) · [고궁 10장면 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/#gb)
 
 기존 근정전을 다시 만들고 고궁 15개 지점을 추가해 검색 지점이 35개로 늘었고 이후 자치구별 명소를 더해 총 60개가 됐다. 아래는 첫 20개 지점 작업 당시 기록이다.
 
 ## 2026-12-14 적용 결과
 
-**기본 6곳과 추가 10곳을 모두 적용했다.** [서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html)에서 검색 창의 **랜드마크**를 누르면 개별 시설 20개가 나온다. 올림픽공원, 광화문·근정전, 파크원, 세빛섬·반포대교는 두 지점씩 제공한다. [변경 전후 21개 장면](https://yoophi.github.io/mangwon-diorama/studies/landmarks/)에서 좌우로 비교하거나 해당 위치의 지도로 바로 이동할 수 있다. [FluffyDAG 작업 기록](landmarks.dag.json)에는 일반 건물 개선을 포함한 작업 27개와 연결 29개가 있다.
+**기본 6곳과 추가 10곳을 모두 적용했다.** [서울 전체 지도](https://yoophi.github.io/seoul-tour/metro.html)에서 검색 창의 **랜드마크**를 누르면 개별 시설 20개가 나온다. 올림픽공원, 광화문·근정전, 파크원, 세빛섬·반포대교는 두 지점씩 제공한다. [변경 전후 21개 장면](https://yoophi.github.io/seoul-tour/studies/landmarks/)에서 좌우로 비교하거나 해당 위치의 지도로 바로 이동할 수 있다. [FluffyDAG 작업 기록](landmarks.dag.json)에는 일반 건물 개선을 포함한 작업 27개와 연결 29개가 있다.
 
 - [시설 목록](../src/landmark-sites.js)의 위치·방향과 [공통 모델](../src/landmark-models.js)을 서울 연속 지도와 각 구역의 3D 화면에 함께 적용했다. 국회의사당은 세계 좌표에 한 번만 생성한다. 기존 원본 조각을 일반 건물에서 제외하고 용도별 레이어와 검색·라벨·구역 클릭을 연결했다.
 - 모델은 기하 도형을 재질별로 합쳐 시설마다 최대 두 번 그린다. DDP는 지도 윤곽을 따라 단면을 연결해 만들었다. 별도 Blender·GLB 파일을 내려받지 않는다. 화면을 벗어나면 전용 모델을 해제한다. 멀리 있는 시설은 2단계까지만 생성한다. 20개 시설을 4단계에서 검사해 아래 삼각형 예산과 유효한 좌표, 원본 중복 제거를 확인했다.
@@ -33,12 +33,12 @@
 
 | 현재 지도에서 보기 | 멀리서 남길 특징 | 가까이서 추가할 특징 | 제작 방법 |
 |---|---|---|---|
-| [국회의사당 본관](https://yoophi.github.io/mangwon-diorama/metro.html#v=939,80,2590,-0.55,0.58,840) | 낮고 넓은 기단 위 청록색 돔, 밝은 석재 외벽 | 기둥 사이의 그늘, 중앙 계단, 돔의 세로 이음선 | 평면 방향에 맞춰 본체를 세우고 돔을 회전체로 만든다. 기둥 24개는 같은 형상을 반복한다. [건축 해설](https://encykorea.aks.ac.kr/Article/E0006572) · [서울시 돔 자료](https://mediahub.seoul.go.kr/archives/590056) |
-| [롯데월드타워](https://yoophi.github.io/mangwon-diorama/metro.html#v=17600,300,4734,0.44,0.46,1500) | 위로 좁아지는 외곽선과 갈라진 꼭대기 | 모서리를 따라 올라가는 세로 띠, 상단 안쪽의 빈 공간, 청회색 유리와 은빛 테두리 | 기존 555 m 외곽과 123층 정보를 유지한다. 높이별 단면을 다시 잡고 상단을 두 면으로 열어 역광에서도 틈이 보이게 한다. 주변 몰은 보존한다. [설계사 KPF](https://www.kpf.com/project/lotte-world-tower) |
-| [남산서울타워](https://yoophi.github.io/mangwon-diorama/metro.html#v=7493,380,436,-0.5,0.52,880) | 가는 기둥, 두꺼운 원형 전망대, 적백 철탑 | 전망대 유리 띠와 하부 받침, 철탑의 빈 격자, 은은한 야간 조명 | 기존 단면을 수정한다. 본체 135.7 m와 철탑 101 m의 비율을 기준으로 삼고, 총 236.7 m는 지도 지표에서 한 번만 더한다. [운영사 제원](https://www.nseoultower.co.kr/eng/global/intro2.asp) |
-| [숭례문·남대문](https://yoophi.github.io/mangwon-diorama/metro.html#v=6349,62,-532,-0.72,0.42,180) | 돌로 쌓은 기단, 두 겹의 기와지붕과 들린 처마 끝 | 맞은편이 보이는 홍예문, 앞면 5칸과 측면 2칸의 기둥, 절제한 단청 | 석축에 실제 아치 구멍을 낸다. 지붕은 용마루와 네 처마선을 연결한다. 보행 시점에서 아치 안쪽과 성벽 연결부를 확인한다. [국가유산청](https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1111100010000&pageNo=1_1_1_1) |
-| [동대문디자인플라자·DDP 일대](https://yoophi.github.io/mangwon-diorama/metro.html#v=9384,48,-1299,0.45,0.74,850) | 지붕과 벽이 이어지는 비대칭 은빛 곡면, 광장의 빈 공간 | 처마 아래 어두운 보행 공간, 얇은 패널 줄눈, 야간 입구의 간접광 | 검증한 평면 위에 Blender로 직접 곡면을 만들고 경량 GLB로 내보낸다. 작은 패널은 공통 재질로 표현한다. [서울시 건축 소개](https://english.seoul.go.kr/seoul-policy-archive/dongdaemun-design-plaza/) |
-| [올림픽공원](https://yoophi.github.io/mangwon-diorama/metro.html#v=19282,40,3988,-0.36,0.81,2350) · [체조경기장](https://yoophi.github.io/mangwon-diorama/metro.html#v=19790,50,3993,0.37,0.64,690) | 세계평화의문 양 날개, 평화의광장, 호수와 녹지, 원형 경기장 지붕 | 문 아래 기둥과 깊은 그늘, 광장 포장, 경기장 외곽 리듬과 산책로 | 세계평화의문과 광장을 먼저 제작하고 KSPO DOME과 몽촌토성 주변 경관을 추가한다. 공원 지표와 나무는 기존 레이어로 유지한다. [공원 시설 안내](https://www.ksponco.or.kr/menu.es?mid=a20301031400) · [공원 9경](https://www.ksponco.or.kr/menu.es?mid=a20107020000) |
+| [국회의사당 본관](https://yoophi.github.io/seoul-tour/metro.html#v=939,80,2590,-0.55,0.58,840) | 낮고 넓은 기단 위 청록색 돔, 밝은 석재 외벽 | 기둥 사이의 그늘, 중앙 계단, 돔의 세로 이음선 | 평면 방향에 맞춰 본체를 세우고 돔을 회전체로 만든다. 기둥 24개는 같은 형상을 반복한다. [건축 해설](https://encykorea.aks.ac.kr/Article/E0006572) · [서울시 돔 자료](https://mediahub.seoul.go.kr/archives/590056) |
+| [롯데월드타워](https://yoophi.github.io/seoul-tour/metro.html#v=17600,300,4734,0.44,0.46,1500) | 위로 좁아지는 외곽선과 갈라진 꼭대기 | 모서리를 따라 올라가는 세로 띠, 상단 안쪽의 빈 공간, 청회색 유리와 은빛 테두리 | 기존 555 m 외곽과 123층 정보를 유지한다. 높이별 단면을 다시 잡고 상단을 두 면으로 열어 역광에서도 틈이 보이게 한다. 주변 몰은 보존한다. [설계사 KPF](https://www.kpf.com/project/lotte-world-tower) |
+| [남산서울타워](https://yoophi.github.io/seoul-tour/metro.html#v=7493,380,436,-0.5,0.52,880) | 가는 기둥, 두꺼운 원형 전망대, 적백 철탑 | 전망대 유리 띠와 하부 받침, 철탑의 빈 격자, 은은한 야간 조명 | 기존 단면을 수정한다. 본체 135.7 m와 철탑 101 m의 비율을 기준으로 삼고, 총 236.7 m는 지도 지표에서 한 번만 더한다. [운영사 제원](https://www.nseoultower.co.kr/eng/global/intro2.asp) |
+| [숭례문·남대문](https://yoophi.github.io/seoul-tour/metro.html#v=6349,62,-532,-0.72,0.42,180) | 돌로 쌓은 기단, 두 겹의 기와지붕과 들린 처마 끝 | 맞은편이 보이는 홍예문, 앞면 5칸과 측면 2칸의 기둥, 절제한 단청 | 석축에 실제 아치 구멍을 낸다. 지붕은 용마루와 네 처마선을 연결한다. 보행 시점에서 아치 안쪽과 성벽 연결부를 확인한다. [국가유산청](https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1111100010000&pageNo=1_1_1_1) |
+| [동대문디자인플라자·DDP 일대](https://yoophi.github.io/seoul-tour/metro.html#v=9384,48,-1299,0.45,0.74,850) | 지붕과 벽이 이어지는 비대칭 은빛 곡면, 광장의 빈 공간 | 처마 아래 어두운 보행 공간, 얇은 패널 줄눈, 야간 입구의 간접광 | 검증한 평면 위에 Blender로 직접 곡면을 만들고 경량 GLB로 내보낸다. 작은 패널은 공통 재질로 표현한다. [서울시 건축 소개](https://english.seoul.go.kr/seoul-policy-archive/dongdaemun-design-plaza/) |
+| [올림픽공원](https://yoophi.github.io/seoul-tour/metro.html#v=19282,40,3988,-0.36,0.81,2350) · [체조경기장](https://yoophi.github.io/seoul-tour/metro.html#v=19790,50,3993,0.37,0.64,690) | 세계평화의문 양 날개, 평화의광장, 호수와 녹지, 원형 경기장 지붕 | 문 아래 기둥과 깊은 그늘, 광장 포장, 경기장 외곽 리듬과 산책로 | 세계평화의문과 광장을 먼저 제작하고 KSPO DOME과 몽촌토성 주변 경관을 추가한다. 공원 지표와 나무는 기존 레이어로 유지한다. [공원 시설 안내](https://www.ksponco.or.kr/menu.es?mid=a20301031400) · [공원 9경](https://www.ksponco.or.kr/menu.es?mid=a20107020000) |
 
 ### 현재 데이터에서 확인한 제약
 
@@ -96,7 +96,7 @@
 
 ## 4. 추가로 제안하는 10곳
 
-[FluffyDAG 작업 계획 파일](landmarks.dag.json) · [다운로드용 원본](https://raw.githubusercontent.com/yoophi/mangwon-diorama/main/docs/landmarks.dag.json)
+[FluffyDAG 작업 계획 파일](landmarks.dag.json) · [다운로드용 원본](https://raw.githubusercontent.com/yoophi/seoul-tour/main/docs/landmarks.dag.json)
 
 기본 6곳은 녹색, 우선 후보는 주황색, 후속 후보는 보라색으로 표시했다. 이후 10곳 모두 제작 범위에 포함했다. 우선 후보는 도심·여의도·용산·서남권·동북권에서 서로 다른 실루엣을 보강한다. 후속 후보는 기존 모델의 재사용 가능성, 위치 자료, 수면과 지형을 처리하는 비용을 보고 결정한다.
 
@@ -104,13 +104,13 @@
 
 | 제안 | 장소 | 추천 이유와 확인할 사항 |
 |---|---|---|
-| 우선 | [광화문·근정전](https://yoophi.github.io/mangwon-diorama/metro.html#v=6478,54,-2301,0,0.63,840) | 숭례문의 지붕과 석축을 활용하되 홍예 세 개와 궁궐의 중심축을 살리면 도심 전경과 보행 장면에서 모두 구별된다. 광화문부터 만들고 근정전의 별도 윤곽과 월대를 확인한다. [궁능유적본부](https://royal.khs.go.kr/user/board/R101020000_view_storyBoard.ajax?id=20231025073503888740&siteCode=ROYAL) |
-| 우선 | [여의도 파크원](https://yoophi.github.io/mangwon-diorama/metro.html#v=2095,175,3168,0.4,0.52,1250) | 한강 원경에서 붉은 외부 기둥과 높이가 다른 두 동으로 여의도를 식별하기 좋다. 타워1의 기존 높이 317.7 m를 보존하고 타워2의 윤곽을 따로 대조한다. 국회·63빌딩과 함께 비교한다. [설계사 RSHP](https://rshp.com/projects/mixed-use/parc-1/) |
-| 우선 | [국립중앙박물관](https://yoophi.github.io/mangwon-diorama/metro.html#v=6787,50,3467,0,0.44,980) | 긴 건물 가운데 열린마당을 비우면 거울못 쪽에서 남산을 바라보는 구도가 생긴다. 건물의 실제 개구부와 수면을 확인하고 보행 시점에서 남산 방향 시야를 검증한다. [국립중앙박물관](https://www.sisul.or.kr/open_content/publicity/bbs/bbsMsgDetail.do?bcd=pub_news&msg_seq=152) |
-| 우선 | [고척스카이돔](https://yoophi.github.io/mangwon-diorama/metro.html#v=-3219,44,6328,-0.43,0.65,760) | 큰 지붕은 서남권 버드뷰에서 효과가 크다. 경기장 외곽 구조를 활용해 고척 고유의 비대칭 지붕을 만든다. 기존 4층 건물의 높이 추정을 지붕 높이로 쓰지 않고 독립 검증한다. [서울시설공단](https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0) |
-| 우선 | [서울로봇인공지능과학관](https://yoophi.github.io/mangwon-diorama/metro.html#v=12894,43,-11138,0.46,0.53,260) | 둥근 은빛 외피와 날개형 입구가 창동의 저층 건물 사이에서 눈에 띈다. DDP의 곡면 처리 방식을 작은 규모에 적용한다. 기존 원형 윤곽과 대조하고 보행 시점에서 진입부를 확인한다. [과학관](https://science.seoul.go.kr/RAIM/bbsctt/view.do?bbscttSn=2412060001&key=2310160007) |
-| 후속 | [흥인지문](https://yoophi.github.io/mangwon-diorama/metro.html#v=9376,42,-1766,-0.55,0.62,320) | 숭례문에서 만든 부재를 활용해 반달형 옹성과 도로를 보존한다. DDP와 함께 동대문 일대의 역사·현대 건축을 보행 경로로 비교할 수 있다. [국가유산청](https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0) |
+| 우선 | [광화문·근정전](https://yoophi.github.io/seoul-tour/metro.html#v=6478,54,-2301,0,0.63,840) | 숭례문의 지붕과 석축을 활용하되 홍예 세 개와 궁궐의 중심축을 살리면 도심 전경과 보행 장면에서 모두 구별된다. 광화문부터 만들고 근정전의 별도 윤곽과 월대를 확인한다. [궁능유적본부](https://royal.khs.go.kr/user/board/R101020000_view_storyBoard.ajax?id=20231025073503888740&siteCode=ROYAL) |
+| 우선 | [여의도 파크원](https://yoophi.github.io/seoul-tour/metro.html#v=2095,175,3168,0.4,0.52,1250) | 한강 원경에서 붉은 외부 기둥과 높이가 다른 두 동으로 여의도를 식별하기 좋다. 타워1의 기존 높이 317.7 m를 보존하고 타워2의 윤곽을 따로 대조한다. 국회·63빌딩과 함께 비교한다. [설계사 RSHP](https://rshp.com/projects/mixed-use/parc-1/) |
+| 우선 | [국립중앙박물관](https://yoophi.github.io/seoul-tour/metro.html#v=6787,50,3467,0,0.44,980) | 긴 건물 가운데 열린마당을 비우면 거울못 쪽에서 남산을 바라보는 구도가 생긴다. 건물의 실제 개구부와 수면을 확인하고 보행 시점에서 남산 방향 시야를 검증한다. [국립중앙박물관](https://www.sisul.or.kr/open_content/publicity/bbs/bbsMsgDetail.do?bcd=pub_news&msg_seq=152) |
+| 우선 | [고척스카이돔](https://yoophi.github.io/seoul-tour/metro.html#v=-3219,44,6328,-0.43,0.65,760) | 큰 지붕은 서남권 버드뷰에서 효과가 크다. 경기장 외곽 구조를 활용해 고척 고유의 비대칭 지붕을 만든다. 기존 4층 건물의 높이 추정을 지붕 높이로 쓰지 않고 독립 검증한다. [서울시설공단](https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0) |
+| 우선 | [서울로봇인공지능과학관](https://yoophi.github.io/seoul-tour/metro.html#v=12894,43,-11138,0.46,0.53,260) | 둥근 은빛 외피와 날개형 입구가 창동의 저층 건물 사이에서 눈에 띈다. DDP의 곡면 처리 방식을 작은 규모에 적용한다. 기존 원형 윤곽과 대조하고 보행 시점에서 진입부를 확인한다. [과학관](https://science.seoul.go.kr/RAIM/bbsctt/view.do?bbscttSn=2412060001&key=2310160007) |
+| 후속 | [흥인지문](https://yoophi.github.io/seoul-tour/metro.html#v=9376,42,-1766,-0.55,0.62,320) | 숭례문에서 만든 부재를 활용해 반달형 옹성과 도로를 보존한다. DDP와 함께 동대문 일대의 역사·현대 건축을 보행 경로로 비교할 수 있다. [국가유산청](https://heritage.go.kr/heri/cul/culGuidePostDetail.do?ccbaCpno=1121100010000&ccgbGbtype=IND&ccgbGbtypeNo=1&pageNo=1_5_0_0) |
 | 후속 | 문화역서울284 | 붉은 벽돌과 청록색 지붕이 현대 서울역과 대조된다. 국회에서 만든 돔 생성 방식을 검토하고 옛 역사 건물 위치부터 확인한다. 지하철 이동 화면에서 역 라벨과 분리한다. [서울시](https://mediahub.seoul.go.kr/archives/2019080) |
-| 후속 | [세빛섬·반포대교](https://yoophi.github.io/mangwon-diorama/metro.html#v=8077,15,4825,-0.37,0.54,1220) | 한강의 평평한 수면을 활용해 야경의 초점을 만든다. 세빛섬 조명과 보행 연결부를 먼저 검증하고 교량 높이 확인 후 분수 연출을 별도 옵션으로 시험한다. [미래한강본부](https://hangang.seoul.go.kr/www/contents/832.do?mid=626) |
-| 후속 | [문화비축기지](https://yoophi.github.io/mangwon-diorama/metro.html#v=-825,45,-1758,0.4,0.68,780) | 원통형 탱크를 반복해 망원과 상암 주변의 산업유산을 표현할 수 있다. 공원 중심과 개별 탱크의 위치를 구별하고 매봉산 경사면에서 각 시설의 높이를 검증한다. [서울의 공원](https://parks.seoul.go.kr/content.do?key=2604300014) |
-| 후속 | [서울식물원 온실](https://yoophi.github.io/mangwon-diorama/metro.html#v=-6082,28,-1761,-0.3,0.77,1060) | 오목한 꽃잎 지붕은 위에서 쉽게 구별되며 마곡에 새로운 볼거리가 생긴다. 공원 좌표와 온실 실측 중심을 분리해 확인하고 유리 반사와 수목 겹침을 시험한다. [서울시](https://mediahub.seoul.go.kr/archives/1187700) |
+| 후속 | [세빛섬·반포대교](https://yoophi.github.io/seoul-tour/metro.html#v=8077,15,4825,-0.37,0.54,1220) | 한강의 평평한 수면을 활용해 야경의 초점을 만든다. 세빛섬 조명과 보행 연결부를 먼저 검증하고 교량 높이 확인 후 분수 연출을 별도 옵션으로 시험한다. [미래한강본부](https://hangang.seoul.go.kr/www/contents/832.do?mid=626) |
+| 후속 | [문화비축기지](https://yoophi.github.io/seoul-tour/metro.html#v=-825,45,-1758,0.4,0.68,780) | 원통형 탱크를 반복해 망원과 상암 주변의 산업유산을 표현할 수 있다. 공원 중심과 개별 탱크의 위치를 구별하고 매봉산 경사면에서 각 시설의 높이를 검증한다. [서울의 공원](https://parks.seoul.go.kr/content.do?key=2604300014) |
+| 후속 | [서울식물원 온실](https://yoophi.github.io/seoul-tour/metro.html#v=-6082,28,-1761,-0.3,0.77,1060) | 오목한 꽃잎 지붕은 위에서 쉽게 구별되며 마곡에 새로운 볼거리가 생긴다. 공원 좌표와 온실 실측 중심을 분리해 확인하고 유리 반사와 수목 겹침을 시험한다. [서울시](https://mediahub.seoul.go.kr/archives/1187700) |
