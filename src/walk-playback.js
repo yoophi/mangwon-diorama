@@ -136,7 +136,7 @@ export function playback({scene,stream,update,nav,edit}){
   // this tour without overwriting the user’s shared layer settings.
   if(course&&!layers.ground)layers=tourLayers
   const point=trail.sample(distance,Math.max(course?5:1.6,rig.height*.28))
-  const view={...point,span:Math.max(120,rig.height*4.2),walking:true}
+  const view={...point,span:Math.max(120,rig.height*4.2),walking:true,course}
   shadowView=view;shadowLayers=layers
   view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)

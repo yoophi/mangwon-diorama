@@ -1,0 +1,326 @@
+{
+  "yeonnam": {
+    "shops": 5,
+    "ground": 1,
+    "matched": 1,
+    "uses": {
+      "교육": 1,
+      "부동산": 2,
+      "시설관리·임대": 2
+    },
+    "signals": 0,
+    "roads": {
+      "footway": 347
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "cheonggye": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 9,
+    "roads": {
+      "footway": 487,
+      "path": 1
+    },
+    "street": 94,
+    "steps": 6,
+    "bridges": 5
+  },
+  "seoul-forest": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "footway": 357,
+      "link": 6
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "jeongdong": {
+    "shops": 58,
+    "ground": 13,
+    "matched": 13,
+    "uses": {
+      "과학·기술": 9,
+      "음식": 26,
+      "소매": 6,
+      "시설관리·임대": 11,
+      "교육": 2,
+      "숙박": 1,
+      "보건의료": 2,
+      "예술·스포츠": 1
+    },
+    "signals": 4,
+    "roads": {
+      "residential": 374,
+      "link": 4,
+      "footway": 1
+    },
+    "street": 204,
+    "steps": 0,
+    "bridges": 0
+  },
+  "namsan": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "service": 790,
+      "path": 41,
+      "link": 2
+    },
+    "street": 0,
+    "steps": 2,
+    "bridges": 0
+  },
+  "yeouido": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 3,
+    "roads": {
+      "footway": 325,
+      "steps": 12,
+      "pedestrian": 121,
+      "primary_link": 1,
+      "cycleway": 8
+    },
+    "street": 39,
+    "steps": 8,
+    "bridges": 4
+  },
+  "naksan": {
+    "shops": 19,
+    "ground": 3,
+    "matched": 3,
+    "uses": {
+      "음식": 10,
+      "소매": 3,
+      "과학·기술": 4,
+      "숙박": 2
+    },
+    "signals": 0,
+    "roads": {
+      "footway": 487,
+      "steps": 26,
+      "service": 20,
+      "path": 13
+    },
+    "street": 0,
+    "steps": 20,
+    "bridges": 0
+  },
+  "seonyudo": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "footway": 284,
+      "steps": 12
+    },
+    "street": 0,
+    "steps": 1,
+    "bridges": 0
+  },
+  "banpo": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "cycleway": 495
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "metasequoia": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "path": 228,
+      "track": 446
+    },
+    "street": 0,
+    "steps": 1,
+    "bridges": 0
+  },
+  "gyeongchun": {
+    "shops": 37,
+    "ground": 18,
+    "matched": 18,
+    "uses": {
+      "음식": 21,
+      "소매": 11,
+      "과학·기술": 3,
+      "수리·개인": 1,
+      "교육": 1
+    },
+    "signals": 1,
+    "roads": {
+      "footway": 467
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "rose": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 16,
+    "roads": {
+      "footway": 737
+    },
+    "street": 44,
+    "steps": 4,
+    "bridges": 1
+  },
+  "samcheong": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "path": 170,
+      "steps": 43,
+      "link": 3
+    },
+    "street": 0,
+    "steps": 8,
+    "bridges": 0
+  },
+  "cheongwadae": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 1,
+    "roads": {
+      "cycleway": 212,
+      "footway": 1
+    },
+    "street": 42,
+    "steps": 0,
+    "bridges": 0
+  },
+  "yangjae": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 1,
+    "roads": {
+      "cycleway": 447
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 5
+  },
+  "noeul": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "footway": 317
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "seongnae": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "cycleway": 514
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 1
+  },
+  "ttukseom": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "footway": 298,
+      "cycleway": 204,
+      "steps": 33,
+      "link": 1
+    },
+    "street": 0,
+    "steps": 9,
+    "bridges": 0
+  },
+  "hongje": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 4,
+    "roads": {
+      "cycleway": 317,
+      "trunk_link": 1,
+      "footway": 249
+    },
+    "street": 15,
+    "steps": 0,
+    "bridges": 3
+  },
+  "nanji": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 0,
+    "roads": {
+      "footway": 34,
+      "cycleway": 457
+    },
+    "street": 0,
+    "steps": 0,
+    "bridges": 0
+  },
+  "jangan": {
+    "shops": 0,
+    "ground": 0,
+    "matched": 0,
+    "uses": {},
+    "signals": 6,
+    "roads": {
+      "footway": 571,
+      "service": 1,
+      "residential": 1,
+      "tertiary": 4
+    },
+    "street": 227,
+    "steps": 0,
+    "bridges": 0
+  }
+}

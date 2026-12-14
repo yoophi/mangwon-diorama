@@ -1,3 +1,4 @@
+import {deckCrossing} from './walk-structures.js'
 import * as T from 'three'
 import {path} from './path.js'
 import {actorModel} from './actors.js'
@@ -29,7 +30,7 @@ export function motion(root,d,h,night,put,instance,q){
  const actors=actorModel(parent,{unit,put,inst:(...a)=>instance(parent,...a),night},h,cars,walkers,q)
  const trips=[...cars,...walkers]
  let hour=-1,rates={}
- return function move(enabled,time,minutes,span){
+ return function move(enabled,time,minutes,span,view){
   parent.visible=enabled
   if(!enabled)return 0
   if(hour!==Math.floor(minutes/60)){
@@ -43,6 +44,9 @@ export function motion(root,d,h,night,put,instance,q){
    if(station&&a.rank>=rates[station])continue
    const [x,z,angle]=line.at(((t+time*v)%line.length+line.length)%line.length,lane)
    if(x<d.x||x>=d.x+500||z<d.z||z>=d.z+500)continue
+   // The camera and simulated traffic can follow the exact same centreline.
+   if(view?.course&&(Math.hypot(q.x+x-view.x,q.z+z-view.z)<(station?4:5)||
+    deckCrossing(view.course,q.x+x,q.z+z,angle,2)))continue
    if(station){actors.vehicle(x,z,v<0?angle+Math.PI:angle,c,null,span);count++}
    else actors.pedestrian(x,z,angle,a,time)
   }

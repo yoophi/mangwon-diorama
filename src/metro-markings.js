@@ -13,7 +13,7 @@ export function pavementHeight(d,x,z){
 
 // Clip the actual ribbon rather than pinning outside vertices to the
 // chunk border, which would draw a bright hairline along the seam.
-function clip(poly,axis,bound,sign){
+export function clip(poly,axis,bound,sign){
  const out=[]
  for(let i=0;i<poly.length;i++){
   const a=poly[i],b=poly[(i+1)%poly.length],u=sign*(a[axis]-bound),v=sign*(b[axis]-bound)
@@ -77,17 +77,18 @@ export function markingOpacity(span,width){
  return [fade(.24,.47),fade(.47,.65)]
 }
 export function roadPaint(root,d,lower=d.roads){
- let meshes,mode
- return (show,ground,span,dark)=>{
+ let meshes,previous
+ return (show,ground,span,dark,roads=lower)=>{
+  const selected=ground?roads:d.roads
   const alpha=markingOpacity(span,innerWidth)
-  if(meshes&&mode!==ground&&lower!==d.roads){
+  if(meshes&&previous!==selected){
    for(const o of meshes){o.removeFromParent();o.geometry.dispose();o.material.dispose()}
    meshes=null
   }
-  mode=ground
+  previous=selected
   if(!meshes){
    if(!show||!alpha[0])return
-   meshes=markingGeometry(ground?{...d,roads:lower}:d).map(g=>{
+   meshes=markingGeometry({...d,roads:selected}).map(g=>{
     const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,
      depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
     m.forceSinglePass=true
