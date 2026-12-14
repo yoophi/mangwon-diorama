@@ -1,6 +1,6 @@
 # 망원역 한 칸에서 서울 304칸까지
 
-2026년 12월 13일에 만든 [망원역 디오라마](https://yoophi.github.io/mangwon-diorama/)와 [서울 지도](https://yoophi.github.io/mangwon-diorama/atlas.html)의 제작 기록이다. 기준은 [8d0c467](https://github.com/yoophi/mangwon-diorama/commit/8d0c4673ae66cae6559aab3132b3f0a62fc48ae3)이다. 당시 Codex의 작업 대화 4개를 Memex로 검색해 원래 작업일지, FluffyDAG 저장본, 조사 스크립트, 구역별 검사 결과와 대조했다.
+2026년 12월 13일에 만든 [망원역 디오라마](https://yoophi.github.io/seoul-tour/)와 [서울 지도](https://yoophi.github.io/seoul-tour/atlas.html)의 제작 기록이다. 기준은 [8d0c467](https://github.com/yoophi/seoul-tour/commit/8d0c4673ae66cae6559aab3132b3f0a62fc48ae3)이다. 당시 Codex의 작업 대화 4개를 Memex로 검색해 원래 작업일지, FluffyDAG 저장본, 조사 스크립트, 구역별 검사 결과와 대조했다.
 
 [계획과 재검토 순서](fluffy-dag/README.md) · [최종 DAG](fluffy-dag/mangwon.dag.json) · [32개 커밋과 배포 27건](COMMITS.md) · [자료 출처와 조사 코드](archive/README.md) · [검증 자료 읽기](evidence/README.md)
 
@@ -25,9 +25,9 @@
 
 | 구역 | 당시 → 최종 | 변경 근거 |
 |---|---|---|
-| 목동 `x-1z2` | 2단계 대장 높이 23,770 → 23,771 | [f202cca](https://github.com/yoophi/mangwon-diorama/commit/f202cca7889c9a156b062d6043929b85fd92db44)에서 하이페리온 A동에 250.73 m를 연결했다. 상가와 다른 동에 69층을 반복하던 문제도 수정했다. |
-| `x4z5` | 5단계 안내 지점 2,656 → 2,654 | [0c31227](https://github.com/yoophi/mangwon-diorama/commit/0c31227c428d1abb1834ddc97331a4747bdba1ef)에서 ‘석탑’과 ‘성산약수 - 부적합’을 제외했다. 다른 다섯 구역의 명소 교체는 건수에 영향이 없었다. |
-| 도곡 `x7z4` | 7단계 대장 높이 21,137 → 21,141 | [f202cca](https://github.com/yoophi/mangwon-diorama/commit/f202cca7889c9a156b062d6043929b85fd92db44)에서 타워팰리스의 네 동에 높이를 연결했다. [당시 지역 집계](evidence/regional/ring7.json)의 건물 해시는 수정 전 파일에 해당한다. |
+| 목동 `x-1z2` | 2단계 대장 높이 23,770 → 23,771 | [f202cca](https://github.com/yoophi/seoul-tour/commit/f202cca7889c9a156b062d6043929b85fd92db44)에서 하이페리온 A동에 250.73 m를 연결했다. 상가와 다른 동에 69층을 반복하던 문제도 수정했다. |
+| `x4z5` | 5단계 안내 지점 2,656 → 2,654 | [0c31227](https://github.com/yoophi/seoul-tour/commit/0c31227c428d1abb1834ddc97331a4747bdba1ef)에서 ‘석탑’과 ‘성산약수 - 부적합’을 제외했다. 다른 다섯 구역의 명소 교체는 건수에 영향이 없었다. |
+| 도곡 `x7z4` | 7단계 대장 높이 21,137 → 21,141 | [f202cca](https://github.com/yoophi/seoul-tour/commit/f202cca7889c9a156b062d6043929b85fd92db44)에서 타워팰리스의 네 동에 높이를 연결했다. [당시 지역 집계](evidence/regional/ring7.json)의 건물 해시는 수정 전 파일에 해당한다. |
 
 최종 망원 중심 격자는 19열 16행이다. 강남 단독 지도를 빼면 건물 716,468조각 중 258,337조각에 대장 높이가 있다. 301,813조각은 층수로 계산했고 156,318조각은 2층으로 가정했다. 건물이 경계에서 나뉘면 각각 센다. [건물 집계](../docs/BUILDINGS-ALL.md)와 [지역 정보 교차 검증](../docs/REGIONAL_CHECK.md)에 집계 범위와 자료 공백을 적었다.
 
@@ -42,6 +42,6 @@ npm run build
 npm test
 ```
 
-복원 시 기존 9칸 이후의 295칸을 조사 중간본과 대조했다. 건물, 출처, 지형, 도로, 가로수, 수관, 교통량과 안내 배열이 일치했다. 빌드 결과 641개 파일의 Git 객체 해시도 [배포 커밋 3b9dd7d](https://github.com/yoophi/mangwon-diorama/commit/3b9dd7d16914b0e46970e5a76118d6349a8c564b)와 일치했다. 이 두 비교는 복원 당시 결과다. 브라우저 이동 로그와 화면은 당시 검증 자료다.
+복원 시 기존 9칸 이후의 295칸을 조사 중간본과 대조했다. 건물, 출처, 지형, 도로, 가로수, 수관, 교통량과 안내 배열이 일치했다. 빌드 결과 641개 파일의 Git 객체 해시도 [배포 커밋 3b9dd7d](https://github.com/yoophi/seoul-tour/commit/3b9dd7d16914b0e46970e5a76118d6349a8c564b)와 일치했다. 이 두 비교는 복원 당시 결과다. 브라우저 이동 로그와 화면은 당시 검증 자료다.
 
 조사 코드와 집계표, 직접 제작한 지도 화면을 수록했다. 대화 원문과 계정 정보, 비공개 미리보기 주소, 제3자 웹페이지 사본, 위성사진과 대용량 원자료는 공개본에서 제외했다.

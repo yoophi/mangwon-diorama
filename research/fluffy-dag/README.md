@@ -1,6 +1,6 @@
 # 망원역 작업 계획과 재검토
 
-FluffyDAG에서 [재검토 전 문서](before-review.dag.json)와 [서울 확장 후 문서](mangwon.dag.json)를 각각 열어 비교할 수 있다. [YAML 사본](mangwon.dag.yaml)은 원래의 JSON 표기를 유지했고 최종 JSON과 바이트 단위로 같다. 두 시점에 서로 다른 공개용 문서 ID를 부여하고 비공개 미리보기 주소만 제거했다. 노드 ID, 좌표, 문구, 상태, 연결은 그대로다.
+FluffyDAG에서 [재검토 전 문서](before-review.dag.json)와 [서울 확장 후 문서](mangwon.dag.json)를 각각 열어 비교할 수 있다. [YAML 사본](mangwon.dag.yaml)은 원래의 JSON 표기를 유지했고 최종 JSON과 바이트 단위로 같다. 두 시점에 서로 다른 공개용 문서 ID를 부여하고 비공개 미리보기 주소를 제거했다. 저장소 이름 변경에 맞춰 GitHub와 배포 링크는 `seoul-tour` 주소로 갱신했다. 노드 ID, 좌표, 문구, 상태, 연결은 그대로다.
 
 | 시점 | 작업 | 목표 문맥 | 메모 | 연결 |
 |---|---:|---:|---:|---:|

@@ -1,6 +1,6 @@
 # 서울 3D 지도 걷기 모드
 
-[망원시장 265 m 산책 경로 열기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market) · [버드뷰에서 시작하기](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&camera=bird) · [서울 전체 지도](https://yoophi.github.io/mangwon-diorama/metro.html)
+[망원시장 265 m 산책 경로 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market) · [버드뷰에서 시작하기](https://yoophi.github.io/seoul-tour/metro.html?walk=market&camera=bird) · [서울 전체 지도](https://yoophi.github.io/seoul-tour/metro.html)
 
 ## 사용 흐름
 
@@ -24,7 +24,7 @@
 
 ## 거대괴물
 
-[150 m 괴물 후방](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150) · [150 m 괴물 1인칭](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=150&camera=first) · [30 m 괴물 버드뷰](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&giant=30&camera=bird)
+[150 m 괴물 후방](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150) · [150 m 괴물 1인칭](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150&camera=first) · [30 m 괴물 버드뷰](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=30&camera=bird)
 
 경로 편집 화면의 **걷기 모드**에서 사람이나 거대괴물을 선택한다. 이동 중에는 왼쪽 위에서 크기를 바꿀 수 있다. 경로상 위치와 배속은 유지한다. 일반 접속은 사람으로, `giant`만 지정한 주소는 150 m로 시작한다.
 

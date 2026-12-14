@@ -98,7 +98,7 @@
 
 ## 확장 4단계 · 81구역
 
-[건물](docs/BUILDINGS4.md) · [지형과 경계](docs/GEOGRAPHY4.md) · [생활 정보](docs/LOCAL4.md) · [남산·충무로 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0)
+[건물](docs/BUILDINGS4.md) · [지형과 경계](docs/GEOGRAPHY4.md) · [생활 정보](docs/LOCAL4.md) · [남산·충무로 보기](https://yoophi.github.io/seoul-tour/atlas.html#x4z0)
 
 9열 9행으로 확장했다. 이번 32칸에 건물 110,286조각 중 대장 높이 39,734건, 가로수 36,101개 좌표와 안내 지점 2,734건을 담았다. 서울시 가로수 자료가 없는 곳은 8칸이다. 새 경계 60곳에서 표고 7,740쌍과 도로 끝점 1,597쌍을 대조했다. 지형 표고 범위는 약 0.4~700.5 m다.
 
@@ -110,7 +110,7 @@
 
 ## 확장 5단계 · 121구역
 
-[건물](docs/BUILDINGS5.md) · [지형과 경계](docs/GEOGRAPHY5.md) · [생활 정보](docs/LOCAL5.md) · [신금호역 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x5z0)
+[건물](docs/BUILDINGS5.md) · [지형과 경계](docs/GEOGRAPHY5.md) · [생활 정보](docs/LOCAL5.md) · [신금호역 보기](https://yoophi.github.io/seoul-tour/atlas.html#x5z0)
 
 11열 11행으로 확장했다. 이번 40칸에 건물 99,178조각 중 대장 높이 36,043건, 가로수 27,261개 좌표와 안내 지점 2,656건을 담았다. 서울시 가로수 자료가 없는 곳은 16칸이다. 새 경계 76곳에서 표고 9,804쌍과 도로 끝점 1,851쌍을 대조했다. 지형 표고 범위는 약 0.2~726.3 m다.
 
@@ -120,7 +120,7 @@
 
 ## 확장 6단계 · 169구역
 
-[건물](docs/BUILDINGS6.md) · [지형과 경계](docs/GEOGRAPHY6.md) · [생활 정보](docs/LOCAL6.md) · [왕십리 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x6z0)
+[건물](docs/BUILDINGS6.md) · [지형과 경계](docs/GEOGRAPHY6.md) · [생활 정보](docs/LOCAL6.md) · [왕십리 보기](https://yoophi.github.io/seoul-tour/atlas.html#x6z0)
 
 13열 13행으로 확장했다. 이번 48칸에 건물 94,678조각 중 대장 높이 35,184건, 가로수 30,584개 좌표와 안내 지점 2,746건을 담았다. 서울시 가로수 자료가 없는 곳은 29칸이다. 새 경계 92곳에서 표고 11,868쌍과 도로 끝점 2,186쌍을 대조했다. 지형 표고 범위는 약 0.0~810.4 m다.
 
@@ -130,7 +130,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 7단계 · 210구역
 
-[건물](docs/BUILDINGS7.md) · [지형과 경계](docs/GEOGRAPHY7.md) · [생활 정보](docs/LOCAL7.md) · [장한평 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x7z0)
+[건물](docs/BUILDINGS7.md) · [지형과 경계](docs/GEOGRAPHY7.md) · [생활 정보](docs/LOCAL7.md) · [장한평 보기](https://yoophi.github.io/seoul-tour/atlas.html#x7z0)
 
 14열 15행으로 확장했다. 이번 41칸에 건물 63,196조각 중 대장 높이 21,137건, 가로수 29,293개 좌표와 안내 지점 2,310건을 담았다. 서울시 가로수 자료가 없는 곳은 24칸이다. 새 경계 79곳에서 표고 10,191쌍과 도로 끝점 1,708쌍을 대조했다. 지형 표고 범위는 약 0.5~615.9 m다.
 
@@ -140,7 +140,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 8단계 · 240구역
 
-[건물](docs/BUILDINGS8.md) · [지형과 경계](docs/GEOGRAPHY8.md) · [생활 정보](docs/LOCAL8.md) · [군자역 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x8z0)
+[건물](docs/BUILDINGS8.md) · [지형과 경계](docs/GEOGRAPHY8.md) · [생활 정보](docs/LOCAL8.md) · [군자역 보기](https://yoophi.github.io/seoul-tour/atlas.html#x8z0)
 
 15열 16행으로 확장했다. 이번 30칸에 건물 60,476조각 중 대장 높이 26,085건, 가로수 21,534개 좌표와 안내 지점 1,733건을 담았다. 서울시 가로수 자료가 없는 곳은 15칸이다. 새 경계 58곳에서 표고 7,482쌍과 도로 끝점 1,231쌍을 대조했다. 지형 표고 범위는 약 0.6~711.1 m다.
 
@@ -150,7 +150,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 9단계 · 256구역
 
-[건물](docs/BUILDINGS9.md) · [지형과 경계](docs/GEOGRAPHY9.md) · [생활 정보](docs/LOCAL9.md) · [광장동 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x9z0)
+[건물](docs/BUILDINGS9.md) · [지형과 경계](docs/GEOGRAPHY9.md) · [생활 정보](docs/LOCAL9.md) · [광장동 보기](https://yoophi.github.io/seoul-tour/atlas.html#x9z0)
 
 16열 16행으로 확장했다. 이번 16칸에 건물 18,897조각 중 대장 높이 7,833건, 가로수 14,178개 좌표와 안내 지점 878건을 담았다. 서울시 가로수 자료가 없는 곳은 6칸이다. 새 경계 31곳에서 표고 3,999쌍과 도로 끝점 728쌍을 대조했다. 지형 표고 범위는 약 1.0~454.4 m다.
 
@@ -160,7 +160,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 10단계 · 272구역
 
-[건물](docs/BUILDINGS10.md) · [지형과 경계](docs/GEOGRAPHY10.md) · [생활 정보](docs/LOCAL10.md) · [암사역 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x10z0)
+[건물](docs/BUILDINGS10.md) · [지형과 경계](docs/GEOGRAPHY10.md) · [생활 정보](docs/LOCAL10.md) · [암사역 보기](https://yoophi.github.io/seoul-tour/atlas.html#x10z0)
 
 17열 16행으로 확장했다. 이번 16칸에 건물 40,431조각 중 대장 높이 12,656건, 가로수 15,797개 좌표와 안내 지점 1,033건을 담았다. 서울시 가로수 자료가 없는 곳은 9칸이다. 새 경계 31곳에서 표고 3,999쌍과 도로 끝점 855쌍을 대조했다. 지형 표고 범위는 약 2.9~306.6 m다.
 
@@ -170,7 +170,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 11단계 · 288구역
 
-[건물](docs/BUILDINGS11.md) · [지형과 경계](docs/GEOGRAPHY11.md) · [생활 정보](docs/LOCAL11.md) · [고덕역 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x11z0)
+[건물](docs/BUILDINGS11.md) · [지형과 경계](docs/GEOGRAPHY11.md) · [생활 정보](docs/LOCAL11.md) · [고덕역 보기](https://yoophi.github.io/seoul-tour/atlas.html#x11z0)
 
 18열 16행으로 확장했다. 이번 16칸에 건물 25,788조각 중 대장 높이 4,106건, 가로수 10,186개 좌표와 안내 지점 657건을 담았다. 서울시 가로수 자료가 없는 곳은 10칸이다. 새 경계 31곳에서 표고 3,999쌍과 도로 끝점 878쌍을 대조했다. 지형 표고 범위는 약 3.5~365.7 m다.
 
@@ -180,7 +180,7 @@ x-5z-3 경계의 한강 수면 약 467m 구간을 복구해 두 겹에 걸쳐 �
 
 ## 확장 12단계 · 304구역
 
-[건물](docs/BUILDINGS12.md) · [지형과 경계](docs/GEOGRAPHY12.md) · [생활 정보](docs/LOCAL12.md) · [강일역 보기](https://yoophi.github.io/mangwon-diorama/atlas.html#x12z0)
+[건물](docs/BUILDINGS12.md) · [지형과 경계](docs/GEOGRAPHY12.md) · [생활 정보](docs/LOCAL12.md) · [강일역 보기](https://yoophi.github.io/seoul-tour/atlas.html#x12z0)
 
 19열 16행으로 확장했다. 이번 16칸에 건물 12,163조각 중 대장 높이 451건, 가로수 3,623개 좌표와 안내 지점 316건을 담았다. 서울시 가로수 자료가 없는 곳은 13칸이다. 새 경계 31곳에서 표고 3,999쌍과 도로 끝점 608쌍을 대조했다. 지형 표고 범위는 약 0.8~530.1 m다.
 

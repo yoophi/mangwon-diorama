@@ -2,13 +2,13 @@
 
 [현재 화면과 제안 시안 비교 제안서 열기 (PDF, 5쪽)](../output/pdf/Seoul-3D-Building-Proposal.pdf) · [편집용 원본 (Word)](../output/docx/Seoul-3D-Building-Proposal.docx)
 
-2026-12-13 · 기준 버전 [74e5591](https://github.com/yoophi/mangwon-diorama/tree/74e5591) · [네 장면을 슬라이더로 비교하기](https://yoophi.github.io/mangwon-diorama/studies/buildings/)
+2026-12-13 · 기준 버전 [74e5591](https://github.com/yoophi/seoul-tour/tree/74e5591) · [네 장면을 슬라이더로 비교하기](https://yoophi.github.io/seoul-tour/studies/buildings/)
 
 **첫 작업은 망원–합정 버드뷰의 옥상 테두리와 건물 밑 음영이다.** 이 시점에서는 주택 한 채의 지붕이 창 여러 개를 합친 것보다 크게 보인다. 건물 윤곽을 먼저 읽을 수 있게 만든 뒤 용도별 창과 옥상, 걷기 시점의 1층, 야간 조명 순으로 다듬는다. 기존의 따뜻한 모형 색감과 정사영, 실측 높이와 도로 폭은 유지한다.
 
 ## 남산과 퇴계로의 도로·건물·숲 개선
 
-[7개 장면 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/namsan/) · [비교 화면 소스](../public/studies/namsan/index.html) · [남산 디오라마](https://namsan-summit.bouncydell16.chatgpt.site/) · [남산골한옥마을 공식 안내도](https://www.hanokmaeul.co.kr/guide)
+[7개 장면 전후 비교](https://yoophi.github.io/seoul-tour/studies/namsan/) · [비교 화면 소스](../public/studies/namsan/index.html) · [남산 디오라마](https://namsan-summit.bouncydell16.chatgpt.site/) · [남산골한옥마을 공식 안내도](https://www.hanokmaeul.co.kr/guide)
 
 2026-12-14 · 기준 ee1bb9c에서 f18e52a까지. 같은 서울 3D 지도 시점을 Chrome 1440 × 960, 픽셀 배율 1, 동작 줄이기, 봄 14시 30분으로 고정했다. 아래 값은 비교 페이지의 JPEG 변환 전 PNG에서 계산했다.
 
@@ -30,7 +30,7 @@
 
 ## 2026-12-14 구현 및 검증
 
-[적용 전후 비교](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#market) · [강남 야간 점등](https://yoophi.github.io/mangwon-diorama/studies/landmarks/#night) · [서울 랜드마크](LANDMARKS.md)
+[적용 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/#market) · [강남 야간 점등](https://yoophi.github.io/seoul-tour/studies/landmarks/#night) · [서울 랜드마크](LANDMARKS.md)
 
 서울 연속 지도의 LOD 2·3에서 건물과 전용 모형이 태양 방향으로 그림자를 드리운다. 시야 중심과 그림자를 만드는 물체, 조명이 바뀔 때 깊이 지도를 갱신한다. 거대 인물이 보이는 걷기 시점은 기존 인물용 그림자 범위를 유지한다. 500 m 칸마다 별도 워커에서 512² 단일 채널 옥상 마스크를 만들고, 가장자리를 넘는 지면 음영은 이웃 칸에 선분을 전달한다. 보행 시 바닥 음영의 폭은 절반으로 줄였다. 지형을 끄면 그림자를 그리지 않는다.
 
@@ -53,10 +53,10 @@
 
 | 장면 | 기준 화면 | 실험 결과와 결정 |
 |---|---|---|
-| [망원–합정 버드뷰](https://yoophi.github.io/mangwon-diorama/studies/buildings/#train) | 아파트 옥상이 넓은 회색 면이고 작은 주택 지붕은 골목과 경계가 흐리다. | 건물 밑 음영으로 골목이 또렷해진다. LOD 2에서 먼저 적용하고 넓은 옥상에는 설비를 묶어 배치한다. |
-| [망원시장](https://yoophi.github.io/mangwon-diorama/studies/buildings/#market) | 옥상 난간과 설비가 있지만 옆 건물과 높이 차이가 작을 때 면이 이어져 보인다. | 난간 안쪽의 얇은 그늘이 효과적이다. 두 벽이 가까운 골목에서는 음영을 중복 누적하지 않는다. |
-| [시장 골목 1인칭](https://yoophi.github.io/mangwon-diorama/studies/buildings/#walk) | 차양과 유리문이 있고 양쪽 상가의 문과 창 구성이 비슷하다. | 실험안의 바닥 음영은 보도까지 넓게 번진다. 폭을 절반으로 줄이고 차양 아래와 출입구 안쪽에 명암을 집중한다. |
-| [강남역 야경](https://yoophi.github.io/mangwon-diorama/studies/buildings/#night) | 넓은 업무시설과 작은 건물에 밝은 주황색 창이 비슷하게 흩어져 있다. | 업무시설의 흰빛과 층별 점등 묶음이 용도를 구별해 준다. 네 칸 고정은 반복이 보여 두세 가지 폭으로 나눈다. |
+| [망원–합정 버드뷰](https://yoophi.github.io/seoul-tour/studies/buildings/#train) | 아파트 옥상이 넓은 회색 면이고 작은 주택 지붕은 골목과 경계가 흐리다. | 건물 밑 음영으로 골목이 또렷해진다. LOD 2에서 먼저 적용하고 넓은 옥상에는 설비를 묶어 배치한다. |
+| [망원시장](https://yoophi.github.io/seoul-tour/studies/buildings/#market) | 옥상 난간과 설비가 있지만 옆 건물과 높이 차이가 작을 때 면이 이어져 보인다. | 난간 안쪽의 얇은 그늘이 효과적이다. 두 벽이 가까운 골목에서는 음영을 중복 누적하지 않는다. |
+| [시장 골목 1인칭](https://yoophi.github.io/seoul-tour/studies/buildings/#walk) | 차양과 유리문이 있고 양쪽 상가의 문과 창 구성이 비슷하다. | 실험안의 바닥 음영은 보도까지 넓게 번진다. 폭을 절반으로 줄이고 차양 아래와 출입구 안쪽에 명암을 집중한다. |
+| [강남역 야경](https://yoophi.github.io/seoul-tour/studies/buildings/#night) | 넓은 업무시설과 작은 건물에 밝은 주황색 창이 비슷하게 흩어져 있다. | 업무시설의 흰빛과 층별 점등 묶음이 용도를 구별해 준다. 네 칸 고정은 반복이 보여 두세 가지 폭으로 나눈다. |
 
 | 망원시장 기준 | 옥상과 바닥 음영 실험 |
 |---|---|
@@ -64,7 +64,7 @@
 
 ### 실험 범위
 
-Chrome 1,200 × 760, 봄, 동작 줄이기, 지도 UI를 제외한 중앙 960 × 544를 캡처했다. [망원시장](https://yoophi.github.io/mangwon-diorama/metro.html#v=264,26,-110,-0.42,0.55,370)과 [망원–합정](https://yoophi.github.io/mangwon-diorama/metro.html#v=735,23,245,0,0.995,1320)은 14시 30분, [강남역](https://yoophi.github.io/mangwon-diorama/metro.html#v=11002,46,6414,0.46,0.57,507)은 21시다. 버드뷰는 지하철 기본 각도에 맞춘 고정 시야다. [시장 1인칭](https://yoophi.github.io/mangwon-diorama/metro.html?walk=market&camera=first)은 걷기 시작 직후 멈췄으므로 움직이는 인물과 카메라 위치에 미세한 차이가 있을 수 있다.
+Chrome 1,200 × 760, 봄, 동작 줄이기, 지도 UI를 제외한 중앙 960 × 544를 캡처했다. [망원시장](https://yoophi.github.io/seoul-tour/metro.html#v=264,26,-110,-0.42,0.55,370)과 [망원–합정](https://yoophi.github.io/seoul-tour/metro.html#v=735,23,245,0,0.995,1320)은 14시 30분, [강남역](https://yoophi.github.io/seoul-tour/metro.html#v=11002,46,6414,0.46,0.57,507)은 21시다. 버드뷰는 지하철 기본 각도에 맞춘 고정 시야다. [시장 1인칭](https://yoophi.github.io/seoul-tour/metro.html?walk=market&camera=first)은 걷기 시작 직후 멈췄으므로 움직이는 인물과 카메라 위치에 미세한 차이가 있을 수 있다.
 
 - 주간 실험은 500 m 칸마다 512² 옥상 마스크를 만들고 건물 윤곽에 폭 2.2 m와 1 m 선을 겹쳤다. 지표에는 폭 4·2.3·1 m, 불투명도 9·15·18%의 선을 겹쳤다. 선 폭은 안팎 합계다. 태양 방향에 따라 움직이는 그림자와 구분한다.
 - 야간에는 위 음영에 더해 창 네 칸을 한 묶음으로 점등하고 일부 창은 끈 상태로 뒀다. 업무시설은 차가운 흰색, 나머지는 따뜻한 색으로 조정했다. 실제 점유나 영업 상태를 나타내지 않는다.
@@ -90,7 +90,7 @@ Chrome 1,200 × 760, 봄, 동작 줄이기, 지도 UI를 제외한 중앙 960 ×
 
 - 구역 ID와 원본 건물 순번으로 공통 마감 키를 만든다. [중간 모델 생성](../scripts/metro-middle.js)에 이미 있는 순번을 상세 조각에도 전달한다. 독립 지도에도 같은 키를 적용하고 데이터 구조 변경 시 [데이터 버전](../src/metro-grid.js)을 올린다.
 - LOD 0은 현재 분포 이미지, LOD 1은 대표 상자를 유지한다. LOD 1.5부터 지붕과 벽의 기본색을 공유한다. LOD 2에서는 창의 큰 묶음과 지붕 가장자리, LOD 3에서는 창틀·난간·차양을 보강한다. 작은 무늬는 화면에서 차지하는 픽셀 수에 따라 서서히 줄인다.
-- **통과 기준**은 [같은 시야](https://yoophi.github.io/mangwon-diorama/metro.html#v=1000,20,0,0.79,3100)에서 1.5와 2를 번갈아 선택하고 10회 왕복해도 공통 건물의 지붕색 계열과 방향이 유지되는 것이다. 기존 [200 ms 전환과 대체 모델](LOD_TRANSITION.md)을 보존한다.
+- **통과 기준**은 [같은 시야](https://yoophi.github.io/seoul-tour/metro.html#v=1000,20,0,0.79,3100)에서 1.5와 2를 번갈아 선택하고 10회 왕복해도 공통 건물의 지붕색 계열과 방향이 유지되는 것이다. 기존 [200 ms 전환과 대체 모델](LOD_TRANSITION.md)을 보존한다.
 
 ### 3. 용도에 따라 먼저 눈에 들어오는 부분을 바꾼다
 

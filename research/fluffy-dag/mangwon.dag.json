@@ -29,7 +29,7 @@
       "kind": "task",
       "title": "2 km × 2 km 디오라마",
       "prompt": "지상 5,811개 / 대장 높이 3,180개 / 필지선 8,224개 부분",
-      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "link": "https://yoophi.github.io/seoul-tour/",
       "x": 250.0,
       "y": 170.0,
       "color": "#8bb2bd",
@@ -90,7 +90,7 @@
       "kind": "task",
       "title": "실험과 검증 일지",
       "prompt": "29개 작업별 개선과 검증 기록. 원본 비교 및 유의점은 일지에 병기",
-      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/REVIEW.md",
+      "link": "https://github.com/yoophi/seoul-tour/blob/main/REVIEW.md",
       "x": 1000.0,
       "y": 0.0,
       "color": "#91b99c",
@@ -154,7 +154,7 @@
       "kind": "task",
       "title": "GitHub Pages 공개 배포",
       "prompt": "main 변경 시 단위 검사 후 gh-pages와 Pages에 배포",
-      "link": "https://github.com/yoophi/mangwon-diorama/actions",
+      "link": "https://github.com/yoophi/seoul-tour/actions",
       "x": 1000.0,
       "y": 430.0,
       "status": "done"
@@ -236,7 +236,7 @@
       "kind": "task",
       "title": "시간대별 차량 밀도",
       "prompt": "서울 TOPIS 4지점 30일 양방향 교통량. 24시간 검증",
-      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/DATA.md",
+      "link": "https://github.com/yoophi/seoul-tour/blob/main/DATA.md",
       "x": 1000.0,
       "y": 1110.0,
       "status": "done"
@@ -246,7 +246,7 @@
       "kind": "context",
       "title": "프로젝트 목표 · 망원역 3D 가이드",
       "prompt": "남산 디오라마의 탐색 경험을 망원역과 망원동 2 km × 2 km에 구현한다. 지적도·서울시 건물 외곽선·대장 높이·표고·항공사진으로 검증하고 추정과 사실을 구별한다. 시장과 망리단길, 빵집 투어, 공원·가로수·생활시설을 안내하고 시간대별 교통과 길을 따르는 보행을 재현한다. 원작 비교 10회, 브라우저 검증, 작업 일지, 단계별 공개 커밋과 GitHub Pages 자동 배포로 결과를 확인한다.",
-      "link": "https://yoophi.github.io/mangwon-diorama/",
+      "link": "https://yoophi.github.io/seoul-tour/",
       "x": -300.0,
       "y": 0.0
     },
@@ -291,7 +291,7 @@
       "kind": "task",
       "title": "망원나들목 3D 비교",
       "prompt": "지하 주차장 분리, 테니스장 4면, 수목 관통과 입면·도로 개선",
-      "link": "https://yoophi.github.io/mangwon-diorama/#mangwon-deck",
+      "link": "https://yoophi.github.io/seoul-tour/#mangwon-deck",
       "x": 1490.0,
       "y": 1060.0,
       "status": "done"
@@ -301,7 +301,7 @@
       "kind": "context",
       "title": "연결 지도 · 강남 별도 지도",
       "prompt": "망원 기준 서6 동12 북8 남7, 총 304칸. 고리마다 경계와 왕복을 검사하고 공개한다. 강남대로 374는 별도 사례로 유지한다.",
-      "link": "https://github.com/yoophi/mangwon-diorama/blob/main/EXPANSION.md",
+      "link": "https://github.com/yoophi/seoul-tour/blob/main/EXPANSION.md",
       "x": -300.0,
       "y": 240.0
     },
@@ -310,7 +310,7 @@
       "kind": "task",
       "title": "망원 중심 9칸",
       "prompt": "경계와 8방향 이동 검증. 3D 바닥 클릭·회전·확대 후 이동 가능",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html",
       "x": -300.0,
       "y": 465.0,
       "status": "done"
@@ -320,7 +320,7 @@
       "kind": "task",
       "title": "별도 지도 · 강남대로 374",
       "prompt": "20층, 대장 높이 98.79m. 망원 격자에서 제외",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html?gangnam",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html?gangnam",
       "x": -300.0,
       "y": 620.0,
       "status": "done"
@@ -330,7 +330,7 @@
       "kind": "task",
       "title": "두 번째 테두리 · 16칸",
       "prompt": "망원 중심 25구역. 새 16칸의 표고·도로·수면·건물 단면과 34개 단위 검사 통과. 강남 제외",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x2z1",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x2z1",
       "x": -300.0,
       "y": 785.0,
       "status": "done"
@@ -340,7 +340,7 @@
       "kind": "task",
       "title": "세 번째 테두리 · 24칸",
       "prompt": "49칸 지도. 44개 신규 경계 일치. 서울역·광화문과 외곽 왕복, 배포본 대조 완료.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x3z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x3z0",
       "x": -300.0,
       "y": 945.0,
       "status": "done"
@@ -350,7 +350,7 @@
       "kind": "task",
       "title": "4단계 · 81칸",
       "prompt": "81칸 지도. 경계 144곳, 건물 110,286조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x4z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x4z0",
       "x": -595.0,
       "y": 0.0,
       "status": "done"
@@ -360,7 +360,7 @@
       "kind": "task",
       "title": "5단계 · 121칸",
       "prompt": "121칸 지도. 경계 220곳, 건물 99,178조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x5z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x5z0",
       "x": -595.0,
       "y": 175.0,
       "status": "done"
@@ -370,7 +370,7 @@
       "kind": "task",
       "title": "6단계 · 169칸",
       "prompt": "169칸 지도. 경계 312곳, 건물 94,678조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x6z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x6z0",
       "x": -595.0,
       "y": 350.0,
       "status": "done"
@@ -380,7 +380,7 @@
       "kind": "task",
       "title": "7단계 · 210칸",
       "prompt": "210칸 지도. 경계 391곳, 건물 63,196조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x7z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x7z0",
       "x": -595.0,
       "y": 525.0,
       "status": "done"
@@ -390,7 +390,7 @@
       "kind": "task",
       "title": "8단계 · 240칸",
       "prompt": "240칸 지도. 경계 449곳, 건물 60,476조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x8z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x8z0",
       "x": -595.0,
       "y": 700.0,
       "status": "done"
@@ -400,7 +400,7 @@
       "kind": "task",
       "title": "9단계 · 256칸",
       "prompt": "256칸 지도. 경계 480곳, 건물 18,897조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x9z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x9z0",
       "x": -595.0,
       "y": 875.0,
       "status": "done"
@@ -410,7 +410,7 @@
       "kind": "task",
       "title": "10단계 · 272칸",
       "prompt": "272칸 지도. 경계 511곳, 건물 40,431조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x10z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x10z0",
       "x": -880.0,
       "y": 0.0,
       "status": "done"
@@ -420,7 +420,7 @@
       "kind": "task",
       "title": "11단계 · 288칸",
       "prompt": "288칸 지도. 경계 542곳, 건물 25,788조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x11z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x11z0",
       "x": -880.0,
       "y": 175.0,
       "status": "done"
@@ -430,7 +430,7 @@
       "kind": "task",
       "title": "12단계 · 304칸",
       "prompt": "304칸 지도. 경계 573곳, 건물 12,163조각 추가, 화면 왕복·강남 회귀 및 배포 확인.",
-      "link": "https://yoophi.github.io/mangwon-diorama/atlas.html#x12z0",
+      "link": "https://yoophi.github.io/seoul-tour/atlas.html#x12z0",
       "x": -880.0,
       "y": 350.0,
       "status": "done"
