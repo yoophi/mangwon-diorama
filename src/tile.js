@@ -25,7 +25,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'housing1'
+ const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus4'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -55,7 +55,7 @@ export async function tile(region){
   const ctx=canvas.getContext('2d')
   ctx.drawImage(tex.image,0,0)
   ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
-  if(campus)campusGround(ctx,region,D.areas)
+  if(campus)campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
   palaceGround(ctx,region)
   tex.image=canvas;tex.needsUpdate=true
  }

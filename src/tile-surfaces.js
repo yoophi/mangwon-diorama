@@ -133,7 +133,7 @@ export function tilePaint(D,markings,region){
    ctx.fillStyle=colors[kind]||'#8ea875';path(p);ctx.fill()
   }
   olympicGround(ctx,region)
-  campusGround(ctx,region,D.areas)
+  campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
   villageGround(ctx,region)
   palaceGround(ctx,region)
  })

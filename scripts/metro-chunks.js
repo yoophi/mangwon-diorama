@@ -30,7 +30,7 @@ export function chunks(q,d){
   const i=id%4,j=Math.floor(id/4),x=i*500-1000,z=j*500-1000
   const terrain=d.terrain.slice(j*32,j*32+33).map(row=>row.slice(i*32,i*32+33))
   const high=Math.ceil(Math.max(...terrain.flat()))+15
-  return {dense:d.trees.length+d.street.length+64>7500,rates:{},bounds:[x,z,x+500,z+500,high],x,z,terrain,buildings:[],trees:[],street:[],roads:[],areas:[],walks:[],guide:[]}
+  return {dense:d.trees.length+d.street.length+(d.campusPlanting?.length||0)+(d.campusTrees?.length||0)+64>7500,rates:{},bounds:[x,z,x+500,z+500,high],x,z,terrain,buildings:[],trees:[],street:[],roads:[],areas:[],walks:[],guide:[]}
  })
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
  const boxes=new Map(),custom=replacements(q.id,d.buildings)
@@ -88,7 +88,7 @@ export function chunks(q,d){
  function distribute(row,key,path,pad=0){
   let a=Infinity,b=Infinity,c=-Infinity,e=-Infinity
   for(const [x,z] of path){a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);e=Math.max(e,z)}
-  for(let j=clamp(b-pad);j<=clamp(e+pad);j++)for(let i=clamp(a-pad);i<=clamp(c+pad);i++)parts[i+j*4][key].push(row)
+  for(let j=clamp(b-pad);j<=clamp(e+pad);j++)for(let i=clamp(a-pad);i<=clamp(c+pad);i++)(parts[i+j*4][key]??=[]).push(row)
  }
  for(const r of d.roads){
   const station=d.flow.roadSensors?.[r[2]]??d.flow.fallback??sensor(r[2])
@@ -101,6 +101,7 @@ export function chunks(q,d){
  }
  if(q.id==='x4z0')for(const p of parts)p.namsan=true
  const areas=q.id==='c'?mangwonAreas(d):d.areas
+ for(const r of d.campusCover||[])distribute(r,'campusCover',r[0])
  for(const r of areas)distribute(r,'areas',r[0])
  for(const [,p] of d.walks)distribute(p,'walks',p)
  return {parts,blocks:[...boxes.values()]}

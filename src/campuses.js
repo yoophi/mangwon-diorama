@@ -1,6 +1,7 @@
 import {court} from './campus-courts.js'
 import {campusLandscape} from './campus-landscape.js'
 import {halls,hallFor,campusPlacement} from './campus-sites.js'
+import roofs from './campus-roofs.json' with {type:'json'}
 import data from './campuses.json' with {type:'json'}
 
 // One world-space boundary, even when a campus crosses several 2 km tiles.
@@ -29,7 +30,7 @@ function landscape(ctx,surfaces){
  }
 }
 
-export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=null){
+export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=null,cover=[]){
  const x=q.x+dx,z=q.z+dz
  let surfaces
  for(const c of campuses){
@@ -52,7 +53,17 @@ export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=nu
     ctx.clip('evenodd')
     ctx.translate(q.x,q.z)
     surfaces??=areas.filter(([,k])=>grounds[k]).sort((a,b)=>(a[1]==='water')-(b[1]==='water'))
-    landscape(ctx,surfaces)
+    for(const [outer,kind,...holes] of cover){
+     ctx.beginPath()
+     for(const ring of [outer,...holes]){
+      ctx.moveTo(...ring[0])
+      for(let i=1;i<ring.length;i++)ctx.lineTo(...ring[i])
+      ctx.closePath()
+     }
+     ctx.fillStyle=kind?'#a4bf75':'#679157'
+     ctx.fill('evenodd')
+    }
+    landscape(ctx,cover.length?surfaces.filter(([,k])=>['water','pitch','playground'].includes(k)):surfaces)
     ctx.translate(-q.x,-q.z)
     court(ctx,c)
    }
@@ -86,7 +97,8 @@ export function prepareCampusBuildings(q,d){
    const row=d.buildings[i]
    const hall=hallFor(c.osm,q.id,row[0])
    row[5]=hall?.name||row[5]||c.name.split(' ')[0]
-   row[6]={top}
+   const lid=!hall&&roofs[q.id]?.[i]
+   row[6]=lid?{lid}:{top}
    if(hall){
     row[1]=hall.floors
     row[4]='교육연구시설'

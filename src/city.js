@@ -23,10 +23,10 @@ function wall(a,b,bottom,top,c,n=0){
  vert(b[0],bottom,b[1],c,n?w:-1,0,.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
 }
-function cap(p,y,c,a){
+function cap(p,y,c,a,campus=false){
  const i=pos.length/3
  for(const q of T.ShapeUtils.triangulateShape(p.map(([x,z])=>new T.Vector2(x,z)),[]))idx.push(i+q[2],i+q[1],i+q[0])
- for(let [x,z] of p)vert(x,typeof y==='function'?y([x,z]):y,z,c,cos(a)-3,sin(a))
+ for(let [x,z] of p)vert(x,typeof y==='function'?y([x,z]):y,z,c,cos(a)-(campus?6:3),sin(a))
 }
 if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  const p=t=>[[t,-1000],[1000,t],[-t,1000],[-1000,-t]][j],a=p(i),b=p(i+7.8125)
@@ -71,7 +71,7 @@ for(const house of D.buildings){
   continue
  }
  if(campus){
-  campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a),box})
+  campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a,!!campus.lid),box})
   ends.push(idx.length/3)
   continue
  }
@@ -242,14 +242,15 @@ cityMat.onBeforeCompile=s=>{
    if(edge.x>-.05&&edge.y<0.&&f.y<.5)diffuseColor.rgb*=1.+.33*nearFade*(1.-smoothstep(.02,.07,-edge.y));
  }else if(tile.x < -1.5){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.98,1.),snow);
-   vec2 axis=tile+vec2(3.,0.);
+   bool campus=tile.x < -4.5;
+   vec2 axis=tile+vec2(campus?6.:3.,0.);
    vec2 sheet=vec2(dot(wp.xz,axis),dot(wp.xz,vec2(-axis.y,axis.x)))/vec2(4.,1.25);
    vec2 seam=abs(fract(sheet)-.5);
    vec2 aa=fwidth(sheet);
    vec2 line=smoothstep(vec2(.488)-aa*.5,vec2(.5)+aa*.5,seam);
    float ao=texture2D(roofRim,vec2(0.,1.)+(wp.xz-roofFrame.xy)*vec2(1.,-1.)/roofFrame.z).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
-   diffuseColor.rgb*=mix(.19,1.,ao*ao)*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
+   diffuseColor.rgb*=(campus?mix(.82,1.,ao):mix(.19,1.,ao*ao))*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
  }`).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
  outgoingLight+=lamp*windowPane*night*lightOn;
  #include <opaque_fragment>`)

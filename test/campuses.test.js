@@ -192,58 +192,58 @@ test('중간 단계에서 정문 진입로와 ECC 보행로가 유지되고 연�
    return Math.hypot(x-a-t*dx,z-b-t*dz)<5
   }))),id)
  }
- const id='x7z-2',q=region(id),d=tile(id),original=d.trees.slice()
+ const id='x7z-2',q=region(id),d=JSON.parse(readFileSync('dist/tiles/'+id+'.json'))
  prepareCampuses(q,d)
- assert.deepEqual(d.trees,original)
+ assert(d.campusCover.length)
  const added=Array.from({length:16},(_,i)=>read(id+'-'+i)).flatMap(d=>d.campusPlanting||[])
  assert(added.length>0)
  assert.deepEqual(added.sort(),d.campusPlanting.sort())
- const allowed=d.areas.filter(([,k])=>['grass','garden','wood','forest','meadow','grassland'].includes(k))
+ const known=[...d.street,...d.campusTrees]
  const blocked=d.areas.filter(([,k])=>['water','pitch','playground','swimming_pool'].includes(k))
  for(const p of added){
   assert(campuses.some(c=>contains(c,[p[0]+q.x,p[1]+q.z])))
-  assert(allowed.some(([r])=>inside(p,r)))
+  assert(!known.some(([x,z])=>Math.hypot(x-p[0],z-p[1])<7))
   assert(!blocked.some(([r])=>inside(p,r)))
   assert(!d.buildings.some(([r])=>inside(p,r)))
  }
 })
 
-test('상세 옥상 설비는 안쪽 지붕에만 놓이고 중간 단계에서는 생략된다',()=>{
- const tiles=new Map(),eligible=new Set(),equipped=new Set()
- let roofs=0,groups=0
- for(const c of campuses)for(const [id,rows] of Object.entries(c.rows)){
-  if(!tiles.has(id)){
-   const d=tile(id)
-   prepareCampuses(region(id),d)
-   tiles.set(id,d.buildings)
-  }
-  for(const [i] of rows){
-   const [p,f,,,,,m]=tiles.get(id)[i]
-   if(!m.top||m.wings||m.kind)continue
-   eligible.add(c.name)
-   roofs++
-   let a=0,length=0
-   for(const [j,[x,z]] of p.entries()){
-    const [u,v]=p[(j+1)%p.length],d=Math.hypot(u-x,v-z)
-    if(d>length){length=d;a=Math.atan2(v-z,u-x)}
-   }
-   const args={...m,p,f,a,wall(){}}
-   campusModel({...args,detail:false,cap(r){assert.equal(r,p)}})
-   let units=0
-   campusModel({...args,cap(r,h){
-    if(r===p||r===m.top)return
-    assert(Number.isFinite(h)&&h>m.y+m.height)
-    assert(r.every(v=>inside(v,m.top)),c.name+' '+id+' '+i)
-    units++
+test('항공사진 지붕의 색과 경사는 두 단계에서 일치하고 설비는 자기 건물 안에만 놓인다',()=>{
+ const seen=new Set(),counts={all:0,ridge:0,fallback:0,parts:0}
+ for(const id of new Set(campuses.flatMap(c=>Object.keys(c.rows)))){
+  const d=tile(id)
+  prepareCampuses(region(id),d)
+  const middle=new Map([0,1,2,3].flatMap(i=>read(id+'-m'+i)).flatMap(p=>p.houses).map(r=>[r[0],r[9]]))
+  for(const [i,[p,f,,,,,m]] of d.buildings.entries()){
+   if(!m?.lid)continue
+   const [tone,source,type]=m.lid
+   assert(!m.kind&&!m.top)
+   assert.deepEqual(middle.get(i)?.lid,type==='ridge'?m.lid:[tone,source])
+   counts.all++
+   if(!source)counts.fallback++
+   seen.add(tone)
+   const args={...m,p,f,a:0,wall(){}}
+   let faces=0
+   campusModel({...args,detail:false,cap(r,h,t){
+    assert(Number.isFinite(t))
+    if(typeof h==='function'){
+     assert(r.every(v=>Number.isFinite(h(v))))
+     faces++
+    }
    }})
-   assert(units===0||units===4)
-   if(units){groups++;equipped.add(c.name)}
+   if(faces){assert.equal(faces,2);counts.ridge++}
+   campusModel({...args,cap(r,h){
+    const zones=m.wings||[args]
+    if(zones.some(v=>v.p===r)||typeof h==='function')return
+    assert(zones.some(v=>h>v.y+m.height&&r.every(q=>inside(q,v.p))),id+' '+i)
+    counts.parts++
+   }})
   }
  }
- assert.equal(roofs,789)
- assert.equal(groups,718)
- assert.equal(eligible.size,61)
- assert.deepEqual(equipped,eligible)
+ assert.equal(seen.size,8)
+ assert.equal(counts.all,1607)
+ assert.equal(counts.fallback,102)
+ assert(counts.ridge>40&&counts.parts>600)
 })
 
 test('네 곳의 정원·진입로는 캠퍼스 내부의 고정 좌표에 그린다',()=>{

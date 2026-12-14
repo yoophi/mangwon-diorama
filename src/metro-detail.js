@@ -115,7 +115,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  }
  if(l.ground)olympicGround(ctx,q,d)
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
- if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus)
+ if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus,d.campusCover)
  if(l.ground)villageGround(ctx,q)
  if(l.ground)palaceGround(ctx,q,d)
  ctx.lineCap=ctx.lineJoin='round'

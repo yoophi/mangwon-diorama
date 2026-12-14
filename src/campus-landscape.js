@@ -19,6 +19,7 @@ export function campusLandscape(q,d,sites){
   if(r[0].some(contains))paths.add(r)
  }
  d.campusPaths=paths
+ if(d.campusPlanting)return
  const green=d.areas.filter(([,k])=>cover[k])
  if(!green.length)return
  const blocked=new Set(),samples=new Map()

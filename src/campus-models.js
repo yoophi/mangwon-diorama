@@ -154,6 +154,45 @@ function hall({rect,slab,base,b,y,detail}){
  slab(rect(-789,462,2.5,5,.15),y,y+3.3,0x654c3f,0xb9927c)
  slab(rect(-789,462,5.5,7,.15),y+3.3,y+3.7,0xe6d9c0,0x978e83)
 }
+const colors={brick:0xb87558,blue:0x6595b2,jade:0x78a897,sand:0xc9ac8a,
+ slate:0x707d86,zinc:0x9da7a6,silver:0xc5c9c7,chalk:0xe1e1d8}
+
+function aerialRoof(zone,args,slab,sides,rect){
+ const {lid,height,c,f,detail=true,cap}=args
+ const {p,y}=zone,h=y+height,tint=colors[lid[0]]
+ if(lid[2]==='ridge'&&!args.wings){
+  const angle=lid[3],across=([x,z])=>z*Math.cos(angle)-x*Math.sin(angle)
+  const v=p.map(across),max=Math.max(...v),min=Math.min(...v)
+  const cut=q=>across(q)-(min+max)/2
+  const rise=Math.min(2.4,(max-min)*.11,height*.25)
+  const slope=q=>h-rise*Math.abs(cut(q))*2/(max-min)
+  sides(p,y,h-rise,c,f)
+  for(const sign of [-1,1]){
+   const face=clipWing(p,q=>sign*cut(q))
+   cap(face,slope,tint)
+   for(let i=0;i<face.length;i++){
+    const a=face[i],b=face[(i+1)%face.length]
+    if(Math.abs(cut(a))+Math.abs(cut(b))>1e-6)args.wall(a,b,h-rise,slope,c)
+   }
+  }
+  return
+ }
+ sides(p,y,h-.16,c,f)
+ slab(p,h-.16,h,0xd6d5ca,tint)
+ if(!detail||!lid[3]||lid[2]==='ridge')return
+ const angle=lid[2]
+ for(const [kind,x,z,w,d] of lid[3]){
+  if(!fits(p,x,z,w,d,angle))continue
+  const at=localFrame(rect,x,z,angle)
+  if(kind==='room')slab(at(0,0,w,d),h,h+1.05,0xabaeaa,0xe3e1d7)
+  else{
+   const light=kind==='light'
+   slab(at(0,0,w,d),h,h+.18,0x95a1a2,light?0xacced1:0x475e71)
+   for(let i=-w/2+2.7;i<w/2-.1;i+=2.7)slab(at(i,0,.09,d),h+.18,h+.24,0xadb5b6,0xc8ceca)
+  }
+ }
+}
+
 const models={ecc,gate,underwood,korea,portico,hall}
 export function campusModel(args){
  const {p,kind,top,wings,y,height,f,c,roof,a,wall,cap,detail=true}=args
@@ -182,6 +221,10 @@ export function campusModel(args){
   for(const zone of wings||[args]){
    const h=zone.y+height
    sides(zone.p,zone.base,zone.y,0xb4a995)
+   if(args.lid){
+    aerialRoof(zone,args,slab,sides,rect)
+    continue
+   }
    sides(zone.p,zone.y,h-.4,c,f)
    slab(zone.p,h-.4,h,0xe0d8c6,roof)
   }

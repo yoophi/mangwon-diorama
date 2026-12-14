@@ -1,3 +1,5 @@
+import {campuses} from '../src/campuses.js'
+import greenery from './campus-green.json' with {type:'json'}
 import {apartments} from './apartments.js'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {inside,mangwonAreas} from '../src/geography.js'
@@ -149,6 +151,17 @@ function prepareTerrain(){
   })
   if(q.id==='x8z1')prepareIlgam(d)
   prepareParks(q,d)
+  if(greenery[q.id]){
+   const {cover,trees}=greenery[q.id]
+   // Bake the removal of synthetic woodland once for both maps.
+   const active=campuses.filter(c=>c.right>=q.x-1000&&c.left<=q.x+1000&&c.south>=q.z-1000&&c.north<=q.z+1000)
+   d.trees=d.trees.filter(([x,z])=>{
+    const point=[x+q.x,z+q.z]
+    return !active.some(c=>c.polygons.some(([p,...holes])=>inside(point,p)&&!holes.some(r=>inside(point,r))))
+   })
+   d.campusCover=cover
+   d.campusPlanting=trees
+  }
   for(const s of sites)if((s.hall||anchors[s.id]!=null)&&(s.tile===q.id||s.rows[q.id])){
    d.anchors??={}
    if(anchors[s.id]!=null)d.anchors[s.id]=anchors[s.id]
