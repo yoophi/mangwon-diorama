@@ -17,7 +17,7 @@ export function scale(p,w,d=w,x=0,z=0){
  return p.map(([a,b])=>[a*w+x,b*d+z])
 }
 // Drop the least significant corners only on distant meshes.
-function reduce(points,count){
+export function reduce(points,count){
  const p=points.slice()
  while(p.length>count){
   let best=Infinity,k=0

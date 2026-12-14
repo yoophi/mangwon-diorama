@@ -1,6 +1,6 @@
 import {regions} from './regions.js'
 // Bump when the structure of the baked chunks changes.
-export const dataVersion='?v=21'
+export const dataVersion='?v=22'
 const xs=regions.map(q=>q.x),zs=regions.map(q=>q.z)
 export const left=Math.min(...xs)-1000,right=Math.max(...xs)+1000
 export const north=Math.min(...zs)-1000,south=Math.max(...zs)+1000

@@ -1,0 +1,99 @@
+rows	object	lot	raw	name	profile	palette	layer	floors	height	register	way	heightSource	address
+se:638	33975749	10-3	0	은행로 60-1	hotel	silver	business	16	51.7	1000000000000001532579	682324748	register	은행로 60-1
+se:639	33975854	11-11	16	한서리버파크	loft	sand	business	16	64	102017102	682325399	osm	여의서로 43
+se:654,x1z2:1416	33976216	20	34	tour-lg	existing	-	business	34	135.55	102017132	461308723	register	여의대로 128
+se:659	33976354	12-3	16	신한 여의도 드림리버	loft	ice	business	16	52.35	10201100250489	682324834	register	은행로 54
+se:669	33977438	13-3	4	켄싱턴호텔 여의도	hotel	cocoa	business	15	66.5	10201100196654	682325539	register	국회대로76길 16
+x1z2:15	33946234	44-5	0	힐스테이트 여의도 파인루체	loft	brass	business	17	55	1000000000000001265979	681799432	register	여의대방로69길 19
+x1z2:29	33946913	35-3	27	The-K타워	crown	steel	business	27	119.885	10201100241409	681807934	register	여의나루로 50
+x1z2:31	33946915	26-5	15	대오빌딩	stone	cream	business	15	60	102017147	681807433	osm	여의나루로 53-1
+x1z2:33	33946917	25-14	20	여의나루로 57	grid	silver	business	20	76.58	102017145	681807581	register	여의나루로 57
+x1z2:36	33946920	25-6	15	신송빌딩	grid	sand	business	15	60.5	102017144	681807861	register	여의나루로 67
+x1z2:37	33946921	25-5	17	동화빌딩	stone	cocoa	business	17	68	102017143	681807858	osm	여의나루로 71
+x1z2:38	33946922	33	4	한국거래소 서울사무소	grid	cream	business	21	84	-	681808066	osm	여의도동 33
+x1z2:125	33949346	62	8	여의도성모병원 본관	hospital	cream	other	16	60.65	102017093	681796741	register	63로 10
+x1z2:206	33950221	44-36	16	센터빌딩	stone	sand	business	16	54.9	102017066	681799438	register	여의대방로65길 6
+x1z2:210	33950225	45-17	15	포레스텔빌딩	loft	cream	business	15	58.7	102017232	681800118	register	여의대방로65길 23
+x1z2:555	33956516	23	56	tour-ifc3	existing	-	business	56	284	10201100203849	621752528	register	국제금융로 10
+x1z2:556	33956517	23	29	tour-ifc2	existing	-	business	29	175.5	10201100203846	621752527	register	국제금융로 10
+x1z2:557	33956518	23	32	tour-ifc1	existing	-	business	32	184.5	10201100203852	621752526	register	국제금융로 10
+x1z2:562	33956523	24-3	16	유진빌딩	stone	silver	business	16	61.2	102017008	681807860	register	국제금융로 24
+x1z2:563	33956524	31	0	브라이튼 여의도 103동	bright	brass	business	49	156.6	1000000000000002263390	1267509201	register	국제금융로 39
+x1z2:564	33956525	31	0	브라이튼 여의도 101동	bright	cream	homes	49	165.6	1000000000000002264374	1267509204	register	국제금융로 39
+x1z2:565	33956526	31	0	브라이튼 여의도 앵커원	anchor	steel	business	32	165.5	1000000000000002263359	1267509202	register	국제금융로 39
+x1z2:566	33956527	31	0	브라이튼 여의도 102동	bright	sand	homes	49	168.8	1000000000000002263088	1267509203	register	국제금융로 39
+x1z2:568	33956529	34-1	16	국제금융로 52	grid	sand	business	16	64	102017030	681809115	osm	국제금융로 52
+x1z2:569	33956530	43	21	국제금융로 70	bands	silver	business	21	84	102017210	681799367	osm	국제금융로 70
+x1z2:578	33956539	43-4	35	롯데캐슬 아이비	castle	sand	homes	35	112.25	102017214	681799361	register	국제금융로 86
+x1z2:617	33957243	34-4	15	코스콤 본사	bands	ice	business	15	60.2	102017032	681809109	register	여의나루로4길 21
+x1z2:1379	33975403	28-3	35	여의도 메리어트 파크센터	hotel	sand	business	35	134.75	102017156	681805211	register	여의대로 8
+x1z2:1380	33975404	28-2	21	KT 여의도타워	bands	cream	business	21	84	-	681805212	osm	여의도동 28-2
+x1z2:1381	33975405	28-1	50	여의도 디지털도서관	annex	sand	other	2	8	-	681805213	osm	여의도동 28-1
+x1z2:1382	33975406	28-1	50	tour-conf	existing	-	business	4	16	-	681805214	osm	여의도동 28-1
+x1z2:1383	33975407	23-4	0	앙사나 레지던스 여의도 서울	angsana	brass	business	57	250.515	1000000000000007917742	1562205366	register	여의대로 60
+x1z2:1385	33975409	23-3	2	iM증권 A동	grid	steel	business	19	94.05	102016997	681805764	register	여의대로 66
+x1z2:1386	33975410	23-2	30	원센티널 ONE CENTINEL	fins	glass	business	30	134.02	102016996	681805763	register	여의대로 70
+x1z2:1413	33976213	22	30	tour-fair	existing	-	business	30	100.75	10201100261095	874639192	register	여의대로 108
+x1z2:1415	33976215	22	53	parc2	existing	-	business	53	245.7	10201100261091	874639190	register	여의대로 108
+x1z2:1435	33976684	27-3	23	하나증권빌딩	crown	glass	business	23	110.55	102017020	681804340	register	의사당대로 82
+x1z2:1436	33976685	27-2	0	TP타워	tp	steel	business	42	220	1000000000000003307683	1423002679	register	의사당대로 96
+x1z2:1437	33976686	26-4	20	교보증권빌딩	grid	cream	business	20	78.8	102017015	681807437	register	의사당대로 97
+x1z2:1444	33976693	36	39	롯데캐슬 엠파이어	castle	cream	homes	39	126	102017177	681808179	register	의사당대로 127
+x1z2:1445	33976694	45	25	KB국민은행 신관	fins	silver	business	25	117.54	10201100261350	1423057157	register	의사당대로 141
+x1z2:1446	33976695	45-2	25	금융투자센터	bands	glass	business	25	100	102017230	681800117	osm	의사당대로 143
+x1z2:1523	33977333	35	15	한국노총회관	grid	cocoa	business	15	58.65	102017039	681807950	register	국제금융로6길 26
+x1z2:1526	33977336	35-7	15	한국화재보험협회	stone	cream	business	15	60	-	681807940	osm	여의도동 35-7
+x1z2:1557	33977525	23-10	20	BNK금융타워	grid	steel	business	20	90	102017004	681806732	register	국제금융로2길 24
+x1z2:1558	33977526	25-11	6	아크로 여의도 더원	acro	cream	business	29	94.55	1000000000000007963972	-	register	국제금융로2길 25
+x1z2:1559	33977527	23-9	20	현대차증권빌딩	bands	ice	business	20	90.58	102017003	681806724	register	국제금융로2길 28
+x1z2:1560	33977528	23-8	21	여의도파이낸스타워	fins	steel	business	21	90	102017002	681806714	register	국제금융로2길 32
+x1z2:1561	33977529	23-7	20	유화증권빌딩	grid	sand	business	20	89.93	102017001	681806734	register	국제금융로2길 36
+x1z2:1562	33977530	26	36	에스트레뉴 S-Trenue	bundle	steel	business	36	154.15	10201100191174	681807435	register	국제금융로2길 37
+x1z2:1563	33977531	26	36	에스트레뉴 부속동	annex	steel	business	1	4	-	-	estimate	여의도동 26
+x1z2:1689	33980555	48-2	34	대우트럼프월드Ⅱ B동	trump	brass	homes	34	127.2	102017237	681800807	register	여의동로 97
+x1z2:1690	33980758	32	15	수정아파트 C동	slab	cream	homes	15	45	102017171	681812057	osm	국제금융로7길 1
+x1z2:1691	33980759	32	15	수정아파트 B동	slab	cream	homes	15	45	102017169	681812054	osm	국제금융로7길 1
+x1z2:1692	33980760	32	15	수정아파트 A동	slab	cream	homes	15	45	102017170	681812055	osm	국제금융로7길 1
+x1z2:1694	33980762	30-3	15	삼부아파트 상가	annex	cream	business	2	8	-	681810157	osm	여의도동 30-3
+x1z2:1698	33980766	30-2	15	삼부아파트 6동	slab	silver	homes	15	48	102017163	681810160	osm	국제금융로7길 27
+x1z2:1699	33980767	30-2	15	삼부아파트 9동	slab	silver	homes	15	48	102017162	681810151	osm	국제금융로7길 27
+x1z2:1700	33980768	30-2	15	삼부아파트 10동	slab	silver	homes	15	48	102017164	681810135	osm	국제금융로7길 27
+x1z2:1701	33980769	30-3	15	삼부아파트 1동	slab	silver	homes	15	48	102017165	681810154	osm	국제금융로7길 27
+x1z2:1722	33981356	55-1	41	대우트럼프월드 서측동	trump	sand	homes	41	132.9	102017281	681795245	register	여의동로 143
+x1z2:1741	33981570	30-3	15	삼부아파트 동측동	slab	silver	homes	15	45	-	-	estimate	여의도동 30-3
+x1z2:1742	33981571	30-3	15	삼부아파트 3동	slab	silver	homes	15	48	102017168	681810165	osm	국제금융로7길 27
+x1z2:1743	33981572	30-2	15	삼부아파트 8동	slab	silver	homes	15	48	102017160	681810147	osm	국제금융로7길 27
+x1z2:1820	33982254	34-7	18	국제금융로8길 2	stone	brass	business	18	78	102017034	681809113	register	국제금융로8길 2
+x1z2:1883	33983064	36-3	15	KB국민은행 본점	bands	cream	business	15	60	102017046	681809122	osm	국제금융로8길 26
+x1z2:1884	33983065	45-1	15	국제금융로8길 31	grid	steel	business	15	66.8	10201100233349	681800126	register	국제금융로8길 31
+x1z2:1890	33983071	47	39	여의도자이 201동	xi	cream	homes	39	128.1	10201100181815	681800825	register	여의동로3길 10
+x1z2:1891	33983072	47	39	여의도자이 101동	xi	cream	homes	39	128.1	10201100181815	681800811	register	여의동로3길 10
+x1z2:1892	33983073	47	39	여의도자이 501동	xi	cream	homes	27	81	-	681800827	osm	여의도동 47
+x1z2:2046	33985570	44-37	15	아일렉스타워	grid	silver	business	15	56.1	102017229	681799431	register	여의대방로 375
+x1z2:2186	34110253	47	39	여의도자이 401동	xi	cream	homes	39	128.1	10201100181815	681800809	register	여의동로3길 10
+x1z2:2187	34113192	35-1	33	포스트타워 부속동	annex	silver	business	1	4	-	-	estimate	여의도동 35-1
+x1z2:2284	34120734	30-2	15	삼부아파트 11동	slab	silver	homes	15	48	102017159	681810138	osm	국제금융로7길 27
+x1z2:2326	34123043	44-1	15	대영빌딩	stone	sand	business	15	60	102017215	681799437	osm	국제금융로8길 11
+x1z2:2343	34123808	27	20	금융감독원	grid	sand	business	22	88	-	681804342	osm	여의도동 27
+x1z2:2385	34126100	23-6	23	오투타워	fins	steel	business	23	134.5	102017000	681806718	register	의사당대로 83
+x1z2:2455	34141246	27-1	20	의사당대로 88	bands	silver	business	20	82.53	102017018	681804334	register	의사당대로 88
+x1z2:2467	34142519	22	69	parc	existing	-	business	69	317.7	10201100261089	874639189	register	여의대로 108
+x1z2:2472	34142798	30-3	15	삼부아파트 2동	slab	silver	homes	15	48	102017167	681810162	osm	국제금융로7길 27
+x1z2:2476	34143498	35-1	33	포스트타워 여의도	post	ice	business	33	156.8	10201100267728	681807943	register	여의나루로 60
+x1z2:2488	34144331	55-2	23	나라키움 여의도빌딩	loft	silver	business	23	81.8	10201100248213	681795700	register	여의대방로 376
+x1z2:2539	34153833	30-2	15	삼부아파트 7동	slab	silver	homes	15	45	102017161	681810145	osm	국제금융로7길 27
+x1z2:2565	34157527	48	34	대우트럼프월드Ⅱ A동	trump	brass	homes	34	127.2	102017237	681800814	register	여의동로 97
+x1z2:2583	34160313	45-21	23	ABL타워	crown	brass	business	23	106.8	102017072	681800122	register	의사당대로 147
+x1z2:2644	34174410	30-3	15	삼부아파트 5동	slab	silver	homes	15	48	102017166	681810142	osm	국제금융로7길 27
+x1z2:2653	34175775	34-10	16	국제금융로6길 15	bands	steel	business	16	60	102017036	681809111	register	국제금융로6길 15
+x1z2:2691	34183370	23	38	tour-conrad	existing	-	business	38	199.4	10201100203855	500362301	register	국제금융로 10
+x1z2:2698	34184923	28-1	50	tour-fki	existing	-	business	50	245.47	10201100211518	681805210	register	여의대로 24
+x1z2:2707	34190857	47	39	여의도자이 301동	xi	cream	homes	39	128.1	10201100181815	681800817	register	여의동로3길 10
+x1z2:2723	34194158	55-1	41	대우트럼프월드 동측동	trump	sand	homes	41	132.9	102017281	681795247	register	여의동로 143
+x1z2:2724	34194202	23-5	27	한화손해보험빌딩	crown	cream	business	27	134.3	102016999	681805762	register	여의대로 56
+x1z2:2804	34210457	25-2	15	금융투자교육원	stone	sand	business	15	61	10201100199294	681807857	register	여의나루로 67-8
+x1z2:2856	34222303	34-3	18	국제금융로 56	bands	ice	business	18	69.26	102017031	681809110	register	국제금융로 56
+x2z2:250	33949347	61-5	37	리버타워	loft	cream	homes	37	111	102017285	681796987	osm	63로 36
+x2z2:262	33949367	60	60	63	existing	-	business	60	249.58	10201100190515	385228664	register	63로 50
+x2z2:1733	33981357	61	40	여의도 금호리첸시아	castle	brass	homes	40	145.3	102017282	681796864	register	여의동로 213
+x2z2:2189	34190661	61-4	24	라이프콤비빌딩	loft	sand	business	24	88.18	102017284	681796989	register	63로 32

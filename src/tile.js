@@ -88,6 +88,12 @@ export async function tile(region){
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  if(s.yeouido){
+   const source={register:'건축물대장',osm:'OpenStreetMap',estimate:'추정'}
+   pin[4]=s.address
+   pin[5]=s.floors+'층 · '+s.height+' m · 높이 '+source[s.source]+' · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOUIDO.md'
+  }
   if(s.tour){
    pin[4]=s.address
    pin[5]=(s.tour==='cathedral'?'국가유산청 · 본당 23 m, 종탑 45 m':'건축물대장 '+s.floors+'층 · '+s.height+' m')+' · '+s.feature+' · 외관 재구성'

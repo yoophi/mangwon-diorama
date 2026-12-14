@@ -1,3 +1,4 @@
+import {yeouidoModel} from './yeouido-models.js'
 import {waterfrontModel} from './waterfront-models.js'
 import {tourModel} from './tour-models.js'
 import {crossing} from './bridge-models.js'
@@ -38,7 +39,8 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.waterfront)waterfrontModel(kit,s)
+ if(s.yeouido)yeouidoModel(kit,s)
+ else if(s.waterfront)waterfrontModel(kit,s)
  else if(s.tour)tourModel(kit,s)
  else if(s.structure)crossing(kit,s)
  else if(s.kind&&s.w)cityModel(kit,s)

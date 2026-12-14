@@ -1,3 +1,4 @@
+import {yeouido} from '../src/yeouido-sites.js'
 import {waterfront} from '../src/waterfront-sites.js'
 import {tourSites,gangnamTour} from '../src/tour-sites.js'
 import {riverSites} from '../src/han-crossings.js'
@@ -12,7 +13,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,59+waterfront.length+citySites.length+riverSites.length+tourSites.length)
+ assert.equal(sites.length,59+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)
