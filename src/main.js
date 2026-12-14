@@ -7,7 +7,8 @@ import {citySites} from './city-sites.js'
 import {grounded,replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
 import {riverSites} from './han-crossings.js'
-import {makeLandmark,tileCrossing} from './landmarks.js'
+import {commercial} from './commercial-sites.js'
+import {makeLandmark,lightLandmark,tileCrossing} from './landmarks.js'
 import {clockControls} from './clock-ui.js'
 import {seasons,mapScale,showPlayback,nextDayDuration,saveScene} from './map-ui.js'
 import {actorModel} from './actors.js'
@@ -55,6 +56,8 @@ const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
+const localTowers=commercial.filter(s=>s.rows.c).map(s=>makeLandmark(s,3))
+groups.business.add(...localTowers)
 for(const site of [...districts,...citySites,...waterfront])if(site.tile==='c')groups[site.layer].add(makeLandmark(grounded(site,D.anchors),3))
 for(const s of riverSites){
  const bridge=tileCrossing(s,{id:'c',x:0,z:0})
@@ -340,6 +343,7 @@ function lighting(){
  $('#volume').title=flow.period+' 기준 모형 내 차량 수 · 출처 보기'
  const time=environment.minutes|0,lat=.6555,dec=environment.dec,a=(time-752)*PI/720
  const elev=sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(a),light=clamp((elev+.11)*4,0,1),warm=clamp(1-Math.abs(elev)*2.8,0,1)
+ for(const obj of localTowers)lightLandmark(obj,1-light)
  night.value=1-light;night.clock.value=environment.minutes;terrain.material.emissiveIntensity=environment.quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
  const blend=(d,s,n)=>new T.Color(d).lerp(new T.Color(s),warm).lerp(new T.Color(n),1-light)
  sun.position.set(-sin(a)*cos(dec),max(.11,elev),sin(lat)*cos(dec)*cos(a)-cos(lat)*sin(dec)).normalize().multiplyScalar(3000).add(sun.target.position)

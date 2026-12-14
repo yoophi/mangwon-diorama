@@ -1,3 +1,4 @@
+import {commercialModel} from './commercial-models.js'
 import {kukkiwonModel} from './kukkiwon.js'
 import {boroughModel} from './borough-models.js'
 import {yeouidoModel} from './yeouido-models.js'
@@ -42,7 +43,8 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.hall)boroughModel(kit,s)
+ if(s.commercial)commercialModel(kit,s)
+ else if(s.hall)boroughModel(kit,s)
  else if(s.yeouido)yeouidoModel(kit,s)
  else if(s.waterfront)waterfrontModel(kit,s)
  else if(s.tour)tourModel(kit,s)

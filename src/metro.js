@@ -137,7 +137,7 @@ function drawLabels(){
  if(!pins||(!rail&&!elevation&&!layers.ground))return
  const used=[]
  const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
- const local=view.span<2600?(stream?.labels()||[]).filter(nonStation):[]
+ const local=view.span<2600?(stream?.labels()||[]).filter(q=>nonStation(q)&&(!q.site?.commercial||view.span<=600)):[]
  if(!rail&&!elevation&&layers.trees&&view.span<700)local.unshift(...treePlaces)
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
@@ -293,6 +293,7 @@ async function start(){
  mapMenu($,nav.sync)
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
+ nav.refreshPlaces()
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  ride=trainRide({nav,update,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})

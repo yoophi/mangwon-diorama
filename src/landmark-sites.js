@@ -1,3 +1,4 @@
+import {commercial,gangnamCommercial} from './commercial-sites.js'
 import hall from './kukkiwon.json' with {type:'json'}
 import {boroughHalls} from './borough-sites.js'
 import {yeouido} from './yeouido-sites.js'
@@ -19,7 +20,7 @@ export function grounded(s,anchors){
 const kukkiwon={...hall,id:'kukkiwon',name:'국기원',address:'강남구 테헤란로7길 32',
  alias:'세계태권도본부 태권도장 역삼동 635 역삼공원 강남구 테헤란로7길 32 Kukkiwon',
  width:92,frame:75,layer:'business',palette:'cream'}
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour,{...kukkiwon,
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,{...kukkiwon,
  tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
  x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -58,7 +59,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon)
+sites.push(kukkiwon,...commercial)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

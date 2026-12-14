@@ -8,7 +8,7 @@ export function resultIndex(index,count,action,random=Math.random){
 export function resultNavigation($,visit,update){
  const bar=$('#resultNav'),dialog=$('dialog'),list=$('#results')
  const buttons=bar.querySelectorAll('[data-step]')
- let items=[],index=-1,scroll=0
+ let items=[],index=-1,scroll=0,reveal
  function go(i){
   index=i
   const q=items[i]
@@ -17,7 +17,8 @@ export function resultNavigation($,visit,update){
   $('#resultCount').textContent=(area?area+' · ':'')+(i+1)+' / '+items.length
   visit(q)
  }
- function start(matches,i){
+ function start(matches,i,showResult){
+  reveal=showResult
   // Keep the exact order and filter used to render this list, even as map tiles change.
   items=matches
   scroll=list.scrollTop
@@ -31,10 +32,12 @@ export function resultNavigation($,visit,update){
   if(bar.hidden)return
   bar.hidden=true
   items=[]
+  reveal=undefined
   index=-1
   update()
  }
  function resume(){
+  reveal?.(index)
   const button=list.children[index]
   clear()
   dialog.showModal()

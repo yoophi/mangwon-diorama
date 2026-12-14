@@ -58,6 +58,14 @@ test('필터 결과 안에서 이동하고 검색으로 돌아가면 마지막 �
  nav.resume()
  assert.equal(focused,list.children[1])
  assert.ok(!list.children[0]['aria-current'])
+ // The last search result is outside the first page until returning from a jump.
+ nav.start([{name:'첫 건물'},{name:'중간 건물'},{name:'끝 건물'}],0,i=>{
+  assert.equal(i,2)
+  list.children.push(button())
+ })
+ steps[0].onclick()
+ nav.resume()
+ assert.equal(focused,list.children[2])
  nav.start(campusMatches('홍대'),0)
  assert.ok(steps.every(b=>b.disabled))
  controls['#endResults'].onclick()
