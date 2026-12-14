@@ -1,3 +1,4 @@
+import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
 import {tourPose} from './tour-sites.js'
 import {flyovers} from './elevated.js'
 import {exitPlaces} from './station-exits.js'
@@ -93,6 +94,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
+  if(q.campus)Object.assign(goal,campusPose(q,innerWidth/innerHeight))
   if(q.viaduct)Object.assign(goal,{y:q.y,e:.48,span:Math.max(300,215*innerWidth/innerHeight)})
   if(q.exit){
    const a=q.angle*Math.PI/180
@@ -201,12 +203,21 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   }
   select(x,y)
  }
+ let campusFilter=false
+ const allHint=field.placeholder
  function search(){
-  const term=field.value.replace(/\s/g,'').toLowerCase()
+  const query=field.value.trim()
+  const campusOnly=campusFilter||campusCategory(query)
+  const term=campusOnly?'':query.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
+  list.scrollTop=0
+  $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
+  $('#analysis').hidden=campusOnly
+  field.placeholder=campusFilter?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
+  list.classList.toggle('campusList',campusOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',tourOnly)
   list.classList.toggle('districts',byDistrict)
@@ -217,19 +228,35 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   const treesOnly=term==='보호수'
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
-  if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
+  const count=$('#campusSummary')
+  count.hidden=!campusOnly
+  if(campusOnly){
+   items=campusMatches(query)
+   count.textContent=new Set(items.map(c=>c.school)).size+'개교 · 캠퍼스 '+items.length+'곳'
+  }
+  else if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
   else if(tourOnly)items=places().filter(q=>q.site?.tour)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
   else if(treesOnly)items=treePlaces
-  else if(term)items=[...regions,...places(),...treePlaces]
-  if(term&&!tourOnly&&!byDistrict&&!palaces&&!sitesOnly&&!treesOnly)items=items.concat(flyovers)
-  if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
+  else if(term){
+   items=[...campusMatches(query),...regions,...places().filter(q=>!duplicateCampus(q)),...treePlaces,...flyovers]
+   if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
+  }
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
+   if(!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
+   else if(q.campus){
+    b.className='campusResult'
+    b.setAttribute('aria-label',q.name)
+    b.setAttribute('aria-description',q.gu)
+    const name=document.createElement('strong'),district=document.createElement('small')
+    name.textContent=q.name
+    district.textContent=q.gu
+    b.append(name,district)
+   }
    else if(q.tree){
     b.className='treeResult'
     const title=document.createElement('strong'),note=document.createElement('small')
@@ -262,10 +289,22 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   }
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
- $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
+ function openSearch(onlyCampuses=false){
+  campusFilter=onlyCampuses
+  field.value=''
+  search()
+  dialog.showModal()
+  field.focus()
+ }
+ $('#search').onclick=()=>openSearch()
+ $('#findCampuses').onclick=()=>{
+  campusFilter=$('#findCampuses').getAttribute('aria-pressed')!=='true'
+  field.value='';search();field.focus()
+ }
  for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findTrees','보호수']])$(id).onclick=()=>{
+  campusFilter=false
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
-  search();list.scrollTop=0
+  search()
  }
  field.oninput=search
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button')?.click()}}
@@ -284,6 +323,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  })
  function restore(){
   stop();localView=false;selected=null;$('#selection').hidden=true
+  if(location.hash==='#campuses')openSearch(true)
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
@@ -305,7 +345,8 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(treePlace)$('#treeEnable').hidden=treesVisible()
   const q=at(view.x,view.z)
   const whole=view.span>=30000
-  $('#areaName').textContent=whole?'서울':q.name
+  const campus=!whole&&campuses.find(c=>c.x===view.x&&c.z===view.z)
+  $('#areaName').textContent=whole?'서울':campus?.name||q.name
   const region=selected||(whole&&origin&&view.x===cx&&view.z===cz?origin:q)
   $('#focus').href='./atlas.html#'+region.id
   $('#table').href='./seoul.html#'+region.id
