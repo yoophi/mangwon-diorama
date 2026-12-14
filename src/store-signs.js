@@ -39,7 +39,7 @@ export function storeAtlas(){
 }
 
 // Reserve a single shop bay. Use the same storey grid as the facade shader.
-export function storePanel(ring,[edge,bay,label,level],bottom,top,floors){
+export function storePanel(ring,[edge,bay,label,level,before=0,after=0],bottom,top,floors,onlySign=true){
  const [x,z]=ring[edge],[u,v]=ring[(edge+1)%ring.length]
  const length=Math.hypot(u-x,v-z),pitch=length/Math.max(1,Math.round(length/3.8))
  const width=Math.min(4.2,pitch-.24),rise=(top-bottom)/floors
@@ -53,14 +53,19 @@ export function storePanel(ring,[edge,bay,label,level],bottom,top,floors){
  const along=pitch*(bay+.5),cx=x+dx*along,cz=z+dz*along
  const nx=-dz*sign,nz=dx*sign
  const row=brands.indexOf(label)
- return {edge,cx,cz,nx,nz,y,width,height,along,angle:Math.atan2(dz,dx),floor,row}
+ // Extensions are centimetres along the polygon edge, independent of its winding.
+ const start=along-width/2-(onlySign?before/100:0)
+ const end=along+width/2+(onlySign?after/100:0)
+ const span=end-start,shift=sign*((start+end)/2-along)
+ return {edge,cx,cz,nx,nz,y,width,height,start,end,span,shift,angle:Math.atan2(dz,dx),floor,row}
 }
 
 export function drawStorePanel(panel,box,vertex){
- const {cx,cz,nx,nz,y,width,height,angle,row}=panel
- box(cx+.105*nx,y,cz+.105*nz,width+.06,height+.06,.23,0x253439,angle)
+ const {cx,cz,nx,nz,y,width,height,angle,row,span,shift}=panel
+ box(cx+.105*nx+shift*nz,y,cz+.105*nz-shift*nx,span+.06,height+.06,.23,0x253439,angle)
  for(const [a,b] of [[0,0],[0,1],[1,1],[1,0]]){
-  const d=(a-.5)*width
-  vertex(cx+.232*nx+d*nz,y+(b-.5)*height,cz+.232*nz-d*nx,0xffffff,a,1-(row*144+136-b*128)/432)
+  // Keep the logo at its original scale and location inside a single continuous face.
+  const d=(a-.5)*span+shift
+  vertex(cx+.232*nx+d*nz,y+(b-.5)*height,cz+.232*nz-d*nx,0xffffff,.5+d/width,1-(row*144+136-b*128)/432)
  }
 }

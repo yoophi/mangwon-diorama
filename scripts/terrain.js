@@ -183,9 +183,9 @@ function prepareTerrain(){
 function applyStores(tile,d){
  if(!signs[tile])return
  d.storeSigns={}
- for(const [id,edge,bay,brand,floor] of signs[tile]){
+ for(const [id,edge,bay,brand,floor,,,...lines] of signs[tile]){
   const panels=d.storeSigns[id]??=[]
-  panels.push([edge,bay,brand,floor])
+  panels.push([edge,bay,brand,floor,...lines])
  }
 }
 

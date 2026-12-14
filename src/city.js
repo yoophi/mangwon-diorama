@@ -76,7 +76,7 @@ for(const [id,house] of D.buildings.entries()){
   ends.push(idx.length/3)
   continue
  }
- const panels=D.storeSigns?.[id]?.map(r=>storePanel(p,r,y-.35,b,f))
+ const panels=D.storeSigns?.[id]?.map((r,_,all)=>storePanel(p,r,y-.35,b,f,all.length===1))
  cap(p,b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
@@ -97,7 +97,7 @@ for(const [id,house] of D.buildings.entries()){
    const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
    const level=y-.35+(b-y+.35)*.84/f
    // Retain neighbouring awnings, leaving just the signed bay clear.
-   const spans=panel?[[.225,panel.along-panel.width/2-.09],[panel.along+panel.width/2+.09,len-.225]]:[[.225,len-.225]]
+   const spans=panel?[[.225,panel.start-.09],[panel.end+.09,len-.225]]:[[.225,len-.225]]
    for(const [start,end] of spans){
     if(end-start<=.35)continue
     const mid=(start+end)/2
@@ -167,7 +167,8 @@ cityMat.onBeforeCompile=s=>{
  vec2 f=fract(tile);
  float windowPane=0.,lightOn=0.;
  if(wallID<-.5){
-   diffuseColor.rgb=texture2D(storeAtlas,tile).rgb;
+   // The outer columns contain only the brand stripes. Never repeat the lettering.
+   diffuseColor.rgb=texture2D(storeAtlas,vec2(clamp(tile.x,.125,.875),tile.y)).rgb;
  }else if(tile.x>=0.){
    float style=fract(wallID);
    float aa=clamp(max(fwidth(tile.x),fwidth(tile.y)),.002,.48);

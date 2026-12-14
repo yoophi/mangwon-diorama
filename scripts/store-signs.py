@@ -149,6 +149,64 @@ def frontage(poly, anchor, buildings, streets, penalties, fits):
         return edge, bay, x, z, extra == 0
 
 
+def line_lengths(poly, edge, bay, buildings, streets, penalties, fits):
+    """Extend the blank pattern along the same wall, stopping at the first gap."""
+    ring = poly.exterior
+    a, b = ring.coords[edge]
+    u, v = ring.coords[edge+1]
+    length = math.hypot(u-a, v-b)
+    pitch = length/max(1, math.floor(length/3.8+.5))
+    along, width = (bay+.5)*pitch, min(4.2, pitch-.24)
+    dx, dz = (u-a)/length, (v-b)/length
+    nx, nz = (dz, -dx) if ring.is_ccw else (-dz, dx)
+
+    def point(t, offset):
+        return a+dx*t+nx*offset, b+dz*t+nz*offset
+
+    def facing(t):
+        # A walking route alone does not establish a street frontage.
+        start = point(t, .03)
+        ray = LineString([start, point(t, 38)])
+        for j in streets.query(ray, predicate="intersects"):
+            radius, extra = penalties[j]
+            if not extra:
+                continue
+            road = streets.geometries[j]
+            distance = .03 + Point(start).distance(road.intersection(ray))
+            gap = max(.6, distance-radius)
+            if gap <= 24 and not buildings.query(LineString([start, point(t, gap)]),
+                                                 predicate="intersects").size:
+                return True
+        return False
+
+    def extend(direction, end):
+        start = along+direction*width/2
+        available = (end-start)*direction
+        # A long podium can span many tenants. Keep the logo in its own bay
+        # and carry the unlettered band into at most one adjacent bay per side.
+        if length > 16 or poly.area >= 600:
+            available = min(available, pitch)
+        if available < .45:
+            return 0
+        end = start+direction*available
+        steps = math.ceil(available/1.25)
+        last = start
+        for k in range(1, steps+1):
+            t = start+(end-start)*k/steps
+            if not fits(*point(t, 0), width) or not facing((last+t)/2):
+                break
+            strip = Polygon([point(last, .01), point(t, .01), point(t, .32), point(last, .32)])
+            if buildings.query(strip, predicate="intersects").size:
+                break
+            last = t
+        return math.floor(abs(last-start)*100)
+
+    if not facing(along):
+        return []
+    left, right = extend(-1, .12), extend(1, length-.12)
+    return [left, right] if left or right else []
+
+
 def generate(records, regions):
     terrain, buildings, owners, streets, penalties, shops = inventory(regions)
     result = defaultdict(list)
@@ -187,6 +245,12 @@ def generate(records, regions):
             stats["duplicate"] += 1
             continue
         group[label] = raw, anchor, anchor is not pt
+    # Count across floors, including competing brands and known neighbourhood shops.
+    occupancy = Counter()
+    for (idx, _), group in candidates.items():
+        occupancy[owners[idx][:2]] += len(group)
+    for shop in json.loads(Path("public/places.json").read_bytes()):
+        occupancy["c", shop["index"]] += 1
     # Never settle a brand conflict by the ordering of business IDs.
     for (idx, floor), group in candidates.items():
         matches = [k for k, (_, _, corroborated) in group.items() if corroborated]
@@ -207,7 +271,13 @@ def generate(records, regions):
         if (abs(x-ox) >= 999.99 or abs(z-oz) >= 999.99):
             stats["seam"] += 1
             continue
-        result[key].append([i, edge, bay, label, floor if raw else 0, round(x-ox, 2), round(z-oz, 2)])
+        strips = []
+        if occupancy[key, i] == 1:
+            strips = line_lengths(poly, edge, bay, buildings, streets, penalties, fits)
+        if strips:
+            stats["line "+label] += 1
+            stats["sides"] += sum(n > 0 for n in strips)
+        result[key].append([i, edge, bay, label, floor if raw else 0, round(x-ox, 2), round(z-oz, 2), *strips])
         stats["walk" if walk else "road"] += 1
         stats["osm"] += corroborated
         stats["installed "+label] += 1

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {cityModel} from '../src/city.js'
-import {storePanel} from '../src/store-signs.js'
+import {drawStorePanel,storePanel} from '../src/store-signs.js'
 import {elevation,inside} from '../src/geography.js'
 import {meters} from '../src/heights.js'
 import {replacements} from '../src/landmark-sites.js'
@@ -13,29 +13,38 @@ import signs from '../scripts/store-signs.json' with {type:'json'}
 const tile=id=>JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/'+id)+'.json'))
 
 test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만 붙는다',()=>{
- const totals={},levels=[0,0,0]
+ const totals={},lines={},levels=[0,0,0]
  assert.equal(signs.gangnam.length,103)
+ const localShops=new Set(JSON.parse(readFileSync('public/places.json')).map(r=>r.index))
+ for(const row of signs.c)if(localShops.has(row[0]))assert.equal(row.length,7)
  assert(!signs.x2z2.some(([id])=>id===262),'63빌딩은 별도 모형')
  for(const [id,rows] of Object.entries(signs)){
   const d=tile(id),used=new Set(),special=replacements(id,d.buildings)
   assert.equal(Object.values(d.storeSigns).flat().length,rows.length)
-  for(const [i,edge,bay,brand,floor,x,z] of rows){
+  for(const [i,edge,bay,brand,floor,x,z,...bands] of rows){
    const house=d.buildings[i],p=house[0],f=house[1]||2
    assert(!house[6]&&!d.apartments?.[i]&&!special.has(house))
    const key=i+':'+(floor||1)
    assert(!used.has(key))
    used.add(key)
-   const ref=[edge,bay,brand,floor]
+   const ref=[edge,bay,brand,floor,...bands]
    assert.deepEqual(d.storeSigns[i].find(r=>r[3]===floor),ref)
    const bottom=p.reduce((s,q)=>s+elevation(d.terrain,...q),0)/p.length-.35
    const rise=(meters(house)+.03)/f
    const panel=storePanel(p,ref,bottom,bottom+rise*f,f)
-   const {cx,cz,nx,nz,width,y,height,along,row}=panel
+   const {cx,cz,nx,nz,width,y,height,start,end,span,row}=panel
    const [a,b]=p[edge],[u,v]=p[(edge+1)%p.length]
    assert(row>=0&&floor>=0&&floor<=f)
    assert(Math.hypot(cx-x,cz-z)<.008,id+':'+i)
    assert(inside([cx-.01*nx,cz-.01*nz],p)&&!inside([cx+.2*nx,cz+.2*nz],p))
-   assert(width>2&&width<=4.2&&along>width/2&&along+width/2<Math.hypot(u-a,v-b))
+   assert(width>2&&width<=4.2&&start>.11&&end<Math.hypot(u-a,v-b)-.11)
+   if(bands.length){
+    assert.equal(bands.length,2)
+    assert.equal(d.storeSigns[i].length,1)
+    assert(bands.every(n=>Number.isInteger(n)&&n>=0))
+    assert(span>=width+.44&&span<=16)
+    if(id!=='gangnam')lines[brand]=(lines[brand]||0)+1
+   }else assert(Math.abs(span-width)<1e-6)
    assert(y-height/2>bottom+(panel.floor-1)*rise&&y+height/2<bottom+panel.floor*rise)
    assert(y-height/2-elevation(d.terrain,cx,cz)>1.65)
    if(id==='gangnam')continue
@@ -44,6 +53,7 @@ test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만
   }
  }
  assert.deepEqual(totals,{CU:2558,'7-ELEVEN':1674,GS25:2675})
+ assert.deepEqual(lines,{CU:2211,'7-ELEVEN':1445,GS25:2326})
  assert.deepEqual(levels,[1913,4895,99])
 })
 
@@ -89,5 +99,26 @@ test('방향이 반대인 외곽선과 긴 벽에서도 같은 방향과 층을 
   assert.equal(r.nz,-1)
   assert(Math.abs(r.cx-80/21*1.5)<1e-6)
   assert(r.y-r.height/2>3&&r.y+r.height/2<6&&r.width<80/21)
+ }
+})
+
+test('도로 쪽 색띠를 연장해도 외곽 방향에 관계없이 로고 위치와 폭을 유지한다',()=>{
+ const ring=[[0,0],[15.2,0],[15.2,10],[0,10]]
+ for(const [p,bay,before,after] of [[ring,1,380,180],[[ring[1],ring[0],ring[3],ring[2]],2,180,380]]){
+  const ref=[0,bay,'CU',1,before,after]
+  const panel=storePanel(p,ref,0,9,3)
+  const points=[],boxes=[]
+  drawStorePanel(panel,(...b)=>boxes.push(b),(...v)=>points.push(v))
+  assert.equal(points.length,4)
+  assert.equal(boxes.length,1)
+  const [left,,right]=points
+  assert(left[4]<0&&right[4]>1)
+  const metres=(right[0]-left[0])/(right[4]-left[4])
+  assert(Math.abs(Math.abs(metres)-panel.width)<1e-6)
+  assert(Math.abs(left[0]+(.5-left[4])*metres-panel.cx)<1e-6)
+  assert(Math.abs(boxes[0][0]-(left[0]+right[0])/2)<1e-6)
+  assert(Math.abs(panel.span-panel.width-5.6)<1e-6)
+  const shared=storePanel(p,ref,0,9,3,false)
+  assert(Math.abs(shared.span-shared.width)<1e-6)
  }
 })
