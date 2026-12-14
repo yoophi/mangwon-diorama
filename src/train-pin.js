@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Model coordinates in screen pixels. The origin is the tip, and +Y is up.
-// The outer contour and the bore also mask the route canvas above WebGL.
+// The outer contour and the bore also mask station names above WebGL.
 const sides=24
 const circle=(radius,y)=>Array.from({length:sides},(_,i)=>{
  const a=i*2*Math.PI/sides

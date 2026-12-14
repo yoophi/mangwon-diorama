@@ -5,10 +5,10 @@ import {trainPlanner} from './train-planner.js'
 const $=id=>document.getElementById(id)
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 
-// Screen-space symbols stay legible above buildings. The camera centre
-// follows the terrain, independently of the saved map pose.
-function paint(canvas,plan,sample,project,visibility,pin){
- canvas.hidden=!visibility.lines&&!visibility.names
+// Only station names stay on screen. Route paint belongs to the ground.
+function paint(canvas,sample,project,visibility,pin){
+ const {step}=sample
+ canvas.hidden=!visibility.names||!step
  if(canvas.hidden)return
  const ratio=Math.min(devicePixelRatio,2)
  const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
@@ -16,28 +16,9 @@ function paint(canvas,plan,sample,project,visibility,pin){
  const ctx=canvas.getContext('2d')
  ctx.setTransform(ratio,0,0,ratio,0,0)
  ctx.clearRect(0,0,innerWidth,innerHeight)
- const {step}=sample
  const [mx,my]=project(sample)
- const stops=new Map()
- for(const s of plan.steps){
-  const path=s.track.points.map(project)
-  if(path.every(([x])=>x>innerWidth+100)||path.every(([x])=>x< -100)||
-     path.every(([,y])=>y>innerHeight+50)||path.every(([,y])=>y< -50))continue
-  stops.set(s.a,path[0]);stops.set(s.b,path.at(-1))
-  if(!visibility.lines)continue
-  ctx.beginPath();ctx.moveTo(...path[0]);ctx.lineJoin='round'
-  for(let i=1;i<path.length;i++){
-   // Terrain at the pin can differ from the interpolated vertex heights.
-   if(s===step&&i===sample.segment)ctx.lineTo(mx,my)
-   ctx.lineTo(...path[i])
-  }
-  ctx.strokeStyle='#ffffffde';ctx.lineWidth=8;ctx.stroke()
-  ctx.strokeStyle=s.train.line.color;ctx.lineWidth=5;ctx.stroke()
- }
- if(visibility.names)for(const [q,[x,y]] of stops){
-  ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI)
-  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#173737';ctx.lineWidth=2;ctx.stroke()
-  if(!step||q!==step.a&&q!==step.b)continue
+ for(const q of [step.a,step.b]){
+  const [x,y]=project(q)
   ctx.font='bold 13px system-ui';ctx.textAlign='center'
   const width=ctx.measureText(q.name).width+18
   const overlaps=visibility.pin&&Math.abs(x-mx)<width/2+20&&y>my-44&&y<my+42
@@ -50,7 +31,7 @@ function paint(canvas,plan,sample,project,visibility,pin){
 
 export function trainRide({nav,update,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
- let plan,playing=false,last,elapsed=0,rate=1,bearing,zoom,sample
+ let plan,graph,playing=false,last,elapsed=0,rate=1,bearing,zoom,sample
  const active=()=>!hud.hidden
  const gps=trainLocation($,update)
  function locate(){
@@ -64,6 +45,10 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  function start(route,live){
   nav.stop()
   plan=route;elapsed=0;rate=1;playing=true;last=undefined
+  graph={
+   links:plan.steps.map(s=>({points:s.track.points,colors:[s.train.line.color]})),
+   stops:[...new Set(plan.steps.flatMap(s=>[s.a,s.b]))]
+  }
   seek.max=plan.duration
   hud.hidden=false;document.body.classList.add('onTrain')
   reset();pad.focus()
@@ -169,7 +154,7 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
    pin??=trainPin()
    pin.render(renderer,camera,pose,gps.stale)
   }
-  paint($('trainPath'),plan,sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,pin)
+  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,pin)
  }
- return {active,frame,draw}
+ return {active,frame,draw,get surface(){return visibility.lines?graph:null}}
 }

@@ -1,3 +1,4 @@
+const railPixels=require('./rail-pixels.cjs')
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
  const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
@@ -13,20 +14,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    const station=name=>page.locator('#labels .station').filter({hasText:name})
    assert.equal(await page.locator('#labels button').count(),0)
    await page.click('#menuToggle')
-   await page.waitForSelector('#tracks',{state:'hidden'})
+   await page.waitForSelector('#trainTools',{state:'hidden'})
    await page.click('#subway')
-   await page.waitForSelector('#tracks')
+   await page.waitForSelector('#trainTools')
+   await station('홍대입구역').waitFor()
    assert.equal(await station('홍대입구역').locator('span').count(),3)
    // Capture the current frame atomically. Streaming can replace the
    // label nodes between locator resolution and a computed-style read.
    const colors=await page.evaluate(()=>[...document.querySelectorAll('#labels .station[title^="홍대입구역"] span')].map(b=>getComputedStyle(b).backgroundColor))
    assert.equal(new Set(colors).size,3)
-   const canvasColors=()=>page.evaluate(()=>{
-    const c=document.querySelector('#tracks'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data
-    const colors=new Set()
-    for(let i=0;i<p.length;i+=4)if(p[i+3]===255)colors.add(p[i]*65536+p[i+1]*256+p[i+2])
-    return [colors.has(0x00a84d),colors.has(0xcd7c2f)]
-   })
+   const canvasColors=async()=>(await page.evaluate(railPixels)).map(n=>n>10)
    assert.deepEqual(await canvasColors(),[true,true])
    await page.click('#lineChoice')
    assert.equal(await page.locator('#lineMenu button').count(),20)
@@ -48,7 +45,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    await station('강남역').waitFor()
    assert.equal(await page.innerText('#lineChoice'),'전체 노선')
    await page.click('#subwayClose')
-   await page.waitForSelector('#tracks',{state:'hidden'})
+   await page.waitForSelector('#trainTools',{state:'hidden'})
    assert.equal(await page.locator('#labels button').count(),0)
    assert.deepEqual(errors,[])
    console.log(mobile?'mobile':'desktop','subway OK')
