@@ -87,3 +87,24 @@ test('보호수는 상세 구역과 500 m 셀에 한 번씩만 나타나며 주�
  protectedStand(other,{...q,id:'gangnam'},()=>0)
  assert.equal(other.children.length,0)
 })
+
+import {treePlaces,treePose,treeDetails} from '../src/protected-places.js'
+import {encodePose,readPose} from '../src/metro-grid.js'
+
+test('보호수 검색은 개체별 고유 링크, 기준일, 추정과 보정 정보를 제공한다',()=>{
+ assert.equal(new Set(treePlaces.map(p=>p.hash)).size,trees.length)
+ for(const q of treePlaces){
+  const t=q.tree,description=treeDetails(q).join(' ')
+  assert.ok(q.alias.includes(t.code)&&q.alias.includes(t.district)&&q.alias.includes(t.species))
+  assert.ok(description.includes(t.age+'년'))
+  assert.ok(description.includes(t.code==='자연유산33'?'옛 보호수':t.date))
+  if(t.move)assert.ok(description.includes(t.move+' m 이동'))
+  if(t.anchor)assert.ok(description.includes('서울시 좌표로 보정'))
+  assert.equal(description.includes('추정'),!t.crown)
+  for(const aspect of [390/844,1920/1080]){
+   const v=treePose(t,aspect)
+   assert.ok(readPose(encodePose(v)))
+   assert.ok(v.x===t.x&&v.z===t.z&&v.span/aspect>t.height)
+  }
+ }
+})

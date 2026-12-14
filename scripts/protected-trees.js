@@ -11,7 +11,7 @@ const round=x=>Math.round(x*10)/10
 const radius=75
 const sites=read(process.argv[2]).map(tree=>{
  const [x,z]=localPosition(...(tree.anchor||[tree.lat,tree.lng]))
- return {tree,x,z,features:[],width:profile(tree).width}
+ return {tree,x,z,features:[],grove:[],width:profile(tree).width}
 })
 const terrain=new Map()
 // Collect geometry across region boundaries, reading each relevant tile only once.
@@ -20,6 +20,10 @@ for(const q of regions){
  if(!nearby.length)continue
  const d=read(q.id==='c'?'public/map.json':'public/tiles/'+q.id+'.json')
  terrain.set(q.id,d.terrain)
+ const street=q.id==='c'?read('public/trees.json'):d.street
+ for(const stand of [d.trees,street])for(const [x,z] of stand){
+  for(const s of nearby)if(Math.max(Math.abs(x+q.x-s.x),Math.abs(z+q.z-s.z))<radius+20)s.grove.push([x+q.x,z+q.z])
+ }
  function add(line,kind,buffer=0,height=0){
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
   for(const [x,z] of line){
@@ -85,6 +89,10 @@ for(const s of sites){
 // Look from an open side on selection. Sample an inclined sightline toward the trunk.
 for(const [i,t] of placed.entries()){
  const houses=sites[i].features.filter(f=>f.kind==='house')
+ const grove=sites[i].grove.filter(([x,z])=>{
+  const d=Math.hypot(x-t.x,z-t.z)
+  return d<19&&d>=Math.min(8,Math.max(3,sites[i].width*.35))
+ })
  const neighbors=placed.filter(p=>p!==t&&Math.hypot(t.x-p.x,t.z-p.z)<50)
  let best=-Infinity
  for(let j=0;j<16;j++){
@@ -93,6 +101,7 @@ for(const [i,t] of placed.entries()){
   for(let r=2;r<65;r+=2){
    const x=t.x+r*Math.sin(angle),z=t.z+r*Math.cos(angle)
    if(houses.some(f=>f.height>r*.75&&x>f.x0-2&&x<f.x1+2&&z>f.z0-2&&z<f.z1+2&&distance(x,z,f)<2))break
+   if(r<14&&grove.some(([u,v])=>Math.hypot(x-u,z-v)<4))break
    if(neighbors.some(p=>p.height>r*.75&&Math.hypot(x-p.x,z-p.z)<profile(p).width*.5))break
    clear=r
   }

@@ -90,9 +90,9 @@ export function protectedTree(tree,detail=true){
    limb(joint,end,b*.31,b*.085,5)
    tuft(end,w*(.42+.3*random()),h*(.52+.28*random()),light*(.86+.35*random()))
    for(let k=0;k<3;k++){
-    const twig=end.clone().add(polar(angle+k*2.1,w*.39,h*(.29+.48*random())))
+    const twig=end.clone().add(polar(angle+k*2.1,w*.33,min(h,w)*(.27+.36*random())))
     limb(end,twig,b*.11,.009,3)
-    tuft(twig,w*(.21+.18*random()),h*.39,light*(1+.32*random()))
+    tuft(twig,w*(.26+.17*random()),h*.39,light*(1+.32*random()))
    }
   }
  }
