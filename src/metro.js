@@ -1,3 +1,4 @@
+import {riverCruise} from './metro-cruise.js'
 import {railMaterial,railSurface} from './rail-surface.js'
 import {treePlaces} from './protected-places.js'
 import {mapMenu} from './metro-menu.js'
@@ -22,7 +23,7 @@ const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update)
 let wetView=false
-let nav,stream,environment,walk,ride
+let nav,stream,environment,walk,ride,cruise
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -169,15 +170,16 @@ function update(){
    if(lens)walk.tour.render(renderer,sun,lens)
    return
   }
-  if(ride?.active()){
-   const pose=ride.frame(now)
+  if(ride?.active()||cruise?.active()){
+   const sailing=cruise?.active()
+   const pose=sailing?cruise.frame(now,environment.dark):ride.frame(now)
    positionCamera(pose)
    highlight.visible=false;highlighted=undefined
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
-   railSurface(ride.surface,pose,true)
+   railSurface(sailing?null:ride.surface,pose,true)
    renderDistrict(renderer,scene,camera,sun,pose,layers)
-   ride.draw(renderer,camera,pose)
+   if(!sailing)ride.draw(renderer,camera,pose)
    return
   }
   nav.follow(now)
@@ -253,7 +255,7 @@ async function start(){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
    riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
-   if(walk?.tour.active()||ride?.active()){update();return}
+   if(walk?.tour.active()||ride?.active()||cruise?.active()){update();return}
    if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)
   }
@@ -264,6 +266,20 @@ async function start(){
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  ride=trainRide({nav,update,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
+ cruise=riverCruise({scene,nav,update,height:mapHeight,
+  enabled:()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!$('dialog').open,
+  prepare(){
+   const saved={...layers},wasRelief=elevation
+   Object.assign(layers,{ground:true,roads:true,other:true,traffic:false})
+   if(wasRelief)toggleRelief()
+   else paint()
+   return ()=>{
+    Object.assign(layers,saved)
+    if(wasRelief)toggleRelief()
+    else paint()
+   }
+  }
+ })
  update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})
