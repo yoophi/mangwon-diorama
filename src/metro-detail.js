@@ -222,7 +222,7 @@ export function detail(q,d){
  if(d.campusPlanting)d.trees.push(...d.campusPlanting)
  const heritage=protectedStand(trees,q,h,d)
  const forest=woodland({put,h,mat,dense:d.dense,capacity:d.street.length+d.trees.length+1,inst:(...a)=>instance(trees,...a)})
- for(const p of d.trees)if(heritage.free(p[0],p[1])&&(q.id!=='x4z0'||outsideTowerBase(p)))forest.tree(p[0],p[1],1.18)
+ for(const p of d.trees)if(heritage.free(p[0],p[1])&&(q.id!=='x4z0'||outsideTowerBase(p)))forest.tree(p[0],p[1],1.18,null,undefined,p[2])
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
  const exits=exitModel(q,h,d)

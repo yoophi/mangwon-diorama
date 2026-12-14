@@ -1,3 +1,4 @@
+import {roseGarden} from './rose-garden.js'
 import {largeModel} from './large-models.js'
 import {localModel} from './local-models.js'
 import {commercialModel} from './commercial-models.js'
@@ -46,6 +47,11 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
+ if(s.park==='roses'){
+  const group=roseGarden(kit,s)
+  group.position.set(s.x,s.ground,s.z);group.name=s.id
+  return group
+ }
  if(s.large)largeModel(kit,s)
  else if(s.localSite)localModel(kit,s)
  else if(s.commercial)commercialModel(kit,s)
@@ -64,7 +70,8 @@ export function makeLandmark(s,level){
  group.name=s.id
  return group
 }
-export function lightLandmark(group,dark){
+export function lightLandmark(group,dark,quarter=0){
+ group.userData.season?.(quarter)
  const m=group.userData.lamp
  if(m){m.emissive.set(0xffcf92);m.emissiveIntensity=dark*.42}
 }
@@ -77,7 +84,7 @@ export function landmarkScene(scene,models=sites){
  const bounds=models.map(s=>new T.Box3(
   new T.Vector3(s.x-s.width/2,s.ground-40,s.z-s.width/2),
   new T.Vector3(s.x+s.width/2,s.ground+(s.hotelHeight||s.height),s.z+s.width/2)))
- function sync(camera,view,layers,level,dark){
+ function sync(camera,view,layers,level,dark,quarter){
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   models.forEach((s,i)=>{
    const old=live.get(s)
@@ -93,7 +100,7 @@ export function landmarkScene(scene,models=sites){
     const group=makeLandmark(s,lod)
     scene.add(group);live.set(s,{level:lod,group})
    }
-   lightLandmark(live.get(s).group,dark)
+   lightLandmark(live.get(s).group,dark,quarter)
   })
   document.body.dataset.landmarks=[...live.keys()].map(s=>s.id).join(',')
  }

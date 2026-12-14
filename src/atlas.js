@@ -1,3 +1,4 @@
+import {roseMatch} from './rose-site.js'
 import {bikeControl} from './bike-roads.js'
 import {railSurface} from './rail-surface.js'
 import {riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
@@ -250,7 +251,7 @@ function lighting(){
  document.body.classList.toggle('night',v<.45)
  for(const t of tiles){
   t.model.night.value=1-v;t.model.night.clock.value=environment.minutes
-  for(const {obj} of t.monuments.values())lightLandmark(obj,1-v)
+  for(const {obj} of t.monuments.values())lightLandmark(obj,1-v,environment.quarter)
   t.model.season(environment.quarter,v)
  }
  shadow=dirty=true
@@ -458,13 +459,17 @@ function find(group){
    const seen=new Set()
    for(const p of t.D.guide){
     if(group&&p[0]!==group)continue
-    if(!(t.name+p[0]+p[1]+p[4]).replace(/\s/g,'').includes(term))continue
+    const site=t.monuments.get(p)?.s
+    const alias=site?.park==='roses'?site.alias:''
+    if(!(t.name+p[0]+p[1]+p[4]+alias).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)
     if(seen.has(id)||url&&seen.has(url))continue
     seen.add(id)
     if(url)seen.add(url)
     const b=add(list,'button','',()=>place(t,p));add(b,'small',p[0]);add(b,'span',p[1])
+    const match=alias&&roseMatch(term)
+    if(match)add(b,'small',match)
    }
   }
   if(!list.childElementCount)add(list,'p','이 구역에 일치하는 장소가 없습니다.')

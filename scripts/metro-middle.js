@@ -1,3 +1,4 @@
+import {grade,roseDistance,roseSite} from '../src/rose-site.js'
 import {hanokKey} from '../src/namsangol.js'
 import {finishCode} from '../src/finishes.js'
 import {buildingLayer} from '../src/model-layers.js'
@@ -36,7 +37,18 @@ function footprint(row,id){
  else if(poly)box.push(coords(p))
  return box
 }
-export function middlePacks(parts,buildings,blocks){
+export function middlePacks(parts,buildings,blocks,q){
+ // A half-metre rounding error would bury the low beds at LOD 1.5.
+ const angle=roseSite.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
+ function clearance(x,z){
+  x+=q.x-roseSite.x;z+=q.z-roseSite.z
+  return roseDistance(x*c+z*s,z*c-x*s)
+ }
+ function terrainHeight(x,z,h){
+  if(q.id!==roseSite.tile||clearance(x,z)>32)return round(h)
+  x+=q.x-roseSite.x;z+=q.z-roseSite.z
+  return roseSite.ground+(Math.hypot(x,z)<60?0:round(grade(z*c-x*s)*100)/100)
+ }
  const ids=new Map(buildings.map((row,i)=>[row,i]))
  const anchors=new Set(blocks.map(b=>b[5]))
  return [0,2,8,10].map(start=>[0,1,4,5].map(offset=>{
@@ -56,9 +68,13 @@ export function middlePacks(parts,buildings,blocks){
   const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>footprint(row,ids.get(row)))
   const trees=new Map()
   for(const [points,step,r] of [[p.trees,27,11],[p.campusTrees||[],18,6],[p.campusPlanting||[],18,5],[p.street,16,5]]){
-   for(const [x,z] of points)trees.set([r,Math.floor(x/step),Math.floor(z/step)].join(),[round(x),round(z),r])
+   for(const [x,z] of points){
+    const radius=q.id===roseSite.tile?Math.min(r,Math.max(2,Math.floor(clearance(x,z)))):r
+    trees.set([r,Math.floor(x/step),Math.floor(z/step)].join(),[round(x),round(z),radius])
+   }
   }
-  const terrain=p.terrain.filter((_,j)=>j%2===0).map(row=>row.filter((_,j)=>j%2===0).map(round))
+  const terrain=p.terrain.filter((_,j)=>j%2===0).map((row,j)=>row.filter((_,k)=>k%2===0).map((h,k)=>
+   terrainHeight(p.x+k*31.25,p.z+j*31.25,h)))
   const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
   return {i,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],

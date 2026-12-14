@@ -47,7 +47,7 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
   groups.trees.add(batch)
   return batch
  }})
- for(const [x,z] of D.trees)if(heritage.free(x,z))forest.tree(x,z,1.18)
+ for(const [x,z,kind] of D.trees)if(heritage.free(x,z))forest.tree(x,z,1.18,null,undefined,kind)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  D.street.forEach(([x,z,name],i)=>heritage.free(x,z)&&forest.tree(x,z,sizes[name]||.93,name,D.canopy[i]))
  const raised=elevatedModel(region)

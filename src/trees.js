@@ -123,10 +123,15 @@ export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
   inst(new T.CylinderGeometry(.024,.06,.72,3,1,true).translate(0,.36,0),mat(),capacity),
   inst(groveCrown(),mat({vertexColors:true}),capacity)
  ])
- function tree(x,z,size=1,name=null,limit){
-  const profile=treeProfile(x,z,size,name,limit)
+ function tree(x,z,size=1,name=null,limit,groveKind){
+  const namedGrove=typeof groveKind==='string'&&!!(species[groveKind]||extraSpecies[groveKind])
+  const profile=treeProfile(x,z,size,namedGrove?groveKind:name,namedGrove?4.8:limit)
   if(!profile)return
-  if(dense&&!profile.street){
+  if(namedGrove){
+   profile.street=false
+   if(!profile.deciduous){profile.radius*=.78;profile.height*=1.16}
+   else if(groveKind==='느티나무')profile.radius*=1.07
+  }else if(dense&&!profile.street){
    const g=groveStyle(x,z)
    profile.spring=g.spring
    profile.height*=g.scale

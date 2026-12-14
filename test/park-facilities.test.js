@@ -8,14 +8,14 @@ import {parkSites,parkPose} from '../src/park-sites.js'
 import {at,encodePose,readPose} from '../src/metro-grid.js'
 import {elevation} from '../src/geography.js'
 
-test('공원과 광장 10곳의 23개 지점은 검색, 구역, 원본 행 소유자가 일치한다',()=>{
- assert.equal(parkSites.length,23)
+test('공원과 광장 10곳의 24개 지점은 검색, 구역, 원본 행 소유자가 일치한다',()=>{
+ assert.equal(parkSites.length,24)
  assert.equal(new Set(parkSites.map(s=>s.area)).size,10)
  const rows=[]
  for(const s of parkSites){
   assert.equal(at(s.x,s.z).id,s.tile,s.id)
   assert.equal(sites.filter(t=>t.id===s.id).length,1)
-  assert.equal(s.layer,'other')
+  assert.equal(s.layer,s.park==='roses'?'trees':'other')
   assert(sitePlace(s).alias.includes(s.area))
   assert(s.feature.length>5)
   for(const aspect of [390/844,16/9]){

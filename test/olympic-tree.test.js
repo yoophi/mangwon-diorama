@@ -1,9 +1,15 @@
+import {gunzipSync} from 'node:zlib'
+import {chunkHeight} from '../src/metro-grid.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Box3} from 'three'
 import {sites} from '../src/landmark-sites.js'
-import {makeLandmark} from '../src/landmarks.js'
+import {roseSite,roseMatch} from '../src/rose-site.js'
+import beds from '../src/olympic-roses.json' with {type:'json'}
+import {olympicTrees} from '../scripts/olympic-trees.js'
+import nodes from '../scripts/olympic-tree-nodes.json' with {type:'json'}
+import {makeLandmark,lightLandmark,sitePlace} from '../src/landmarks.js'
 import {inside} from '../src/geography.js'
 import {prepareParks} from '../scripts/park-pads.js'
 import groves from '../scripts/olympic-groves.json' with {type:'json'}
@@ -26,8 +32,20 @@ test('나홀로나무는 전용 모형 하나로 높이와 수관 비율, 단계
 })
 
 test('올림픽공원 두 조각의 군락은 경계 안에서 한 번만 배치하고 잔디밭과 가로수를 보존한다',()=>{
- const remaining=new Set(groves.map(([x,z])=>[x,z].join()))
- assert.equal(remaining.size,groves.length)
+ const key=(x,z)=>x.toFixed(2)+','+z.toFixed(2)
+ assert.equal(groves.length,6486)
+ assert.equal(olympicTrees.length,groves.length)
+ const moved=new Set(nodes.map(([,x,z])=>key(x,z)))
+ assert.equal(moved.size,15)
+ const remaining=new Map()
+ for(const [i,[x,z,kind]] of olympicTrees.entries()){
+  const [u,v]=groves[i],distance=Math.hypot(x-u,z-v)
+  if(distance>0)assert(distance<6&&moved.delete(key(x,z)))
+  if(Math.hypot(x-roseSite.x,z-roseSite.z)>43)remaining.set(key(x,z),kind)
+ }
+ assert.equal(moved.size,0)
+ assert.equal(remaining.size,6479)
+ assert.equal(new Set(remaining.values()).size,7)
  for(const [id,area,x] of [['x9z2',12,18000],['x10z2',8,20000]]){
   const read=dir=>JSON.parse(readFileSync(dir+'/tiles/'+id+'.json'))
   const source=read('public'),d=read('dist')
@@ -38,10 +56,60 @@ test('올림픽공원 두 조각의 군락은 경계 안에서 한 번만 배치
   const saved=d.trees
   prepareParks({id,x,z:4000},d)
   assert.deepEqual(d.trees,saved)
-  for(const [u,v] of d.trees){
+  for(const [u,v,kind] of d.trees){
    assert(Math.hypot(x+u-lone.x,4000+v-lone.z)>80)
-   if(inside([u,v],d.areas[area][0]))assert(remaining.delete([x+u,4000+v].join()))
+   if(inside([u,v],d.areas[area][0])){
+    const point=key(x+u,4000+v)
+    assert.equal(remaining.get(point),kind)
+    assert(remaining.delete(point))
+   }
   }
  }
  assert.equal(remaining.size,0)
+})
+
+test('장미광장의 화단과 품종명은 원본 ID를 보존하며 같은 이름의 여러 화단도 검색한다',()=>{
+ const rows=beds.flatMap(b=>b.roses)
+ assert.deepEqual(beds.map(b=>b.roses.length),[6,12,18,16,14,16,12,13,16,21,28,10])
+ assert.equal(new Set(rows.map(r=>r[0])).size,182)
+ assert.equal(new Set(rows.map(r=>r[1])).size,153)
+ const {alias}=sitePlace(roseSite)
+ for(const [,name,color,hue] of rows)assert(alias.includes(name)&&color&&hue)
+ assert.match(roseMatch('섬머 레이디'),/헤파이토스화단 · 섬머레이디 · 옅은 핑크/)
+ assert.match(roseMatch('핑크 스와니'),/외 \d+건/)
+ assert.equal(roseMatch('제우스'),'제우스화단 · 장미 6종')
+})
+
+test('장미광장의 계절 전환은 네 단계의 모형을 유지하고 꽃 색만 갱신한다',()=>{
+ for(const [level,budget] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
+  const model=makeLandmark(roseSite,level)
+  assert.equal(new Box3().setFromObject(model).max.y-roseSite.ground,24)
+  assert(model.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<=budget)
+  const g=model.children.at(-1).geometry
+  assert(g.index.array.every(i=>i<g.attributes.position.count))
+  for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite))
+  const colors=g.attributes.color,spring=colors.array.slice()
+  lightLandmark(model,.6,3)
+  assert.notDeepEqual(colors.array,spring)
+  const version=colors.version
+  lightLandmark(model,.1,3)
+  assert.equal(colors.version,version)
+  lightLandmark(model,0,0)
+  assert.deepEqual(colors.array,spring)
+ }
+})
+
+test('중간 단계의 지면이 장미광장 화단과 진입로를 가리지 않는다',()=>{
+ const pack=JSON.parse(gunzipSync(readFileSync('dist/metro-data/x10z2-m2.bin')))
+ const d=pack.find(p=>p.i===13)
+ const a=roseSite.angle*Math.PI/180
+ for(const r of [0,12,25,38,41])for(let i=0;i<48;i++){
+  const u=i*Math.PI/24
+  const y=chunkHeight(d,roseSite.x-20000+r*Math.cos(u),roseSite.z-4000+r*Math.sin(u))
+  assert(Math.abs(y-roseSite.ground)<.17,'ground '+y)
+ }
+ for(let z=-125;z<-44;z++)for(const x of [-6,0,6]){
+  const y=chunkHeight(d,roseSite.x-20000+x*Math.cos(a)-z*Math.sin(a),roseSite.z-4000+x*Math.sin(a)+z*Math.cos(a))
+  assert(y<roseSite.ground+Math.max(0,-z-46)*.043+.43,'path '+z+' ground '+y)
+ }
 })

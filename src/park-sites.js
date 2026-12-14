@@ -1,5 +1,6 @@
 // Local metres, as in landmark-sites. Evidence, source IDs and estimates in
 // docs/PARK-FACILITIES.md. Pad dimensions describe clearance, not lot lines.
+import {roseSite} from './rose-site.js'
 export const parkSites=[]
 function place(key,area,name,feature,tile,x,z,ground,height,angle,w,d,rows=[],frame,alias=''){
  parkSites.push({id:'park-'+key,park:key,name,area,feature,tile,x,z,ground,height,angle,
@@ -33,10 +34,11 @@ place('round','보라매공원','보라매공원 중앙바닥분수','원형 포
 place('hall','서울어린이대공원','어린이대공원 팔각당','팔각 본관의 전망층과 연결동','x8z0',15818.1,587,38,21.5,-12,32,32,[7509,2848],53,'능동 팔각당')
 place('tree','올림픽공원','올림픽공원 나홀로나무','몽촌토성 잔디 언덕에 선 약 10 m 측백나무','x10z2',19163.2,3603,25,10,0,16,16,[],28,'나홀로 나무 측백나무')
 
+parkSites.push(roseSite)
 // The camera is orthographic. Even a distant tower can obscure a small
 // pavilion. Approach from the open plaza, lake or lawn in those cases.
 const approaches={
- tree:[3.08,.28],
+ roses:[.35,1.05],tree:[3.08,.28],
  thanks:[1.22,.49],king:[-.16,.54],admiral:[-.19,.67],spring:[1.65,.79],
  stele:[-.12,.57],arch:[.51,.56],namsan:[-.41,.55],beacon:[-.51,.58],
  yeoKing:[-1.07,.57],samo:[-.98,.59],yeoui:[.85,.59],horses:[-.35,.53]

@@ -1,3 +1,4 @@
+import {roseMatch} from './rose-site.js'
 import {commercialPlaces,heightSources} from './commercial-sites.js'
 import {bikePlaces} from './bike-roads.js'
 import {diningPlaces,diningPose,dining} from './river-dining.js'
@@ -392,6 +393,10 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    else if(q.site||q.highrise){
     b.className='site'
     b.textContent=q.name
+    if(q.site?.park==='roses'&&!parksOnly){
+     const match=roseMatch(term)
+     if(match)b.textContent+=' · '+match
+    }
     if(tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly||q.highrise||q.site?.commercial||q.site?.large){
      const data=q.dining||q.highrise||q.site
      if(parksOnly&&q.name.startsWith(data.area+' '))b.textContent=q.name.slice(data.area.length+1)

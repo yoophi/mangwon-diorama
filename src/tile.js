@@ -129,7 +129,7 @@ export async function tile(region){
   if(s.park){
    pin[4]=s.area
    pin[5]=s.feature+' · 세부 외관은 재구성'
-   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/PARK-FACILITIES.md'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.park==='roses'?'OLYMPIC-FLORA.md':'PARK-FACILITIES.md')
   }
   if(s.large||s.yeouido||s.commercial){
    const source={register:'건축물대장',osm:'OpenStreetMap',estimate:'추정'}

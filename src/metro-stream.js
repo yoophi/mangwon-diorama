@@ -191,7 +191,7 @@ export async function streaming(scene,ground,height,update,renderer){
    if(mapLevel===1.5&&!intermediate)mapLevel=1
   }
   level=view.walking?3:mapLevel
-  custom.sync(camera,view,layers,level,environment.dark)
+  custom.sync(camera,view,layers,level,environment.dark,environment.quarter)
   const maxCells=mobile?20:44
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
   const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse

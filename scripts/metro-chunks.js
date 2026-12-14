@@ -115,6 +115,6 @@ export function bake(q,d){
   fs.writeFileSync('dist/metro-data/'+id+'.bin',file)
   return file.length
  }
- const middle=middlePacks(parts,d.buildings,blocks).map((pack,i)=>write(q.id+'-m'+i,pack))
+ const middle=middlePacks(parts,d.buildings,blocks,q).map((pack,i)=>write(q.id+'-m'+i,pack))
  return {id:q.id,middle,size:write(q.id,blocks),places:parts.flatMap(p=>p.guide.filter(g=>g[0]==='주요 명소').map(([,name,x,z])=>[name,x,z])),cells:parts.map((p,i)=>[...p.bounds,write(q.id+'-'+i,p)])}
 }
