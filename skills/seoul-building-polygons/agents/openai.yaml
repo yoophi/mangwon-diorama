@@ -1,0 +1,4 @@
+interface:
+  display_name: "서울 건물 커스텀 폴리곤"
+  short_description: "서울 투어의 건물 실측 자료와 구역별 외곽선을 검증하고 전용 모델을 적용합니다"
+  default_prompt: "$seoul-building-polygons 스킬로 지정된 서울 지역의 건물을 조사하고 전용 폴리곤 모델을 적용해 주세요."
