@@ -1,0 +1,41 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {BoxGeometry,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three'
+import {buildingHit,promptText,rowTarget} from '../src/building-prompt.js'
+import {filterBuildings} from '../src/model-layers.js'
+
+const q={x:6000,z:-2000,id:'x3z-1'}
+const rows=JSON.parse(readFileSync('public/tiles/x3z-1.json')).buildings
+test('상세 묶음에서 원본 건물의 행 번호를 보존한다',()=>{
+ let count=0
+ for(let i=0;i<16;i++){
+  const d=JSON.parse(gunzipSync(readFileSync('dist/metro-data/x3z-1-'+i+'.bin')))
+  for(const [n,b] of d.buildings.entries()){
+   assert.equal(JSON.stringify(b),JSON.stringify(rows[d.buildingRows[n]]))
+   count++
+  }
+ }
+ assert(count>100)
+})
+test('개선 요청, 자유 지시와 빈 지시를 구분하며 정확한 구역과 시점을 넣는다',()=>{
+ const target={...rowTarget(q,55,rows[55]),pose:'#v=6752,80,-1737,0.12,1.25,220',lod:3}
+ const text=promptText(target,true,'상층부를 정리해 주세요.')
+ for(const s of ['public/tiles/x3z-1.json','buildings[55]','86.8 m',target.pose,'커스텀 폴리곤','상층부'])assert(text.includes(s))
+ assert.equal(promptText(target,false,'  '),'')
+ assert(!promptText(target,false,'식재 확인').includes('폴리곤'))
+ assert(promptText({...target,id:'park-king',refs:[]},true,'').includes('기존 전용 모형'))
+ assert(promptText({...target,tile:'c',refs:[['c',[0]]]},true,'').includes('public/map.json'))
+})
+test('레이어를 끄면 뒤쪽 건물의 원래 번호를 찾고 언덕 뒤의 건물은 선택하지 않는다',()=>{
+ const mesh=new Mesh(new BoxGeometry(),new MeshBasicMaterial())
+ const filter=filterBuildings(mesh.geometry,0,[0,12],['homes','other'])
+ filter.apply({homes:false,other:true})
+ const unit={building:mesh,region:q,rowFor:h=>[9,55][filter.pick(h.faceIndex)]}
+ const ray=new Raycaster(new Vector3(0,0,5),new Vector3(0,0,-1))
+ assert.equal(buildingHit(ray,[unit],[]).i,55)
+ const floor=mesh.clone()
+ floor.position.z=2;floor.updateMatrixWorld()
+ assert.equal(buildingHit(ray,[{...unit,floor}],[]),undefined)
+})

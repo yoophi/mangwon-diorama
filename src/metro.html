@@ -114,6 +114,14 @@ body.panning #scene{cursor:move}
 #debugSwitch[aria-checked=true] i{background:var(--active)}
 #debugSwitch[aria-checked=true] i:before{transform:translateX(12px)}
 #debugPanel{position:fixed;left:var(--pad);top:calc(var(--pad) + 72px);width:min(304px,calc(100vw - 80px));z-index:1;max-height:calc(100dvh - 2 * var(--pad) - 211px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 10px;border-radius:18px;font-size:12px;font-variant-numeric:tabular-nums;user-select:text;background:#fffef9f5}
+#buildingPrompt{display:grid;gap:8px;padding:2px 0 10px;border-bottom:1px solid #1a454328}
+#buildingPrompt[hidden],body:has(#debugPanel[hidden]) #buildingPin,body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #buildingPin{display:none}
+#buildingPrompt label,#buildingPrompt footer{display:flex;align-items:center;gap:6px;font-size:13px}
+#buildingPrompt textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #b2c8bd;border-radius:9px;background:#fff;color:#173d36;font:inherit;padding:8px}
+#buildingPrompt input{accent-color:var(--active)}
+#promptCopy{flex:1;background:#20564a;color:#fff}#promptCopy:disabled{opacity:.45}
+#promptStatus:empty{display:none}#promptStatus{color:#20564a}
+#buildingPin{position:fixed;pointer-events:none;transform:translate(-50%,-50%);width:14px;height:14px;border:3px solid white;background:#d75832;border-radius:50%;box-shadow:0 1px 5px #232a27aa}
 #debugPanel header{display:flex;align-items:center;gap:5px}#debugClose{margin-left:auto;font-size:20px;padding:0 8px;min-height:28px}
 #zoom{font-size:17px}#modelBadge{background:var(--active);color:white;padding:4px 9px;border-radius:12px;white-space:nowrap}
 #debugPanel p{margin:6px 0 8px;font-weight:500;color:#465f5c;word-break:keep-all}
@@ -549,8 +557,18 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
  </div>
 </section>
 <div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
+<span id="buildingPin" hidden aria-hidden="true"></span>
 <section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
  <header><strong id="zoom"></strong><span id="modelBadge"><b id="lod"></b><span id="quality">준비 중</span></span><button id="debugClose" aria-label="디버그 닫기">×</button></header>
+ <p id="pickHint" role="status">건물을 클릭하면 코딩 에이전트용 지시문을 만들 수 있습니다.</p>
+ <div id="buildingPrompt" hidden>
+  <small id="promptInfo"></small>
+  <label><input type="checkbox" id="promptCustom" checked>커스텀 폴리곤 개선</label>
+  <textarea id="promptRequest" rows="3" aria-label="건물 작업 지시사항" placeholder="예) 1층 외벽과 옥상 정원을 다듬어 주세요."></textarea>
+  <details id="promptPreview"><summary>프롬프트 미리보기</summary><textarea id="promptText" aria-label="생성된 프롬프트" readonly rows="7"></textarea></details>
+  <footer><button id="promptCopy" type="button">프롬프트 복사</button><button id="promptClose" type="button">선택 해제</button></footer>
+  <small id="promptStatus" role="status"></small>
+ </div>
  <p id="loadStatus"></p>
  <label class="modelChoice">모델 비교 <select id="forceLod">
   <option value="0">자동</option><option value="1">LOD 1</option><option value="1.5">LOD 1.5</option><option value="2">LOD 2</option>
@@ -647,4 +665,4 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=82"></script></body></html>
+<script type="module" src="metro.js?v=84"></script></body></html>

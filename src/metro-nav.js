@@ -15,7 +15,7 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
+export function navigation(view,{update,pick,inspectBuilding,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const results=resultNavigation($,focus,update)
  const from=new URLSearchParams(location.search).get('from')
@@ -168,6 +168,9 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  function select(x,y){
   if(walk?.editing){walk.add(x,y);return}
   if(treePlace)$('#treeClose').click()
+  if(inspectBuilding(x,y)){
+   selected=null;$('#selection').hidden=true;update();return
+  }
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
   selected=at(point.x,point.z)

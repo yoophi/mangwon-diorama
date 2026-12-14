@@ -11,6 +11,7 @@ import {stations,nonStation,stationLabel} from './subway.js'
 import {floorHeight} from './walk-camera.js'
 import {walking} from './metro-walk.js'
 import {labelRegions} from './metro-labels.js'
+import {promptPanel} from './building-prompt.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
 import {timeline} from './metro-time.js'
@@ -21,7 +22,7 @@ import {dataVersion,width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './me
 import {layerSelection,layerPanel} from './model-layers.js'
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
-const showDebug=debugPanel(update)
+const showDebug=debugPanel(update),prompts=promptPanel($)
 let wetView=false
 let nav,stream,environment,walk,ride,cruise
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
@@ -196,6 +197,7 @@ function update(){
   stream?.animate(layers,view,environment)
   railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single)
   renderDistrict(renderer,scene,camera,sun,view,layers)
+  prompts.draw(project)
   nav.sync();drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
@@ -216,6 +218,11 @@ window.addEventListener('resize',resize)
 $('#pins').onclick=()=>{const mode=labelMode();labelSettings[mode]=!labelSettings[mode];update()}
 $('#grid').onclick=e=>{if(!base)return;grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
 const ray=new T.Raycaster()
+function inspectBuilding(x,y){
+ if($('#debugPanel').hidden||!stream||elevation||!layers.ground)return false
+ ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
+ return prompts.pick(stream.pickBuilding(ray),view,document.body.dataset.lod,project)
+}
 function pick(x,y){
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
  if(!elevation&&!layers.ground)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
@@ -254,7 +261,7 @@ async function start(){
  }
  resize()
  const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
- nav=navigation(view,{update,pick,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
+ nav=navigation(view,{update,pick,inspectBuilding,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

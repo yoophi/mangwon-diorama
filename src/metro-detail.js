@@ -40,6 +40,7 @@ export function blocks(tile,data,height){
   if(!rows[i].length)return
   const o=instance(root,box,mat(),rows[i].length)
   o.position.set(q.x,0,q.z)
+  const visibleRows=[]
   let last
   function apply(l,view,grid,level,environment,houses,progress=0){
    const blend=houses?progress:0
@@ -52,12 +53,13 @@ export function blocks(tile,data,height){
     const width=match?34+(match[5]-34)*u:34
     const depth=match?31+(match[6]-31)*u:31
     const angle=match?Math.atan(Math.tan(match[7]*Math.PI/180))*u:0
+    visibleRows[o.count]=id
     put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,width,h+6,depth,colors[k],angle)
    }
    o.instanceMatrix.needsUpdate=true
    if(o.instanceColor)o.instanceColor.needsUpdate=true
   }
-  units.set(part,{root:o,apply})
+  units.set(part,{root:o,apply,building:o,region:q,rowFor:hit=>visibleRows[hit.instanceId]})
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
@@ -186,7 +188,7 @@ export function middle(tile,data){
    floor.scale.y=l.ground?1:0
    paint(tile.q,d,ctx,l,grid,true);map.needsUpdate=true
   }
-  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
+  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,building:filter.mesh,region:tile.q,rowFor:hit=>d.houses[filter.pick(hit.faceIndex)]?.[0],houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
  return {root,units,apply(...args){for(const u of units.values())u.apply(...args)}}
 }
@@ -242,7 +244,7 @@ export function detail(q,d){
   heritage.update(quarter)
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
  }
- return {root,apply,floor,maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
+ return {root,apply,floor,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
 }
 export function dispose(entry){
  if(!entry)return

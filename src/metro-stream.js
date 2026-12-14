@@ -1,3 +1,4 @@
+import {buildingHit} from './building-prompt.js'
 import {landmarkScene,siteNames,sitePlace} from './landmarks.js'
 import {sites,grounded} from './landmark-sites.js'
 import {transitionCells,coverage,alignEdges} from './metro-transition.js'
@@ -334,5 +335,5 @@ export async function streaming(scene,ground,height,update,renderer){
   for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span)
   return count
  }
- return {sync,animate,places,facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!siteNames.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
+ return {sync,animate,places,pickBuilding:ray=>buildingHit(ray,active,custom.walls()),facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!siteNames.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }
