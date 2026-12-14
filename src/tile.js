@@ -1,3 +1,4 @@
+import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {prepareApartments} from './apartment-models.js'
 import {railMaterial} from './rail-surface.js'
 import {dining} from './river-dining.js'
@@ -49,12 +50,13 @@ export async function tile(region){
  if(D.campusTrees)D.trees.push(...D.campusTrees)
  if(D.campusPlanting)D.trees.push(...D.campusPlanting)
  clearVenueTrees(region,D)
- if(campus||sites.some(s=>s.royal&&s.tile===id)){
+ if(id==='c'||campus||sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width
   const ctx=canvas.getContext('2d')
   ctx.drawImage(tex.image,0,0)
   ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
+  neighbourhoodGround(ctx,region)
   if(campus)campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
   palaceGround(ctx,region)
   tex.image=canvas;tex.needsUpdate=true

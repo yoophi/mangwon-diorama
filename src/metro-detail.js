@@ -1,3 +1,4 @@
+import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {olympicGround} from './olympic-ground.js'
 import {bankRoads} from './walk-structures.js'
 import {walkScenery} from './walk-scenery.js'
@@ -115,6 +116,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  }
  if(l.ground)olympicGround(ctx,q,d)
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
+ if(l.ground)neighbourhoodGround(ctx,q)
  if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus,d.campusCover)
  if(l.ground)villageGround(ctx,q)
  if(l.ground)palaceGround(ctx,q,d)

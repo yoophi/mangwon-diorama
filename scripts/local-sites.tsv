@@ -17,3 +17,27 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 33877400	c:1431		동교로1길 17 자재 야적장	마포구 동교로1길 17	0	0	3.2	other	panelYard	sand	estimate
 33877402	c:2761		동교로1길 21 가설동	마포구 동교로1길 21	0	0	2.9	other	containerRow	steel	estimate
 33877404	c:1868		동교로1길 33 옹벽과 녹지	마포구 동교로1길 33	0	0	6.4	other	greenBank	jade	estimate
+33978949	s:883	1020117552	한강미디어고등학교 본관	영등포구 양평로20길 31	0	8	33.15	other	mediaSchool	cream	register
+33877406	c:4480	10151100271023	망원나들목 공영주차장 출입동	마포구 동교로1길 53	1	1	3.8	other	carPort	ice	register
+33877408	c:4061	10151100271024	망원나들목체육관	마포구 동교로1길 73	3	3	10.5	other	gym	silver	register
+33877427	c:1874	1015127712	한강1차대주파크빌 101동	마포구 동교로3길 67	14	14	39.9	homes	riverHome	cream	register
+33869704	c:4392		망원유수지 서편 시설동	마포구 망원동 450-3	4	0	7.2	other	depot	jade	estimate
+33870573	c:2656	10151100232534	방울내로 83 문화집회시설	마포구 방울내로 83	4	4	18.03	other	assembly	sand	register
+33906734	c:3788	10151100198333	서울성산초등학교 4동	마포구 양화로3길 94	5	5	19.9	other	seongsan	cream	register
+34098702	c:3391	10151100233355	마포한강푸르지오 101·102동	마포구 월드컵로1길 14	0	37	122.31	other	prugio	ice	register
+33900355	c:5605	10151100207649	메세나폴리스 세아타워	마포구 양화로 45	0	32	164	other	seah	glass	register
+33901992	c:3747	10151100208087	합정오피스빌딩	마포구 양화로 19	0	24	117.8	other	hapjeong	steel	register
+33908443	c:1626	1015124225	망원정(희우정)	마포구 동교로8안길 23	2	2	6.9	other	pavilion	jade	estimate
+34151108	c:5195	10151100275103	포은로 49 근린생활시설	마포구 포은로 49	6	6	24.31	business	poeun	brick	register
+33906757	c:298	1015123533	월드컵로3길 76 근린생활시설	마포구 월드컵로3길 76	4	4	13	business	community	silver	register
+33872247	c:3545	1015126036	서울동교초등학교 다목적동	마포구 월드컵로25길 86	5	5	23.3	other	donggyo	cream	register
+33881750	c:1960	1015132421	성산임대아파트 상가동	마포구 월드컵로 205	2	2	6.9	business	arcade	cream	estimate
+33881766	n:2432		성산자동차검사소 검사동	마포구 성산동 369-2	0	0	9	other	inspection	silver	estimate
+33880104	c:5519	1015126962	마포로얄프라자	마포구 월드컵로 87	8	8	30.4	business	royal	silver	register
+33905074	c:725	10151100249958	합정한강아파트	마포구 포은로 34	0	7	19.6	other	hapjeongHome	cream	register
+34144960	c:2994	10151100271361	마포한강아이파크 101동	마포구 희우정로 77	18	18	52.35	business	ipark	cream	register
+33881022	c:656	10151100271427	마포한강아이파크 102동	마포구 희우정로 77	18	17	49.5	business	ipark	cream	register
+33881023	c:657	10151100271487	마포한강아이파크 103동	마포구 희우정로 77	18	15	43.8	business	ipark	cream	register
+34165128	c:2134	10151100271535	마포한강아이파크 104동	마포구 희우정로 77	18	18	53.65	business	ipark	cream	register
+33881024	c:4571	10151100271610	마포한강아이파크 105동	마포구 희우정로 77	18	18	53.65	business	ipark	cream	register
+34165127	c:3011	10151100271674	마포한강아이파크 106동	마포구 희우정로 77	18	18	53.65	business	ipark	cream	register

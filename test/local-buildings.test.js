@@ -13,9 +13,13 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [1461,6.89],[2693,26.8],[2694,9.9],[1432,12.6],[1694,13.2],[2953,14.5],
   [815,14.9],[2762,18.2],[1430,17.3],[3708,13.1],
   [1512,27.7],[2946,6.9],[813,10],[5401,42.8],
-  [4059,3.8],[1431,3.2],[2761,2.9],[1868,6.4]])
- for(const tile of ['s','c']){
-  const path=tile==='s'?'tiles/s.json':'map.json'
+  [4059,3.8],[1431,3.2],[2761,2.9],[1868,6.4],
+  [883,33.15],[4480,3.8],[4061,10.5],[1874,39.9],[4392,7.2],[2656,18.03],
+  [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
+  [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
+  [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65]])
+ for(const tile of ['s','c','n']){
+  const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
   for(const m of localSites.filter(s=>s.tile===tile)){
    const s=grounded(m,d.anchors),i=s.rows[tile][0],row=d.buildings[i]
@@ -54,6 +58,50 @@ test('동교로1길 네 동의 추정 모형에 대장 층수를 부여하지 �
   const a=s.angle*Math.PI/180,c=Math.cos(a),r=Math.sin(a)
   for(const [x,z] of original[i][0]){
    assert.ok(s.outline.some(([u,v])=>Math.hypot(s.x+u*c-v*r-x,s.z+u*r+v*c-z)<.05))
+  }
+ }
+})
+
+test('망원정은 한 행만 소유하고 성산초 운동장과 건물에 나무를 심지 않는다',async()=>{
+ const {borderTrees,iparkTrees,field}=await import('../src/neighbourhood-ground.js')
+ const {inside}=await import('../src/geography.js')
+ const d=JSON.parse(readFileSync('dist/map.json'))
+ const gazebos=localSites.filter(s=>sitePlace(s).alias.includes('희우정')&&s.profile==='pavilion')
+ assert.deepEqual(gazebos.map(s=>s.rows.c),[[1626]])
+ for(const p of [...borderTrees,...iparkTrees]){
+  assert(!inside(p,field)&&!d.buildings.some(([r])=>inside(p,r)),p.join(','))
+  assert.equal(d.trees.filter(t=>p[0]===t[0]&&p[1]===t[1]).length,1)
+ }
+})
+
+test('마포한강아이파크 여섯 동은 원본의 업무 레이어와 개별 대장 층수를 유지한다',()=>{
+ const units=localSites.filter(s=>s.profile==='ipark')
+ assert.deepEqual(units.map(s=>s.rows.c[0]),[2994,656,657,2134,4571,3011])
+ assert.deepEqual(units.map(s=>s.floors),[18,17,15,18,18,18])
+ assert(units.every(s=>s.layer==='business'&&s.source==='register'))
+})
+
+test('성산검사소 패널은 지붕면보다 높고 어느 단계에서도 최고점을 넘지 않는다',async()=>{
+ const {makeLandmark}=await import('../src/landmarks.js')
+ const site=localSites.find(s=>s.id==='local-33881766')
+ assert.deepEqual(site.rows,{n:[2432]})
+ for(const level of [1,1.5,2,3]){
+  const mesh=makeLandmark(site,level)
+  const area=new Map()
+  for(const m of mesh.children){
+   const {index,attributes:{position:p}}=m.geometry
+   for(let i=0;i<index.count;i+=3){
+    const [a,b,c]=index.array.subarray(i,i+3),y=p.getY(a)
+    if(y!==p.getY(b)||y!==p.getY(c))continue
+    const size=Math.abs((p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a))-(p.getX(c)-p.getX(a))*(p.getZ(b)-p.getZ(a)))/2
+    const key=Math.round(y*100)
+    area.set(key,(area.get(key)||0)+size)
+   }
+  }
+  assert.equal(Math.max(...area.keys()),900)
+  if(level>1){
+   assert(area.get(876)>1500)
+   assert(Math.abs(area.get(900)-(5*11+4.5*10+6*9))<.01)
   }
  }
 })

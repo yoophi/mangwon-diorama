@@ -15,7 +15,7 @@ if len(sys.argv)>1:
         reg = {r[14]:r for r in csv.reader(f) if r[14] in ids}
     for r in records:
         if not r['register']:
-            assert r['source']=='estimate' and r['raw']==r['floors']=='0'
+            assert r['source']=='estimate' and r['floors']=='0'
             continue
         entries = [reg[i] for i in r['register'].split(',')]
         assert all(t[9] in r['address'] for t in entries)

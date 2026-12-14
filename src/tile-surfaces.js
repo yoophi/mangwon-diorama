@@ -1,3 +1,4 @@
+import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {olympicGround} from './olympic-ground.js'
 import {campusGround} from './campuses.js'
 import {villageGround} from './namsangol.js'
@@ -133,6 +134,7 @@ export function tilePaint(D,markings,region){
    ctx.fillStyle=colors[kind]||'#8ea875';path(p);ctx.fill()
   }
   olympicGround(ctx,region)
+  neighbourhoodGround(ctx,region)
   campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
   villageGround(ctx,region)
   palaceGround(ctx,region)

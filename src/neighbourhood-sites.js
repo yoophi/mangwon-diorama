@@ -1,6 +1,7 @@
 import models from './local-buildings.json' with {type:'json'}
+const districts={hapjeongHome:'합정동',seongsan:'합정동',pavilion:'합정동 망원정 터 희우정',prugio:'합정동',hapjeong:'합정동 LIG',seah:'서교동',poeun:'합정동',community:'합정동',mediaSchool:'양평동4가 선유로55길 22',arcade:'성산동',inspection:'성산동',gym:'망원동 동교로1길 39'}
 const aliases={dormitory:' 롯데장학재단기숙사 롯데장학관',blenheim:' 영화블렌하임 101동 102동',brickVilla:' 무지개그린빌라 비동'}
 export const localSites=models.map(s=>({
- ...s,localSite:true,alias:(s.tile==='c'?'망원동 ':'선유도 ')+s.address+(aliases[s.profile]||''),
+ ...s,localSite:true,alias:(districts[s.profile]||(s.tile==='c'?'망원동':'선유도'))+' '+s.address+(aliases[s.profile]||''),
  width:Math.ceil(Math.hypot(s.w,s.d))+10,frame:s.w+8
 }))

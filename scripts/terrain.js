@@ -1,3 +1,4 @@
+import {borderTrees,iparkTrees} from '../src/neighbourhood-ground.js'
 import {campuses} from '../src/campuses.js'
 import greenery from './campus-green.json' with {type:'json'}
 import {apartments} from './apartments.js'
@@ -151,6 +152,7 @@ function prepareTerrain(){
   })
   if(q.id==='x8z1')prepareIlgam(d)
   prepareParks(q,d)
+  if(q.id==='c')d.trees.push(...borderTrees,...iparkTrees)
   if(greenery[q.id]){
    const {cover,trees}=greenery[q.id]
    // Bake the removal of synthetic woodland once for both maps.
