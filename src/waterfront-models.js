@@ -3,7 +3,7 @@ const ivory=0xf8f1d9,teal=0x24616c,glass=0x376472,wood=0xba8053,slate=0x405666,s
 const sides=[-1,1]
 
 // Bow at +X. Join the waterline, flared sides and a closed walking deck.
-function hull({skin},x,y,z,length,beam,height,paint){
+export function hull({skin},x,y,z,length,beam,height,paint){
  const section=[[-.5,.32],[-.44,.48],[-.23,.5],[.22,.5],[.38,.36],[.48,.12],[.5,.01]]
  const rim=(side,h,k)=>section.map(([u,v])=>[x+length*u*k,y+h,z+beam*v*k*side])
  const ring=(h,k)=>rim(-1,h,k).concat(rim(1,h,k).reverse())

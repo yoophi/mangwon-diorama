@@ -1,3 +1,4 @@
+import {birdPad} from './bird-pad.js'
 import {trainPin} from './train-pin.js'
 import {clamp} from './metro-grid.js'
 import {trainLocation,nearbyStep} from './train-gps.js'
@@ -31,7 +32,8 @@ function paint(canvas,sample,project,visibility,pin){
 
 export function trainRide({nav,update,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
- let plan,graph,playing=false,last,elapsed=0,rate=1,bearing,zoom,sample
+ let plan,graph,playing=false,last,elapsed=0,rate=1,sample
+ const orbit=birdPad(pad,tilt,update)
  const active=()=>!hud.hidden
  const gps=trainLocation($,update)
  function locate(){
@@ -40,7 +42,7 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  }
  $('trainGps').onclick=()=>gps.active?gps.stop():locate()
  function reset(){
-  bearing=0;zoom=1;tilt.value=57;update()
+  orbit.reset()
  }
  function start(route,live){
   nav.stop()
@@ -57,7 +59,7 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  const open=trainPlanner(start,enabled)
  function exit(){
   if(!active())return
-  gps.stop();pointers.clear()
+  gps.stop();orbit.clear()
   playing=false;hud.hidden=true;document.body.classList.remove('onTrain')
   update()
  }
@@ -71,36 +73,11 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  $('trainReset').onclick=reset
  $('trainPlay').onclick=play
  $('trainRate').onclick=()=>{rate=rate===64?1:rate*2;last=undefined;update()}
- tilt.oninput=update
  seek.oninput=()=>{
   elapsed=+seek.value
   if(elapsed>=plan.duration-.05){elapsed=plan.duration;playing=false}
   last=undefined;update()
  }
- const pointers=new Map()
- const gap=()=>{
-  const [a,b]=pointers.values()
-  return Math.max(2,Math.hypot(a.x-b.x,a.y-b.y))
- }
- function magnify(factor){zoom=clamp(zoom*factor,.25,4);update()}
- pad.onwheel=e=>{e.preventDefault();magnify(Math.exp(clamp(e.deltaY,-200,200)*.002))}
- pad.onpointerdown=e=>{
-  pad.setPointerCapture(e.pointerId);pad.focus()
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- }
- pad.onpointermove=e=>{
-  const p=pointers.get(e.pointerId)
-  if(!p)return
-  const pinch=pointers.size===2?gap():0
-  if(!pinch){
-   bearing+=(e.clientX-p.x)*.006
-   tilt.value=+tilt.value+(e.clientY-p.y)*.35
-  }
-  p.x=e.clientX;p.y=e.clientY
-  if(pinch)magnify(pinch/gap())
-  update()
- }
- pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>pointers.delete(e.pointerId)
  window.addEventListener('keydown',e=>{
   if(!active())return
   e.stopImmediatePropagation()
@@ -110,7 +87,7 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  window.addEventListener('popstate',exit)
  document.addEventListener('visibilitychange',()=>{last=undefined})
  function pose({x,z}){
-  return {x,z,y:height(x,z),a:bearing,e:+tilt.value*Math.PI/180,span:zoom*clamp(innerWidth*1.1,700,1600)}
+  return {x,z,y:height(x,z),a:orbit.bearing,e:orbit.elevation,span:orbit.zoom*clamp(innerWidth*1.1,700,1600)}
  }
  function liveFrame(now){
   const location=gps.position(now)

@@ -25,7 +25,7 @@ button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:v
 #gpsPoint.stale{filter:grayscale(1)}
 .editingWalk :is(#locate,#gpsStatus){display:none}
 #north svg{width:30px;height:30px}
-body:not(.onTrain,.onFoot,.editingWalk):before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(transparent 73%,#0c20205c);pointer-events:none}
+body:not(.onTrain,.onCruise,.onFoot,.editingWalk):before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(transparent 73%,#0c20205c);pointer-events:none}
 #mapControls{position:fixed;bottom:max(var(--pad),env(safe-area-inset-bottom));left:var(--pad);z-index:4}
 #mapControls .glass{backdrop-filter:blur(20px) saturate(1.1)}
 #mapControls :is(button,a){min-height:44px;min-width:44px;padding:0 12px;border-radius:12px}
@@ -163,7 +163,7 @@ body.panning #scene{cursor:move}
 .editingWalk #scene{cursor:crosshair}
 @media(max-width:680px){#routeEditor{padding:8px;width:min(375px,94vw)}#routeEditor button{padding:0 6px}}
 #walkStart,#walkPlay{background:var(--active);color:#fff}
-body:is(.onFoot,.onTrain)>:is(#mapControls,#clock,#rail,#labels,#selection,#debugPanel,#modelPanel,#explain,#retry){display:none}
+body:is(.onFoot,.onTrain,.onCruise)>:is(#mapControls,#clock,#rail,#labels,#selection,#debugPanel,#modelPanel,#explain,#retry){display:none}
 .onFoot{background:linear-gradient(#90c5df,#eceadf 55%)}
 .onFoot.night{background:linear-gradient(#162138,#394557 55%)}
 #walkHud,#lookPad,#walkWaiting{position:fixed;inset:0}
@@ -284,7 +284,7 @@ body:is(.onFoot,.onTrain)>:is(#mapControls,#clock,#rail,#labels,#selection,#debu
 #treeInfo div{margin:7px 0 2px;font-variant-numeric:tabular-nums}
 #treeClose{float:right;min-height:34px;width:34px;margin:-7px -10px 0 8px;font-size:20px}
 #treeEnable{margin-top:7px;color:white;background:#245e51}
-:is(.onTrain,.onFoot,.editingWalk) #treeInfo,body:has(:is(#modelPanel,#debugPanel,#mapMenu):not([hidden])) #treeInfo{display:none}
+:is(.onTrain,.onCruise,.onFoot,.editingWalk) #treeInfo,body:has(:is(#modelPanel,#debugPanel,#mapMenu):not([hidden])) #treeInfo{display:none}
 @media(max-width:680px){
  #treeInfo{padding:11px 13px;font-size:12px}
  #treeInfo strong{font-size:14px}
@@ -365,7 +365,7 @@ body:is(.onFoot,.onTrain)>:is(#mapControls,#clock,#rail,#labels,#selection,#debu
 #resultCount{display:block;color:#477167;font-size:11px;font-variant-numeric:tabular-nums}
 #resultName{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;font-size:14px}
 #results button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--active);outline-offset:-3px}
-body:is(.editingWalk,.onFoot,.onTrain) #resultNav{display:none}
+body:is(.editingWalk,.onFoot,.onTrain,.onCruise) #resultNav{display:none}
 body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw - 2 * var(--pad));top:auto;bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
 #resultNav:not([hidden])~#selection strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #resultNav:not([hidden])~#treeInfo{top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
@@ -397,7 +397,7 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
 #courseStart{min-height:44px;background:var(--active);color:white;border-radius:13px;font-weight:700;gap:8px}
 #courseStart:hover{background:#064f47}
 #courseStart i{border:5px solid transparent;border-right:0;border-left:8px solid currentColor}
-body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden]) #coursePreview{display:none}
+body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#resultNav[hidden]) #coursePreview{display:none}
 @media(min-width:600px) and (max-width:1000px){
  #courseInfo{left:auto;right:var(--pad);transform:none;max-width:min(420px,calc(100vw - 302px))}
 }
@@ -415,6 +415,38 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  #courseInfo small{font-size:11px}
  #results .courseRow{grid-template-columns:38px 1fr auto 10px;gap:6px;padding:8px}
 }
+.editingWalk #cruise{display:none}
+#cruiseHud,#cruisePad{position:fixed;inset:0}
+#cruiseHud{z-index:6;font-variant-numeric:tabular-nums}
+#cruisePad{touch-action:none;cursor:grab;outline:none}
+#cruisePad:active{cursor:grabbing}
+#cruiseHeader{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:5px}
+#cruiseHeader label{display:flex;align-items:center;gap:9px;padding:6px 12px;color:#155654}
+#cruiseHeader b{font-size:12px;border-right:1px solid #b7cec9;padding-right:10px}
+#cruiseRoute{color:#123839;background:transparent;border:none;font:inherit;max-width:46vw;height:30px;cursor:pointer}
+#cruiseDock{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);width:min(476px,96vw);padding:10px 15px;border-radius:21px}
+#cruiseDock>div{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#cruiseDock button{padding:0 10px;min-height:34px;background:#eaf2f0}
+#cruiseDock #cruisePlay{background:#0a685e;color:white;min-width:79px}
+#cruiseDock :is(#cruisePrev,#cruiseNext){font-size:22px;width:34px}
+#cruisePlace{position:relative;display:flex;align-items:center;margin-right:auto;gap:4px;cursor:pointer;border-radius:10px;padding:6px 4px}
+#cruisePlace:focus-within{outline:2px solid #08776b}
+#cruisePlace:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin-top:-3px}
+#cruisePlaces{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#cruisePoint{font-size:15px;white-space:nowrap}
+#cruiseDistance{color:#53716b;font-size:12px}
+#cruiseDock input{accent-color:#08776b;cursor:pointer}
+#cruiseSeek{display:block;width:100%;margin:4px 0 9px}
+#cruiseTilt{width:clamp(54px,17vw,100px);vertical-align:middle}
+#cruiseDock label{white-space:nowrap;font-size:12px}
+@media(max-width:480px){
+ #cruiseHeader label{gap:4px;padding:5px 8px}#cruiseHeader b{padding-right:4px}
+ #cruiseHud button{font-size:12px;padding:0 8px}#cruisePoint{font-size:13px}
+ #cruiseDock{padding:9px}#cruiseDock #cruisePlay{min-width:66px}
+ #cruiseDock :is(#cruisePrev,#cruiseNext){width:28px}
+ #cruiseDistance{font-size:11px}
+}
+@media(max-height:440px){#cruiseDock{bottom:6px;padding:5px 10px}#cruiseHeader{top:6px}#cruiseSeek{margin:1px 0}}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><div id="labels"></div>
 <div id="gpsPoint" aria-hidden="true" hidden></div>
@@ -445,6 +477,7 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
    <button id="modelLayers"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-layer-label>레이어</span></button>
    <button id="walk" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="3.5" r="1.7"/><path d="m4 12 3-4 5-1 4 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg>걷기</button>
    <button id="subway" aria-controls="scene trainTools" aria-pressed="false" title="실제 선로를 따라 그린 노선 보기"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M10 6h4M8 14.5h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></svg>지하철</button>
+   <button id="cruise" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12l9-3 9 3-3 6-6-2-6 2zM6 11V6h12v5M10 6V3h4v3M2 21l5-1 5 1 5-1 5 1"/></svg>한강 투어</button>
    <button id="timeToggle" aria-expanded="false" aria-controls="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>시간<span id="timeLabel" class="srOnly">14:30</span></button>
   </div>
   <div class="toggles">
@@ -578,6 +611,19 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  <p id="trainNote"></p>
  <div id="trainActions"><button id="trainStart">버드뷰로 출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
 </section></dialog>
+<section id="cruiseHud" aria-label="한강 유람선 투어" hidden>
+ <div tabindex="0" id="cruisePad" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
+ <div id="cruiseHeader">
+  <label class="glass"><b>한강 투어</b><select id="cruiseRoute" aria-label="여의도 출발 코스 선택"></select></label>
+  <button class="glass" id="cruiseExit">지도 복귀</button>
+ </div>
+ <div class="glass" id="cruiseDock">
+  <div><button id="cruisePrev" aria-label="이전 명소">‹</button><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="한강 명소로 이동"></select></label><span id="cruiseDistance"></span><button id="cruiseNext" aria-label="다음 명소">›</button></div>
+  <input id="cruiseSeek" type="range" min="0" step="0.1" aria-label="유람선 진행 위치">
+  <div><button id="cruisePlay">일시 정지</button><button id="cruiseRate" title="재생 속도">16×</button>
+   <label>각도 <input id="cruiseTilt" type="range" min="12" max="90"></label><button id="cruiseView">시점 초기화</button></div>
+ </div>
+</section>
 <section id="trainHud" hidden aria-label="지하철 버드뷰">
  <div id="trainPad" tabindex="0" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
  <canvas id="trainPath" aria-hidden="true"></canvas>
@@ -598,4 +644,4 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=69"></script></body></html>
+<script type="module" src="metro.js?v=72"></script></body></html>
