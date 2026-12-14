@@ -58,7 +58,12 @@ export function trainPin(){
   mask.closePath()
  }
  return {
-  render(renderer,camera,pose){
+  render(renderer,camera,pose,stale=false){
+   if(mesh.material.vertexColors===stale){
+    mesh.material.vertexColors=!stale
+    mesh.material.color.setHex(stale?0x677483:0xffffff)
+    mesh.material.needsUpdate=true
+   }
    mesh.position.set(pose.x,pose.y,pose.z)
    mesh.quaternion.copy(camera.quaternion)
    mesh.scale.setScalar(pose.span/innerWidth)

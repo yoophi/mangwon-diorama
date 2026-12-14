@@ -224,7 +224,14 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #trainLegs li{border-left:5px solid var(--line);margin:9px 0;padding:2px 10px}
 #trainLegs small,#trainNote,#trainDock small{display:block;color:#506560;font-size:12px}
 #trainStart,#trainPlay{background:var(--active);color:white}
-#trainStart{width:100%;min-height:44px}
+#trainActions{display:flex;gap:8px}
+#trainActions button{flex:1;min-height:44px}
+#trainGpsStart{color:#07564a;background:#e2f1ec}
+#trainGps{min-height:34px;padding:0 11px;font-size:13px;background:#e4f1ed;color:#07594d}
+#trainGps[aria-pressed=true]{background:#1766ce;color:#fff}
+#trainGpsStatus{margin-bottom:6px;color:#80511a;font-size:13px}
+.usingGps :is(#trainPlay,#trainRate,#trainSeek){display:none}
+@media(max-width:420px){#trainActions button{font-size:12px;padding:0 6px}#trainDock #trainGps{font-size:12px;padding:0 6px}#trainDock #trainTilt{width:44px}}
 #trainHud,#trainPad,#trainPath{position:fixed;inset:0}
 #trainHud{z-index:6;font-variant-numeric:tabular-nums}
 #trainPad{touch-action:none;cursor:grab;outline:none}
@@ -241,6 +248,12 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #trainVelocity{white-space:nowrap}
 #trainRate{background:#e0eee8;min-width:50px}
 @media(max-width:520px){#trainDock{padding:10px 12px}#trainHud button{padding:0 7px}#trainLine{padding:6px 9px}#trainNext{font-size:13px}#trainDock small{font-size:11px}}
+@media(max-width:360px){
+ #trainHud #trainDock button{padding:0 4px;font-size:12px}
+ #trainDock #trainRate{min-width:33px}
+ #trainDock>div:last-child{gap:2px}
+ #trainLine{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+}
 #trainPin{position:absolute;left:50%;top:50%;width:36px;height:50px;transform:translate(-50%,-100%);pointer-events:none}
 #trainVisibility{position:absolute;top:calc(var(--pad) + 54px);left:50%;transform:translateX(-50%);gap:3px}
 [data-rail-toggle]{font-size:12px;min-height:33px;padding:0 11px}
@@ -564,7 +577,8 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  </div>
  <div id="trainOptions" hidden></div>
  <p id="trainSummary" role="status"></p><ol id="trainLegs"></ol>
- <p id="trainNote"></p><button id="trainStart">버드뷰로 출발</button>
+ <p id="trainNote"></p>
+ <div id="trainActions"><button id="trainStart">버드뷰로 출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
 </section></dialog>
 <section id="trainHud" hidden aria-label="지하철 버드뷰">
  <div id="trainPad" tabindex="0" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
@@ -577,12 +591,13 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  </div>
  <div id="trainTop"><button id="trainBack" class="glass">‹ 경로 변경</button><div class="glass" id="trainLine"></div><button class="glass" id="trainExit">지도 복귀</button></div>
  <div id="trainDock" class="glass">
+  <div id="trainGpsStatus" role="status" hidden></div>
   <div><strong id="trainNext"></strong><small id="trainVelocity"></small></div>
   <input type="range" id="trainSeek" step="any" min="0" aria-label="운행 시간">
   <div><span id="trainTime"></span><small id="trainDestination"></small></div>
-  <div><button id="trainPlay">일시 정지</button><button id="trainRate">1×</button>
+  <div><button id="trainGps" aria-pressed="false" title="기기 위치로 전환하거나 모의 운행으로 돌아가기">GPS 위치</button><button id="trainPlay">일시 정지</button><button id="trainRate">1×</button>
   <label>각도 <input id="trainTilt" type="range" min="10" max="90"></label><button id="trainReset">초기화</button></div>
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=63"></script></body></html>
+<script type="module" src="metro.js?v=65"></script></body></html>

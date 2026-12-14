@@ -1,6 +1,6 @@
 import {followCamera,trackLocation} from './metro-gps.js'
 
-const messages={
+export const locationMessages={
  insecure:'HTTPS에서 열어 주세요',
  unsupported:'이 브라우저는 위치를 지원하지 않아요',
  denied:'사이트 설정에서 위치를 허용해 주세요',
@@ -32,7 +32,7 @@ export function locationControl(view,{begin,update,ground,project,reduced}){
   }else{
    camera.stop()
    marker.hidden=true
-   message(messages[error]||'')
+   message(locationMessages[error]||'')
    if(error)timer=setTimeout(()=>message(''),6500)
   }
   update()
