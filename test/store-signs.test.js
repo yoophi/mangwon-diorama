@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {cityModel} from '../src/city.js'
-import {drawCornerPanel,drawStorePanel,storePanel} from '../src/store-signs.js'
+import {drawCornerPanel,drawStorePanel,storePanel,storeBrands} from '../src/store-signs.js'
 import {elevation,inside} from '../src/geography.js'
 import {meters} from '../src/heights.js'
 import {replacements} from '../src/landmark-sites.js'
@@ -12,9 +12,9 @@ import signs from '../scripts/store-signs.json' with {type:'json'}
 
 const tile=id=>JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/'+id)+'.json'))
 
-test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만 붙는다',()=>{
+test('편의점·카페·외식 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만 붙는다',()=>{
  const totals={},lines={},levels=[0,0,0]
- assert.equal(signs.gangnam.length,103)
+ assert.equal(signs.gangnam.length,131)
  const localShops=new Set(JSON.parse(readFileSync('public/places.json')).map(r=>r.index))
  for(const row of signs.c)if(localShops.has(row[0]))assert.equal(row.length,7)
  assert(!signs.x2z2.some(([id])=>id===262),'63빌딩은 별도 모형')
@@ -24,11 +24,11 @@ test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만
   for(const [i,edge,bay,brand,floor,x,z,...bands] of rows){
    const house=d.buildings[i],p=house[0],f=house[1]||2
    assert(!house[6]&&!d.apartments?.[i]&&!special.has(house))
-   const key=i+':'+(floor||1)
+   const key=[i,floor||1,edge,bay].join(':')
    assert(!used.has(key))
    used.add(key)
    const ref=[edge,bay,brand,floor,...bands]
-   assert.deepEqual(d.storeSigns[i].find(r=>r[3]===floor),ref)
+   assert.deepEqual(d.storeSigns[i].find(r=>r[2]===brand&&r[3]===floor),ref)
    const bottom=p.reduce((s,q)=>s+elevation(d.terrain,...q),0)/p.length-.35
    const rise=(meters(house)+.03)/f
    const panel=storePanel(p,ref,bottom,bottom+rise*f,f)
@@ -55,9 +55,11 @@ test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만
    levels[Math.min(floor,2)]++
   }
  }
- assert.deepEqual(totals,{CU:2558,'7-ELEVEN':1674,GS25:2675})
- assert.deepEqual(lines,{CU:2211,'7-ELEVEN':1445,GS25:2326})
- assert.deepEqual(levels,[1913,4895,99])
+ assert.deepEqual(totals,{CU:2558,'7-ELEVEN':1674,GS25:2675,emart24:555,
+  STARBUCKS:473,"McDonald's":92,LOTTERIA:162,'BURGER KING':111,KFC:81})
+ assert.deepEqual(lines,{CU:2173,'7-ELEVEN':1419,GS25:2286,emart24:473,
+  STARBUCKS:387,"McDonald's":77,LOTTERIA:133,'BURGER KING':86,KFC:63})
+ assert.deepEqual(levels,[2888,5362,131])
 })
 
 test('망원 상세 청크에서 간판과 외벽의 선택 및 레이어가 일치한다',()=>{
@@ -87,7 +89,7 @@ test('망원 상세 청크에서 간판과 외벽의 선택 및 레이어가 일
   assert.equal(layers.pick(face),j)
   const vertex=city.index.getX(face*3)
   assert.equal(finish.getX(vertex),-1)
-  assert.equal(Math.floor((1-uv.getY(vertex))*3),j)
+  assert.equal(Math.floor((1-uv.getY(vertex))*storeBrands.length),j)
  }
  layers.apply({business:false})
  assert.equal(city.drawRange.count,0)
@@ -155,4 +157,30 @@ test('망원 CU는 모서리 출입구 중앙에 로고가 하나 있고 양쪽 
  assert.equal(layers.pick(ends[0]-1),0)
  layers.apply({business:false})
  assert.equal(city.drawRange.count,0)
+})
+
+test('아홉 브랜드의 일반 간판과 모서리 간판은 각자 지정된 무늬만 사용한다',()=>{
+ const ring=[[0,0],[0,6],[4,10],[10,10],[10,0]]
+ assert.equal(new Set(storeBrands).size,9)
+ for(const [row,brand] of storeBrands.entries()){
+  const ref=[1,0,brand,1],points=[]
+  drawStorePanel(storePanel(ring,ref,0,9,3),()=>{},(...p)=>points.push(p))
+  drawCornerPanel(storePanel(ring,[...ref,0,0,'corner'],0,9,3),(lit,v)=>{if(lit)points.push(...v)})
+  assert(points.length>4)
+  for(const p of points)assert.equal(Math.floor((1-p[5])*storeBrands.length),row)
+ }
+})
+
+test('한 층을 공유하는 서로 다른 점포는 간판과 차양을 겹치지 않는다',()=>{
+ const ring=[[1,0],[1,6],[20,6],[20,0]],house=[ring,2,'벽돌구조',6.5,'판매시설']
+ const refs=[[1,3,'STARBUCKS',0],[1,1,'emart24',1]]
+ const boxes=[]
+ const {city}=cityModel({D:{buildings:[house],roads:[],storeSigns:[refs]},h:()=>10,skirt:false,
+  rand:()=>.9,pick:a=>a[0],mat:()=>({}),mesh:g=>g,boxFor:()=> (...args)=>boxes.push(args)})
+ const panels=boxes.filter(b=>b[6]===0x253439)
+ const awnings=boxes.filter(b=>b[5]===.72)
+ assert.equal(panels.length,2)
+ assert.equal(awnings.length,3)
+ for(const [x,,,w] of panels)for(const [a,,,b] of awnings)assert(Math.abs(x-a)>(w+b)/2)
+ assert.equal(city.attributes.finish.array.filter(n=>n===-1).length,8)
 })

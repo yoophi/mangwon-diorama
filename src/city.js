@@ -87,17 +87,23 @@ for(const [id,house] of D.buildings.entries()){
  }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  const panel=panels?.find(s=>s.floor===1&&(s.edge===j||s.edges?.includes(j)))
-  const shop=family===4&&(panel||facing(u,v))
+  const signs=panels?.filter(s=>s.floor===1&&(s.edge===j||s.edges?.includes(j)))
+  const shop=family===4&&(signs?.length||facing(u,v))
   surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
   const len=hypot(v[0]-u[0],v[1]-u[1])
-  if(shop&&!panel?.path&&len>3.5&&style>.16){
+  if(shop&&!signs?.some(s=>s.path)&&len>3.5&&style>.16){
    const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
    const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
    const level=y-.35+(b-y+.35)*.84/f
    // Retain neighbouring awnings, leaving just the signed bay clear.
-   const spans=panel?[[.225,panel.start-.09],[panel.end+.09,len-.225]]:[[.225,len-.225]]
+   const spans=[]
+   let cursor=.225
+   if(signs)for(const panel of signs.sort((a,b)=>a.start-b.start)){
+    spans.push([cursor,panel.start-.09])
+    cursor=panel.end+.09
+   }
+   spans.push([cursor,len-.225])
    for(const [start,end] of spans){
     if(end-start<=.35)continue
     const mid=(start+end)/2

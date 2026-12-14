@@ -25,6 +25,35 @@ def brand(name, branch=""):
         return "GS25"
 
 
+CHAINS = {
+    "emart24": ("이마트24", "EMART24"),
+    "STARBUCKS": ("스타벅스", "STARBUCKS"),
+    "McDonald's": ("맥도날드", "MCDONALD"),
+    "LOTTERIA": ("롯데리아", "LOTTERIA"),
+    "BURGER KING": ("버거킹", "BURGERKING"),
+    "KFC": ("케이에프씨", "KFC"),
+}
+
+
+def chain(name):
+    s = re.sub(r"[\s()\-]", "", unicodedata.normalize("NFKC", name).upper())
+    return next((key for key, aliases in CHAINS.items() if any(alias in s for alias in aliases)), None)
+
+
+def outlets(path):
+    # Only use mapped outlets as evidence for SEMAS rows. A bus stop or a
+    # rental station named after the café is not an additional storefront.
+    import osmium
+    nodes = osmium.FileProcessor(path).with_filter(osmium.filter.EntityFilter(osmium.osm.NODE))
+    for node in nodes:
+        tags = node.tags
+        if tags.get("amenity") not in {"cafe", "fast_food", "restaurant"} and tags.get("shop") != "convenience":
+            continue
+        label = chain(tags.get("brand", "")) or chain(tags.get("name", ""))
+        if label:
+            yield label, Point((node.location.lon-126.9035)*88360, (37.5552-node.location.lat)*111000), tags.get("level", "")
+
+
 def stores(path):
     with zipfile.ZipFile(path) as archive:
         for name in sorted(archive.namelist()):
@@ -32,9 +61,22 @@ def stores(path):
                 continue
             stream = io.TextIOWrapper(archive.open(name), encoding="utf-8-sig")
             for r in csv.DictReader(stream):
-                if r["상권업종소분류명"] != "편의점" or not r["경도"] or not r["위도"]:
+                kind = r["상권업종소분류명"]
+                if not r["경도"] or not r["위도"]:
                     continue
-                label = brand(r["상호명"], r["지점명"])
+                if kind not in {"편의점", "슈퍼마켓", "카페", "피자", "버거", "치킨", "경양식", "백반/한정식",
+                                "빵/도넛", "그 외 기타 상품 전문 소매업"}:
+                    continue
+                title = r["상호명"] + r["지점명"]
+                label = chain(title)
+                if label == "emart24" and kind not in {"편의점", "슈퍼마켓"}:
+                    continue
+                if label == "STARBUCKS" and kind != "카페":
+                    continue
+                if not label and kind == "편의점":
+                    label = brand(r["상호명"], r["지점명"])
+                if not label:
+                    continue
                 x = (float(r["경도"]) - 126.9035) * 88360
                 z = (37.5552 - float(r["위도"])) * 111000
                 if label and -13000 <= x < 25000 and -17000 <= z < 15000:
@@ -104,7 +146,7 @@ def clearance(grid, poly, ox, oz, levels, height):
     return fits
 
 
-def frontage(poly, anchor, buildings, streets, penalties, fits):
+def frontage(poly, anchor, buildings, streets, penalties, fits, occupied):
     # Local coordinates run east/south. The left normal of a clockwise ring is outside.
     ring = poly.exterior
     sign = -1 if ring.is_ccw else 1
@@ -142,10 +184,13 @@ def frontage(poly, anchor, buildings, streets, penalties, fits):
             return x+nx*d+dx*side, z+nz*d+dz*side
         corners = [corner(s*width/2, d) for s, d in [(-1,.01),(1,.01),(1,.32),(-1,.32)]]
         panel = Polygon(corners)
+        if any(panel.distance(other) < .10 for other in occupied):
+            continue
         if buildings.query(panel, predicate="intersects").size:
             continue
         if buildings.query(LineString([corner(0,.02), corner(0,walk)]), predicate="intersects").size:
             continue
+        occupied.append(panel)
         return edge, bay, x, z, extra == 0
 
 
@@ -207,9 +252,13 @@ def line_lengths(poly, edge, bay, buildings, streets, penalties, fits):
     return [left, right] if left or right else []
 
 
-def generate(records, regions):
+def generate(records, regions, mapped):
     terrain, buildings, owners, streets, penalties, shops = inventory(regions)
-    result = defaultdict(list)
+    basement = set()
+    for label, points in mapped.items():
+        shops[label] = STRtree([pt for pt, _ in points])
+        basement.update((label, pt) for pt, level in points if level in {"-1", "-2", "-3"})
+    result, occupied = defaultdict(list), defaultdict(list)
     stats, candidates = Counter(), defaultdict(dict)
     known = {(label, pt) for label, raw, pt, _ in records if raw}
     # Confirmed storeys take precedence over duplicates without a floor number.
@@ -240,19 +289,30 @@ def generate(records, regions):
         if not raw and poly.area > 1500 and anchor is pt:
             stats["uncertain"] += 1
             continue
-        group = candidates[int(hits[0]), floor]
+        if (label, anchor) in basement and not raw:
+            stats["underground"] += 1
+            continue
+        # A restaurant and a convenience store can occupy distinct bays on the same floor.
+        group = candidates[int(hits[0]), floor, label if label in CHAINS else ""]
         if label in group:
             stats["duplicate"] += 1
             continue
         group[label] = raw, anchor, anchor is not pt
     # Count across floors, including competing brands and known neighbourhood shops.
     occupancy = Counter()
-    for (idx, _), group in candidates.items():
+    for (idx, _, _), group in candidates.items():
         occupancy[owners[idx][:2]] += len(group)
     for shop in json.loads(Path("public/places.json").read_bytes()):
         occupancy["c", shop["index"]] += 1
     # Never settle a brand conflict by the ordering of business IDs.
-    for (idx, floor), group in candidates.items():
+    for (idx, floor, category), group in sorted(candidates.items()):
+        # Do not overwrite a previously modelled convenience sign at a shared
+        # address. A second convenience store needs a distinct mapped position.
+        if category == "emart24" and (original := candidates.get((idx, floor, ""))):
+            _, pos, mapped_store = group["emart24"]
+            if not mapped_store or any(pos.distance(pt) < 4 for _, pt, _ in original.values()):
+                stats["conflict"] += 1
+                continue
         matches = [k for k, (_, _, corroborated) in group.items() if corroborated]
         if len(group) > 1 and len(matches) != 1:
             stats["conflict"] += len(group)
@@ -263,7 +323,7 @@ def generate(records, regions):
         key, i, levels, height, ox, oz = owners[idx]
         poly = buildings.geometries[idx]
         fits = clearance(terrain[key], poly, ox, oz, levels, height)
-        place = frontage(poly, anchor, buildings, streets, penalties, fits)
+        place = frontage(poly, anchor, buildings, streets, penalties, fits, occupied[idx, floor])
         if not place:
             stats["blocked"] += 1
             continue
@@ -308,9 +368,12 @@ console.log(JSON.stringify([city,{id:'gangnam',x,z,skip:gangnamLandmarks.flatMap
 """
     city, solo = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", code]))
     records = list(stores(sys.argv[1]))
-    result = generate(records, city)
+    mapped = defaultdict(list, {key: [] for key in CHAINS})
+    for label, pt, level in outlets(sys.argv[2]):
+        mapped[label].append((pt, level))
+    result = generate(records, city, mapped)
     # The independent Gangnam view has its own local origin, buildings and row IDs.
     local = [r for r in records if abs(r[2].x-solo["x"]) < 1000 and abs(r[2].y-solo["z"]) < 1000]
-    result.update(generate(local, [solo]))
+    result.update(generate(local, [solo], mapped))
     rows = [json.dumps(k)+":"+json.dumps(sorted(v), separators=(",", ":")) for k,v in sorted(result.items())]
     Path("scripts/store-signs.json").write_text("{\n"+",\n".join(rows)+"\n}\n")
