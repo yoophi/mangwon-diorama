@@ -1,4 +1,6 @@
 import {halls} from './campus-sites.js'
+import {flyovers} from './elevated.js'
+import {exitPlaces} from './station-exits.js'
 import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
@@ -124,12 +126,21 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    const w=2*Math.max(q.right-q.x,q.x-q.left),d=2*Math.max(q.south-q.z,q.z-q.north)
    Object.assign(goal,{a:0,e:.87,span:Math.max(260,w*1.24,(d*.8+90)*1.24*innerWidth/innerHeight)})
   }
+  if(q.viaduct)Object.assign(goal,{y:q.y,e:.48,span:Math.max(300,215*innerWidth/innerHeight)})
+  if(q.exit){
+   const a=q.angle*Math.PI/180
+   Object.assign(goal,{a:Math.PI/2-a+.48,e:.76,span:Math.max(42,32*innerWidth/innerHeight),y:goal.y+3})
+  }
   if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
-   const bearing={station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
+   const bearing={seochoA:1,seochoB:1,seochoC:1,jyp:.44,yg:.31,station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
    goal.a=bearing[id]??(-angle*Math.PI/180+.08)
    Object.assign(goal,{y:ground+height*.46,e:id==="station"?.86:height>200?.46:.66,span:Math.max(width*1.65,(height+width*.6)*1.55*innerWidth/innerHeight)})
+  }
+  if(q.site?.structure){
+   const s=q.site
+   Object.assign(goal,{a:-s.line.at(s.line.length/2)[2],e:.49,span:s.line.length*1.22,y:s.altitude(s.line.length/2)+(s.top||20)*.38})
   }
   const destination=q.tree?q:undefined
   if(q.tree)Object.assign(goal,treePose(q.tree,innerWidth/innerHeight))
@@ -244,7 +255,8 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   else if(treesOnly)items=treePlaces
   else if(term){
    const all=places()
-   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus),...treePlaces]
+   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus),...treePlaces,...flyovers]
+   if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   }
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()

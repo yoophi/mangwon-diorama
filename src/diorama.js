@@ -4,6 +4,9 @@ import {protectedStand} from './protected-trees.js'
 import {woodland} from './trees.js'
 import {roads} from './streets.js'
 import {buildingLayer,filterBuildings,keys} from './model-layers.js'
+import {elevatedModel,groundRoads} from './elevated.js'
+import {tilePaint,tileMarkings,roadTexture} from './tile-surfaces.js'
+import {mangwonAreas} from './geography.js'
 import {layerSurfaces} from './layer-surfaces.js'
 
 // All model geometry uses tile-local metres. Only the parent knows its atlas offset.
@@ -47,13 +50,22 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
  for(const [x,z] of D.trees)if(heritage.free(x,z))forest.tree(x,z,1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  D.street.forEach(([x,z,name],i)=>heritage.free(x,z)&&forest.tree(x,z,sizes[name]||.93,name,D.canopy[i]))
- const surfaces=layerSurfaces(terrain,paint)
+ const raised=elevatedModel(region)
+ if(raised)groups.roads.add(raised)
+ const lower=groundRoads(region,D.roads),split=lower!==D.roads
+ const lowerData=split?{...D,roads:lower,areas:region.id==='c'&&!paint?mangwonAreas(D):D.areas}:D
+ const lowerLines=split?tileMarkings(lower):markings
+ const surfaces=layerSurfaces(terrain,split?()=>{
+  const [earth,network]=tilePaint(lowerData,lowerLines,region)
+  const flat=roadTexture(D.roads,markings)
+  return [earth,network,flat]
+ }:paint,split)
  const streets={}
  function update(selection,x,z,span,quarter){
   const plane=!selection.ground
   const key=plane?'flat':'terrain'
   if(selection.roads&&span<930&&!streets[key]){
-   const street=roads(T,D,h,markings,plane)
+   const street=roads(T,plane?D:lowerData,h,plane?markings:lowerLines,plane)
    const parent=plane?surfaces.flat:groups.roads
    parent.add(street);streets[key]=street
   }

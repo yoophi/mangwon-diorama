@@ -1,23 +1,26 @@
+import {deckAt,origin} from './elevated.js'
 import * as T from 'three'
 
 const {sin,cos,PI}=Math
 const steel=0x34454a
 
 // Traffic sources and route timing are local. Geometry and lighting are shared.
-export function actorModel(parent,{unit,inst,put,night},h,cars,walkers){
+export function actorModel(parent,{unit,inst,put,night},h,cars,walkers,q={x:0,z:0}){
+ const [ox,oz]=origin(q)
  const movers=inst(unit,new T.MeshLambertMaterial(),cars.length*3+walkers.length*7+16,false)
  const lights=inst(unit,new T.MeshBasicMaterial(),cars.length*6+6,false)
  const wheels=inst(new T.CylinderGeometry(.5,.5,1,12).rotateX(PI/2),new T.MeshLambertMaterial(),cars.length*8,false)
  const batches=[movers,lights,wheels]
  parent.add(...batches)
- function part(o,x,z,a){
-  const rise=(h(x+cos(a)*1.8,z+sin(a)*1.8)-h(x-cos(a)*1.8,z-sin(a)*1.8))/3.6
-  const ground=h(x,z)+.24
+ function part(o,x,z,a,deck){
+  const rise=deck?.grade??(h(x+cos(a)*1.8,z+sin(a)*1.8)-h(x-cos(a)*1.8,z-sin(a)*1.8))/3.6
+  const ground=(deck?.y??h(x,z))+.24
   return (u,v,y,w,b,d,c,angle=0)=>put(o,x+u*cos(a)-v*sin(a),ground+y+rise*u,z+u*sin(a)+v*cos(a),w,b,d,c,a+angle)
  }
  function vehicle(x,z,a,c,key,range){
   const bus=key===5,l=bus?10.8:4.28,w=bus?2.45:1.87
-  const add=part(movers,x,z,a)
+  const deck=deckAt(x+ox,z+oz,cos(a),sin(a))
+  const add=part(movers,x,z,a,deck)
   add(0,0,.66,l,.84,w,c)
   add(-.15,0,bus?1.92:1.32,bus?l-.36:2.57,bus?1.62:.68,w-.12,0x223746)
   add(-.15,0,bus?2.78:1.66,bus?l-.35:2.44,.16,w-.1,bus?0xdbe5e9:c)
@@ -28,7 +31,7 @@ export function actorModel(parent,{unit,inst,put,night},h,cars,walkers){
    for(let i=-4.8;i<5;i+=1.6)add(i,0,1.98,.13,1.56,w-.06,steel)
   }
   if(range>=520&&!key&&night.value<=.4)return
-  const lamp=part(lights,x,z,a),wheel=part(wheels,x,z,a)
+  const lamp=part(lights,x,z,a,deck),wheel=part(wheels,x,z,a,deck)
   for(let side of [-1,1]){
    if(range<520||key){
     for(let pos of [-1,1]){

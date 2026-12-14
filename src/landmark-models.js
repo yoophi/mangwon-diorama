@@ -152,7 +152,7 @@ export function peace({box,skin,near}){
  }
 }
 export function arena({oval,dome,near,beam,level},s){
- const ball=s.id==='dome',w=ball?148:146,d=ball?211:146,y=ball?27:17
+ const ball=s.id==='dome',w=ball?148:134,d=ball?211:134,y=ball?27:17
  oval(0,y/2-4,0,w*.85,y+8,d*.85,glass,1.15,true)
  oval(0,y,0,w,3,d,silver)
  dome(0,y+1,0,w,ball?38:14,d,ball?0xe6e8e4:0xabbec2)
@@ -254,24 +254,6 @@ export function islands({oval,near,beam,level}){
   if(near)for(let j=0;j<24;j++){
    const a=j*PI/12,b=a+.23
    beam([x+cos(a)*w*.425,1,z+sin(a)*d*.425],[x+cos(b)*w*.5,h,z+sin(b)*d*.5],.72,silver)
-  }
- }
-}
-export function bridge({beam,box,near,fine,level}){
- // Track the two bends of the existing road. Leave its traffic at the deck level.
- const path=[[-68,-251],[182,423],[353,865]]
- for(let i=1;i<path.length;i++){
-  const [x,z]=path[i-1],[u,v]=path[i],theta=Math.atan2(v-z,u-x),len=Math.hypot(u-x,v-z)
-  const pt=(t,y,side)=>[x+(u-x)*t-182-sin(theta)*side,y,z+(v-z)*t-423+cos(theta)*side]
-  for(const side of [-1,1]){
-   const k=13.8*side
-   box(...pt(.5,.45,k),len,.88,.82,0x6a858a,true,theta)
-   if(level>1)for(let j=0;j<len;j+=36)box(...pt(j/len,1.6,k),.36,3.2,.36,slate)
-   if(near)for(let j=0;j<len;j+=fine?11:24){
-    const t=j/len,y=5+3*cos(j*.047)
-    const arc=f=>pt(t,.6+4*y*f*(1-f),k+side*f*17)
-    for(let a=0;a<5;a++)beam(arc(a/5),arc((a+1)/5),.32,0x8ec6d7,true)
-   }
   }
  }
 }

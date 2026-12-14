@@ -2,6 +2,10 @@
 
 [서울 전체 지도](https://yoophi.github.io/seoul-tour/metro.html) · [기준 버전 bde54a9](https://github.com/yoophi/seoul-tour/tree/bde54a9) · [일반 건물 개선 전략](BUILDING-RENDERING.md) · [확대와 축소 설계](LOD_TRANSITION.md)
 
+## 올림픽공원·사옥과 교통시설
+
+[시설별 치수 근거와 교체 범위](CITY-MODELS.md)에 올림픽공원, 사옥, 한강 교량을 포함한 현재 랜드마크 구성과 지하철 출입구 및 고가도로 처리 방식을 정리했다.
+
 ## 자치구별 대표 명소
 
 [25곳 선정과 망원 수면 복구](DISTRICTS.md) · [자치구별 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/#gu-opera)
