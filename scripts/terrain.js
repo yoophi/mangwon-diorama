@@ -108,6 +108,17 @@ function sample(grid,x,z){
  return row(j)*(1-v+j)+row(j+1)*(v-j)
 }
 
+// Keep the entrance on the corrected pavement without moving the entire hall.
+// In particular the approach can cross the Nowon tile boundary.
+function entranceGrade(s,ground){
+ const [[x,z],[u,v]]=s.door,len=Math.hypot(u-x,v-z)
+ const a=s.angle*Math.PI/180,c=Math.cos(a),d=Math.sin(a)
+ return Math.max(...[2,4,6].map(offset=>{
+  const i=(x+u)/2-offset*(v-z)/len,j=(z+v)/2+offset*(u-x)/len
+  return sample(ground,s.x+i*c-j*d,s.z+i*d+j*c)
+ }))
+}
+
 function prepareTerrain(){
  const raw=field(),buildings=field(),wood=field(),water=field()
  for(const q of regions){
@@ -127,6 +138,7 @@ function prepareTerrain(){
  for(const s of sites){
   if(s.park||s.structure||s.waterfront||s.royal||s.district)continue
   const y=sample(ground,s.x,s.z),before=sample(raw,s.x,s.z)
+  if(s.hall)anchors[s.id+':entry']=+entranceGrade(s,ground).toFixed(2)
   if(Math.abs(y-before)>.1&&(s.yeouido||s.ground>y))anchors[s.id]=+y.toFixed(2)
  }
  return (q,d)=>{
@@ -136,9 +148,10 @@ function prepareTerrain(){
   })
   if(q.id==='x8z1')prepareIlgam(d)
   prepareParks(q,d)
-  for(const s of sites)if(anchors[s.id]!=null&&(s.tile===q.id||s.rows[q.id])){
+  for(const s of sites)if((s.hall||anchors[s.id]!=null)&&(s.tile===q.id||s.rows[q.id])){
    d.anchors??={}
-   d.anchors[s.id]=anchors[s.id]
+   if(anchors[s.id]!=null)d.anchors[s.id]=anchors[s.id]
+   if(s.hall)d.anchors[s.id+':entry']=anchors[s.id+':entry']
   }
  }
 }

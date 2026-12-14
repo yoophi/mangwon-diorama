@@ -1,3 +1,5 @@
+import {bankRoads} from './walk-structures.js'
+import {walkScenery} from './walk-scenery.js'
 import {railMaterial} from './rail-surface.js'
 import {elevatedModel,groundRoads} from './elevated.js'
 import {exitModel} from './station-exits.js'
@@ -41,6 +43,7 @@ export function blocks(tile,data,height){
   if(!rows[i].length)return
   const o=instance(root,box,mat(),rows[i].length)
   o.position.set(q.x,0,q.z)
+  const visibleRows=[]
   let last
   function apply(l,view,grid,level,environment,houses,progress=0){
    const blend=houses?progress:0
@@ -53,12 +56,13 @@ export function blocks(tile,data,height){
     const width=match?34+(match[5]-34)*u:34
     const depth=match?31+(match[6]-31)*u:31
     const angle=match?Math.atan(Math.tan(match[7]*Math.PI/180))*u:0
+    visibleRows[o.count]=id
     put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,width,h+6,depth,colors[k],angle)
    }
    o.instanceMatrix.needsUpdate=true
    if(o.instanceColor)o.instanceColor.needsUpdate=true
   }
-  units.set(part,{root:o,apply})
+  units.set(part,{root:o,apply,building:o,region:q,rowFor:hit=>visibleRows[hit.instanceId]})
  })
  return {root,units,apply(...args){for(const unit of units.values())unit.apply(...args)}}
 }
@@ -84,7 +88,7 @@ function shadeGroves(ctx,d){
  for(const [x,z] of d.trees)ctx.drawImage(shade,x-5,z-7,13,13)
  ctx.restore()
 }
-function paint(q,d,ctx,l,grid,middle=false,walking,campus){
+function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
@@ -111,7 +115,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus){
  if(l.roads){
   // Draw footways first. A minor approach must not overpaint the main road.
   const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
-  const roads=[...(l.ground?groundRoads(q,d.roads):d.roads)].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
+  const roads=[...(l.ground?(roadOverride||groundRoads(q,d.roads)):d.roads)].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
   for(const [p,w,,,kind] of roads)stroke(p,w+(w>=6&&kind!=='trunk'?4:1),w>=6?'#ded2c1':'#b7ad9d')
   for(const row of roads){
    const [p,w,,,kind]=row,r=rank(row)
@@ -188,7 +192,7 @@ export function middle(tile,data){
    floor.scale.y=l.ground?1:0
    paint(tile.q,d,ctx,l,grid,true,false,campus);map.needsUpdate=true
   }
-  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,houses:new Map(d.houses.map(row=>[row[0],row]))})
+  units.set(tile.coarse.parts[d.i],{root:group,floor,apply,building:filter.mesh,region:tile.q,rowFor:hit=>d.houses[filter.pick(hit.faceIndex)]?.[0],houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
  return {root,units,apply(...args){for(const u of units.values())u.apply(...args)}}
 }
@@ -219,7 +223,10 @@ export function detail(q,d){
  if(exits)root.add(exits)
  const raised=elevatedModel(q,d)
  if(raised)root.add(raised)
- const stripes=roadPaint(root,d,groundRoads(q,d.roads))
+ const lower=groundRoads(q,d.roads)
+ const stripes=roadPaint(root,d,lower)
+ let bank
+ const scenery=walkScenery(root,q,d)
  const move=motion(root,d,h,night,put,instance,q)
  let last=''
  function apply(l,view,grid,level,environment){
@@ -230,13 +237,16 @@ export function detail(q,d){
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
   if(raised)raised.visible=l.ground&&l.roads
   if(exits)exits.visible=l.ground&&l.roads&&level>=2
-  stripes(level>=2&&l.roads,l.ground,view.span,dark)
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,campus?.osm].join()
+  const creek=view.course?.id==='cheonggye'
+  if(creek&&!bank)bank=bankRoads(q,d,lower,view.course)
+  const roads=creek?bank:lower
+  stripes(level>=2&&l.roads,l.ground,view.span,dark,roads)
+  const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,creek,campus?.osm].join()
   if(last!==key){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(q,d,ctx,l,grid,false,view.walking,campus);map.needsUpdate=true
+   paint(q,d,ctx,l,grid,false,view.walking,campus,roads);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
@@ -244,9 +254,10 @@ export function detail(q,d){
   extras.visible=level===3
   trees.visible=l.trees
   heritage.update(quarter)
-  if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter)
+  const clearance=scenery(view.course,l,quarter)
+  if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter,clearance)
  }
- return {root,apply,floor,maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
+ return {root,apply,floor,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
 }
 export function dispose(entry){
  if(!entry)return

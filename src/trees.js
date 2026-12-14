@@ -136,12 +136,13 @@ export function woodland({inst,put,h,mat,capacity=7500,dense=capacity>7500}){
  }
  let last=null
  // Only rebuild the instance lists after crossing the padded camera region.
- function update(x,z,span,quarter){
+ function update(x,z,span,quarter,clearance){
   const close=span<110?180:span<320?385:0
-  if(last&&close===last.close&&quarter===last.quarter&&(!close||Math.hypot(last.x-x,last.z-z)<65))return false
-  last={x,z,close,quarter}
+  if(last&&last.clearance===clearance&&close===last.close&&quarter===last.quarter&&(!close||Math.hypot(last.x-x,last.z-z)<65))return false
+  last={x,z,close,quarter,clearance}
   for(const mesh of levels.flat())mesh.count=0
   for(const t of trees){
+   if(clearance?.(t.x,t.z))continue
    const distance=close?Math.hypot(t.x-x,t.z-z):Infinity
    const grove=dense&&!t.street
    const detailed=distance<(grove?min(close,140):close)

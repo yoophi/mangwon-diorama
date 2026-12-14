@@ -1,0 +1,26 @@
+key	name	address	rows	floors	height	source	palette	style	facade	podium	limits	door	face	feature
+jongno	종로구청 임시청사	종로1길 50	x3z-1:451	16	65	10021100192138	steel	fins	twin	0	*	0,17	0,17	케이트윈타워 B동의 세로 핀과 이중 유리 기단
+jung	중구청	창경궁로 17	x4z0:2077	7	35.8	100317089	glass	panes	screen	0	*	0,11	0,11	광장 쪽 반투명 격자와 열린 열주
+yongsan	용산구청	녹사평대로 150	x4z1:6316	10	42	estimate	steel	panes	sail	3	-48,-31,46,4	-4,-32	-4,-31	넓게 뻗은 지붕과 사선 지지대
+seongdong	성동구청	고산자로 270	x6z0:303	14	57	estimate	glass	panes	stack	4	-15,-30,19,6	0,30	3,6	청록색 유리 탑과 낮은 민원동
+gwangjin	광진구청	아차산로 400	x8z1:4178	18	82.3	1000000000000005503487	ice	fins	pleats	4	-28,-23,28,1	14,24	0,1	백색 수직살과 낮은 계단식 진입부
+dongdaemun	동대문구청	천호대로 145	x6z-1:554	10	43	estimate	silver	grid	spine	5	-7,-41,21,14	21,-13	21,-13	격자창과 중앙 유리 계단실
+jungnang	중랑구청	봉화산로 179	x8z-3:2830	7	31	estimate	cream	grid	rotunda	4	-45,-38,11,38	4,36	-13,36	돌출된 현관과 둥근 옥탑
+seongbuk	성북구청	보문로 168	x5z-2:2422	12	55.2	council	ice	panes	bridge	0	*	0,-22	0,-22	두 유리 입면 사이 적갈색 연결부
+gangbuk	강북구청 임시청사	덕릉로 138	x6z-4:1714	6	26.55	1010115976	sand	grid	lintel	0	*	0,-11	0,-11	창강빌딩의 석재 줄눈과 청록색 창
+dobong	도봉구청	마들로 656	x6z-6:3713	16	66	estimate	silver	grid	crown	4	-5,-44,34,-12	18,43	14,-12	높은 사각 탑과 돌출된 상부 띠
+nowon	노원구청	노해로 437	x7z-6:846,x7z-6:2557,x7z-5:1067,x7z-5:378	9	38	estimate	cream	grid	lintel	4	-31,-28,3,27	3,-2	3,-2	낮은 날개와 사각 창을 두른 본관
+eunpyeong	은평구청	은평로 195	x1z-3:2261	7	30	estimate	ice	panes	frame	3	-35,-19,42,6	15,6	15,6	수평 유리 띠와 돌출된 흰 외곽틀
+seodaemun	서대문구청	연희로 248	ne:4865	7	29	estimate	glass	panes	bands	0	*	-4,16	-4,16	양 끝 코어와 청색 연속창
+mapo	마포구청	월드컵로 212	n:2424	10	44	estimate	silver	fins	ribs	3	-64,-15;8,-9;12,13;-62,6	-2,28	-27,10	긴 수직 차양과 경사진 상부 띠
+yangcheon	양천구청	목동동로 105	x-2z2:1685	8	33	estimate	sand	grid	portal	3	-34,3,31,23	-5,27	0,25	베이지색 돌출 창틀과 파란 현관 차양
+gangseo	강서구청	공항대로 135	x-4z0:630	8	40.1	1000000000000007795342	cream	panes	atrium	0	*	0,31	0,31	돌출된 흰 처마와 정방형 중정
+guro	구로구청	가마산로 245	x-1z3:67	6	26	estimate	cream	grid	portal	3	-16,-17,50,17	19,15	19,15	짙은 창틀과 굽은 중앙 민원실
+geumcheon	금천구청	시흥대로73길 70	x0z5:53	12	59.6	10191100184265	graphite	fins	bridge	3	-34,-12,33,12	0,12	0,12	짙은 프레임과 중앙 브리지
+yeongdeungpo	영등포구청	당산로 123	x0z2:4027	6	26	estimate	clay	grid	bands	0	*	23,6	23,6	붉은 벽돌과 길게 이어진 창
+dongjak	동작구청	장승배기로 70	x2z3:5675	10	53.27	1000000000000005852179	silver	panes	terraces	4	-39,-26,31,12	9,35	-4,12	층단 녹화 테라스와 유리 업무동
+gwanak	관악구청	관악로 145	x2z4:4353	9	39	estimate	silver	panes	bands	3	-38,-18,23,15	-23,13	-23,13	저층 홀과 은빛 수평 띠
+seocho	서초구청	남부순환로 2584	x6z4:2414	9	38	estimate	cream	grid	spine	3	-27,-5,16,21	-7,-5	-7,-5	낮은 양 날개와 본관 수직 기둥
+gangnam	강남구청	학동로 426	x6z2:1897	4	18	estimate	brass	grid	bands	0	*	0,-22	0,-22	옅은 황토색 뼈대와 청록색 수평창
+songpa	송파구청	올림픽로 326	x9z2:1577	10	42	estimate	cream	panes	frame	4	-20,-32,26,-3	25,-12	25,-12	옆으로 꺾이는 저층부와 흰 띠창
+gangdong	강동구청	성내로 25	x10z1:225	6	25	estimate	silver	grid	trellis	0	*	0,13	0,13	양쪽에서 접히는 사선 격자 차양

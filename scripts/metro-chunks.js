@@ -43,6 +43,7 @@ export function chunks(q,d){
   }else if(row[5]==='서울월드컵경기장'){part.arena=row;b[4]+=50}
   else{
    part.buildings.push(row)
+   ;(part.buildingRows??=[]).push(id)
    // Share only segments which can reach another ground texture.
    for(let i=0;i<p.length;i++){
     const [a,b]=p[i],[r,t]=p[(i+1)%p.length]

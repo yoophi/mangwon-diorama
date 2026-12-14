@@ -402,15 +402,59 @@ function flag({box,oval,level,near,skin}){
  }
 }
 
-function loneTree({oval,level,near,fine,beam}){
- oval(0,2.3,0,.91,6.8,.91,0x674939,.62,false,8)
- const count=level===1?5:near?13:8
+// Olympic Park's solitary thuja. Match the asymmetric, low skirt and
+// rounded shoulders in the park photographs, keeping the public height
+// independent of the number of sprays. See docs/OLYMPIC-TREE.md.
+function loneTree({skin,ring,level,near,fine,beam,oval}){
+ const bark=0x594332
+ const n=level===1?9:near?18:12
+ const outline=[
+  // y, east radius, south radius, east offset, south offset
+  [1.53,.22,.22,-.16,.04],[1.87,2.15,1.92,-.36,.17],
+  [2.79,3.24,2.67,-.3,.14],[4.61,3.62,3.06,-.18,.06],
+  [6.28,3.13,2.81,.04,0],[7.91,2.61,2.4,.23,-.08],
+  [9.08,2.02,1.79,.34,-.1],[9.77,1.15,1.08,.4,-.07],[10,.03,.03,.33,-.03]
+ ]
+ skin(outline.map(([y,w,d,x,z],i)=>ring(a=>{
+  const r=1+.065*Math.cos(3*a+i*.19)+.048*Math.sin(7*a-i*.43)
+  const edge=i===0||i===8?0:.12*Math.sin(4*a+i)+.06*Math.cos(7*a)
+  return [x+w*r*Math.cos(a),y+edge,z+d*r*Math.sin(a)]
+ },n)),0x29492e)
+ oval(0,.87,0,.67,2.92,.61,bark,.64,false,8)
+ for(const side of sides)beam([0,.94,0],[side*1.05,2.62,side*.46],.26,bark)
+ if(level===1)return
+ // Upright sprays overlap the central mass. Leave a gap below the drooping
+ // outer branches, and keep the brightest foliage at the crown.
+ const count=fine?15:near?10:6
+ const palette=[0x23472e,0x315537,0x38603a,0x476e3e,0x557a42]
+ function spray(x,y,z,w,h,a,c,steps){
+  const layers=[[-1,.07],[-.66,.79],[0,1],[.73,.74],[.94,.41],[1,.04]]
+  skin(layers.map(([v,r],j)=>ring((b,k)=>{
+   const t=r*w*(1+.14*Math.cos(k*3+j+a))
+   return [x+Math.cos(b)*t+v*.29*Math.cos(a),y+v*h,z+Math.sin(b)*t+v*.16*Math.sin(a)]
+  },steps)),c)
+ }
  for(let i=0;i<count;i++){
-  const a=i*2.4,r=i===0?0:2.13,h=i===0?10:6.8+Math.sin(i*4)*1.21
-  const x=r*Math.cos(a),z=r*Math.sin(a)
-  if(level>1)beam([0,2,0],[x,4.6,z],.24,0x674939)
-  for(let j=0;j<2;j++)oval(x,h-4.1+j*2.5,z,4.2-j*.51,3.2,4.2-j*.51,[0x395e42,0x527743,0x60834a][(i+j)%3],j?.16:.81,false,6)
-  if(fine)for(const t of sides)oval(x+t*.88,h-2,z,1.8,2.6,1.9,0x628748,.17,false,6)
+  const a=i*tau/count,r=.78+.075*Math.sin(5*a+.62)
+  if(near)beam([0,1.26,0],[2.42*Math.cos(a),2.78+Math.cos(a)*.38,2.04*Math.sin(a)],.14,bark)
+  const tiers=near?[2,3,4,5,6]:[2,4,5]
+  for(const tier of tiers){
+   const [base,w,d,u,v]=outline[tier]
+   const b=a+tier*.56+.11*Math.sin(i*1.78+tier),dx=Math.cos(b),dz=Math.sin(b)
+   const x=u+r*w*dx,y=base+.44*Math.sin(i*7.81+tier)+(tier===2?.31:tier===6?-.49:0),z=v+r*d*dz
+   const tint=Math.min(4,Math.floor(tier/2)+i%2-1)
+   const width=(near?.94:1.2)*(1+.21*Math.cos(i*17+tier))
+   spray(x,y,z,width,Math.min(9.98-y,1.32+.35*Math.sin(i*11)),b,palette[tint],near?8:6)
+   if(fine){
+    const dy=.4*Math.cos(i*31+tier)
+    spray(x+width*.73*dx,y+dy,z+width*.73*dz,.44,Math.min(.85,9.97-y-dy),b,palette[tint+1],6)
+   }
+  }
+ }
+ if(near)for(let i=0;i<9;i++){
+  const a=i*tau/9
+  spray(.34+1.23*Math.cos(a),8.91+.18*Math.sin(4*a),1.07*Math.sin(a),.91,.9,a,palette[3+i%2],8)
+  beam([0,.34,0],[.58*Math.cos(a),-.12,.58*Math.sin(a)],.12,bark)
  }
 }
 
