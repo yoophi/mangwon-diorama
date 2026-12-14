@@ -25,14 +25,14 @@ def ground(grid, u, v):
     return row(j) + (z-j)*(row(j+1)-row(j))
 
 
-def footprint(record, entrance_turn=None):
+def footprint(record, entrance_turn=None, source=load):
     key = record['key']
     shapes, indices = [], {}
     for ref in record['rows'].split(','):
         tile, index = ref.split(':')
         index = int(index)
         indices.setdefault(tile, []).append(index)
-        p = load(tile)['buildings'][index][0]
+        p = source(tile)['buildings'][index][0]
         shapes.append(translate(Polygon(p).buffer(0), *tiles[tile]))
     # Two versions of the adjoining survey have slightly different cut lines.
     outline = union_all(shapes, grid_size=.05)
@@ -61,13 +61,13 @@ def footprint(record, entrance_turn=None):
     tx, tz = tiles[tile]
     # Terrain Tiles include some rooftop returns. Sample along the perimeter
     # too, so a single tall sample doesn't suspend a tower above the street.
-    levels = [ground(load(tile)['terrain'],x-tx,z-tz)]
+    levels = [ground(source(tile)['terrain'],x-tx,z-tz)]
     for t, ids in indices.items():
         for i in ids:
-            path = Polygon(load(t)['buildings'][i][0]).exterior
+            path = Polygon(source(t)['buildings'][i][0]).exterior
             for j in range(32):
                 point = path.interpolate(j/32, normalized=True)
-                levels.append(ground(load(t)['terrain'],point.x,point.y))
+                levels.append(ground(source(t)['terrain'],point.x,point.y))
     levels.sort()
     y = levels[len(levels)//2]
     depth = max(3,math.ceil(y-levels[0])+2)
