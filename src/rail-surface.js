@@ -1,3 +1,4 @@
+import {drawBikes} from './bike-roads.js'
 import * as T from 'three'
 import {left,right,north,south,clamp} from './metro-grid.js'
 
@@ -38,12 +39,14 @@ export function railBounds({x,y,z,a,e,span},w,h){
   z0:clamp(z-dz,north,south),z1:clamp(z+dz,north,south)}
 }
 
-function draw(ctx,graph,metres,single,box){
+function draw(ctx,graph,metres,single,box,bikes){
  const {x0,x1,z0,z1}=box
  const size=ctx.canvas.width
  ctx.resetTransform()
  ctx.clearRect(0,0,size,size)
  ctx.setTransform(size/(x1-x0),0,0,size/(z1-z0),0,0)
+ if(bikes)drawBikes(ctx,bikes,metres,box)
+ if(!graph)return
  const weight=((single?1:0)+clamp(1000/metres/32,3.2,5))*metres
  ctx.lineCap=ctx.lineJoin='round'
  for(const {points,colors} of graph.links){
@@ -81,12 +84,14 @@ function draw(ctx,graph,metres,single,box){
 // Reuse the texture while travelling inside its padded bounds. Camera motion
 // and newly streamed tiles normally need no new drawing or GPU upload.
 let cache
-export function railSurface(graph,pose,single=false){
- railEnabled.value=!!graph
- if(!graph)return
+export function railSurface(graph,pose,single=false,bikes=null){
+ railEnabled.value=!!(graph||bikes)
+ if(!railEnabled.value)return
  const metres=pose.span/innerWidth
  const {x0,x1,z0,z1}=railBounds(pose,innerWidth,innerHeight)
- if(cache?.graph===graph&&cache.single===single&&Math.abs(cache.metres/metres-1)<.2&&
+ const band=!bikes?0:metres>12?1:metres<.65?3:2
+ if(cache&&cache.graph===graph&&cache.bikes===bikes&&cache.band===band&&
+    cache.single===single&&Math.abs(cache.metres/metres-1)<.2&&
     cache.x0<=x0&&cache.x1>=x1&&cache.z0<=z0&&cache.z1>=z1)return
  if(!railMap.value){
   const canvas=document.createElement('canvas')
@@ -95,8 +100,8 @@ export function railSurface(graph,pose,single=false){
   map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=4
  }
  const dx=Math.max(20,(x1-x0)*.22),dz=Math.max(20,(z1-z0)*.22)
- cache={graph,single,metres,x0:x0-dx,x1:x1+dx,z0:z0-dz,z1:z1+dz}
+ cache={graph,bikes,band,single,metres,x0:x0-dx,x1:x1+dx,z0:z0-dz,z1:z1+dz}
  railBox.value.set(cache.x0,cache.z0,1/(cache.x1-cache.x0),1/(cache.z1-cache.z0))
- draw(railMap.value.image.getContext('2d'),graph,metres,single,cache)
+ draw(railMap.value.image.getContext('2d'),graph,metres,single,cache,bikes)
  railMap.value.needsUpdate=true
 }

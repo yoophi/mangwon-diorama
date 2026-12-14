@@ -1,3 +1,4 @@
+import {bikeControl} from './bike-roads.js'
 import {riverCruise} from './metro-cruise.js'
 import {railMaterial,railSurface} from './rail-surface.js'
 import {treePlaces} from './protected-places.js'
@@ -43,7 +44,7 @@ const keys=Object.keys(colors)
 const textureCanvas=document.createElement('canvas'),ctx=textureCanvas.getContext('2d')
 const texture=new T.CanvasTexture(textureCanvas)
 texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
-let map,heights,base,grid=false,pending=false
+let bikes,map,heights,base,grid=false,pending=false
 const project=(x,y,z)=>{
  const p=new T.Vector3(x,y,z).project(camera)
  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
@@ -207,7 +208,7 @@ function update(){
   showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
-  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single)
+  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single,ground.visible&&!walk?.editing?bikes?.network:null)
   renderDistrict(renderer,scene,camera,sun,view,layers)
   prompts.draw(project)
   nav.sync();drawLabels();walk?.draw()
@@ -267,13 +268,18 @@ async function start(){
  ground.geometry.computeVertexNormals()
  base=image
  const setLayers=layerPanel($,layers,paint,undefined,waves)
+ bikes=bikeControl($,update)
+ function showBikes(){
+  if(!layers.ground&&!layers.roads)setLayers({...layers,roads:true})
+  bikes.show(true)
+ }
  function showTrees(){
   if(elevation)toggleRelief()
   if(!layers.trees)setLayers({...layers,ground:true,trees:true})
  }
  resize()
  const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
- nav=navigation(view,{update,pick,inspectBuilding,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
+ nav=navigation(view,{update,pick,inspectBuilding,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

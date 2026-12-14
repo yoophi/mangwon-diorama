@@ -1,3 +1,5 @@
+import {bikeControl} from './bike-roads.js'
+import {railSurface} from './rail-surface.js'
 import {riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {lightLandmark} from './landmarks.js'
 import {clockControls} from './clock-ui.js'
@@ -302,6 +304,7 @@ function render(now){
   Object.assign(sun.shadow.camera,{left:-w,right:w,top:w,bottom:-w,near:1,far:17000})
   sun.shadow.camera.updateProjectionMatrix();r.shadowMap.needsUpdate=true;shadow=false
  }
+ if(bikes)railSurface(null,{x:target.x,y:target.y,z:target.z,a:ctl.getAzimuthalAngle(),e:PI/2-ctl.getPolarAngle(),span:range},false,bikes.network)
  if(dirty)adjacent?.update(camera,tiles[0].model.night.value)
  r.render(scene,camera)
  if(dirty)refreshLabels()
@@ -362,6 +365,7 @@ for(const [id,k] of [['plus',.69],['minus',1.45],['north',1],['top',1]])$('#'+id
  move(x,z,span()*k,y,id==='north'||id==='top'?0:ctl.getAzimuthalAngle(),id==='top'?.002:ctl.getPolarAngle())
 }
 const changeLayers=layerPanel($,layers,applyLayers,undefined,solo?null:waves)
+const bikes=solo?null:bikeControl($,()=>{dirty=true})
 let previous
 function onlyTerrain(){
  return layers.ground&&Object.values(layers).filter(Boolean).length===1

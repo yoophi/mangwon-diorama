@@ -1,3 +1,4 @@
+import {bikePlaces} from './bike-roads.js'
 import {diningPlaces,diningPose,dining} from './river-dining.js'
 import {halls} from './campus-sites.js'
 import {hallPose,hallHeight} from './borough-sites.js'
@@ -18,7 +19,7 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,inspectBuilding,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
+export function navigation(view,{update,pick,inspectBuilding,height,ground,project,places,treesVisible,showTrees,anchorRotation,showBikes,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const results=resultNavigation($,focus,update)
  const polygonsById=new Map(places().filter(q=>q.campus).map(c=>[c.osm,c]))
@@ -149,6 +150,10 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    const a=q.angle*Math.PI/180
    Object.assign(goal,{a:Math.PI/2-a+.48,e:.76,span:Math.max(42,32*innerWidth/innerHeight),y:goal.y+3})
   }
+  if(q.bike){
+   showBikes()
+   Object.assign(goal,{a:0,e:1.18,span:Math.max(930,620*innerWidth/innerHeight)})
+  }
   if(q.dining||q.site?.floating)Object.assign(goal,diningPose(q,innerWidth/innerHeight))
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
@@ -277,6 +282,8 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   list.classList.toggle('campusList',campusOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
   const yeouidoOnly=term==='여의도고층'
+  const bikesOnly=['자전거','자전거길','자전거도로','서울자전거길','서울자전거도로','한강자전거길','한강자전거도로'].includes(term)
+  $('#findBikes').setAttribute('aria-pressed',String(bikesOnly))
   const diningOnly=['선상','선상식당·카페','선상식당카페','선상식당','선상카페','선상레스토랑','한강카페','한강식당','한강선상카페'].includes(term)
   $('#findDining').setAttribute('aria-pressed',String(diningOnly))
   const hallsOnly=['구청','구청사','구청25','자치구청사'].includes(term)
@@ -284,7 +291,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   const parksOnly=['공원·광장','공원시설','공원광장'].includes(term)
   $('#findParks').setAttribute('aria-pressed',String(parksOnly))
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
   list.classList.toggle('districts',byDistrict)
@@ -310,6 +317,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   }
   else if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
   else if(yeouidoOnly)items=yeouidoPlaces(places())
+  else if(bikesOnly)items=term.startsWith('한강')?bikePlaces.filter(q=>q.name.startsWith('한강 ')):bikePlaces
   else if(diningOnly)items=diningPlaces(places())
   else if(hallsOnly)items=places().filter(q=>q.site?.hall).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
   else if(parksOnly)items=places().filter(q=>q.site?.park)
@@ -324,7 +332,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    const visits=diningPlaces(all).filter(q=>(q.name+q.alias).replace(/\s/g,'').toLowerCase().includes(term))
    // Preserve an exact landmark search, including the full three-island view.
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
-   items=[...campusMatches(query),...named,...regions,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers]
+   items=[...campusMatches(query),...named,...regions,...bikePlaces,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers]
    if(term.endsWith('구청')){
     // Retain nearby station matches, but present an exact office name first.
     const office=items.findIndex(q=>q.site?.hall&&q.name.split(' ')[0]===term)
@@ -335,7 +343,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   const matches=[]
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
+   if(!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
    const index=matches.length
    matches.push(q)
    const b=q.course?courseRow(q.course,true):document.createElement('button')
@@ -396,7 +404,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   category=$(id).getAttribute('aria-pressed')==='true'?'':filter
   field.value='';search();field.focus()
  }
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findTrees','보호수']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findBikes','자전거길'],['#findTrees','보호수']])$(id).onclick=()=>{
   category=''
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search()

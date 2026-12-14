@@ -1,3 +1,4 @@
+import {railMaterial} from './rail-surface.js'
 import {dining} from './river-dining.js'
 import {hallHeight} from './borough-sites.js'
 import {clearWaterfront} from './waterfront-sites.js'
@@ -74,6 +75,10 @@ export async function tile(region){
   rim:roofTexture(D),paint:()=>tilePaint(D,markings,region)})
  if(id!=='gangnam'&&D.areas.some(([,k])=>k==='water')){
   for(const m of model.surfaces.materials)riverMaterial(m)
+ }
+ if(id!=='gangnam'){
+  const {materials,flat}=model.surfaces
+  for(const mat of [...materials,flat.children[0].material])railMaterial(mat)
  }
  model.finish()
  group.add(model.surfaces.flat)

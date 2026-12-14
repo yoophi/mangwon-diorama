@@ -1,3 +1,5 @@
+import {bikeControl} from './bike-roads.js'
+import {railSurface,railMaterial} from './rail-surface.js'
 import {waterfront,clearWaterfront} from './waterfront-sites.js'
 import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {entrances} from './station-exits.js'
@@ -622,6 +624,8 @@ render=()=>{
  }
  if(model.update(selection3D,view[0],view[2],span(),environment.quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
+  const [x,y,z,a,e]=view
+  railSurface(null,{x,y,z,a,e,span:span()},false,bikes.network)
   const display=selection3D.ground?scene:selection3D.roads?surfaces.flat:emptyScene
   const active=layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:display
   cache.setSize(W,H);r.setRenderTarget(cache);r.render(active,camera);r.setRenderTarget(null)
@@ -647,6 +651,8 @@ function applyLayers(){
  stamp='';dirty=true
 }
 layerPanel($,selection3D,applyLayers,surfaces.prepare,waves)
+for(const mat of [...surfaces.materials,surfaces.flat.children[0].material])railMaterial(mat)
+const bikes=bikeControl($,()=>{stamp='';dirty=true})
 if(Object.values(selection3D).includes(false)){
  await surfaces.prepare()
  applyLayers()
