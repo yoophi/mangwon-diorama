@@ -32,10 +32,10 @@ export function riverVisible(camera){
  return bounds.some(b=>frustum.intersectsBox(b))
 }
 export const waves={enabled:true,available:()=>!!field.value}
-export function riverFrame(minutes,quarter,elapsed,ground){
+export function riverFrame(minutes,dec,elapsed,ground){
  enabled.value=!!field.value&&waves.enabled&&ground
  clock.value=elapsed
- const lat=.6555,dec=[9,23,-10,-23][quarter]*Math.PI/180,a=(minutes-752)*Math.PI/720
+ const lat=.6555,a=(minutes-752)*Math.PI/720
  const y=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(a)
  light.value.set(-Math.sin(a)*Math.cos(dec),y,Math.sin(lat)*Math.cos(dec)*Math.cos(a)-Math.cos(lat)*Math.sin(dec),innerWidth<=760?.62:1)
 }

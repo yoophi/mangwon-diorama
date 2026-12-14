@@ -1,6 +1,7 @@
 import {riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {lightLandmark} from './landmarks.js'
-import {seasons,seasonButtons,showPlayback,nextDayDuration,updateTime,mapScale,saveScene,groups as groupNames,labelSelection,labelDialog} from './map-ui.js'
+import {clockControls} from './clock-ui.js'
+import {seasons,showPlayback,nextDayDuration,mapScale,saveScene,groups as groupNames,labelSelection,labelDialog} from './map-ui.js'
 import {atlasMaps} from './atlas-maps.js'
 import {homeSpan} from './overview.js'
 import {lineHitsLabel} from './local.js'
@@ -53,8 +54,10 @@ const spaceHeld=spacePan(canvas,dialog,{
 })
 ctl.screenSpacePanning=false;ctl.minZoom=.12;ctl.maxZoom=27;ctl.maxPolarAngle=1.33;ctl.minPolarAngle=.001
 const tiles=[],pins=$('#labels'),card=$('#card')
-let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,day=false,quarter=0,speed=1,duration=120
-let focus=home,chosen=null,minutes=870,last=0
+let dirty=true,shadow=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,duration=120
+let focus=home,chosen=null,last=0
+const clock=clockControls(()=>{lighting();playback()})
+const environment=clock.state
 let browsing=false,loading=false,maps,mode=null,before=null,modeTicket=0
 const layers=layerSelection()
 const adjacent=solo?null:neighborPlane(scene,$('#grid'),navigate,()=>{dirty=true})
@@ -235,17 +238,16 @@ function refreshLabels(){
  }
 }
 function lighting(){
- const a=(minutes-752)*PI/720,d=[9,23,-10,-23][quarter]*PI/180,l=.6555
+ const a=(environment.minutes-752)*PI/720,d=environment.dec,l=.6555
  const elevation=sin(l)*sin(d)+cos(l)*cos(d)*cos(a),v=max(0,min(1,(elevation+.1)*4))
  sun.position.set(-sin(a)*cos(d),max(.16,elevation),sin(l)*cos(d)*cos(a)-cos(l)*sin(d)).normalize().multiplyScalar(9000)
  sun.intensity=2.2*v;sky.intensity=.36+1.48*v;sky.color.set(v<.45?0x86a4df:0xf3faff)
  document.body.classList.toggle('night',v<.45)
  for(const t of tiles){
-  t.model.night.value=1-v;t.model.night.clock.value=minutes
+  t.model.night.value=1-v;t.model.night.clock.value=environment.minutes
   for(const {obj} of t.monuments.values())lightLandmark(obj,1-v)
-  t.model.season(quarter,v)
+  t.model.season(environment.quarter,v)
  }
- updateTime(Math.floor(minutes),l,d)
  shadow=dirty=true
 }
 const base=new T.Mesh(new T.BoxGeometry(2*extent,60,2*extent),new T.MeshLambertMaterial({color:0x957962}))
@@ -268,9 +270,9 @@ function render(now){
  if(document.hidden||dialog.open||!tiles.length)return
  const dt=min(.25,(now-last)/1000)
  if(mode&&!dirty)return
- if(!dirty&&(!day&&(!playing||(!layers.traffic&&!wetView))||now-last<66))return
+ if(!dirty&&(!environment.day&&(!playing||(!layers.traffic&&!wetView))||now-last<66))return
  last=now
- if(day&&!mode){minutes=(minutes+dt*1440/duration)%1440;lighting()}
+ if(environment.day&&!mode){clock.advance(dt,duration);lighting()}
  const target=ctl.target,range=span()
  camera.updateMatrixWorld()
 
@@ -285,12 +287,12 @@ function render(now){
   maps.draw(mode,camera,canvas);r.render(maps.scene,camera);dirty=false;return
  }
  if(playing)waterTime+=dt
- riverFrame(minutes,quarter,waterTime,layers.ground)
+ riverFrame(environment.minutes,environment.dec,waterTime,layers.ground)
  if(dirty)wetView=layers.ground&&riverVisible(camera)
  let count=0
  for(const t of tiles){
-  if(dirty&&t.model.update(layers,target.x-t.x,target.z-t.z,range,quarter))shadow=true
-  if(layers.traffic)count+=t.move(playing?dt*speed:0,minutes,range)
+  if(dirty&&t.model.update(layers,target.x-t.x,target.z-t.z,range,environment.quarter))shadow=true
+  if(layers.traffic)count+=t.move(playing?dt*speed:0,environment.minutes,range)
  }
  $('#volume').textContent='차량 '+count+'대'
  if(shadow){
@@ -349,10 +351,7 @@ link($('#views'),'망원 상세','./mangwon.html')
 link($('#views'),solo?'망원권 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
 btn('#views','지형만').id='flat'
 btn('#views','위에서').id='top'
-seasonButtons(i=>{quarter=i;lighting()})
-function playback(){showPlayback(playing,day,speed)}
-$('#time').oninput=e=>{minutes=+e.target.value;day=false;lighting();playback()}
-$('#dayPlay').onclick=()=>{day=!day;playback()}
+function playback(){showPlayback(playing,environment.day,speed)}
 $('#play').onclick=()=>{playing=!playing;playback()}
 $('#rate').onclick=()=>{speed=speed===4?.5:speed*2;playback()}
 $('#speed').onclick=()=>{duration=nextDayDuration(duration)}
@@ -375,7 +374,7 @@ function applyLayers(){
  base.visible=layers.ground
  for(const t of tiles){
   t.select(layers)
-  t.model.season(quarter,1-t.model.night.value)
+  t.model.season(environment.quarter,1-t.model.night.value)
  }
  document.body.classList.toggle('noTraffic',!layers.traffic)
  press($('#flat'),onlyTerrain())
@@ -432,7 +431,7 @@ async function toggleMode(next){
 for(const [key,[id]] of Object.entries(modes))$('#'+id).onclick=()=>toggleMode(key)
 $('#save').onclick=()=>{
  if(!maps)return
- saveScene(canvas,focus.name+'-'+seasons[quarter]+'-'+(modes[mode]?.[2]||(!layers.ground?'평면도로':browsing?'전경':'지도')),[$('#profilePoints')],!mode&&layers.ground)
+ saveScene(canvas,focus.name+'-'+seasons[environment.quarter]+'-'+(modes[mode]?.[2]||(!layers.ground?'평면도로':browsing?'전경':'지도')),[$('#profilePoints')],!mode&&layers.ground)
 }
 $('#layers').onclick=()=>{
  labelDialog(body,enabled,reset)
@@ -494,20 +493,20 @@ $('#about').onclick=()=>{
 }
 $('#volume').onclick=()=>{
  if(!tiles.length)return
- day=false;playback()
- modal(Math.floor(minutes/60)+'시 교통량')
+ if(environment.day)clock.play(false)
+ modal(Math.floor(environment.minutes/60)+'시 교통량')
  add(body,'h3','모형 차량 수 · 시각 선택')
  const hours=add(body,'div','');hours.id='hours'
  focus.hourly().forEach((n,i)=>{
-  const b=add(hours,'button',i+'시',()=>{minutes=i*60;lighting();dialog.close()})
-  b.id='hour'+i;add(b,'small',n+'대');press(b,i===Math.floor(minutes/60))
+  const b=add(hours,'button',i+'시',()=>{clock.setTime(i*60);dialog.close()})
+  b.id='hour'+i;add(b,'small',n+'대');press(b,i===Math.floor(environment.minutes/60))
  })
  add(body,'h3','지점별 관측값')
  add(body,'p','서울 TOPIS 양방향 시간당 평균입니다. 도로별 관측 자료가 없는 곳에는 공통 관측소의 시간대별 비율을 적용합니다. 화면 대수는 현재 구역에 배치한 모형입니다.')
  const used=new Set()
  for(const t of tiles)for(const [k,v] of Object.entries(t.D.flow.stations)){
   if(used.has(k))continue
-  used.add(k);add(body,'p',(t.D.flow.fallback===k?'공통 기준 · ':'')+v.name+' · '+v.rate[Math.floor(minutes/60)].toLocaleString()+'대/시간')
+  used.add(k);add(body,'p',(t.D.flow.fallback===k?'공통 기준 · ':'')+v.name+' · '+v.rate[Math.floor(environment.minutes/60)].toLocaleString()+'대/시간')
  }
  link(body,'교통량 자료 ↗',tiles[0].D.flow.source)
 }

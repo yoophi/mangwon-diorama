@@ -28,18 +28,19 @@ export function updateTime(time,lat,dec){
  $('#time').value=time;$('output').value=[time/60|0,time%60].map(a=>String(a).padStart(2,'0')).join(':')
 }
 export function seasonButtons(change){
- seasons.forEach((n,k)=>{
+ $('#seasons').replaceChildren()
+ const buttons=seasons.map((n,k)=>{
   const b=document.createElement('button')
   b.id='s'+k;b.textContent=n
-  b.onclick=()=>{
-   document.body.style.setProperty('--active',['#693d4d','#195340','#873e23','#345679'][k])
-   for(let j=0;j<4;j++)$('#s'+j).setAttribute('aria-pressed',j===k)
-   change(k)
-  }
+  b.onclick=()=>change(k)
   b.insertAdjacentHTML('afterbegin','<i style="--s:'+['#ef9fb6','#6abb79','#ef883d','#99cbe4'][k]+'"></i>')
-  b.setAttribute('aria-pressed',k===0)
   $('#seasons').append(b)
+  return b
  })
+ return k=>{
+  document.body.style.setProperty('--active',['#693d4d','#195340','#873e23','#345679'][k])
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
+ }
 }
 
 export function saveScene(cv,name,overlays=[],withLabels=true){

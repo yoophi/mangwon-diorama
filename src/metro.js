@@ -166,7 +166,7 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
-  riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
+  riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation)
   if(walk?.tour.active()){
    railSurface(null)
    const lens=walk.tour.frame(now,layers,environment)
@@ -259,7 +259,7 @@ async function start(){
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
-   riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
+   riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation)
    if(walk?.tour.active()||ride?.active()||cruise?.active()){update();return}
    if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)
