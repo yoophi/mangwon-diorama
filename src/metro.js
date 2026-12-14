@@ -5,6 +5,7 @@ import {renderDistrict} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
+import {floorHeight} from './walk-camera.js'
 import {walking} from './metro-walk.js'
 import {labelRegions} from './metro-labels.js'
 import {debugPanel} from './metro-debug.js'
@@ -119,7 +120,7 @@ function drawLabels(){
  for(const q of rail?stops:[...stops,...local,...area]){
   const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
-  if(y<110&&x+w>innerWidth-90)continue
+  if(y<110&&x+w>innerWidth-140)continue
   if(subway.enabled&&y<160&&x+w>innerWidth-420)continue
   if(y>innerHeight-100&&x-w<300)continue
   if(used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
@@ -160,6 +161,7 @@ function update(){
    ride.draw(renderer,camera,pose)
    return
   }
+  nav.follow(now)
   const {x,z,a,e,span}=view
   positionCamera()
   const state=stream?.sync(camera,view,layers,grid,environment,elevation)
@@ -224,7 +226,8 @@ async function start(){
   if(!layers.trees)setLayers({...layers,ground:true,trees:true})
  }
  resize()
- nav=navigation(view,{update,pick,height,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
+ const gpsGround=(x,z)=>ground.scale.y?(floorHeight(stream?.floors()||[],x,z)??height(x,z)):0
+ nav=navigation(view,{update,pick,height,ground:gpsGround,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

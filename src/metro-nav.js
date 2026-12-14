@@ -1,3 +1,4 @@
+import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
@@ -5,7 +6,7 @@ import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} fro
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,height,places,treesVisible,showTrees,anchorRotation,revealStation}){
+export function navigation(view,{update,pick,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const from=new URLSearchParams(location.search).get('from')
  const origin=regions.find(q=>q.id===from)
@@ -25,16 +26,34 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   card.querySelectorAll('[data-field]').forEach((el,i)=>el.textContent=fields[i])
   $('#treeEnable').hidden=treesVisible()
  }
- $('#treeClose').onclick=()=>{showTree();history.replaceState(null,'',encodePose(view))}
+ $('#treeClose').onclick=()=>{showTree();if(!localView)history.replaceState(null,'',encodePose(view))}
  $('#treeEnable').onclick=showTrees
  let frame,timer,start,lastTap,pinch,selected
+ // A GPS-derived centre must never enter a share link or the back stack.
+ // Resume URL updates only once a new destination has actually been reached.
+ let localView=false
+ const gps=locationControl(view,{update,ground,project,reduced,begin(){
+  cancelFlight()
+  if(!localView)rememberView()
+  localView=true
+  showTree();selected=null;$('#selection').hidden=true
+ }})
+ function rememberView(){
+  if(historyStack.length>=30)historyStack.shift()
+  historyStack.push({...view})
+  $('#back').disabled=false
+ }
  const overview=()=>({x:cx,y:0,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)})
  const changed=()=>{
   if(treePlace&&(view.span>700||Math.hypot(view.x-treePlace.x,view.z-treePlace.z)>view.span*.4))showTree()
-  update();clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)
+  update();clearTimeout(timer)
+  if(!localView)timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)
+ }
+ function cancelFlight(){
+  cancelAnimationFrame(frame);clearTimeout(timer)
  }
  function stop(){
-  cancelAnimationFrame(frame);clearTimeout(timer)
+  cancelFlight();gps.stop()
  }
  function fly(goal,remember=true,destination){
   stop()
@@ -42,9 +61,10 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   const hash=destination?.hash||encodePose(end)
   showTree(destination)
   if(remember){
-   if(historyStack.length>=30)historyStack.shift()
-   historyStack.push(from)
-   if(!location.hash.startsWith('#tree='))history.replaceState(null,'',encodePose(from))
+   if(!localView){
+    rememberView()
+    if(!location.hash.startsWith('#tree='))history.replaceState(null,'',encodePose(from))
+   }
    history.pushState(null,'',hash)
   }
   $('#back').disabled=!historyStack.length
@@ -55,7 +75,7 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
    for(const k of ['x','y','z','e'])view[k]=from[k]+(end[k]-from[k])*f
    view.a=from.a+arc*f
    view.span=from.span*Math.pow(end.span/from.span,f)
-   if(t===1)Object.assign(view,end)
+   if(t===1){Object.assign(view,end);localView=false}
    update()
    if(t<1)frame=requestAnimationFrame(tick)
    else history.replaceState(null,'',treePlace?.hash||encodePose(view))
@@ -86,6 +106,7 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
  $('#home').onclick=home
  $('#back').onclick=()=>{if(historyStack.length)fly(historyStack.pop(),false)}
  function align(angles){
+  if(localView||gps.active){cancelFlight();Object.assign(view,angles);changed();return}
   anchorRotation()
   fly(angles)
  }
@@ -93,9 +114,10 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
  $('#north').onclick=()=>align({a:0})
  $('#fit').onclick=()=>focus(selected||at(view.x,view.z))
  function zoom(f,x=innerWidth/2,y=innerHeight/2){
-  stop()
+  cancelFlight();gps.zoom()
   const span=clamp(view.span*f,55,Math.max(58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
-  Object.assign(view,shift(view,x-innerWidth/2,y-innerHeight/2,(view.span-span)/innerWidth),{span})
+  if(gps.active)view.span=span
+  else Object.assign(view,shift(view,x-innerWidth/2,y-innerHeight/2,(view.span-span)/innerWidth),{span})
   changed()
  }
  $('#plus').onclick=()=>zoom(.68)
@@ -124,7 +146,7 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
  canvas.ondblclick=e=>{if(!walk?.editing&&!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
  canvas.onpointerdown=e=>{
-  stop();canvas.focus();canvas.setPointerCapture(e.pointerId)
+  cancelFlight();canvas.focus();canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pointers.size===1)start={x:e.clientX,y:e.clientY,pan:pan()||e.button!==0||e.shiftKey,moved:false,
    dismiss:!$('#mapMenu').hidden||!$('#timeline').hidden||!$('#modelPanel').hidden}
@@ -142,11 +164,13 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   if(pointers.size===2){
    const [a,b]=pointers.values(),d=Math.max(2,distance())
    zoom(pinch/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d
-   Object.assign(view,shift(view,-dx/2,-dy/2,view.span/innerWidth))
-  }else if(start.pan)Object.assign(view,shift(view,-dx,-dy,view.span/innerWidth))
-  else{
+   if(!gps.active)Object.assign(view,shift(view,-dx/2,-dy/2,view.span/innerWidth))
+  }else if(start.pan){
+   gps.stop()
+   Object.assign(view,shift(view,-dx,-dy,view.span/innerWidth))
+  }else{
    // Hold this pivot until release, even if finer terrain loads mid-drag.
-   if(!start.rotating){anchorRotation();start.rotating=true}
+   if(!start.rotating&&!gps.active){anchorRotation();start.rotating=true}
    view.a-=dx*.006;view.e=clamp(view.e+dy*.005,.24,1.5707)
   }
   changed()
@@ -229,7 +253,7 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   e.preventDefault()
  })
  function restore(){
-  stop();selected=null;$('#selection').hidden=true
+  stop();localView=false;selected=null;$('#selection').hidden=true
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
@@ -247,6 +271,7 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   fly({x,z,y:height(x,z)})
  }
  function sync(){
+  gps.draw()
   if(treePlace)$('#treeEnable').hidden=treesVisible()
   const q=at(view.x,view.z)
   const whole=view.span>=30000
@@ -267,5 +292,5 @@ export function navigation(view,{update,pick,height,places,treesVisible,showTree
   ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
   ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
  }
- return {focus,sync,stop,attachWalk(w){walk=w},get selected(){return selected}}
+ return {focus,sync,stop,follow:gps.step,attachWalk(w){walk=w},get selected(){return selected}}
 }
