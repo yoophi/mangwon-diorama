@@ -1,3 +1,4 @@
+import hall from './kukkiwon.json' with {type:'json'}
 import {boroughHalls} from './borough-sites.js'
 import {yeouido} from './yeouido-sites.js'
 import {waterfront} from './waterfront-sites.js'
@@ -5,7 +6,7 @@ import {waterfront} from './waterfront-sites.js'
 // independent of the streaming LOD. Heights without official data are illustrative.
 import {tourSites,gangnamTour} from './tour-sites.js'
 import {riverSites} from './han-crossings.js'
-import {citySites,gangnamSites} from './city-sites.js'
+import {citySites,gangnamSites,gangnamOrigin} from './city-sites.js'
 import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
 import {parkSites} from './park-sites.js'
@@ -15,7 +16,12 @@ export function grounded(s,anchors){
  if(s.hall)return {...s,ground,entry:anchors?.[s.id+':entry']??ground}
  return ground===s.ground?s:{...s,ground}
 }
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour]
+const kukkiwon={...hall,id:'kukkiwon',name:'국기원',address:'강남구 테헤란로7길 32',
+ alias:'세계태권도본부 태권도장 역삼동 635 역삼공원 강남구 테헤란로7길 32 Kukkiwon',
+ width:92,frame:75,layer:'business',palette:'cream'}
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,{...kukkiwon,
+ tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
+ x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
  sites.push({id,name,tile,x,z,ground,height,width,angle,rows,alias,layer})
 }
@@ -51,6 +57,8 @@ sites.push(...riverSites,...waterfront)
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
+
+sites.push(kukkiwon)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

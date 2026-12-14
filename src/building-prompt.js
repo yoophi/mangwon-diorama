@@ -45,7 +45,7 @@ export function rowTarget(q,i,row){
 }
 function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s
- const source=s.floating?'src/river-dining.js · src/dining-models.js':s.hall?'scripts/borough-halls.tsv · src/borough-models.js':'src/landmark-sites.js'
+ const source=s.id==='kukkiwon'?'src/kukkiwon.js · 높이 추정':s.floating?'src/river-dining.js · src/dining-models.js':s.hall?'scripts/borough-halls.tsv · src/borough-models.js':'src/landmark-sites.js'
  return {tile,id,name,x,z,refs:Object.entries(rows),info:source+' · '+layerNames[layer]+' · 모형 높이 '+height+' m'}
 }
 

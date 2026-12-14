@@ -161,9 +161,9 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
-   const bearing={seochoA:1,seochoB:1,seochoC:1,jyp:.44,yg:.31,station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
+   const bearing={kukkiwon:-.16,seochoA:1,seochoB:1,seochoC:1,jyp:.44,yg:.31,station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
    goal.a=bearing[id]??(-angle*Math.PI/180+.08)
-   Object.assign(goal,{y:ground+height*.46,e:id==="station"?.86:height>200?.46:.66,span:Math.max(width*1.65,(height+width*.6)*1.55*innerWidth/innerHeight)})
+   Object.assign(goal,{y:ground+height*.46,e:id==="kukkiwon"?.48:id==="station"?.86:height>200?.46:.66,span:Math.max(width*1.65,(height+width*.6)*1.55*innerWidth/innerHeight)})
   }
   if(q.site?.structure){
    const s=q.site
