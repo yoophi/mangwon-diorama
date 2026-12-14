@@ -1,3 +1,4 @@
+import {olympicGround} from './olympic-ground.js'
 import {bikeControl} from './bike-roads.js'
 import {riverCruise} from './metro-cruise.js'
 import {railMaterial,railSurface} from './rail-surface.js'
@@ -61,6 +62,7 @@ function paint(){
  if(layers.ground){
   ctx.drawImage(base,0,0)
   ctx.save();ctx.scale(w/width,h/depth);ctx.translate(-left,-north)
+  olympicGround(ctx)
   campusGround(ctx,{x:0,z:0},null,Math.max(width,depth),left,north,environment?.campus)
   ctx.restore()
  }

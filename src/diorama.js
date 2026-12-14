@@ -1,3 +1,4 @@
+import {olympicTile} from './olympic-ground.js'
 import * as T from 'three'
 import {cityModel} from './city.js'
 import {protectedStand} from './protected-trees.js'
@@ -59,7 +60,7 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
   const [earth,network]=tilePaint(lowerData,lowerLines,region)
   const flat=roadTexture(D.roads,markings)
   return [earth,network,flat]
- }:paint,split)
+ }:paint,split,olympicTile(region.id))
  const streets={}
  function update(selection,x,z,span,quarter){
   const plane=!selection.ground

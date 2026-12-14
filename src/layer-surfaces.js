@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Default ground.webp contains roads and baked shadows. Load clean layers
 // only for the layer panel, keeping normal startup and the original view intact.
-export function layerSurfaces(terrain,paint,split=false){
+export function layerSurfaces(terrain,paint,split=false,dynamic=false){
  const original=terrain.material,clean=original.clone()
  clean.map=null
  const flat=new T.Scene()
@@ -39,7 +39,7 @@ export function layerSurfaces(terrain,paint,split=false){
  }
  function select(layers){
   enabled.value=layers.roads
-  const full=!split&&layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees
+  const full=!dynamic&&!split&&layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees
   if(!full&&paint&&!roads.value){
    const [earth,network,flatNetwork]=paint()
    clean.map=earth;roads.value=network;paper.map=flatNetwork||network

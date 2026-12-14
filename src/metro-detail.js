@@ -1,3 +1,4 @@
+import {olympicGround} from './olympic-ground.js'
 import {bankRoads} from './walk-structures.js'
 import {walkScenery} from './walk-scenery.js'
 import {railMaterial} from './rail-surface.js'
@@ -112,6 +113,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
   ctx.fillStyle=({water:'#4b858e',school:'#c9bfab',swimming_pool:'#70acb9',forest:'#587a49',wood:'#587a49',stadium:'#baa79b'})[k]||'#95af77'
   path(p);ctx.fill()
  }
+ if(l.ground)olympicGround(ctx,q,d)
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
  if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus)
  if(l.ground)villageGround(ctx,q)
