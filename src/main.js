@@ -30,7 +30,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=stores3').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=stores4').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]

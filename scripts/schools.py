@@ -520,7 +520,29 @@ def generate(rows, osm, sites, tiles, buildings, roads, trees, blocked, views):
     return output
 
 
+def donggyo_yard(rows, out):
+    # Shadows of the south frontage truncate the segmented sand patch.
+    # Keep the surveyed court clear of crowns, including across the gate.
+    school = next(i for i, r in enumerate(rows) if r[0] == "B000001934")
+    tile = out["c"]
+    field, = (f for f in tile["fields"] if f[4] == [school])
+    field[:4] = [
+        [[-97,-278],[-85,-286],[-78,-288],[-59,-298],[-42,-309],[-30,-288],
+         [-31,-281],[-38,-276],[-54,-269],[-86,-259],[-89,-261]],
+        "sand", "#e6c994", "trace",
+    ]
+    south = Polygon([(-110,-286),(-49,-325),(-10,-268),(-88,-248)])
+    tile["trees"] = [p for p in tile["trees"] if not south.covers(Point(*p[:2]))]
+    tile["trees"].extend([
+        [-103,-284,3.1],[-99,-274,3.2],[-95,-265,3.0],
+        [-85,-254,3.2],[-77,-256,2.9],[-69,-258,2.6],
+        [-43,-264,3.2],[-35,-266,2.7],[-27,-269,3.1],[-18,-271,2.8],
+        [-23,-280,3.2],[-26,-289,2.6],[-31,-298,3.0],
+    ])
+
+
 def write(rows, out):
+    donggyo_yard(rows, out)
     def save(path, items, start, end):
         Path(path).write_text(start + "\n" + ",\n".join(items) + "\n" + end + "\n")
 

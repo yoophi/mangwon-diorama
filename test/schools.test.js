@@ -69,7 +69,7 @@ test('학교 외곽, 지붕, 수목과 운동장은 원본 조각을 중복 소�
   }
  }
  assert.deepEqual([matched.size,total,added,updated,tops],[1797,4605,30,9,3807])
- assert.deepEqual([fields,fieldSchools.size,trees.size,planted],[1881,1564,19350,19325])
+ assert.deepEqual([fields,fieldSchools.size,trees.size,planted],[1881,1564,19359,19334])
 })
 
 test('초·중·고와 공동 교사의 원거리·근거리 모형이 같은 외곽을 유지하고 유효한 정점만 만든다',()=>{
@@ -106,4 +106,35 @@ test('초·중·고와 공동 교사의 원거리·근거리 모형이 같은 �
   assert.equal(houses.size,0)
  }
  assert.deepEqual([...grades].sort(),[0,1,2,3])
+})
+
+test('동교초 남문은 부속동 한 개와 원본 보행 윤곽을 유지하고 운동장을 비운다',()=>{
+ const d=tile('c'),row=d.buildings[3995]
+ assert.deepEqual(row,JSON.parse(readFileSync('public/map.json')).buildings[3995])
+ assert.deepEqual(read('c-walk')[3995],row[0])
+ assert(replacements('c',d.buildings).has(row))
+ const fine=Array.from({length:16},(_,i)=>read('c-'+i))
+ const middle=[0,1,2,3].flatMap(i=>read('c-m'+i))
+ for(const id of [3995,3545]){
+  assert(!read('c').some(r=>r[5]===id))
+  assert(!middle.some(c=>c.houses.some(h=>h[0]===id)))
+  assert(!fine.some(c=>c.buildingRows?.includes(id)))
+ }
+ const school=directory.findIndex(([id])=>id==='B000001934')
+ const fields=sites.c.fields.filter(f=>f[4].includes(school))
+ assert.equal(fields.length,1)
+ const [ring,kind]=fields[0]
+ assert.equal(kind,'sand')
+ assert(inside([-81,-266],ring)&&inside([-39,-289],ring))
+ const yardTrees=d.trees.filter(([x,z])=>x>-110&&x<-10&&z<-250&&z>-310)
+ assert.equal(yardTrees.length,13)
+ for(const group of [middle,fine]){
+  const cell=group.find(c=>c.x===-500&&c.z===-500)
+  assert(cell.schoolFields.some(([p])=>JSON.stringify(p)===JSON.stringify(ring)))
+  for(const [x,z,r] of yardTrees){
+   assert(!inside([x,z],ring)&&!d.buildings.some(([p])=>inside([x,z],p)))
+   assert(x+r<-55||x-r>-48)
+   assert.equal(cell.trees.filter(([a,b])=>a===x&&b===z).length,1)
+  }
+ }
 })

@@ -489,6 +489,40 @@ function greenBank(k){
 
 // Keep the courtyard cut and the two wings even at neighbourhood scale.
 // Heights include the roof. Balconies and mullions only project at close range.
+// Donggyo's south entrance. Local +Z faces the street, +X the gate.
+function donggyoGate(k){
+ const {s,solid,box,far,near,fine,glass}=k
+ const brick=0x905744,cap=0xc7c2b3
+ solid(s.outline,-s.depth,2.62,brick)
+ box(0,2.71,0,9.48,.18,4.32,cap)
+ box(1.95,3.05,.45,1.02,.5,.43,0xd4d2c8)
+ if(far)return
+ for(const x of [5.1,11.2]){
+  box(x,.89,1.48,.91,3.58,.92,stone)
+  box(x,2.73,1.48,1.02,.12,1.03,metal)
+  for(const y of [1.12,1.88])box(x,y,1.48,.94,.12,.95,0x604d44)
+ }
+ box(4.63,1.35,-.23,.09,1.06,1.36,glass,true)
+ for(const x of [-2.85,.68,3.22]){
+  box(x,1.46,-2.06,1.76,1.18,.085,glass,true)
+  if(near)box(x,1.46,-2.11,.065,1.18,.06,stone)
+ }
+ if(!near)return
+ box(-2.7,1.17,2.07,1.28,2.32,.11,0x6b6158)
+ box(-2.7,2.41,2.38,1.69,.09,.78,cap)
+ box(2.55,1.94,2.08,1.72,.38,.09,0xb2a797)
+ for(const x of [-4.46,-3.61,-1.82,.44,4.48])box(x,1,2.07,.21,3.2,.14,brick)
+ if(!fine)return
+ for(let i=-3;i<=3;i++)box(4.71,1.46,-.23+i*.19,.055,1.12,.035,stone)
+ box(4.72,1.58,-.23,.05,.04,1.39,stone)
+ box(1.85,3.05,.68,.49,.42,.05,metal)
+ for(let i=0;i<5;i++)box(1.85,2.89+i*.08,.72,.49,.021,.035,cap)
+ for(const x of [5.27,11.03]){
+  for(const y of [.84,1.84])box(x,y,-.31,.08,.08,2.9,metal)
+  for(let j=0;j<15;j++)box(x,1.36,1-j*.19,.045,1.45,.045,metal)
+ }
+}
+
 function school(k){
  const {s,solid,near,fine,far,glass,wall,box}=k
  const media=s.profile==='mediaSchool',round=s.profile==='donggyo'
@@ -502,7 +536,25 @@ function school(k){
    const curve=arch(x)
    k.skin([curve.map(([x,,z])=>[x,top,z]),curve],metal,false)
   }
-  if(near)for(const x of [-7,6,19])k.skin([arch(x),arch(x+1)].map(row=>row.slice(2,7).map(([x,y,z])=>[x,y+.13,z])),blue,false)
+  if(near){
+   for(const x of [-7,3,13,23])k.skin([arch(x),arch(x+.32)].map(row=>row.slice(2,7).map(([x,y,z])=>[x,y+.13,z])),metal,false)
+   // Rolled silver cladding and round windows above the yard.
+   const edge=x=>[[x,16.1,9.7],[x,16.4,10.84],[x,17,11.25],[x,20.4,11.25],[x,20.97,10.78],[x,21.12,9.21]]
+   const a=edge(-12.2),b=edge(25.9)
+   k.skin([a,b],0xd7d9d7)
+   for(const side of [a,b])k.skin([side,side.map(([x,y])=>[x,y,9.2])],0xb7bdbd)
+   for(let i=0;i<7;i++){
+    const rim=(r,z)=>k.ring(t=>[-9.5+i*5.45+r*Math.cos(t),18.76+r*Math.sin(t),z],fine?20:12)
+    const pane=rim(.55,11.3),center=[-9.5+i*5.45,18.76,11.3]
+    k.skin([rim(.72,11.265),pane],metal,true)
+    for(let j=0;j<pane.length;j+=2)
+     k.quad(center,pane[j],pane[j+1],pane[(j+2)%pane.length],glass,true)
+   }
+   for(const u of [-5.5,16.5]){
+    for(let i=0;i<9;i++)box(u+(i-4)*1.53,3.45,11.02,1.53,.16,2.36,i%2?0xdedbc3:0x557fb1)
+    for(const dx of [-6.6,0,6.6])box(u+dx,1.05,11.98,.13,4.7,.13,metal)
+   }
+  }
  }else if(media){
   box(-16,h-.7,1,9,1.4,13,stone)
   box(15,h-.7,-9,8,1.4,11,stone)
@@ -1385,7 +1437,7 @@ function hanseoLetters(beam,fine){
  if(fine)sign([0,1,4,5],(i,u,v)=>[13.14+i*.62+u*.062,4.19-v*.062,9.08],.058)
 }
 
-const localProfiles={hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
+const localProfiles={donggyoGate,hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
  sammun,jwHouse,gardenEdge,daelim103,daelimShops,daelimOffice,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:cafeComma,community:hallsAndShops,
