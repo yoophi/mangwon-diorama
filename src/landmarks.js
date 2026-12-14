@@ -1,4 +1,5 @@
 import {commercialModel} from './commercial-models.js'
+import {scienceCentre,youthLibrary} from './yeoksam.js'
 import {kukkiwonModel} from './kukkiwon.js'
 import {boroughModel} from './borough-models.js'
 import {yeouidoModel} from './yeouido-models.js'
@@ -40,7 +41,7 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+const builders={'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.commercial)commercialModel(kit,s)
