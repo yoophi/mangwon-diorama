@@ -1,5 +1,11 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>서울 전역 · 연속 3D 지도</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./model-layers.css">
+<script>
+// Preserve the original Mangwon bookmarks before starting the city renderer.
+if (['#mangwon-deck', '#plane', '#timelapse'].includes(location.hash)) {
+  location.replace('./mangwon.html' + location.search + location.hash)
+}
+</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{--active:#0b695e;--contrast:white;--paper:#fffefffa;--pad:24px;margin:0;color:#173737;font:600 14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.035em;background:radial-gradient(ellipse at 45% 68%,#fffbef,#c5d6d8);height:100dvh;overflow:hidden;user-select:none}

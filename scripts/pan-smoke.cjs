@@ -29,7 +29,7 @@ const assert=require('node:assert/strict')
    await drag('right',-60,-28)
    assert.deepEqual(await snapshot(),start)
   }
-  await page.goto(url)
+  await page.goto(url+'mangwon.html')
   await page.waitForSelector('#loading',{state:'hidden',timeout:60000})
   const play=()=>page.getAttribute('#play','aria-label')
   const running=await play()

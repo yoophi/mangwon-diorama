@@ -8,8 +8,8 @@ import {landShapes,useAt} from '../src/atlas-maps.js'
 import {labelSelection,groups} from '../src/map-ui.js'
 import {layerSelection,preset,toggle} from '../src/model-layers.js'
 
-test('두 3D 화면은 각 조작 도구를 한 번씩 포함한다',()=>{
- for(const name of ['index','atlas']){
+test('망원 상세와 구역별 지도는 각 조작 도구를 한 번씩 포함한다',()=>{
+ for(const name of ['mangwon','atlas']){
   const html=readFileSync('dist/'+name+'.html','utf8')
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
   assert.equal(ids.length,new Set(ids).size)

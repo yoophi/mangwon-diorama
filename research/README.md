@@ -1,6 +1,6 @@
 # 망원역 한 칸에서 서울 304칸까지
 
-2026년 12월 13일에 만든 [망원역 디오라마](https://yoophi.github.io/seoul-tour/)와 [서울 지도](https://yoophi.github.io/seoul-tour/atlas.html)의 제작 기록이다. 기준은 [8d0c467](https://github.com/yoophi/seoul-tour/commit/8d0c4673ae66cae6559aab3132b3f0a62fc48ae3)이다. 당시 Codex의 작업 대화 4개를 Memex로 검색해 원래 작업일지, FluffyDAG 저장본, 조사 스크립트, 구역별 검사 결과와 대조했다.
+2026년 12월 13일에 만든 [망원역 디오라마](https://yoophi.github.io/seoul-tour/mangwon.html)와 [서울 지도](https://yoophi.github.io/seoul-tour/atlas.html)의 제작 기록이다. 기준은 [8d0c467](https://github.com/yoophi/seoul-tour/commit/8d0c4673ae66cae6559aab3132b3f0a62fc48ae3)이다. 당시 Codex의 작업 대화 4개를 Memex로 검색해 원래 작업일지, FluffyDAG 저장본, 조사 스크립트, 구역별 검사 결과와 대조했다.
 
 [계획과 재검토 순서](fluffy-dag/README.md) · [최종 DAG](fluffy-dag/mangwon.dag.json) · [32개 커밋과 배포 27건](COMMITS.md) · [자료 출처와 조사 코드](archive/README.md) · [검증 자료 읽기](evidence/README.md)
 

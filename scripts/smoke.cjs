@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,400))})
   const load=async()=>{
-   await p.goto(process.argv[2]||'http://127.0.0.1:4177/')
+   await p.goto(new URL('mangwon.html',process.argv[2]||'http://127.0.0.1:4177/').href)
    await p.waitForFunction(()=>document.querySelector('#loading').hidden||document.body.classList.contains('flat'),null,{timeout:60000})
    assert.deepEqual(errors,[])
   }

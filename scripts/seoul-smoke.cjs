@@ -14,6 +14,7 @@ const assert=require('node:assert/strict')
   async function verifyMap(id){
    await p.waitForSelector('body[data-ready="true"]')
    assert.equal(await p.getAttribute('#table','href'),'./seoul.html#'+id)
+   await p.click('#menuToggle')
    await p.click('#table')
    await p.waitForSelector('#map .cell[aria-current][data-id="'+id+'"]')
    await p.waitForFunction(()=>document.querySelector('#map').clientHeight>0)
@@ -35,7 +36,7 @@ const assert=require('node:assert/strict')
     assert.ok(Math.abs(u*cols-col-.5)<.01&&Math.abs(v*rows-row-.5)<.01&&canClick,q.name)
    }
   }
-  await p.goto(root)
+  await p.goto(root+'mangwon.html')
   await p.click('#expandMap')
   await verifyMap('c')
   await p.locator('#map [aria-current]').focus()
