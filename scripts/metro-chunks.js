@@ -1,3 +1,4 @@
+import {daelimBlocks,daelimNumbers} from '../src/daelim.js'
 import {prepareApartments} from '../src/apartment-models.js'
 import {prepareCampuses} from '../src/campuses.js'
 import {clearWaterfront} from '../src/waterfront-sites.js'
@@ -71,8 +72,9 @@ export function chunks(q,d){
    const {angle,y,base}=row[7],c=Math.cos(angle),s=Math.sin(angle)
    const a=p.map(([x,z])=>x*c+z*s),b=p.map(([x,z])=>z*c-x*s)
    const u=(Math.max(...a)+Math.min(...a))/2,v=(Math.max(...b)+Math.min(...b))/2
-   boxes.set('apt'+id,[u*c-v*s,u*s+v*c,meters(row),'homes',parts.indexOf(part),id,
-    [Math.max(...a)-Math.min(...a),Math.max(...b)-Math.min(...b),angle,y,base]])
+   const shape=[Math.max(...a)-Math.min(...a),Math.max(...b)-Math.min(...b),angle,y,base]
+   if(daelimNumbers[row[7].id]===104)shape.push(daelimBlocks(p,row[7]))
+   boxes.set('apt'+id,[u*c-v*s,u*s+v*c,meters(row),'homes',parts.indexOf(part),id,shape])
    continue
   }
   const k=Math.floor(x/65)+','+Math.floor(z/65)

@@ -44,7 +44,8 @@ export function blocks(tile,data,height){
  const box=new T.BoxGeometry()
  tile.parts.forEach((part,i)=>{
   if(!rows[i].length)return
-  const o=instance(root,box,mat(),rows[i].length)
+  const count=rows[i].reduce((n,row)=>n+(row[6]?.[5]?.length??1),0)
+  const o=instance(root,box,mat(),count)
   o.position.set(q.x,0,q.z)
   const visibleRows=[]
   let last
@@ -55,7 +56,14 @@ export function blocks(tile,data,height){
    last=key;o.count=0
    for(const [x,z,h,k,,id,apt] of rows[i])if(l[k]){
     if(apt){
-     const [w,d,a,y,base]=apt
+     const [w,d,a,y,base,wings]=apt
+     if(wings){
+      for(const [cx,cz,width,depth,angle,rise] of wings){
+       visibleRows[o.count]=id
+       put(o,cx,(y+rise+base)/2,cz,width,y+rise-base,depth,0xdedbce,angle)
+      }
+      continue
+     }
      visibleRows[o.count]=id
      put(o,x,(y+h+base)/2,z,w,y+h-base,d,0xdedbce,a)
      continue

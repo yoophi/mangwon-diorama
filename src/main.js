@@ -354,7 +354,7 @@ function lighting(){
  $('#volume').title=flow.period+' 기준 모형 내 차량 수 · 출처 보기'
  const time=environment.minutes|0,lat=.6555,dec=environment.dec,a=(time-752)*PI/720
  const elev=sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(a),light=clamp((elev+.11)*4,0,1),warm=clamp(1-Math.abs(elev)*2.8,0,1)
- for(const obj of localTowers)lightLandmark(obj,1-light)
+ for(const obj of localTowers)lightLandmark(obj,1-light,environment.quarter)
  night.value=1-light;night.clock.value=environment.minutes;terrain.material.emissiveIntensity=environment.quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
  const blend=(d,s,n)=>new T.Color(d).lerp(new T.Color(s),warm).lerp(new T.Color(n),1-light)
  sun.position.set(-sin(a)*cos(dec),max(.11,elev),sin(lat)*cos(dec)*cos(a)-cos(lat)*sin(dec)).normalize().multiplyScalar(3000).add(sun.target.position)

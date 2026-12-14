@@ -19,7 +19,7 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
   [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6],
   [2722,4.5],[3042,33.9],[1625,5.2],[5138,9.1],[1627,3.3],
-  [328,12.05],[2060,9.5],[2127,12.8],[4797,23.7],[4261,13.7],[4454,22.4]])
+  [328,12.05],[2060,9.5],[2127,12.8],[4797,23.7],[4261,13.7],[4454,22.4],[4027,7.2]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -255,5 +255,19 @@ test('카페꼼마는 포은로 49의 한 동을 유지하고 두 층마다 한 
    assert(Math.abs(left-(s.outline[3][0]+tier*width/6))<.01)
   }
   if(level>1)assert(m.userData.lamp)
+ }
+})
+
+test('대림 103동의 지붕은 겨울에만 눈이 덮이고 원래 색으로 돌아온다',async()=>{
+ const {makeLandmark,lightLandmark}=await import('../src/landmarks.js')
+ const s=localSites.find(s=>s.profile==='daelim103')
+ for(const level of [1,1.5,2,3]){
+  const m=makeLandmark(s,level)
+  const colors=m.children[0].geometry.attributes.color.array
+  const original=colors.slice()
+  lightLandmark(m,0,3)
+  assert(colors.some((c,i)=>c>original[i]))
+  lightLandmark(m,0,1)
+  assert.deepEqual(colors,original)
  }
 })

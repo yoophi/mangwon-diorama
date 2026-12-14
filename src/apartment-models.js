@@ -1,3 +1,4 @@
+import {daelimApartment,daelimNumbers} from './daelim.js'
 import {inside as contains} from './geography.js'
 // Render metadata is kept separate from the source survey. Atlas uses the
 // original clips. Only the continuous map joins neighbouring tile fragments.
@@ -13,6 +14,7 @@ const paints={
  slab:[0xeee4d4,0x9c7058,0xb2b8b9],tower:[0xe7e6df,0x547987,0xabb7b8],crown:[0xc4d4d9,0x3a6177,0x748e99]
 }
 export function apartmentModel(p,a,wall,cap,detail){
+ if(daelimNumbers[a.id])return daelimApartment(p,a,wall,cap,detail)
  const {profile,x,z,y,base,h,f,radius,angle}=a
  const [clad,accent,roof]=paints[profile],slab=profile==='slab',crown=profile==='crown'
  const top=y+h,deck=top-(crown?5:slab?2.6:3.4)

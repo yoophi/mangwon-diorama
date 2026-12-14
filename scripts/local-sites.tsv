@@ -53,3 +53,4 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 34210330	c:4797	1015124215	동교로8안길 31 업무시설	마포구 동교로8안길 31	7	7	23.7	business	donggyoOffice	steel	register
 33908448	c:4261	10151100194572	동인리버빌2차	마포구 동교로8안길 41	5	5	13.7	homes	dongin	cream	register
 33875703	c:4454	1015125377	한서교회 A동	마포구 망원로2길 75	3	3	22.4	other	hanseo	brick	estimate
+33875717	c:4027	1015127693	망원1차대림아파트 관리동 추정	마포구 망원로2길 103	2	2	7.2	business	daelimOffice	brick	estimate

@@ -1,5 +1,6 @@
 import {roseGarden} from './rose-garden.js'
 import {largeModel} from './large-models.js'
+import {daelimPaint} from './daelim.js'
 import {localModel} from './local-models.js'
 import {commercialModel} from './commercial-models.js'
 import {scienceCentre,youthLibrary} from './yeoksam.js'
@@ -68,6 +69,20 @@ export function makeLandmark(s,level){
  const group=kit.finish()
  group.position.set(s.x,s.ground,s.z)
  group.name=s.id
+ if(s.profile==='daelim103'){
+  // The other three buildings use the city shader's winter roof tint.
+  const colors=group.children[0].geometry.attributes.color
+  const roof=new T.Color(daelimPaint.roof),snow=roof.clone().lerp(new T.Color(.95,.98,1),.84)
+  const vertices=[],sample=new T.Color()
+  for(let i=0;i<colors.count;i++)if(sample.fromBufferAttribute(colors,i).getHex()===daelimPaint.roof)vertices.push(i)
+  let tint=roof
+  group.userData.season=quarter=>{
+   const next=quarter===3?snow:roof
+   if(next===tint)return
+   for(const i of vertices)colors.setXYZ(i,next.r,next.g,next.b)
+   tint=next;colors.needsUpdate=true
+  }
+ }
  return group
 }
 export function lightLandmark(group,dark,quarter=0){

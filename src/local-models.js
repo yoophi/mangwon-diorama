@@ -1,3 +1,4 @@
+import {daelimEnd,daelimPaint} from './daelim.js'
 import {rect,shell} from './tour-shell.js'
 
 const stone=0xdad6cb,metal=0x647581,blue=0x37728a
@@ -1031,9 +1032,37 @@ function daelimShops({s,outline,cap,join,quad,box,wall,trim,far,near,fine}){
  }
 }
 
+// West corner of parcel 496, two-storey brick ancillary building.
+function daelimOffice(k){
+ const {outline,s,solid,near,far,fine,box}=k
+ solid(outline,-s.depth,.34,0x958b80,stone)
+ solid(outline,.34,6.68,0x9c5946,0xa37863)
+ solid(outline,6.68,s.height,0x566675,0x728a85)
+ if(far)return
+ elevations(k,outline,({i,l,panel,ledge})=>{
+  if(l<4)return
+  const n=i===3?3:2
+  for(let j=0;j<n;j++){
+   const t=(j+.5)*l/n,w=l/n-.94
+   for(const y of [1.1,4.22]){
+    const door=i===4&&j===1&&y<2
+    panel(t,door?.32:y,w,door?2.42:1.5,.05,0x364951,true)
+    if(near){
+     panel(t,y,.08,1.5,.11,metal)
+     ledge(t,y+1.55,w+.25,.1,.23,metal)
+    }
+   }
+  }
+  if(near)ledge(l/2,6.69,l,.2,.33,0x4a5c66)
+  if(fine&&i===3)for(let j=0;j<26;j++)panel(l/2,.49+j*.23,l,.015,.025,0xb4735d)
+ })
+ if(near)box(1,2.95,5.59,3.6,.17,1.14,metal)
+}
+
 // 103 has a stepped skyline. The 21 flats suggest 9 + 12 floors.
 // Keep the recess in the north elevation and use one continuous plinth.
-function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
+function daelim103(k){
+ const {s,outline,solid,box,quad,trim,far,near,fine}=k
  const [a,b,c,d,e,f,g,h]=outline
  const pitch=(s.height-1.5)/s.floors
  solid(outline,-s.depth,.31,0x959493)
@@ -1042,10 +1071,10 @@ function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
   [[a,b,[-.1,-4.95],[-.1,6.33],g,h],-.1,13.2,12,1]
  ]){
   const top=pitch*n,x=(l+r)/2
-  solid(p,.31,top,wall,0xb7ac9a)
+  solid(p,.31,top,daelimPaint.wall,0xb7ac9a)
   for(const sign of [-1,1]){
    const z=sign*6.32,y=top+1.5
-   quad([l,top,z],[r,top,z],[r,y,0],[l,y,0],0x997260)
+   quad([l,top,z],[r,top,z],[r,y,0],[l,y,0],daelimPaint.roof)
    const end=sign<0?l:r
    if(sign===side||side===1)quad([end,top,-6.32],[end,top,6.32],[end,y,.02],[end,y,-.02],0xc5b9aa)
   }
@@ -1054,12 +1083,12 @@ function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
   for(const [offset,w] of [[-4.9,2.36],[0,5.31],[4.53,2.95]]){
    const u=x+side*offset
    if(!near){
-    box(u,top/2,6.4,w,top-.9,.26,0x88a8af,true)
+    box(u,top/2,6.4,w,top-.9,.26,daelimPaint.glass,true)
     continue
    }
    for(let i=0;i<n;i++){
     const y=pitch*i
-    box(u,y+1.48,6.42,w,1.96,.39,(i+side)%4?0x87a8ad:0x71949c,true)
+    box(u,y+1.48,6.42,w,1.96,.39,(i+side)%4?daelimPaint.glass:0x71949c,(i*3+side+Math.round(offset))%5!==0)
     box(u,y+.44,6.5,w+.11,.18,.71,0xc3c7c4)
     box(u,y+1.29,6.82,w,.065,.075,metal)
     for(let j=1;j<(w>4?4:2);j++)box(u-w/2+j*w/(w>4?4:2),y+1.5,6.65,.065,1.95,.08,trim)
@@ -1071,9 +1100,14 @@ function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
   if(!near)continue
   for(let i=0;i<n;i++){
    const y=pitch*i+1.54
-   for(const u of [x-3.4,x+.32,x+3.52])box(u,y,-6.22,2.06,1.28,.34,0x607c89,true)
-   box(x+side*6.6,y,-1.95,.28,1.16,1.58,0x59737d,true)
+   for(const u of [x-3.4,x+.32,x+3.52])box(u,y,-6.22,2.06,1.28,.34,0x607c89,(i+Math.round(u))%3!==0)
   }
+ }
+ if(!far){
+  // The numbered blank ends are distinct from the glazed balcony walls.
+  elevations(k,outline,({i,l,panel})=>{
+   if(i===4||i===6)daelimEnd(103,l,.31,pitch*(i===4?9:12),panel,near)
+  })
  }
  if(near){
   // The entrance sits inside the 2.78 m recess, behind both wings.
@@ -1352,7 +1386,7 @@ function hanseoLetters(beam,fine){
 }
 
 const localProfiles={hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
- sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
+ sammun,jwHouse,gardenEdge,daelim103,daelimShops,daelimOffice,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:cafeComma,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}

@@ -69,3 +69,61 @@ test('경계의 상암월드컵파크와 잠실·도곡 주거동은 세 종류�
   assert.deepEqual(counts,[1,1,1])
  }
 })
+
+test('망원1차대림 네 주동은 원본과 레이어를 유지하고 104동은 안마당을 비운다',async()=>{
+ const {daelimWings}=await import('../src/daelim.js')
+ const {replacements}=await import('../src/landmark-sites.js')
+ const q=regions.find(q=>q.id==='c'),d=JSON.parse(readFileSync('dist/map.json'))
+ const raw=JSON.parse(readFileSync('public/map.json')).buildings
+ const removed=replacements('c',d.buildings)
+ const low=read('c'),walk=read('c-walk')
+ const mid=Array.from({length:4},(_,i)=>read('c-m'+i)).flat().flatMap(p=>p.houses)
+ const high=Array.from({length:16},(_,i)=>read('c-'+i)).flatMap(p=>p.buildingRows)
+ const area=p=>Math.abs(p.reduce((s,[x,z],i)=>{
+  const [u,v]=p[(i+1)%p.length]
+  return s+x*v-z*u
+ },0))/2
+ for(const [i,id,f,h] of [[557,'apt-33875716',16,44.4],[1839,'apt-33875715',16,44.4],
+  [3042,'local-34199484',12,33.9],[1642,'apt-34097361',18,50],
+  [2722,'local-33875667',1,4.5],[4027,'local-33875717',2,7.2]]){
+  const p=raw[i][0],apt=d.apartments[i]
+  assert.deepEqual(d.buildings[i],raw[i])
+  assert.deepEqual(walk[i],p)
+  assert.equal(tileTarget(q,i,structuredClone(d)).id,id)
+  const l=low.filter(row=>row[5]===i),m=mid.filter(row=>row[0]===i)
+  const counts=[l.length,m.length,high.filter(row=>row===i).length]
+  assert.equal(removed.has(d.buildings[i]),!apt)
+  if(!apt){
+   const local=sites.filter(s=>s.rows.c?.includes(i))
+   assert.deepEqual(local.map(s=>[s.id,s.floors,s.height,s.layer]),[[id,f,h,'business']])
+   assert.deepEqual(counts,[0,0,0])
+   continue
+  }
+  assert.deepEqual(counts,[1,1,1])
+  assert.deepEqual([apt.id,apt.f,apt.h,apt.source,l[0][3],m[0][10].id],[id,f,h,'register','homes',id])
+  const wings=daelimWings(p,apt)
+  assert(Math.abs(wings.reduce((n,v)=>n+area(v.ring),0)-area(p))<.01)
+  if(i===1642){
+   const blocks=l[0][6][5]
+   assert.equal(blocks.length,3)
+   for(const [x,z,width,depth,a] of blocks){
+    const dx=145-x,dz=190-z
+    assert(Math.abs(dx*Math.cos(a)+dz*Math.sin(a))>width/2||Math.abs(dz*Math.cos(a)-dx*Math.sin(a))>depth/2)
+   }
+  }
+  assert(p.every(([x,z])=>elevation(d.terrain,x,z)>apt.base))
+  for(const detail of [false,true]){
+   let min=Infinity,max=-Infinity,n=0
+   const check=(v,h)=>{
+    const y=typeof h==='function'?h(v):h
+    assert([...v,y].every(Number.isFinite))
+    min=Math.min(min,y);max=Math.max(max,y)
+   }
+   apartmentModel(p,apt,(u,v,y,t)=>{check(u,y);check(u,t);check(v,t);n+=2},
+    (ring,t)=>{ring.forEach(v=>check(v,t));n+=ring.length-2},detail)
+   assert.equal(min,apt.base)
+   assert(Math.abs(max-apt.y-h)<.001)
+   assert(n<=(detail?8000:1500))
+  }
+ }
+})

@@ -1,3 +1,4 @@
+import {daelimNumbers} from '../src/daelim.js'
 import {grade,roseDistance,roseSite} from '../src/rose-site.js'
 import {hanokKey} from '../src/namsangol.js'
 import {finishCode} from '../src/finishes.js'
@@ -28,7 +29,9 @@ function footprint(row,id){
  const box=[id,round(x),round(z),Math.max(1,round(meters(row))),kind,Math.max(1,round(w)),Math.max(1,round(d)),round(angle*180/Math.PI)]
  if(row[7]){
   const {x,z,y,base,h,f,profile,angle,radius}=row[7]
-  box.push(p,null,{x,z,y,base,h,f,profile,angle,radius})
+  const apt={x,z,y,base,h,f,profile,angle,radius}
+  if(daelimNumbers[row[7].id])apt.id=row[7].id
+  box.push(p,null,apt)
  }
  else if(row[6]){
   const {kind,y,base,height,wings,lid,school,top}=row[6]
