@@ -123,12 +123,15 @@ function drawLabels(){
  const compact=zoom>=1.25&&zoom<3
  const area=labelRegions(zoom,nav.selected)
  const mobile=innerWidth<=680
+ const browsing=!$('#resultNav').hidden
+ const railOffset=browsing&&innerWidth<=700?66:0
  const stops=rail?.labels||(zoom>=3&&!elevation?stations:[])
  for(const q of rail?stops:[...stops,...universities,...local,...area]){
   const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
-  if(y<110&&x+w>innerWidth-140)continue
-  if(subway.enabled&&y<160&&x+w>innerWidth-420)continue
+  if(browsing&&y<125&&Math.abs(x-innerWidth/2)<w+220)continue
+  if(y<110+railOffset&&x+w>innerWidth-140)continue
+  if(subway.enabled&&y<160+railOffset&&x+w>innerWidth-420)continue
   if(y>innerHeight-100&&x-w<300)continue
   if(used.some(([u,v,b])=>Math.abs(x-u)<w+b+9&&Math.abs(y-v)<43))continue
   const el=document.createElement('button')

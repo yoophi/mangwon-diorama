@@ -297,7 +297,7 @@ body:is(.editingWalk,.onFoot,.onTrain) #campusReview,body:has(#selection:not([hi
  #findPlaces .filters button{padding:6px 8px}
  body:has(:is(#lineKey,#timeline):not([hidden])) #treeInfo{display:none}
 }
-body:has(#treeInfo:not([hidden])) #campusReview{display:none}
+#resultNav:not([hidden])~#campusReview,body:has(#treeInfo:not([hidden])) #campusReview{display:none}
 
 #mapControls{display:flex;align-items:center;gap:10px}
 #walkQuick{display:flex;align-items:center;padding:5px;background:#fffefaef;border-radius:18px}
@@ -360,9 +360,45 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  body:has(#gpsStatus:not([hidden])) #treeInfo{display:none}
  body:has(#gpsStatus:not([hidden])):not(:has(#lineKey:not([hidden]))) #selection{top:calc(var(--pad) + 56px)}
 }
+#resultNav{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;width:min(430px,calc(100vw - 2 * var(--pad)));padding:4px;gap:2px;border-radius:18px}
+#resultNav button{flex:none;width:40px;height:40px;padding:0;border-radius:13px}
+#resultNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#resultNav button:enabled:hover{background:#dcefe8;color:#084e42}
+#resultNav #returnSearch{background:var(--active);color:white;width:auto;min-width:40px;padding:0 12px;font-size:13px}
+#resultNav #returnSearch:hover{background:#074f46}
+#resultNav [data-step=random]{color:var(--active);background:#e7f3ed}
+#resultNav [role=status]{flex:1;min-width:0;text-align:center;line-height:1.3}
+#resultCount{display:block;color:#477167;font-size:11px;font-variant-numeric:tabular-nums}
+#resultName{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;font-size:14px}
+#results button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--active);outline-offset:-3px}
+body:is(.editingWalk,.onFoot,.onTrain) #resultNav{display:none}
+body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw - 2 * var(--pad));top:auto;bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
+#resultNav:not([hidden])~#selection strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#resultNav:not([hidden])~#treeInfo{top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
+@media(max-width:700px){
+ #resultNav:not([hidden])~#rail{top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
+ #resultNav:not([hidden])~#clock{top:calc(max(var(--pad),env(safe-area-inset-top)) + 122px)}
+}
+@media(max-width:480px){
+ #resultNav #returnSearch{padding:0}
+ #returnSearch span{display:none}
+ #resultName{font-size:13px}
+}
+@media(max-width:360px){
+ #resultNav{gap:0}
+ #resultNav button,#resultNav #returnSearch{width:36px;min-width:36px}
+}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
 <div id="gpsPoint" aria-hidden="true" hidden></div>
+<nav id="resultNav" class="glass" aria-label="검색 결과 탐색" hidden>
+ <button id="returnSearch" aria-label="검색으로 돌아가기" title="검색으로 돌아가기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>검색</span></button>
+ <button data-step="prev" aria-label="이전 결과" title="이전 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+ <div role="status" aria-atomic="true"><small id="resultCount"></small><strong id="resultName"></strong></div>
+ <button data-step="next" aria-label="다음 결과" title="다음 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+ <button data-step="random" aria-label="무작위 결과" title="무작위 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.7-1.4 5-3.2M14 9c1.4-1.8 3-3 5-3h2m-3-3 3 3-3 3"/></svg></button>
+ <button id="endResults" aria-label="검색 결과 탐색 닫기" title="탐색 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</nav>
 <div id="rail">
 <span class="glass" id="gpsStatus" role="status" hidden></span>
 <button class="glass" id="locate" aria-label="내 위치 따라가기" title="내 위치 따라가기" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" stroke="none" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
@@ -522,4 +558,4 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=54"></script></body></html>
+<script type="module" src="metro.js?v=56"></script></body></html>

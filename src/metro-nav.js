@@ -1,5 +1,6 @@
 import {halls} from './campus-sites.js'
 import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
+import {resultNavigation} from './result-nav.js'
 import {tourPose} from './tour-sites.js'
 import {flyovers} from './elevated.js'
 import {exitPlaces} from './station-exits.js'
@@ -13,6 +14,7 @@ import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
 export function navigation(view,{update,pick,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
+ const results=resultNavigation($,focus,update)
  const polygonsById=new Map(places().filter(q=>q.campus).map(c=>[c.osm,c]))
  // Temporary review bar. Use the same order and framing as the university filter.
  let campusIndex=-1
@@ -57,6 +59,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  // Resume URL updates only once a new destination has actually been reached.
  let localView=false
  const gps=locationControl(view,{update,ground,project,reduced,begin(){
+  results.clear()
   cancelFlight()
   if(!localView)rememberView()
   localView=true
@@ -108,6 +111,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   frame=requestAnimationFrame(tick)
  }
  function focus(q,animate=true){
+  if(results.current&&results.current!==q)results.clear()
   if(q.lines)revealStation(q)
   selected=null;$('#selection').hidden=true
   const goal={x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
@@ -147,9 +151,9 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(animate)fly(goal,true,destination)
   else{showTree(destination);Object.assign(view,goal)}
  }
- function home(){activeCampus=null;selected=null;$('#selection').hidden=true;fly(overview())}
+ function home(){results.clear();activeCampus=null;selected=null;$('#selection').hidden=true;fly(overview())}
  $('#home').onclick=home
- $('#back').onclick=()=>{if(historyStack.length)fly(historyStack.pop(),false)}
+ $('#back').onclick=()=>{if(historyStack.length){results.clear();fly(historyStack.pop(),false)}}
  function align(angles){
   if(localView||gps.active){cancelFlight();Object.assign(view,angles);changed();return}
   anchorRotation()
@@ -174,6 +178,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   const point=pick(x,y)
   if(!point||point.x<left||point.x>left+width||point.z<north||point.z>north+depth)return
   selected=null;$('#selection').hidden=true
+  results.clear()
   fly({x:point.x,y:point.y,z:point.z})
  }
  function select(x,y){
@@ -274,6 +279,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    items=[...campusMatches(query),...regions,...places().filter(q=>!duplicateCampus(q)),...treePlaces,...flyovers]
    if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   }
+  const matches=[]
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
    if(!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
@@ -315,7 +321,9 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
     }
    }
    else b.textContent=q.poi?q.name+' · '+q.region:q.name
-   b.onclick=()=>{dialog.close();focus(q)}
+   const index=matches.length
+   matches.push(q)
+   b.onclick=()=>results.start(matches,index)
    list.append(b)
   }
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
@@ -327,7 +335,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   dialog.showModal()
   field.focus()
  }
- $('#search').onclick=()=>openSearch()
+ $('#search').onclick=()=>results.current?results.resume():openSearch()
  $('#findCampuses').onclick=()=>{
   campusFilter=$('#findCampuses').getAttribute('aria-pressed')!=='true'
   field.value='';search();field.focus()
@@ -343,6 +351,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  window.addEventListener('keydown',e=>{
   if(dialog.open||!mapKey(e))return
   if(walk?.editing&&e.key==='Escape'){walk.close();return}
+  if(e.key==='Escape'&&results.current&&!selected&&!treePlace){$('#endResults').click();e.preventDefault();return}
   const actions={Home:home,'0':()=>$('#fit').click(),'+':()=>zoom(.68),'=':()=>zoom(.68),'-':()=>zoom(1/.68),Escape:()=>$('#cancel').click(),'/':()=>$('#search').click()}
   if(Object.hasOwn(actions,e.key))actions[e.key]()
   else if(e.key.startsWith('Arrow')){
@@ -353,6 +362,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   e.preventDefault()
  })
  function restore(){
+  results.clear()
   stop();localView=false;selected=null;$('#selection').hidden=true
   if(location.hash==='#campuses')openSearch(true)
   const tree=treePlaces.find(p=>p.hash===location.hash)
@@ -369,6 +379,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  restore()
  const mini=$('#mini')
  mini.onclick=e=>{
+  results.clear()
   const r=mini.getBoundingClientRect()
   const x=left+width*(e.clientX-r.left)/r.width,z=north+depth*(e.clientY-r.top)/r.height
   fly({x,z,y:height(x,z)})
