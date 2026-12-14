@@ -1,3 +1,4 @@
+import {largeModel} from './large-models.js'
 import {localModel} from './local-models.js'
 import {commercialModel} from './commercial-models.js'
 import {scienceCentre,youthLibrary} from './yeoksam.js'
@@ -45,7 +46,8 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.localSite)localModel(kit,s)
+ if(s.large)largeModel(kit,s)
+ else if(s.localSite)localModel(kit,s)
  else if(s.commercial)commercialModel(kit,s)
  else if(s.hall)boroughModel(kit,s)
  else if(s.yeouido)yeouidoModel(kit,s)

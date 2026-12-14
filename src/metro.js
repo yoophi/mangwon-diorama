@@ -137,7 +137,7 @@ function drawLabels(){
  if(!pins||(!rail&&!elevation&&!layers.ground))return
  const used=[]
  const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
- const local=view.span<2600?(stream?.labels()||[]).filter(q=>nonStation(q)&&(!q.site?.commercial||view.span<=600)):[]
+ const local=view.span<2600?(stream?.labels()||[]).filter(q=>nonStation(q)&&(!(q.site?.commercial||q.site?.large)||view.span<=600)):[]
  if(!rail&&!elevation&&layers.trees&&view.span<700)local.unshift(...treePlaces)
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3

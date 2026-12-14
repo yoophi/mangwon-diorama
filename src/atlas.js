@@ -196,7 +196,7 @@ function refreshLabels(){
   const url=objectUrl(p)
   if(marks.length>=limit||!name||url&&marked.has(url))return
   const monument=t.monuments.get(p)?.s
-  if(monument?.commercial&&p!==chosen)return
+  if((monument?.large||monument?.commercial)&&p!==chosen)return
   if(monument&&!layers[monument.layer])return
   if(p===t.landmark&&!layers[t.towerLayer])return
   if(!layers.roads&&(kind==='교통'||kind==='자전거'))return

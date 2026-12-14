@@ -348,7 +348,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(parksOnly)items=places().filter(q=>q.site?.park)
   else if(tourOnly)items=places().filter(q=>q.site?.tour)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
-  else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.commercial)
+  else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.commercial&&!q.site.large)
   else if(treesOnly)items=treePlaces
   else if(term){
    const walks=courseMatches(query)
@@ -392,14 +392,14 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    else if(q.site||q.highrise){
     b.className='site'
     b.textContent=q.name
-    if(tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly||q.highrise||q.site?.commercial){
+    if(tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly||q.highrise||q.site?.commercial||q.site?.large){
      const data=q.dining||q.highrise||q.site
      if(parksOnly&&q.name.startsWith(data.area+' '))b.textContent=q.name.slice(data.area.length+1)
      const meta=document.createElement('small')
-     meta.textContent=diningOnly?data.area:hallsOnly?data.address:parksOnly?data.area:((q.highrise||data.commercial)?data.floors+'층':data.area)+' · '+data.height+' m'
+     meta.textContent=data.large?data.area.toLocaleString('ko-KR')+' ㎡ · '+data.height+' m':diningOnly?data.area:hallsOnly?data.address:parksOnly?data.area:((q.highrise||data.commercial)?data.floors+'층':data.area)+' · '+data.height+' m'
      b.setAttribute('aria-label',b.textContent+' · '+meta.textContent)
      const feature=document.createElement('span')
-     feature.textContent=diningOnly?data.feature+' · '+data.address:hallsOnly?data.feature+' · '+hallHeight(data):(q.highrise||data.commercial)?data.address+' · '+heightSources[data.source]:data.feature
+     feature.textContent=data.large?data.address+' · '+heightSources[data.source]:diningOnly?data.feature+' · '+data.address:hallsOnly?data.feature+' · '+hallHeight(data):(q.highrise||data.commercial)?data.address+' · '+heightSources[data.source]:data.feature
      b.setAttribute('aria-description',feature.textContent)
      b.prepend(meta)
      b.append(feature)

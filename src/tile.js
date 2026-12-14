@@ -128,11 +128,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 세부 외관은 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/PARK-FACILITIES.md'
   }
-  if(s.yeouido||s.commercial){
+  if(s.large||s.yeouido||s.commercial){
    const source={register:'건축물대장',osm:'OpenStreetMap',estimate:'추정'}
    pin[4]=s.address
    pin[5]=s.floors+'층 · '+s.height+' m · 높이 '+source[s.source]+' · 외관 재구성'
-   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.commercial?'COMMERCIAL.md':'YEOUIDO.md')
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.large?'LARGE-BUILDINGS.md':s.commercial?'COMMERCIAL.md':'YEOUIDO.md')
   }
   if(s.tour){
    pin[4]=s.address
@@ -140,7 +140,7 @@ export async function tile(region){
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/TOUR100.md#'+s.id
   }
   if(old)D.guide.splice(D.guide.indexOf(old),1)
-  if(s.commercial)D.guide.push(pin)
+  if(s.large||s.commercial)D.guide.push(pin)
   else D.guide.unshift(pin)
   monuments.set(pin,{s,obj})
  }

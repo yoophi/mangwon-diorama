@@ -1,3 +1,4 @@
+import {largeSites} from './large-sites.js'
 import {prepareApartments} from './apartment-models.js'
 import {localSites} from './neighbourhood-sites.js'
 import {bikeControl} from './bike-roads.js'
@@ -61,7 +62,7 @@ const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 const localTowers=commercial.filter(s=>s.rows.c).map(s=>makeLandmark(s,3))
 groups.business.add(...localTowers)
-for(const s of localSites)if(s.rows.c){
+for(const s of [...localSites,...largeSites])if(s.rows.c){
  const obj=makeLandmark(s,3)
  groups[s.layer].add(obj)
  localTowers.push(obj)

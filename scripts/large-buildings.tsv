@@ -1,0 +1,479 @@
+object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors	height	source	palette	profile
+34053850	x9z3:981		85331.3	existing	garak	business	5	가락동 농수산물도매시장	송파구 가락동 600		984878777					-
+34049500	x9z2:1111		73134.7	existing	tour-lotteWorld	business	7	롯데월드	송파구 잠실동 40-1		26281660					-
+34094545	n:2969		70502.2	existing	worldcup	other	6	월드컵주경기장	마포구 성산동 529-16							-
+34047911	x10z4:753,x10z5:19		66999.7	new		other	0	서울복합물류 A·B·C·D동	송파구 송파대로 55	10251100469243	935013486	8	40	register	silver	logistics
+34028923	x7z2:1083		61933.2	existing	coex	other	3	코엑스	강남구 삼성동 159-9		74013220					-
+33924246	x-4z0:952		56109.8	new		other	0	김포국제공항 화물청사	강서구 공항동 150		228870156	3	18	estimate	silver	logistics
+34136676	x3z1:4419		55705.4	existing	tour-yongsan	business	9	현대아이파크몰	용산구 한강로3가 40-999		210309806					-
+34058483	x7z2:1576,x8z2:411		53724.3	existing	tour-jamsilmain	business	3	잠실주경기장	송파구 잠실동 10							-
+33690234	x4z3:1253		48596.4	existing	theRiver	other	0	용산구 용산동6가 451 대형 건물	용산구 용산동6가 451							-
+33688372	x3z2:911		46387.0	existing	museum	other	6	국립중앙박물관	용산구 용산동6가 168-6		168364800					-
+33920499	x-4z0:2483		36807.9	new		business	6	강서농산물도매시장 청과물동	강서구 강서도매시장로 65	101713105	227179348	3	22.8	register	sand	mall
+33924273	x-4z-1:482,x-5z-1:35,x-5z0:18		35993.9	new		other	0	김포국제공항 국제선청사	강서구 하늘길 38	101713141	226573240	3	36	register	glass	terminal
+34034871	x10z4:1761		31340.8	new		other	0	가든파이브 라이프	송파구 문정동 560			11	50	estimate	sand	mall
+34053027	x9z3:2768,x9z4:363		29239.0	new		business	5	가락시장 판매동	송파구 가락동 600		984878778	5	26	estimate	sand	mall
+33924257	x-4z0:141		28750.1	new		other	0	대한항공 본사	강서구 외발산동 423		604094760	8	34	estimate	steel	office
+33986192	x0z2:5225		28070.5	new		other	0	영등포역 민자역사	영등포구 경인로 846	102013202	624851882	10	60.1	register	cream	station
+33894549	sw:711		27718.7	new		other	3	목동주경기장	양천구 목동 914			3	16	estimate	silver	track
+33916300	x-2z3:1189		27501.1	existing	dome	other	4	고척스카이돔	구로구 고척동 63-6		258637347					-
+33975884	s:787,se:649		26080.6	existing	assembly	business	7	국회의사당	영등포구 여의도동 1		270596342					-
+33981091	x0z2:3989		25474.2	existing	times	business	20	타임스퀘어	영등포구 영등포동4가 442		635031851					-
+34094768	x6z-6:707,x6z-5:857,x6z-5:858		23976.7	complex		other	0	경원선 창동민자역사	도봉구 창동 135-1		471763817					-
+33964700	x1z2:873,x2z2:709		23713.1	existing	fish	other	0	노량진 수산물 도매시장	동작구 노량진동 13-6		606419988					-
+33883269	x-2z2:430,x-1z2:44		23597.0	new		other	6	신정차량기지	양천구 목동로3길 41	101611791		3	18.4	register	silver	logistics
+33690450	x6z0:4858		23520.8	new		other	0	왕십리역 비트플렉스	성동구 행당동 168-1		159603684	9	42	estimate	glass	terminal
+33894550	sw:712		23044.5	new		other	3	목동야구장	양천구 목동 914			3	15	estimate	cream	ball
+34104504	x5z-1:5610		22756.3	existing	ddp	other	0	동대문디자인플라자	중구 을지로7가 2-1							-
+34075159	x12z-1:154		22659.9	new		other	0	지하철5호선고덕차량기지	강동구 강일동 227-1			2	15	estimate	silver	logistics
+34018510	x6z5:267		22565.6	new		business	3	농협하나로	서초구 양재동 230		371213488	3	15.0	estimate	sand	mall
+33731904	x7z-3:6612		21900.3	new		other	1	이문 차량기지 정비동	동대문구 이문동 22-2			1	13	estimate	silver	logistics
+34067054	x11z-1:20		21676.2	complex		other	0	강동 아이파크 더리버	강동구 고덕동 353-23		1422450533					-
+33924254	x-4z0:1636		21654.3	new		other	0	대한항공 화물청사	강서구 공항동 150		228870148	2	16	estimate	silver	logistics
+34183146	x9z2:247		21471.3	new		business	9	서울아산병원 동관·서관	송파구 풍납동 388-1		418851266	18	80	osm	cream	health
+33761945	x9z-3:769		21342.3	new		other	5	신내차량기지사업소	중랑구 신내동 19			5	21.45	estimate	silver	logistics
+33833735	x9z-5:10		21082.8	new		business	4	태릉국제스케이트장	노원구 화랑로 727	101214114		3	30	register	ice	vault
+34145341	x3z0:8116		20775.3	existing	tour-seoul	other	5	서울지방철도청	용산구 동자동 43-205							-
+33999325	x4z3:497,x5z3:409		19781.5	overlap		other	5	서초구 잠원동 70 운동시설	서초구 잠원동 70							-
+33851030	x1z-5:184		19288.1	existing	eunpyeong	other	0	은평구 진관동 61 대형 건물	은평구 진관동 61							-
+34052766	x10z2:1278		18789.0	existing	kspo	business	18	올림픽체조경기장	송파구 방이동 88		75956855					-
+34047910	x10z4:263		18163.1	new		other	8	서울복합물류 E·F동	송파구 송파대로 55	10251100469244		5	21.45	estimate	silver	logistics
+33872050	x2z0:1841		18041.6	new		other	7	세브란스병원 본관	서대문구 신촌동 134		472648570	20	91	estimate	cream	health
+34050267	x9z2:1574		17334.8	existing	tour-lotteMall	business	12	롯데월드몰	송파구 신천동 29		357630219					-
+33976214	x1z2:1414		17025.8	existing	tour-hyundai	business	8	파크원	영등포구 여의도동 22		874639191					-
+33915373	x-3z-1:85		16811.9	new		other	0	르웨스트 시티	강서구 마곡중앙로 143	1000000000000004620488		13	57.843	register	steel	office
+34060257	x9z4:615		16743.6	new		other	0	수서차량기지	강남구 자곡동 71			2	15	estimate	silver	logistics
+34146720	x3z1:4457		16674.3	existing	tour-war	business	4	전쟁기념관	용산구 용산동1가 8		229891120					-
+33822233	x7z-4:1957		16651.7	new		business	5	월계 이마트	노원구 마들로3길 15	101217179	548930508	4	19.8	register	sand	mall
+34207060	x4z3:994		16545.6	underground		business	0	서초구 반포동 128-4 판매시설	서초구 반포동 128-4							-
+33731908	x7z-3:4134		16428.7	new		business	6	신이문역	동대문구 한천로 472	100714171		2	10.1	register	silver	logistics
+33924272	x-4z0:1880		16316.0	new		other	9	강서구 하늘길 38 운수시설	강서구 하늘길 38	10171100218738		9	48.01	register	glass	terminal
+34178974	x6z5:981		15925.2	new		business	11	더케이서울호텔	서초구 바우뫼로12길 70	102318643	315718277	11	39.45	register	steel	office
+34109348	x-3z0:1783		15585.2	new		other	10	이화의대부속서울병원	강서구 공항대로 260	10171100318672	778257269	10	47.2	register	cream	health
+33704747	x8z1:6705		15560.3	new		business	4	동서울우편집중국청사	광진구 자양동 680-65		175320270	4	19.6	estimate	sand	mall
+34034868	x9z4:228,x10z4:509		15419.7	new		other	0	가든파이브툴	송파구 문정동 409-3		317706250	10	52.0	osm	steel	office
+34052767	x10z2:47		15101.6	existing	velo	business	18	송파구 방이동 88 제2종근린생활시설	송파구 방이동 88							-
+34162963	x1z2:2592		14847.4	new		business	8	한국산업은행	영등포구 여의도동 16-3			8	33.6	estimate	steel	office
+34153675	x-1z4:2826		14736.0	new		other	3	서울전동차사무소	구로구 구로동 685-535			3	15.0	estimate	sand	mall
+33729620	x6z-1:5262		14732.7	new		business	3	롯데백화점	동대문구 전농동 588-1			3	15.0	estimate	sand	mall
+33925074	x-4z-1:2853,x-5z-1:185		14722.0	unconfirmed		other	0	강서구 과해동 675 대형 건물	강서구 과해동 675							-
+34018509	x6z4:2419		14657.6	underground		other	0	양재역	서초구 양재동 12-1							-
+33925086	x-5z0:56		14646.9	new		other	0	한국공항공사	강서구 과해동 676		227085079	3	13.35	estimate	silver	logistics
+33941279	x-2z3:2727		14645.5	new		business	3	고척산업용품종합상가	구로구 중앙로3길 50	101812790	250081236	3	15.0	estimate	sand	mall
+33640262	x4z-1:6488		14586.8	existing	campus-서울대학교 연건캠퍼스	other	8	서울대학교병원	종로구 연건동 28-21							-
+33872864	ne:3760		14542.8	existing	campus-명지대학교 인문캠퍼스	other	0	명지대학교 인문캠퍼스	서대문구 남가좌동 357-11		1127358152					-
+33915372	x-3z-1:84		14480.9	existing	tour-lgart	other	4	LG아트센터 서울 및 LG디스	강서구 마곡동 812		643261411					-
+34075150	x11z-1:34,x12z-1:149		14477.4	new		other	0	지하철5호선고덕차량기지 · 2	강동구 고덕동 10-4			2	15	estimate	silver	logistics
+33925943	x-4z-2:126		14426.7	new		other	0	방화지하철차량기지	강서구 개화동 295-7			2	15	estimate	silver	logistics
+34075166	x11z-1:43		14381.3	unconfirmed		other	0	강동구 고덕동 85 대형 건물	강동구 고덕동 85							-
+33940411	x0z5:82		14177.2	unconfirmed		other	0	금천구 독산동 441-14 대형 건물	금천구 독산동 441-14							-
+34032597	x8z4:250		14112.6	new		other	8	삼성의료원	강남구 일원로 81	10241796	417995393	20	85.9	register	cream	health
+34095340	x7z-4:475		14068.1	new		business	5	월계동 이마트	노원구 마들로3길 17	10121100215988	671957892	5	24.0	register	sand	mall
+34033109	x6z5:607		13857.5	new		other	5	한국통신연구개발본부	서초구 태봉로 151	1023110593	998676802	5	21.45	estimate	cream	health
+33682648	x4z1:525		13665.1	existing	hyatt	business	2	하이야트호텔	용산구 한남동 747-7		464461726					-
+34018482	x5z4:2208		13638.2	existing	opera	other	0	오페라하우스	서초구 서초동 산134-1							-
+34064651	x12z0:744		13498.0	existing	biz-34064651	business	15	SAMSUNG E&A	강동구 상일동 500		1444656659					-
+33924224	x-4z0:1877,x-5z0:50		13453.8	existing	gimpo	other	0	국내선청사	강서구 공항동 150							-
+34084523	x10z4:745		13422.9	new		other	17	문정역SKV1	송파구 법원로 128	10251100509961		17	70.2	register	steel	office
+33771422	x5z-2:972		13394.6	existing	campus-고려대학교 서울캠퍼스	other	7	고려대학부속병원	성북구 안암동5가 126-1		26628714					-
+34146322	x4z3:1016		13313.1	existing	biz-34146322	business	32	센트럴시티	서초구 반포동 19-3		136986976					-
+33881769	n:2435		13176.0	new		business	2	마포농수산물시장,마포구시	마포구 월드컵로 235	1015131519	38170384	2	15.75	register	sand	mall
+34097030	x7z-6:2959		13064.9	new		other	0	농협창동유통센타	도봉구 창동 1-11		381154009	4	19	estimate	sand	mall
+34211990	x10z2:1702		12658.9	existing	swim	business	18	올림픽수영경기장	송파구 방이동 88		75956856					-
+34222469	x4z3:1974,x5z3:2799		12616.7	new		business	3	서울고속버스터미날	서초구 신반포로 194	1023113432	309352819	10	50.6	register	steel	office
+34156975	x5z4:2717,x6z4:3318		12591.0	existing	biz-34156975	business	17	한전아트센터	서초구 서초동 1355		379417019					-
+33826402	x8z-4:1994		12489.5	overlap		other	5	경기기계공업고등학교	노원구 하계동 78							-
+33895617	x-1z-2:282		12449.6	new		other	2	마포구 구룡길 36 창고시설	마포구 구룡길 36	1015133415		1	16.15	register	silver	logistics
+33703636	x8z1:1758,x9z1:145		12323.9	existing	biz-33703636	business	39	테크노-마트21	광진구 구의동 546-4		175320352					-
+34130707	s:1608,se:769		12320.2	new		business	7	국회의원회관	영등포구 여의도동 1			7	29.55	estimate	steel	office
+33983203	x1z2:1894		11947.7	new		other	9	한국방송공사	영등포구 여의도동 18		366369502	9	37.65	estimate	steel	office
+33920502	x-4z0:578		11927.6	new		business	7	수협공판장	강서구 강서도매시장로 130	101711312	465103502	3	20.15	register	sand	mall
+33916311	x-1z3:2216,x-1z4:1656		11889.2	new		other	4	고려대학교부속구로병원	구로구 구로동 80			4	17.4	estimate	cream	health
+33682804	x2z2:147		11882.5	new		other	4	수도권철도차량관리단	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+34160584	x1z2:2585		11826.7	new		business	2	KBS별관	영등포구 여의대방로 359	102017074	681800130	10	41.7	estimate	steel	office
+33942442	x-1z4:4226		11779.0	new		other	15	우림 라이온스밸리	금천구 가산디지털1로 168	1019110031		15	61.2	register	steel	office
+33915402	x-1z3:1953		11712.0	new		other	6	디큐브시티	구로구 신도림동 360-51		469022408	6	28.8	estimate	sand	mall
+34030729	x6z2:4911,x7z2:1157		11692.0	underground		other	0	청담역	강남구 청담동 77-76							-
+33667907	x3z-1:3323		11682.5	existing	tour-lottehotel	other	0	롯데호텔	중구 을지로1가 180-6							-
+34057181	x10z2:1067		11593.3	underground		other	0	올림픽공원역	송파구 방이동 89-28							-
+33918524	x-1z3:2794		11556.5	existing	biz-33918524	business	40	신도림테크노마트	구로구 구로동 3-25		181525932					-
+34058480	x8z2:113		11496.9	new		business	3	잠실실내체육관	송파구 잠실동 10		76296795	3	15.0	estimate	ice	vault
+33983205	x1z2:1896		11371.2	new		other	9	한국방송공사 · 2	영등포구 여의도동 18		682331449	5	20.0	osm	sand	mall
+34033945	x9z4:33		11247.6	new		other	0	수서역사	강남구 수서동 214-2		863761149	2	10.4	estimate	glass	terminal
+34124811	x6z5:991		11178.2	new		business	19	이마트 양재점	서초구 양재동 215		141725857	6	32	estimate	sand	mall
+34126708	x4z3:1244,x5z3:1617		10969.0	new		other	9	가톨릭대학교 서울성모병원	서초구 반포대로 222	10231100297130	184583238	22	113.5	register	cream	health
+33666655	x4z0:2671		10897.4	new		other	5	국립극장	중구 장충동2가 산14-67		486317490	5	21.45	estimate	silver	logistics
+34229775	x9z3:1772,x9z4:226,x10z3:987,x10z4:511		10861.8	new		business	3	문정프라자	송파구 문정동 150-2		473726413	3	15.0	estimate	sand	mall
+34058481	x8z2:112		10796.9	new		other	3	잠실제1수영장	송파구 잠실동 10-1		76296765	3	15.0	estimate	ice	vault
+34029018	x7z3:674		10768.4	new		other	0	SETEC 전시장	강남구 대치동 514			2	15	estimate	ice	vault
+33923969	x-2z0:1293		10694.7	new		business	10	홈플러스	강서구 화곡로 398	10171100267479	588443253	10	49.4	register	sand	mall
+34042871	x9z2:1145		10676.7	new		business	9	서울아산병원	송파구 올림픽로43길 88	10251100174835	418851265	15	72.08	register	cream	health
+34184795	x6z5:21		10614.4	new		business	3	양곡도매시장	서초구 양재대로12길 36	102318722	769857232	3	8.6	register	sand	mall
+34075911	x10z1:4900		10608.7	unconfirmed		other	0	강동구 천호동 423-200 대형 건물	강동구 천호동 423-200							-
+33946922	x1z2:38		10570.1	existing	yd-33946922	business	4	한국거래소	영등포구 여의도동 33							-
+34052765	x9z2:1283		10552.3	existing	olympicHouse	business	18	올림픽공원 플라자	송파구 방이동 88							-
+34026510	x7z3:2678		10498.7	existing	biz-34026510	business	38	파르나스	강남구 삼성동 159-8		74056390					-
+34020935	x5z3:37		10483.0	new		business	8	서울법원종합청사	서초구 서초동 1701-1		230282417	8	33.6	estimate	steel	office
+33670149	x3z0:1656		10458.8	new		other	0	경부고속철도서울민자역사	중구 봉래동2가 122-23			4	19	estimate	glass	terminal
+33702321	x7z0:21		10387.1	new		other	0	지하철군자차량기지	성동구 용답동 189		598334450	2	15	estimate	silver	logistics
+33851024	x1z-4:3238		10373.4	new		other	0	은평성모병원	은평구 진관동 93-6		896706031	17	94.0	osm	steel	health
+34023324	x4z3:257,x4z4:530,x5z3:0,x5z4:2		10357.1	new		business	16	대법원 청사	서초구 서초동 967			16	66.0	estimate	steel	office
+34023909	x5z3:1683,x5z4:1514,x5z4:1515		10356.4	unconfirmed		other	0	서초구 서초동 1748-4 대형 건물	서초구 서초동 1748-4							-
+34153690	x0z2:6410		10351.0	new		business	5	홈플러스 영등포점	영등포구 당산로 42	1020114221	260251281	5	27.7	register	sand	mall
+34211560	x8z0:9298,x8z1:7006		10337.6	new		other	4	광진구 구의동 130-1 교육연구시설	광진구 구의동 130-1			4	17.4	estimate	cream	health
+33983030	x0z2:4440		10292.0	new		business	4	로데오 왘 쇼핑몰	영등포구 문래동3가 55-5			4	19.6	estimate	sand	mall
+34197192	x3z-1:5002		10246.2	existing	tour-folk	business	4	국립민속박물관	종로구 세종로 1-1							-
+34169728	x0z2:6600		10173.8	new		business	8	영등포유통상가	영등포구 영등포로 109	102018452	631148410	8	38.0	estimate	sand	mall
+33831441	x7z-4:196,x7z-3:766		10092.2	new		other	0	노원구 월계동 106-3 대형 건물	노원구 월계동 106-3			2	15	estimate	silver	logistics
+33660707	x5z-1:5341		10085.7	new		business	38	청계천 두산위브더제니스	중구 흥인동 13-1			38	155.1	estimate	steel	office
+34155340	x8z-1:2808		10014.9	new		business	2	홈플러스 · 2	중랑구 동일로 566	100815417		1	8.35	register	sand	mall
+33918911	x0z4:2129		10007.8	new		other	14	한신아이티타워	구로구 구로동 235		253040160	14	61.0	osm	steel	office
+33665660	x4z0:3354,x5z0:5081		9956.3	existing	shilla	business	3	신라호텔	중구 장충동2가 202							-
+34107629	x2z1:3473,x3z1:4271		9953.9	new		business	8	전자랜드(신관)	용산구 청파로 74	1004127262	170404218	8	50.85	register	sand	mall
+33912429	x-2z3:790,x-1z3:957		9936.2	new		other	0	구일역	구로구 구로동 636-46			4	19	estimate	glass	terminal
+33827103	x7z-5:896		9925.8	new		other	6	노원자원회수시설	노원구 덕릉로70길 99	101212199	474276587	5	21.45	estimate	silver	logistics
+33941049	x0z5:2795		9812.2	new		business	6	홈플러스 금천점	금천구 시흥대로 391	1019116355	496108956	6	31.1	register	sand	mall
+33833733	x9z-5:102		9778.3	new		other	3	대한체육회선수촌	노원구 공릉동 26-17			3	15.0	estimate	ice	vault
+34079731	x10z1:4341,x10z1:4342,x10z2:949		9760.2	unconfirmed		other	0	강동구 둔촌동 170-1 대형 건물	강동구 둔촌동 170-1							-
+34117863	x5z5:376		9748.1	new		other	0	삼성전자 서울R&D 캠퍼스 A,B동	서초구 우면동 272		459488207	10	50.0	osm	steel	office
+33911602	x-3z4:265		9709.3	new		other	1	구로자원순환센터	구로구 항동 58-1			1	7.5	estimate	sand	mall
+33958500	x0z5:3676		9692.1	new		other	26	금천구 두산로 70 공장	금천구 두산로 70	10191100205520	1453985022	26	106.95	register	steel	office
+33807413	x6z-4:3626		9691.5	new		other	3	오동골프클럽	강북구 번동 122-10			3	15.0	estimate	ice	vault
+33900327	nw:57		9686.1	unconfirmed		other	0	누리꿈스퀘어	마포구 상암동 224-3							-
+34129024	x-3z-1:566		9654.0	new		other	8	넥센중앙연구소	강서구 마곡중앙로 177	10171100321092	682401189	8	44.0	register	cream	health
+34023327	x5z3:1622,x5z4:1375		9638.0	unconfirmed		other	0	서초구 서초동 1748-5 대형 건물	서초구 서초동 1748-5							-
+34026525	x7z3:1862		9612.7	existing	tour-posco	business	31	포스코센터빌딩 본동	강남구 대치동 892		466291216					-
+33761230	x9z-3:1014		9506.7	new		other	12	신내 SK V1 center	중랑구 신내역로 111	10081100265050	1068776866	12	60.53	register	steel	office
+33919641	x-3z-1:153		9489.0	new		other	0	뉴브클라우드힐스	강서구 마곡중앙8로1길 81	1000000000000005752394		11	47.71	register	steel	office
+34050266	x9z2:917		9462.7	existing	tour-avenue	business	10	롯데월드몰	송파구 신천동 29		357630220					-
+33924897	x-2z-1:22,x-3z-1:272		9445.7	unconfirmed		other	0	강서한강자이타워	강서구 가양동 52-7							-
+34049504	x9z2:6		9406.4	new		homes	37	잠실 롯데캐슬골드	송파구 올림픽로 269	1025113589	1417968061	37	148.35	register	cream	housing
+33868674	x2z0:1473		9384.6	new		business	6	신촌민자역사	서대문구 신촌역로 30	1014111777	230178502	6	41.1	register	glass	terminal
+34199878	x8z5:212		9347.6	complex		business	18	강남자곡 힐스테이트	강남구 자곡동 619							-
+34068238	x4z-1:779,x5z-1:0		9295.0	underground		other	0	을지로4구역지하쇼핑	중구 을지로6가 23-30							-
+33917927	x-3z-1:108		9263.6	new		business	1	마곡중앙광장	강서구 마곡동 767-2			1	7.5	estimate	sand	mall
+33915400	x-1z2:903,x-1z3:1951		9232.7	existing	biz-33915400	business	30	신도림1차푸르지오	구로구 신도림동 337							-
+33869169	x-1z-2:270		9222.1	unconfirmed		other	0	DMC첨단산업센터	마포구 상암동 269-4							-
+33897316	nw:40		9168.0	new		other	6	마포자원회수시설	마포구 하늘공원로 86	1015133390	474190176	6	46.5	register	silver	logistics
+33808003	x5z-5:5846		9119.8	new		other	5	국립재활원	강북구 수유동 520			5	21.45	estimate	cream	health
+33917943	x-3z-1:113,x-3z0:361		9084.5	existing	tour-kolon	other	10	코오롱미래기술원	강서구 마곡동 788		643260997					-
+34015392	x4z3:1237		9083.4	new		other	7	국립중앙도서관	서초구 반포대로 201	1023114131	256787242	7	29.55	estimate	cream	health
+34101682	x8z-4:2233		9043.7	new		other	8	원자력병원	노원구 공릉동 215-4			8	33.6	estimate	cream	health
+34187043	x0z4:4215		8852.7	existing	biz-34187043	business	39	G-SQUARE	구로구 구로동 832							-
+34056056	x9z3:2701		8844.9	unconfirmed		other	0	송파구 석촌동 209 대형 건물	송파구 석촌동 209							-
+33755727	x9z-3:1317		8830.8	new		other	0	서울의료원	중랑구 신내동 694-32			4	19	estimate	cream	health
+34101683	x8z-4:1897		8811.5	new		other	4	한국전력중앙교육원	노원구 공릉동 170-2			4	17.4	estimate	cream	health
+33686886	x3z1:3319		8755.6	existing	tour-amore	other	21	아모레퍼시픽 본사	용산구 한강로2가 181		363982568					-
+33831885	x7z-5:293,x7z-4:512		8710.6	unconfirmed		other	0	노원구 하계동 273-5 대형 건물	노원구 하계동 273-5							-
+34091096	x6z-3:4757		8671.7	unconfirmed		other	0	동일하이빌 뉴시티	성북구 하월곡동 88-413		538210509					-
+33689703	x6z0:4537		8626.2	existing	campus-한양대학교 서울캠퍼스	business	7	한양대학교	성동구 사근동 110		187181248					-
+33973431	x0z2:2163		8622.6	unconfirmed		other	0	에이스하이테크시티	영등포구 문래동3가 54-66							-
+34168183	x1z-4:1650		8609.2	new		other	1	은평구립축구장	은평구 진관동 362-2			1	7.5	estimate	ice	vault
+34108180	x8z2:354,x9z2:1110		8599.9	new		business	7	롯데월드	송파구 올림픽로 240	10251100190604	636503308	10	47.0	register	steel	office
+33940276	x-4z4:116		8584.2	new		other	10	구로 에이스캠프	구로구 항동 206-1		985173650	11	57.0	osm	steel	office
+34199735	x-3z-1:648		8576.9	new		other	8	롯데중앙연구소	강서구 마곡중앙로 201	10171100294192	634043491	8	47.12	register	cream	health
+34123516	x-4z0:951		8571.1	new		other	0	아시아나항공격납고	강서구 공항동 150		228870153	2	15	estimate	silver	logistics
+33872046	x2z0:1837		8549.8	new		other	7	연세 암병원	서대문구 연세로 50-1	10141100200441	473006252	15	85.9	register	cream	health
+34019207	x6z6:5		8470.3	unconfirmed		other	0	서초구 원지동 63 대형 건물	서초구 원지동 63							-
+33994898	x6z5:29		8467.5	existing	biz-33994898	business	15	AT Center	서초구 양재동 232		182205720					-
+34073558	x11z1:2384		8398.5	new		business	7	보훈병원	강동구 진황도로61길 53	102611689		7	29.55	estimate	cream	health
+34015403	x4z3:1971,x5z3:2798		8376.4	new		other	9	강남성모병원	서초구 반포대로 222	1023112451	184583233	10	40.1	register	cream	health
+34032595	x8z4:371		8349.9	new		other	8	삼성서울병원	강남구 일원로 81	10241100227029	192702930	11	55.1	register	cream	health
+33918837	x-3z4:171		8340.4	new		business	4	구로구 경인로 110 공장	구로구 경인로 110	101812949		1	7.5	estimate	silver	logistics
+34022422	x6z5:464		8294.8	existing	biz-34022422	business	8	현대자동차사옥연구센타	서초구 양재동 231		144376088					-
+33702946	x7z1:3412,x8z1:2640		8231.9	new		business	58	스타시티몰 판매영업동	광진구 아차산로 272	1006120203	174699443	3	22.7	register	sand	mall
+34221912	nw:196		8226.1	existing	tour-mbc	other	14	(주)문화방송	마포구 상암동 1603							-
+34005414	x2z5:180		8219.9	existing	campus-서울대학교 관악캠퍼스	homes	1	종합체육관	관악구 신림동 158		386891006					-
+34034870	x10z4:1735		8192.4	unconfirmed		other	0	가든파이브웍스	송파구 문정동 289							-
+33816461	x5z-5:1158,x5z-5:1159,x5z-5:1160,x6z-5:2		8165.1	new		other	7	한전병원	도봉구 우이천로 308	101112724		7	30.94	register	cream	health
+33920498	x-4z0:1203		8165.1	new		business	6	서울특별시 농수산식품공사 강서지사	강서구 강서도매시장로 7	101713104	227179338	6	32.65	register	sand	mall
+34058690	x8z5:153		8142.5	complex		business	18	강남자곡 힐스테이트	강남구 자곡동 619							-
+34107833	x-1z3:3868		8077.7	new		business	4	중앙유통단지	구로구 구로동 1258			4	19.6	estimate	sand	mall
+33832328	x7z-6:38		8023.4	unconfirmed		other	0	노원구 상계동 650 대형 건물	노원구 상계동 650							-
+34018511	x6z5:684		8020.1	new		business	3	농협하나로 · 2	서초구 양재동 230			3	15.0	estimate	sand	mall
+33874517	x2z-2:2955		8017.2	new		other	0	유진상가	서대문구 홍제동 294-1		172535332	4	19	estimate	sand	mall
+34029575	x8z3:977		7996.9	new		other	0	강남자원회수시설	강남구 일원동 4-1		636741861	2	15	estimate	silver	logistics
+34118645	x5z5:296		7959.6	new		other	10	삼성전자 서울R&D 캠퍼스 D,E동	서초구 우면동 160		459487996	10	53.0	osm	cream	health
+33918826	x-3z4:38		7950.5	new		business	4	구로구 오류동 123 업무시설	구로구 오류동 123			4	19.6	estimate	sand	mall
+33647556	x3z-1:158		7939.3	existing	tour-sejong	other	6	세종문화회관	종로구 세종로 81-3		223158436					-
+34017277	x5z3:1630		7905.3	existing	biz-34017277	business	15	서울지방검찰청	서초구 서초동 1724		230282418					-
+33851207	x0z-5:13		7903.5	unconfirmed		other	0	은평구 진관동 37 대형 건물	은평구 진관동 37							-
+34058692	x8z5:155		7889.1	complex		business	18	강남자곡 힐스테이트	강남구 자곡동 619							-
+34226880	x4z-1:8743		7884.2	unconfirmed		other	0	종로구 예지동 3-2 대형 건물	종로구 예지동 3-2		1124654273					-
+33851583	x1z-5:299,x2z-5:341,x2z-5:342		7874.2	new		other	0	하나고등학교	은평구 진관동 133-16			4	19	estimate	cream	health
+34052758	x10z2:1701		7846.1	existing	handball	business	18	SK올림픽핸드볼경기장	송파구 방이동 88		75956853					-
+33825549	x7z-5:1012		7798.9	new		other	0	롯데마트 중계점	노원구 중계동 361		239580585	4	19	estimate	sand	mall
+34029560	x7z3:2714		7784.0	new		business	3	은마아파트	강남구 삼성로 212	102411669	775687309	3	10.65	estimate	cream	housing
+34068213	x3z-1:4193		7778.5	existing	tour-history	other	4	서울역사박물관	종로구 신문로2가 2-1							-
+34019212	x6z5:13		7777.9	new		other	6	서울오토갤러리	서초구 양재동 217		327160564	6	25.5	estimate	silver	logistics
+34207443	x-1z4:4909		7774.4	new		other	13	(주)LG 가산 디지털센터	금천구 가산디지털1로 189	10191100185265	233368091	13	69.9	register	steel	office
+33922414	x-3z0:415		7763.4	new		business	10	NC 강서점	강서구 강서로56길 17	10171100217150	469341768	10	51.26	register	sand	mall
+34052762	x10z2:1052		7741.8	existing	tennis	business	18	송파구 방이동 88 제2종근린생활시설	송파구 방이동 88							-
+33919665	x-3z-1:167		7715.1	new		other	0	ELIF 마곡 가든 스퀘어	강서구 마곡중앙8로5길 56	1000000000000007332123		10	47.84	register	steel	office
+34054675	x9z4:611		7702.4	new		business	5	가락동 농수산물도매시장	송파구 가락동 600			5	24.2	estimate	sand	mall
+34115753	x-3z4:313		7696.3	new		business	4	구로구 오류동 123 업무시설 · 2	구로구 오류동 123			4	19.6	estimate	sand	mall
+33732396	x5z-1:9962		7693.5	underground		other	0	신설동역	동대문구 신설동 76-5							-
+33703669	x8z0:3118		7691.7	new		other	0	선화예술중고등학교	광진구 능동 76-4			4	19	estimate	ice	vault
+34015391	x4z3:1730		7664.5	new		other	7	국립중앙도서관 · 2	서초구 반포동 산60-1		301887161	7	29.55	estimate	cream	health
+34199770	x7z-5:381		7655.9	new		other	6	SH공사 집단에너지사업단	노원구 상계동 772		474276583	6	25.5	estimate	cream	health
+34123604	x-1z4:2830		7636.6	new		other	12	한진택배	금천구 가산디지털2로 83	101919109	209821663	12	49.2	register	steel	office
+34170316	x6z5:1208		7635.0	new		business	15	aT센터 본관	서초구 강남대로 27	10231100237875	368414453	15	67.4	register	steel	office
+34188361	x0z5:6412		7628.6	new		business	6	롯데마트 맥스 금천점	금천구 두산로 71	1019112809	496108953	6	37.3	register	sand	mall
+34202435	x-3z0:2242		7612.5	new		other	9	LG사이언스파크	강서구 마곡중앙10로 30	10171100337940	615294786	8	47.76	register	cream	health
+33949367	x2z2:262		7533.5	existing	63	business	60	한화금융센터_63	영등포구 여의도동 60		385228664					-
+33729615	x6z-1:8427		7505.4	new		business	3	동대문구 전농동 588-1 판매시설	동대문구 전농동 588-1			3	15.0	estimate	sand	mall
+34217209	x8z1:2868		7502.8	existing	campus-건국대학교 서울캠퍼스	other	8	공학관	광진구 화양동 1		369210727					-
+33918829	x-3z4:1034		7433.5	new		business	4	구로구 오류동 123 업무시설 · 3	구로구 오류동 123			4	19.6	estimate	sand	mall
+34225668	x-1z3:5018		7425.6	unconfirmed		business	0	구로구 구로동 636-89 판매시설	구로구 구로동 636-89							-
+33998438	x5z3:33		7418.5	unconfirmed		other	0	서초구 잠원동 103 대형 건물	서초구 잠원동 103							-
+34060705	x8z1:3394		7408.8	unconfirmed		other	0	강변에스케이뷰	광진구 구의동 244-5							-
+34033925	x6z3:5385		7400.6	new		other	9	강남세브란스병원	강남구 도곡동 146-92			9	37.65	estimate	cream	health
+33688637	x3z0:5390,x3z1:3587		7372.8	new		other	0	서울특별시교육청	용산구 후암동 168		937271364	4	19	estimate	cream	health
+33842269	n:101		7361.5	new		other	3	은평구 수색로 261-1 운수시설	은평구 수색로 261-1	10131100287314		3	18.1	register	glass	terminal
+34067051	x11z-1:53		7350.0	unconfirmed		other	0	강동구 고덕동 343-2 대형 건물	강동구 고덕동 343-2							-
+34056970	x9z2:823		7339.4	unconfirmed		other	0	송파구 방이동 88-17 대형 건물	송파구 방이동 88-17							-
+34057173	x10z2:857		7326.4	new		business	3	올림픽선수기자촌아파트	송파구 방이동 89-11		829068805	3	10.65	estimate	cream	housing
+33719519	x8z2:57		7321.2	unconfirmed		other	0	광진구 자양동 564 대형 건물	광진구 자양동 564							-
+34058693	x8z5:92		7315.6	complex		business	18	강남자곡 힐스테이트	강남구 자곡동 619							-
+33812108	x5z-5:481		7286.2	existing	campus-덕성여자대학교	other	8	덕성여대	도봉구 쌍문동 419							-
+34192098	x9z3:2998		7273.2	new		business	5	가락몰 판매동	송파구 가락동 600		984878800	5	24.2	estimate	sand	mall
+33926531	x-3z-1:319		7261.6	new		business	14	강서구 양천로 344 업무시설	강서구 양천로 344	10171100284568		14	48.32	register	steel	office
+33918765	x-3z-1:125		7251.3	existing	garden	other	4	서울식물원	강서구 마곡동 812		643248046					-
+33834909	x8z-4:1007,x8z-3:2142		7244.1	unconfirmed		other	0	노원구 공릉동 616-4 대형 건물	노원구 공릉동 616-4							-
+33780079	x7z-3:3561		7232.0	existing	campus-한국예술종합학교 석관동캠퍼스	other	0	한국예술종합학교	성북구 석관동 산1-5							-
+33944268	x0z6:598		7220.3	new		business	7	홈플러스 · 3	금천구 시흥대로 201	101913835	385510805	7	30.5	register	sand	mall
+34056891	x9z2:529,x9z3:1660		7204.2	unconfirmed		other	0	송파구 방이동 2 대형 건물	송파구 방이동 2							-
+33916236	x-3z0:324		7191.7	new		other	9	LG사이언스파크 · 2	강서구 마곡중앙10로 30	10171100337975	643260985	9	47.86	register	cream	health
+33683021	x2z1:767		7188.9	new		other	4	수도권철도차량관리단 · 2	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+34003703	x2z5:163		7165.2	existing	campus-서울대학교 관악캠퍼스	business	9	농업생명과학대학	관악구 신림동 산56-1		179742149					-
+33881758	n:2424		7162.1	existing	hall-mapo	business	5	마포구청	마포구 성산동 370							-
+33986082	x0z2:5207		7161.7	existing	biz-33986082	business	40	영등포 SK 리더스뷰	영등포구 문래동3가 55-16							-
+34153251	x3z-1:4628		7141.5	existing	tour-gran	business	24	그랑서울	종로구 청진동 70							-
+34204178	x5z-4:5983,x6z-4:1		7131.0	existing	campus-성신여자대학교 운정그린캠퍼스	other	10	성신여대운정그린캠퍼스	강북구 미아동 147		475332796					-
+34105259	x3z0:7711		7118.0	existing	tour-square	business	23	서울스퀘어	중구 남대문로5가 541		216477743					-
+33703874	x9z1:32		7103.1	new		other	1	다목적 공공복합시설	광진구 광장동 318-6			1	7.5	estimate	sand	mall
+33649328	x4z-1:7129		7082.4	new		other	4	종로구 낙원동 254-4 대형 건물	종로구 낙원동 254-4		239346929	4	26.0	osm	sand	mall
+34020937	x5z3:1210		7063.5	new		business	8	서울법원종합청사 4별관	서초구 서초동 1701-1		589461274	8	33.6	estimate	steel	office
+33682824	x2z1:747		7057.8	new		other	4	수도권철도차량관리단 · 3	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+33913664	x-3z-1:71		7049.2	new		other	10	오스템임플란트 중앙연구소	강서구 마곡동 0		828810445	10	48.0	osm	cream	health
+33992312	x5z5:399		7035.7	new		other	3	LG종합기술원	서초구 바우뫼로 38	1023110592	701121356	3	26.8	register	cream	health
+33957847	x-1z4:4163		7005.5	unconfirmed		other	0	금천구 가산동 489-7 대형 건물	금천구 가산동 489-7							-
+34089559	x5z-2:7811		6992.3	existing	campus-고려대학교 서울캠퍼스	other	5	고려대학교	성북구 안암동5가 126-28		172672467					-
+34122284	s:1553,x0z2:5851		6989.5	new		other	6	롯데마트영등포점	영등포구 영중로 125	102016842	992399567	6	26.4	register	sand	mall
+34055196	x8z3:3877		6981.2	unconfirmed		other	0	송파구 잠실동 289 대형 건물	송파구 잠실동 289							-
+33926443	x-2z0:1764		6974.1	new		other	4	KBS스포츠월드	강서구 화곡동 1093-76		475333460	4	19.6	estimate	ice	vault
+33706368	x9z0:284		6950.6	new		business	5	쉐라톤워커힐호텔	광진구 광장동 22-1	1006115221		15	51.9	register	steel	office
+33688775	x2z2:208		6946.6	new		other	0	서울우편집중국	용산구 한강로3가 40-957			2	15	estimate	sand	mall
+33869165	nw:0,n:1165		6895.3	new		business	3	(주)문화방송	마포구 상암동 1604			3	15.0	estimate	sand	mall
+33720526	x7z-2:233		6870.3	existing	campus-경희대학교 서울캠퍼스	homes	1	경희대학교	동대문구 이문동 1-3							-
+34193812	x-2z0:3819		6859.2	new		other	25	우림블루나인비즈니스센터	강서구 양천로 583	10171100197873	239269202	25	94.45	register	steel	office
+34053028	x9z3:2749		6826.5	new		business	5	가락동 농수산물도매시장 · 2	송파구 가락동 600			5	24.2	estimate	sand	mall
+34018481	x5z4:1838		6804.0	existing	tour-concert	other	0	음악당	서초구 서초동 725-1		303947127					-
+34141340	x10z4:1007		6801.6	new		business	7	파크하비오	송파구 송파대로 111	10251100487102	649785826	18	55.3	register	steel	office
+34053855	x9z3:489,x9z4:56		6801.2	new		business	5	가락동 농수산물도매시장 · 3	송파구 가락동 600			5	24.2	estimate	sand	mall
+34053042	x9z4:621		6795.1	new		business	5	가락동 농수산물도매시장 · 4	송파구 가락동 600			5	24.2	estimate	sand	mall
+34161470	x7z2:1356		6759.3	new		other	3	잠실야구장 관중석	송파구 잠실동 10-1			3	15.0	estimate	ice	stands
+33913797	x-1z3:1463		6745.0	new		business	9	NC백화점	구로구 구로중앙로 152	1018117974	252899319	9	54.0	register	sand	mall
+34056981	x10z2:1408		6717.4	existing	baekje	other	2	한성백제박물관	송파구 방이동 88-20		415026027					-
+34166922	x-1z4:2648,x-1z5:353		6715.3	new		other	17	가산테라타워	금천구 디지털로10길 78	10191100249991	1382334525	17	76.35	register	steel	office
+33987576	x2z5:638		6712.7	existing	campus-서울대학교 관악캠퍼스	business	9	중앙도서관	관악구 신림동 산56-1		148286730					-
+33688211	x3z1:3541		6710.9	new		other	0	선인상가	용산구 한강로2가 16-1			4	19	estimate	sand	mall
+33922030	x-1z3:3675		6694.9	new		business	4	중앙유통단지 · 2	구로구 구로동 1258			4	19.6	estimate	sand	mall
+33953582	x-1z4:1232		6689.9	existing	outlet	business	20	금천구 가산동 60-8 판매시설	금천구 가산동 60-8		384018499					-
+33920576	x-3z3:772		6685.5	new		other	5	연세중앙교회	구로구 궁동 189-1		465724410	5	24.2	estimate	ice	vault
+33684232	x3z1:2556		6680.3	new		business	3	나진상가	용산구 청파로 125	1004112206	170405836	3	15.0	estimate	sand	mall
+33998483	x4z3:1563		6618.3	underground		other	0	구반포역	서초구 반포동 752							-
+34025725	x5z3:361	1253	6615.1	existing	seochoC	business	44	삼성전자 서초사옥	서초구 서초동 1320-10							-
+34215685	e:8435		6608.7	existing	campus-연세대학교 신촌캠퍼스	other	3	연세대학교	서대문구 창천동 95		218430716					-
+33894551	sw:713		6607.0	existing	rink	other	3	목동아이스링크	양천구 목동 914		1054120975					-
+33832752	x7z-5:1139		6601.2	new		business	4	노원구 중계동 508 제1종근린생활시설	노원구 중계동 508			4	19.6	estimate	sand	mall
+33924256	x-4z0:499		6595.2	new		other	0	ACT화물창고	강서구 공항동 150		471507933	2	15	estimate	silver	logistics
+34159040	x3z-1:4682		6591.0	new		business	15	서울지방경찰청 본관	종로구 내자동 201-11		877818077	15	61.95	estimate	steel	office
+33648820	x4z-1:126		6587.5	unconfirmed		other	0	종로구 인사동 87 대형 건물	종로구 인사동 87							-
+34201433	n:3688		6565.3	existing	biz-34201433	business	19	디디엠씨(DDMC)	마포구 상암동 1610							-
+33817705	x6z-6:3713		6547.9	existing	hall-dobong	business	16	도봉구청	도봉구 방학동 720		381670869					-
+33682820	x2z1:745,x3z1:2131		6542.8	new		other	4	수도권철도차량관리단 · 4	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+34029657	x7z4:390		6534.0	new		business	5	수도전기공업고등학교	강남구 개포동 155			5	21.45	estimate	cream	health
+33999316	x4z3:894		6532.6	underground		other	0	신반포역	서초구 반포동 128-1							-
+34208456	x-1z4:4156		6532.1	new		other	3	롯데이노베이트 구관	금천구 가산동 533		697900019	3	12.5	osm	silver	logistics
+33920492	x-3z-1:171		6485.9	new		other	0	마곡 아이파크 디어반	강서구 마곡중앙8로7길 57	1000000000000004137873	1460970850	11	47.75	register	steel	office
+34174299	x2z3:5675		6467.4	existing	hall-dongjak	other	5	동작구청	동작구 상도동 176-3		1432706408					-
+34023299	x4z4:3566		6463.9	unconfirmed		other	0	서초구 방배동 874-16 대형 건물	서초구 방배동 874-16							-
+33701928	x5z1:752		6445.7	new		business	1	옥수역홈지붕승강장	성동구 동호로 21	1005115745		1	5.59	register	sand	mall
+33654379	x3z-1:1635		6433.7	new		business	3	국립고궁박물관	종로구 효자로 12	1002125633		3	13.94	register	ice	vault
+33878027	x-1z-2:277		6429.8	unconfirmed		other	0	우리금융 상암센터	마포구 상암동 293-1							-
+34017157	x5z3:823		6426.2	new		other	5	서초구 반포동 118-3 자동차관련시설	서초구 반포동 118-3			5	21.45	estimate	silver	logistics
+33916237	x-3z0:325		6416.2	new		other	9	LG사이언스파크 · 3	강서구 마곡중앙10로 30	10171100337964	632861555	8	47.76	register	cream	health
+33683008	x2z1:759		6414.9	new		other	4	수도권철도차량관리단 · 5	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+33894567	sw:729		6392.9	new		other	9	이대목동병원	양천구 안양천로 1071	101612587	877805479	12	55.0	register	cream	health
+34115408	x6z5:1219		6392.9	new		business	15	양재화훼공판장 분화매장 나동	서초구 양재동 232		769855370	1	8	estimate	ice	vault
+33668140	x4z-1:2991		6387.1	existing	tour-eulji	other	4	을지트윈타워	중구 을지로4가 261-4		839657027					-
+33916238	x-3z0:326		6377.1	new		other	9	LG사이언스파크 · 4	강서구 마곡중앙10로 30	10171100337988	643260986	9	47.86	register	cream	health
+34124579	s:1578		6372.8	new		business	7	국회의사당 · 2	영등포구 의사당대로 1	10201100256909		4	23.45	register	sand	mall
+34017879	x4z5:290		6362.9	new		other	0	서울시교원연수원	서초구 방배동 645			4	19	estimate	sand	mall
+33703243	x8z0:2070		6340.9	new		other	6	대원외국어고등학교,대원중	광진구 중곡동 176-124			6	25.5	estimate	cream	health
+34020286	x5z4:1208		6338.1	unconfirmed		other	0	서초구 서초동 1748-30 대형 건물	서초구 서초동 1748-30							-
+33994900	x6z5:237		6313.6	new		business	15	양재화훼공판장 분화매장 가동	서초구 양재동 232		769855369	1	8	estimate	ice	vault
+33782075	x6z-2:5391		6298.6	existing	campus-고려대학교 서울캠퍼스	other	5	고려대학교	성북구 종암동 29-66		744727180					-
+33702316	x7z0:4142		6292.4	new		other	0	지하철군자차량기지 · 2	성동구 송정동 74-353			2	15	estimate	silver	logistics
+33851023	x1z-4:4043		6280.0	existing	biz-33851023	business	27	아이파크 포레스트 게이트	은평구 진관동 100-3		472042650					-
+34171380	x6z-3:4059		6277.3	existing	biz-34171380	business	41	코업스타클래스	성북구 하월곡동 46-73		750361671					-
+34058482	x8z2:231		6270.2	new		other	3	학생체육관	송파구 잠실동 10-3		76296786	3	15.0	estimate	ice	vault
+33657184	x3z-1:2642		6268.8	existing	sungjeong	other	4	경희궁	종로구 신문로2가 2-1							-
+33957806	x-1z4:1117		6264.1	new		business	8	가산동 아파트형공장	금천구 디지털로 185	101918189		8	39.6	register	cream	housing
+34086246	x10z1:8522		6238.4	underground		other	0	강동역	강동구 길동 461							-
+33720339	x7z-2:2682		6220.2	existing	campus-경희대학교 서울캠퍼스	business	9	경희의료원	동대문구 회기동 1-5		329616540					-
+33661029	x4z-1:8117		6210.8	existing	tour-center1	business	32	미래에셋 센터원(Mirae Ass	중구 수하동 67		358295173					-
+33941783	x-1z5:541		6203.8	new		other	20	대륭테크노타운 20차	금천구 가산디지털1로 5	10191100237472	1388026685	20	86.0	register	steel	office
+34017906	x5z4:426		6177.5	new		other	0	국립국악원	서초구 서초동 산150-124		303947129	4	19	estimate	ice	vault
+34103758	x4z0:3075		6164.6	new		business	4	한국의집	중구 필동2가 80-2			4	19.6	estimate	sand	mall
+34070615	x4z0:3887		6151.0	new		business	5	한국자유총연맹	중구 장충단로 72	100319642		5	24.2	estimate	sand	mall
+34086714	x9z-3:1993		6149.1	unconfirmed		other	0	중랑구 신내동 262-1 대형 건물	중랑구 신내동 262-1							-
+34196800	x2z1:4003		6147.4	new		other	4	수도권철도차량관리단 · 6	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+33705618	x9z0:209		6129.2	unconfirmed		other	0	광진구 구의동 4-13 대형 건물	광진구 구의동 4-13							-
+33898554	x2z0:3784		6125.5	unconfirmed		other	0	마포구 아현동 591-62 대형 건물	마포구 아현동 591-62							-
+33916231	x-3z0:319		6121.8	new		other	0	W10,8	강서구 마곡중앙10로 10	1000000000000004618841		10	46.65	register	cream	health
+33945035	x-1z4:2291		6116.7	new		other	20	대륭 포스트타워 6차	금천구 벚꽃로 298	10191100191065	317291883	20	83.13	register	steel	office
+34082189	x12z0:36		6111.7	unconfirmed		other	0	고덕 풍경채 어바니티	강동구 고덕동 136							-
+33916235	x-3z0:323		6104.7	new		other	9	W9,7	강서구 마곡중앙10로 10	1000000000000004618842	1460790092	10	46.65	register	cream	health
+34041602	x9z3:1336		6101.9	new		other	0	해누리초중 이음학교	송파구 가락동 479-1			4	19	estimate	cream	health
+34022566	x6z5:1421		6093.2	new		business	6	코스트코양재점	서초구 양재대로 159	10231100185188	141725853	6	26.3	register	sand	mall
+33752291	x8z-2:12026		6091.1	new		business	5	코스트코상봉점	중랑구 망우로 336	1008114432	862010521	5	27.4	register	silver	logistics
+34085427	x10z1:6976		6078.4	underground		other	0	천호역	강동구 성내동 62-1							-
+34019071	x7z6:546		6062.2	unconfirmed		other	0	서초구 신원동 270-12 대형 건물	서초구 신원동 270-12							-
+34113651	x10z1:6495		6051.4	new		other	4	강동구 길동 415-9 방송통신시설	강동구 길동 415-9			4	19.6	estimate	sand	mall
+33976352	se:657,x1z2:1423		6044.8	new		business	10	중소기업중앙회	영등포구 은행로 30	102016977		10	41.0	register	steel	office
+33912833	x-4z0:311		6029.5	new		other	8	동익드미라벨복합빌딩	강서구 마곡서로 101	10171100286192	465321985	8	36.3	register	silver	logistics
+33668612	x5z0:4436		6010.6	unconfirmed		other	0	중구 신당동 295-2 대형 건물	중구 신당동 295-2							-
+33916234	x-3z0:322		6009.4	new		other	0	W3,5	강서구 마곡중앙10로 10	1000000000000004618840		10	46.2	register	cream	health
+33723009	x7z-2:612		6002.8	unconfirmed		other	0	동대문구 휘경동 43-125 대형 건물	동대문구 휘경동 43-125							-
+34081672	x10z2:1374		5992.3	unconfirmed		other	0	강동구 둔촌동 227-7 대형 건물	강동구 둔촌동 227-7							-
+33916232	x-3z0:320		5988.0	new		other	0	W4,6	강서구 마곡중앙10로 10	1000000000000004618839		10	45.8	register	cream	health
+33918914	x0z4:7442		5971.9	existing	biz-33918914	business	20	지밸리비즈플라자	구로구 구로동 188-25		468923971					-
+33780080	x7z-3:1953		5969.3	existing	campus-한국예술종합학교 석관동캠퍼스	other	0	한국예술종합학교	성북구 석관동 산1-5							-
+33649880	x3z-1:293		5968.8	existing	tour-gdt	business	24	D타워	종로구 청진동 249		506252766					-
+33704923	x8z-1:5429		5965.3	existing	biz-33704923	business	20	보건복지행정타운	광진구 중곡동 30-80		1153270697					-
+33705171	x8z-1:6335		5950.4	new		other	12	국립정신건강센터	광진구 용마산로 127	10061100225581	1153270698	12	56.2	register	cream	health
+34081409	x12z-1:103,x12z0:331		5947.8	unconfirmed		other	0	고덕 풍경채 어바니티	강동구 고덕동 136							-
+33782049	x6z-2:283		5946.4	existing	campus-고려대학교 서울캠퍼스	other	5	고려대학교	성북구 종암동 29-26							-
+33945034	x-1z4:3699		5916.2	new		other	15	SJ 테크노빌	금천구 벚꽃로 278	101917362	209821236	15	70.6	register	steel	office
+33987170	x3z5:402,x4z5:60		5910.2	unconfirmed		other	0	홈플러스	관악구 남현동 산69-51		354882941					-
+33666043	x3z-1:3205,x3z0:1007,x3z0:1008		5900.8	existing	tour-westin	business	18	웨스틴 조선호텔	중구 소공동 87-1							-
+33641866	x3z-1:25		5886.4	existing	tour-mmca	other	3	종로구 소격동 165 문화및집회시설	종로구 소격동 165							-
+33941773	x-1z4:2129		5883.3	new		other	10	대한통운 가산동 택배터널	금천구 가산디지털2로 156	10191100186065	168228430	10	45.3	register	steel	office
+34128067	x3z1:4342		5867.9	existing	biz-34128067	business	40	용산구 한강로3가 40-969 숙박시설	용산구 한강로3가 40-969							-
+34019210	x6z5:211		5865.6	new		other	25	LG전자 서초 연구단지	서초구 양재동 221	10231100184961	1185191457	25	124	register	steel	office
+33682834	x2z1:752		5864.5	new		other	4	수도권철도차량관리단 · 7	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+33918998	x-3z3:645		5847.1	new		other	0	오류동역사	구로구 오류동 67-2			4	19	estimate	glass	terminal
+33924255	x-4z0:472		5815.0	new		other	0	캐터링센터	강서구 공항동 150		471507932	2	15	estimate	sand	mall
+34195918	x-1z4:495,x-1z5:33		5793.8	new		other	14	에이스하이엔드타워클래식	금천구 벚꽃로24길 26	10191100238531	1018712998	14	72.0	register	steel	office
+33682812	x2z1:740,x3z1:2129		5781.5	new		other	4	수도권철도차량관리단 · 8	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
+34157343	x7z1:928		5781.3	new		other	20	서울숲코오롱디지털타워	성동구 성수동2가 308-4			20	82.2	estimate	steel	office
+34098700	c:3390		5775.0	new		homes	36	마포 한강 2차 푸르지오	마포구 월드컵로3길 14	10151100242036		36	118.22	register	cream	housing
+34121456	sw:1679,s:1531		5774.8	new		business	3	영등포구 양평동3가 76-1 제1종근린생활시설	영등포구 양평동3가 76-1			3	15.0	estimate	sand	mall
+33666401	x3z0:1062		5741.7	new		business	22	삼성생명 서소문빌딩	중구 순화동 7		502810169	22	107.0	osm	steel	office
+34084517	x10z4:260		5732.8	new		other	0	서울동부지방법원	송파구 문정동 345		471318814	12	58.0	osm	steel	office
+33983204	x1z2:1895		5731.5	new		other	9	한국방송공사 · 3	영등포구 여의도동 18		682331454	1	4.0	osm	sand	mall
+33921357	x0z4:2370		5718.5	new		other	0	구로디지털단지역	구로구 구로동 810-3		552128777	4	19	estimate	glass	terminal
+33969761	x3z3:623		5716.0	new		other	4	중앙대학교병원	동작구 흑석동 224-1		278564993	4	17.4	estimate	cream	health
+33928071	x-3z0:913		5710.3	unconfirmed		other	0	강서구 마곡동 769 대형 건물	강서구 마곡동 769							-
+34068231	x4z0:4204		5703.3	complex		homes	1	중구 필동2가 16-2 단독주택	중구 필동2가 16-2							-
+33854066	x1z-4:3228,x2z-4:14,x2z-4:15		5701.0	unconfirmed		other	0	은평구 진관동 175-138 대형 건물	은평구 진관동 175-138							-
+34165479	x-1z4:51		5694.1	new		other	15	JEI PLATZ	금천구 가산디지털1로 186	101912392	168384914	15	73.2	register	steel	office
+34125903	x-1z4:65		5688.9	new		other	24	BYC HIGHCITY	금천구 가산디지털1로 131	10191100195955		24	92.2	register	steel	office
+33781917	x4z-3:1696		5682.7	existing	campus-국민대학교	other	5	국민대학교	성북구 정릉동 861-1							-
+33880353	x2z-1:1386		5679.3	existing	campus-이화여자대학교	other	0	산학협력관	서대문구 신촌동 2-203		854301292					-
+34065754	x3z-1:4107		5659.1	existing	park-square	other	2	세종이야기	종로구 세종로 1-68							-
+34111765	x10z2:703		5657.7	new		other	4	창덕여자고등학교	송파구 양재대로 1240	102518221		4	14.95	register	cream	health
+34075663	x11z0:1330		5656.2	new		other	0	강동아트센터	강동구 상일동 산46-3		468669304	5	24.2	estimate	sand	mall
+33666059	x3z0:1013		5635.1	underground		other	0	회현지하쇼핑센터	중구 회현동2가 1-1							-
+34109775	x9z2:657		5633.1	existing	tour-sofitel	business	32	송파구 신천동 29-1 숙박시설	송파구 신천동 29-1							-
+34017163	x5z3:890		5630.2	unconfirmed		other	0	서초구 반포동 128-7 대형 건물	서초구 반포동 128-7							-
+34053621	x10z3:3021		5624.2	new		other	6	국립경찰병원	송파구 가락동 58		1338355163	6	25.5	estimate	cream	health
+33847659	n:165,x0z-2:2687		5601.3	new		business	2	은평구 수색동 160 제1종근린생활시설	은평구 수색동 160			2	10.4	estimate	sand	mall
+33919643	x-3z-1:155		5595.5	new		other	0	강서구 마곡동로10길 30 업무시설	강서구 마곡동로10길 30	1000000000000007938507		10	43.9	register	steel	office
+34021753	x5z2:10		5583.7	unconfirmed		other	0	서초구 잠원동 100-1 대형 건물	서초구 잠원동 100-1							-
+33925083	x-4z0:1878,x-4z0:1879,x-5z0:51		5581.8	new		other	9	강서구 하늘길 38 운수시설 · 2	강서구 하늘길 38	10171100345872		3	7.2	register	glass	terminal
+33878737	ne:4502		5563.6	new		other	0	서대문문화체육회관	서대문구 홍은동 산26-155		1159702966	4	19	estimate	ice	vault
+33928073	x-3z0:915,x-4z0:319		5558.2	unconfirmed		other	0	원그로브	강서구 마곡동 769							-
+33941158	x-1z4:739		5554.0	new		other	19	한라원앤원타워	금천구 가산디지털2로 101	10191100271311	211135240	19	74.1	register	steel	office
+34056890	x8z3:502,x9z3:3		5546.3	new		other	7	송파구 삼전동 180-8 의료시설	송파구 삼전동 180-8			7	29.55	estimate	cream	health
+33966966	x2z3:2555		5545.9	complex		other	0	동작구 상도동 23-42 대형 건물	동작구 상도동 23-42							-
+34175600	s:1793		5528.9	new		other	4	영등포구 양평로21길 25 공장	영등포구 양평로21길 25	1020117057		3	13.35	estimate	silver	logistics
+34014662	x4z4:2074		5516.9	unconfirmed		other	0	서초구 방배동 912-14 대형 건물	서초구 방배동 912-14							-
+33922029	x-1z3:3674		5512.7	new		business	4	중앙유통단지 · 3	구로구 구로동 1258			4	19.6	estimate	sand	mall
+34217601	x-1z3:4945		5511.1	new		business	4	중앙유통단지 · 4	구로구 구로동 1258			4	19.6	estimate	sand	mall
+33922032	x-1z3:3677		5510.8	new		business	4	중앙유통단지 · 5	구로구 구로동 1258			4	19.6	estimate	sand	mall
+34112412	x-1z5:647		5508.5	new		other	20	대륭테크노타운 18차	금천구 가산디지털1로 19	10191100220099	549671236	20	86.0	register	steel	office
+34213335	x0z4:3187		5490.9	new		other	14	에이스 테크노타워8	구로구 구로동 191-7		253040181	14	59.0	osm	steel	office
+33932820	x-2z0:2646		5475.3	new		other	5	세현고등학교	강서구 허준로 227	1017113720		5	21.3	register	cream	health
+34078028	x9z4:635,x10z4:1725		5474.6	new		other	0	서울동부지방공소청사	송파구 문정동 388-4		471318820	14	59.0	osm	steel	office
+33970703	x1z2:1107		5473.0	new		other	3	서울가족플라자	동작구 대방동 340-5		1113246888	3	15.0	estimate	sand	mall
+33975881	se:648		5471.5	new		business	7	국회의사당 · 3	영등포구 여의도동 1		682332397	7	28.0	osm	steel	office
+34120267	x8z4:56		5462.1	overlap		business	9	삼성생명 일원역빌딩	강남구 일원로 115		694628938					-
+34146660	x5z3:2694	3834	5461.6	unconfirmed		other	0	롯데칠성음료(주)	서초구 서초동 1322-1		606127877					-
+33705919	x7z1:3344		5454.4	new		business	50	더 클래식 500	광진구 능동로 90	10061100185549	554385243	50	181.2	register	cream	health
+33666826	x3z-1:3240		5452.0	existing	tour-cityhall	business	7	서울특별시 청사	중구 태평로1가 31		198561926					-
+33667356	x4z0:337		5446.0	new		homes	10	인현상가/신성아파트	중구 인현동2가 192-30			10	32.7	estimate	cream	housing
+34028270	x4z2:2010		5443.9	existing	islands	other	0	서초구 반포동 650 대형 건물	서초구 반포동 650							-
+34075666	x11z0:2183		5443.3	new		other	4	강동경희대학교병원	강동구 동남로 892	102612172	768576024	14	64.1	register	cream	health
+34219853	e:8496		5438.8	existing	campus-연세대학교 신촌캠퍼스	other	7	연세대학교	서대문구 신촌동 134							-
+33706535	x9z0:85		5431.6	new		business	5	쉐라톤워커힐호텔 · 2	광진구 워커힐로 177	1006115223		14	51.35	register	steel	office
+34215355	x5z-3:1488		5427.0	new		homes	1	롯데캐슬 주거동	성북구 길음동 542-1		1344973694	35	105	estimate	cream	housing
+34224664	x3z-1:5283		5425.9	underground		other	0	시청광장지하쇼핑센터	중구 을지로1가 8-2							-
+34085429	x10z1:5849		5412.2	new		other	12	현대백화점	강동구 천호동 455-8		503505188	12	79.0	osm	sand	mall
+34049986	x7z2:129		5387.5	unconfirmed		other	0	강남구 삼성동 159-9 대형 건물	강남구 삼성동 159-9							-
+34042872	x9z2:707		5382.2	new		business	9	서울아산병원 · 2	송파구 올림픽로43길 88	10251100171751	418851268	9	48.55	register	cream	health
+33984744	s:1334		5368.6	new		other	19	영등포구 당산로41길 11 공장	영등포구 당산로41길 11	10201100220798		19	78.4	register	steel	office
+34065429	x12z0:305		5364.1	complex		other	0	강동구 상일동 554-35 대형 건물	강동구 상일동 554-35		1251536099					-
+34079663	x10z4:735		5362.3	unconfirmed		other	0	송파구 거여동 598 대형 건물	송파구 거여동 598							-
+34108978	x9z2:1367		5361.5	existing	lotte	business	123	송파구 신천동 29 업무시설	송파구 신천동 29		879571750					-
+34019195	x6z5:409		5360.6	new		other	2	농협양곡유통센타	서초구 양재대로12길 18	102318721		2	16.55	register	silver	logistics
+33744158	x9z-3:1920		5330.9	new		other	0	삼부그린스포츠센터	중랑구 신내동 388-4			4	19	estimate	ice	vault
+33695396	x7z0:182		5330.0	unconfirmed		other	0	성동구 성수동2가 278-3 대형 건물	성동구 성수동2가 278-3							-
+34053019	x10z5:32		5325.3	new		other	4	송파구 자원순환공원	송파구 헌릉로 793	10251100239909	1121960790	3	23.25	register	sand	mall
+33817118	x6z-5:4011		5319.9	new		other	5	창동고등학교	도봉구 노해로62길 7	1011112516		5	20.0	register	cream	health
+33882245	sw:0		5319.5	new		other	4	양천자원회수시설	양천구 목동 900			4	17.4	estimate	silver	logistics
+33693575	x7z0:1957,x7z1:3083		5307.0	new		other	17	성수 SK V1 CENTER I	성동구 아차산로17길 48	10051100239817	997316247	17	69.8	register	steel	office
+33647562	x3z-1:164		5302.8	new		business	3	종로구 세종로 77-6 업무시설	종로구 세종로 77-6			3	15.0	estimate	sand	mall
+33741478	x7z-2:510		5299.6	complex		other	0	동대문구 이문동 149-8 대형 건물	동대문구 이문동 149-8							-
+33815320	x6z-5:4234		5295.5	new		business	1	창동역	도봉구 창동 20		381159450	3	15.0	estimate	sand	mall
+34017606	x4z3:1756		5291.1	new		other	0	롯데캐슬헤론	서초구 방배동 754-2		638634811	29	82.0	osm	steel	office
+33970714	x1z2:1118		5287.1	new		other	7	현대남부A/S센타	동작구 대방동 70-1			7	29.55	estimate	silver	logistics
+33999329	x5z3:413		5267.5	new		business	3	서울고속버스터미날 · 2	서초구 신반포로 194	10231100204392		2	8.0	register	sand	mall
+34057677	x10z4:264		5254.0	existing	biz-34057677	business	15	송파 푸르지오시티	송파구 문정동 620		386516582					-
+33823866	x7z-5:643		5252.2	new		other	9	홈플러스테스코(주) 중계점	노원구 동일로204가길 12	101217232	298768421	9	40.0	register	sand	mall
+33987659	x2z5:1053		5248.0	unconfirmed		other	0	관악구 봉천동 산40-2 대형 건물	관악구 봉천동 산40-2							-
+33869145	n:1145		5247.0	unconfirmed		other	0	마포구 상암동 1140 대형 건물	마포구 상암동 1140							-
+33813896	x6z-6:1492,x6z-5:1648		5237.6	existing	biz-33813896	other	0	씨드큐브 창동	도봉구 창동 1-28		1180013352					-
+33973298	s:629		5232.3	unconfirmed		other	0	영등포구 양평동5가 111 대형 건물	영등포구 양평동5가 111							-
+33912832	x-4z0:1865		5227.5	new		other	0	서울공진초등학교	강서구 마곡동 730-676		469091433	4	19	estimate	cream	health
+33669233	x3z-1:3361		5204.8	new		business	7	농협중앙회 중앙본부	중구 새문안로 16	1003124727		11	49.85	register	steel	office
+33917945	x-3z-1:115		5204.7	unconfirmed		other	0	마곡지구 D16BL S-OIL 마곡	강서구 마곡동 780-2							-
+33671105	x4z0:4129		5190.5	unconfirmed		other	0	중구 예장동 4-1 대형 건물	중구 예장동 4-1							-
+34217208	x7z1:5123		5176.7	new		other	8	건국대학교병원	광진구 능동로 120	1006122895	175320346	6	29.23	register	cream	health
+34166581	x-1z5:427		5174.5	new		other	18	대륭테크노타운 17차	금천구 가산디지털1로 25	10191100213737	549671235	18	78.2	register	steel	office
+34099405	x8z-4:2160		5165.4	existing	campus-서울과학기술대학교	other	9	서울과학기술대학교	노원구 공릉동 172							-
+33800983	x5z-4:8100		5158.0	new		other	5	수유초등학교	강북구 삼양로74길 39	1010119498		5	21.36	register	cream	health
+33924229	x-4z0:1890		5154.3	unconfirmed		other	0	국립항공박물관	강서구 공항동 150							-
+33941154	x-1z4:3569		5153.9	new		other	20	대륭테크노타운 19차	금천구 가산디지털2로 70	10191100229692	1385344159	20	84.45	register	steel	office
+34132427	x5z-2:3896		5152.5	existing	campus-고려대학교 서울캠퍼스	other	5	성북구 안암동5가 126-28 교육연구시설	성북구 안암동5가 126-28							-
+34034867	x10z4:1199		5151.4	existing	biz-34034867	business	15	송파한화오벨리스크	송파구 문정동 622		250786416					-
+34096395	x-4z-1:2411		5146.9	overlap		other	5	공항고등학교	강서구 방화동 648-1							-
+33809569	x5z-5:2086		5145.7	underground		other	0	수유역	강북구 수유동 140							-
+33826394	x8z-4:1044		5142.7	new		other	5	경기기계공업고등학교 · 2	노원구 하계동 78			5	21.45	estimate	cream	health
+33660751	x4z0:712		5141.7	existing	campus-숭의여자대학교	other	5	중구 예장동 8-3 교육연구시설	중구 예장동 8-3							-
+33667839	x3z0:1428		5141.2	existing	biz-33667839	business	19	신세계 본점 디 에스테이트	중구 충무로1가 54		781964195					-
+33738924	x7z-2:793		5108.7	new		other	5	휘경공업고등학교	동대문구 겸재로 21	1007111249	1082129555	5	27.7	register	cream	health
+34025368	x6z3:4420	1167	5082.3	existing	biz-34025368	other	0	GS타워	강남구 역삼동 679-1		562011101					-
+33703112	x8z0:3610		5071.9	unconfirmed		other	0	광진구 화양동 164-1 대형 건물	광진구 화양동 164-1							-
+33705791	x9z1:524		5070.1	unconfirmed		other	0	광진구 광장동 237 대형 건물	광진구 광장동 237							-
+34197546	x8z-4:809		5053.5	existing	campus-서울과학기술대학교	other	9	서울과학기술대학교	노원구 공릉동 172							-
+33665254	x4z-1:5135		5041.0	underground		other	0	을지로3구역지하쇼핑	중구 을지로4가 267-1							-
+34087919	x5z-2:2900		5040.7	existing	campus-고려대학교 서울캠퍼스	other	5	고려대학부속병원	성북구 안암동5가 126-28		26628715					-
+33984805	x1z3:5196		5035.0	new		other	4	영등포구 신길로28길 43 교육연구시설	영등포구 신길로28길 43	10201100269548		4	15.0	register	cream	health
+33665430	x5z-1:5249		5030.1	new		other	6	충무아트센터	중구 퇴계로 387	1003122435	400847810	6	43.15	register	ice	vault
+33916467	x-3z4:162		5017.2	new		other	0	동도센트리움골프클럽	구로구 오류동 118-34			4	19	estimate	ice	vault
+33924898	x-2z-1:23,x-2z0:1462		5014.7	new		business	3	홈플러스가양점	강서구 양천로 431	1017127401	469334525	3	15.6	register	sand	mall
+33976627	se:665		5010.9	new		other	5	여의도순복음교회	영등포구 국회대로76길 15	102016935	682325405	5	28.75	register	ice	vault
+34197522	x2z1:4012,x3z1:4867		5002.7	new		other	4	수도권철도차량관리단 · 9	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
