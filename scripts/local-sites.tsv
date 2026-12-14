@@ -13,3 +13,7 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 34097359	c:2946	1015127090	무지개그린빌라 망원로2길 59	마포구 망원로2길 59	2	2	6.9	homes	brickRow	brick	estimate
 34143401	c:813	1015127086	무지개그린빌라 B동	마포구 망원로2길 57	3	3	10	homes	brickVilla	brick	estimate
 33871426	c:5401	10151100189273,10151100189352	마포영화블렌하임	마포구 월드컵로25길 26	13	13	42.8	homes	blenheim	ice	register
+33877401	c:4059		대진판넬 자재동	마포구 동교로1길 19	0	0	3.8	other	panelShed	ice	estimate
+33877400	c:1431		동교로1길 17 자재 야적장	마포구 동교로1길 17	0	0	3.2	other	panelYard	sand	estimate
+33877402	c:2761		동교로1길 21 가설동	마포구 동교로1길 21	0	0	2.9	other	containerRow	steel	estimate
+33877404	c:1868		동교로1길 33 옹벽과 녹지	마포구 동교로1길 33	0	0	6.4	other	greenBank	jade	estimate

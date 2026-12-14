@@ -268,6 +268,124 @@ function blenheim(k){
  }
 }
 
+// Donggyo-ro 1-gil. The city polygons mark the ground occupied, not storeys.
+// Keep stored material under an open canopy distinct from an enclosed shed.
+function panelShed({s,outline,solid,box,skin,quad,far,near,fine}){
+ const e=3.17
+ solid(outline,-s.depth,.32,0x888983)
+ solid(outline,.32,e,0xd1d1c3)
+ const roof=(x,y=0)=>[[x,e+y,-2.59],[x,s.height-.06+y,0],[x,e+y,2.59]]
+ skin([roof(-5.96),roof(5.96)],0xbfc8c8,false)
+ for(const x of [-5.82,5.82]){
+  const [a,b,c]=roof(x)
+  quad(a,b,c,[x,e,0],0x9aa6a6)
+ }
+ box(0,s.height-.045,0,11.98,.09,.24,metal)
+ if(far)return
+ for(const side of [-1,1]){
+  box(0,e,side*2.54,11.98,.15,.14,metal)
+  for(const x of [-3.8,0,3.8]){
+   const front=side<0
+   box(x,1.5,side*2.46,3.23,2.92,.09,front?0x77909a:0xc3c4b9)
+   box(x,2.52,side*2.52,2.79,.43,.06,0x567784,x===0||front)
+   if(!near)continue
+   for(const d of [-.49,.49])box(x+d,2.51,side*2.57,.05,.48,.06,stone)
+   if(front)for(let j=0;j<12;j++)box(x,.3+j*.16,-2.52,3.12,.032,.042,0x546d79)
+  }
+  if(near)for(const x of [-5.71,-1.9,1.9,5.71])box(x,1.57,side*2.48,.14,3.14,.17,metal)
+ }
+ // Blue and white fascia facing the yard, without copying the sign.
+ box(0,3.07,-2.64,6.8,.48,.09,0x2a5584)
+ box(0,3.07,-2.69,3.4,.46,.035,0xf2f1e6)
+ if(near)for(let j=-9;j<=9;j++)skin([roof(j*.61,.05),roof(j*.61+.044,.05)],0x91a0a6,false)
+ if(fine)for(const x of [-5.83,5.83])for(let i=-8;i<=8;i++)box(x,1.73,i*.28,.05,2.8,.044,0xb0b5b2)
+}
+
+function panelYard({s,outline,solid,box,far,near,fine}){
+ solid(outline,-s.depth,.16,0x908678,0xb7a894)
+ // A roof on columns over one arm only. Retain the two re-entrant corners.
+ box(0,s.height-.08,1.48,11.97,.16,3.21,0xb6c0bd)
+ for(const x of [-5.84,-1.97,1.97,5.84])for(const z of [.03,2.94])
+  box(x,1.59,z,.125,2.94,.125,metal)
+ box(0,1.55,3,11.84,2.8,.1,0x9da4a1)
+ const stacks=[[-3.85,1.46,3.35,1.5],[0,1.46,3.39,2.02],[3.87,1.46,3.22,1.17],[0,-1.62,5.5,1.26]]
+ for(const [x,z,w,h] of stacks){
+  box(x,.26+h/2,z,w,h,2.07,0xe7e6db)
+  if(far)continue
+  box(x,.21,z,w,.1,2.14,0x8f6e52)
+  for(const t of [-1,1])box(x+t*w*.32,.26+h/2,z,.069,h+.025,2.1,0x416477)
+  if(fine)for(let y=.4;y<h+.22;y+=.16)box(x,y,z,w+.015,.016,2.085,0x9faaa7)
+ }
+ if(far)return
+ for(const x of [-3.87,0,3.87])box(x,3,-.03,.83,.065,.31,0xffeabb,true)
+ if(near)for(let j=-10;j<=10;j++)box(j*.56,3.19,1.48,.047,.02,3.2,0x899c9e)
+}
+
+function containerRow({s,solid,outline,box,near,far,fine}){
+ solid(outline,-s.depth,.19,0x918c81,0xaaa598)
+ for(const side of [-1,1]){
+  const x=side*3.39,c=side<0?0x577c92:0xd3d4c9
+  box(x,1.52,0,6.63,2.67,2.9,c)
+  box(x,s.height-.06,0,6.75,.12,3,side<0?0x728e9d:0xb6b8af)
+  if(far)continue
+  for(const z of [-1.46,1.46]){
+   for(const dx of [-3.24,3.24])box(x+dx,1.53,z,.13,2.66,.08,metal)
+   for(const y of [.27,2.73])box(x,y,z,6.62,.13,.08,metal)
+   if(fine)for(let i=-12;i<=12;i++)box(x+i*.25,1.49,z,.058,2.34,.038,side<0?0x466679:0xb4b5aa)
+  }
+  box(x+1.95,1.3,-1.5,1.16,2.2,.09,metal)
+  box(x+1.95,1.27,-1.56,.98,2.09,.04,stone)
+  box(x-1,1.73,-1.51,2.22,1.02,.105,stone)
+  box(x-1,1.73,-1.57,2.08,.88,.04,0x475e68,true)
+  if(!near)continue
+  box(x-1,1.73,-1.61,.055,.91,.05,stone)
+  box(x+2.28,1.22,-1.605,.13,.055,.05,metal)
+  for(let i=-10;i<=10;i++)box(x+i*.3,2.89,0,.065,.02,2.83,metal)
+  for(const d of [-.72,.72]){
+   box(x+side*3.32,1.51,d,.07,2.42,1.34,metal)
+   box(x+side*3.37,1.51,d,.055,2.27,1.21,c)
+   box(x+side*3.42,1.51,d*.6,.05,2.31,.05,metal)
+  }
+ }
+}
+
+function greenBank(k){
+ const {s,outline,solid,oval,dome,beam,skin,ring,far,near,fine}=k
+ solid(outline,-s.depth,1.46,0x515557,0x788154)
+ solid(outline,1.46,1.59,0xb7b4a8,0x798654)
+ oval(-.38,3.12,-.38,.37,3.1,.34,0x614e3d,.61,false,7)
+ if(far){dome(-.38,4.35,-.38,4.15,s.height-4.35,4.23,0x557443);return}
+ // Closed, irregular crowns also have an underside at walking height.
+ function crown(x,y,z,r,h,c){
+  const band=(dy,w)=>ring((a,i)=>{
+   const t=r*w*(1+.075*Math.sin(3*a+x)+.045*Math.cos(5*a+z))
+   return [x+Math.cos(a)*t,y+h*(dy+w*.09*Math.sin(i*2+z)),z+Math.sin(a)*t*.93]
+  },fine?11:8)
+  skin([band(-1,0),band(-.51,.8),band(.11,1),band(.68,.67),band(1,0)],c)
+ }
+ crown(-.38,4.97,-.38,1.72,s.height-4.97,0x597e48)
+ for(const [x,z,h,c] of [[1.02,.51,4.43,0x78994a],[-1.3,.89,4.66,0x456b43],[.34,-1.45,4.27,0x809651],[-1.77,-.92,4.14,0x5c773e]]){
+  beam([-.38,2.68,-.38],[x,h,z],.14,0x695642)
+  crown(x,h,z,1.32,1.25,c)
+  if(near)crown(x+.38,h+.71,z-.16,.89,.8,0x729343)
+ }
+ elevations(k,outline,({l,panel,ledge,nx})=>{
+  if(nx>.8)panel(l*.5,1.05,.4,.11,.032,0xffd796,true)
+  if(!near)return
+  for(let i=0;i<8;i++){
+   const y=.16+i*.16
+   panel(l/2,y,l,.012,.014,0x80827c)
+   if(fine)for(let t=i%2?.2:.54;t<l;t+=.62)panel(t,y,.015,.16,.015,0x72756f)
+  }
+  ledge(l/2,1.48,l,.1,.11,0xbdb9ac)
+ })
+ for(let j=0;j<9;j++){
+  const r=.51+.13*Math.sin(j*5)
+  crown(-1.59+j*.52,1.71,1.91+.22*Math.sin(j*3.5),r,r*.83,j%2?0x658044:0x8d9e58)
+ }
+ for(let j=0;j<6;j++)crown(-2.48+.14*j,1.81,-2.1+j*.56,.55,.46+j%2*.2,j%2?0x80984f:0x48693c)
+}
+
 export function localModel(kit,s){
  const k=shell(kit,s)
  if(s.profile==='visitor')visitor(k)
@@ -276,6 +394,10 @@ export function localModel(kit,s){
  else if(s.profile==='brickRow'||s.profile==='brickVilla')brickHouse(k)
  else if(s.profile==='dormitory')dormitory(k)
  else if(s.profile==='blenheim')blenheim(k)
+ else if(s.profile==='panelShed')panelShed(k)
+ else if(s.profile==='panelYard')panelYard(k)
+ else if(s.profile==='containerRow')containerRow(k)
+ else if(s.profile==='greenBank')greenBank(k)
  else villa(k)
  k.flush()
 }
