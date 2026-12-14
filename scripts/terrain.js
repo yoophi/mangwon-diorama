@@ -2,6 +2,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {inside,mangwonAreas} from '../src/geography.js'
 import {meters} from '../src/heights.js'
 import {riverSites} from '../src/han-crossings.js'
+import {prepareParks} from './park-pads.js'
 import {sites} from '../src/landmark-sites.js'
 import {regions} from '../src/regions.js'
 import {left,north,width,depth,clamp} from '../src/metro-grid.js'
@@ -124,7 +125,7 @@ function prepareTerrain(){
  // water levels, bridge decks and separately graded historic precincts.
  const anchors={}
  for(const s of sites){
-  if(s.structure||s.waterfront||s.royal||s.district)continue
+  if(s.park||s.structure||s.waterfront||s.royal||s.district)continue
   const y=sample(ground,s.x,s.z),before=sample(raw,s.x,s.z)
   if(Math.abs(y-before)>.1&&(s.yeouido||s.ground>y))anchors[s.id]=+y.toFixed(2)
  }
@@ -134,6 +135,7 @@ function prepareTerrain(){
    for(let i=0;i<row.length;i++)row[i]=Math.round(ground[k+i]*10)/10
   })
   if(q.id==='x8z1')prepareIlgam(d)
+  prepareParks(q,d)
   for(const s of sites)if(anchors[s.id]!=null&&(s.tile===q.id||s.rows[q.id])){
    d.anchors??={}
    d.anchors[s.id]=anchors[s.id]

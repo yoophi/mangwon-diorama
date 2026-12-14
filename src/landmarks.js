@@ -3,6 +3,7 @@ import {waterfrontModel} from './waterfront-models.js'
 import {tourModel} from './tour-models.js'
 import {crossing} from './bridge-models.js'
 import {cityModel} from './city-models.js'
+import {parkModel} from './park-models.js'
 import {districtModel} from './district-models.js'
 import {palaceModel} from './palace-models.js'
 import {lotte,namsan,gate,ddp,peace,arena,parc,museum,raim,station,islands,tanks,garden} from './landmark-models.js'
@@ -44,6 +45,7 @@ export function makeLandmark(s,level){
  else if(s.tour)tourModel(kit,s)
  else if(s.structure)crossing(kit,s)
  else if(s.kind&&s.w)cityModel(kit,s)
+ else if(s.park)parkModel(kit,s)
  else if(s.district)districtModel(kit,s)
  else if(s.royal)palaceModel(kit,s)
  else builders[s.id](kit,s)
