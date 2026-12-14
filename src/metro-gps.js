@@ -9,12 +9,24 @@ export function mapFix({latitude,longitude,accuracy}){
  return {x,z,accuracy}
 }
 
-export function trackLocation(change){
+const staleAfter=12000
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+
+// Coordinates are metres. Allow for rail speeds and the uncertainty of both
+// samples. A long silence must not make an arbitrary jump look plausible.
+function plausible(a,b){
+ const seconds=Math.min(3,(b.time-a.time)/1000)
+ const tolerance=clamp(a.accuracy+b.accuracy,12,40)
+ return distance(a,b)<=tolerance+45*seconds
+}
+
+export function trackLocation(change,now=Date.now){
  let current
  function stop(error){
   if(!current)return
-  const {geo,id}=current
+  const {geo,id,timer}=current
   current=null
+  clearTimeout(timer)
   if(id!=null)geo.clearWatch(id)
   change({error})
  }
@@ -24,15 +36,42 @@ export function trackLocation(change){
   if(!geo?.watchPosition)return change({error:'unsupported'})
   const session=current={geo}
   change({waiting:true})
-  function failed({code}){
-   if(current===session)stop(code===1?'denied':code===3?'timeout':'unavailable')
+  function hold(){
+   if(current!==session||session.stale)return
+   session.stale=true
+   change({stale:true})
   }
-  function located({coords,timestamp}){
-   if(current!==session||timestamp<session.last)return
-   const fix=mapFix(coords)
-   if(fix.error)return stop(fix.error)
+  function failed({code}){
+   if(current!==session)return
+   if(code!==1&&session.good)return hold()
+   stop(code===1?'denied':code===3?'timeout':'unavailable')
+  }
+  function located({coords,timestamp=now()}){
+   if(current!==session||!Number.isFinite(timestamp)||timestamp<=session.last)return
+   if(now()-timestamp>staleAfter||timestamp>now()+5000)return
    session.last=timestamp
-   change({fix})
+   const fix=mapFix(coords),prior=session.good
+   if(fix.error)return prior?hold():stop(fix.error)
+   if(fix.accuracy>150||prior&&fix.accuracy>Math.max(60,prior.accuracy*3))return hold()
+   const next={...fix,time:timestamp}
+   const recovered=session.stale||!!prior&&timestamp-prior.time>=staleAfter
+   if(prior&&(!plausible(prior,next)||recovered&&distance(prior,next)>40)){
+    // Require another independent, nearby measurement after an outlier.
+    const pending=session.candidate
+    if(!pending||timestamp-pending.time>staleAfter||!plausible(pending,next)){
+     session.candidate=next
+     return hold()
+    }
+    if(timestamp-pending.time<500)return
+   }
+   if(prior&&distance(prior,next)<Math.min(5,fix.accuracy*.3)){
+    next.x=prior.x;next.z=prior.z
+   }
+   session.good=next
+   session.stale=false;session.candidate=null
+   clearTimeout(session.timer)
+   session.timer=setTimeout(hold,staleAfter)
+   change({fix:next,recovered})
   }
   try{
    session.id=geo.watchPosition(located,failed,{enableHighAccuracy:true,maximumAge:5000,timeout:15000})
@@ -47,11 +86,14 @@ export function trackLocation(change){
 // New samples can retarget an in-progress flight without restarting the zoom.
 export function followCamera(view){
  let motion,point
- function target(fix,aspect,now){
+ function target(fix,aspect,now,recovered=false){
   if(!point){
    const span=Math.max(320,Math.min(4500,fix.accuracy*3))*Math.max(1,aspect)
-   motion={from:{...view},span:Math.min(span,view.span),start:now,ms:780}
-  }else if(!motion)motion={from:{...view},start:now,ms:420}
+   motion={from:{...view},span:Math.min(span,view.span),start:now,ms:780,initial:true}
+  }else if(!motion?.initial&&distance(point,fix)>0){
+   const ms=clamp(distance(view,fix)*4,recovered?850:420,3200)
+   motion={from:{...view},start:now,ms}
+  }
   point=fix
  }
  function step(now,ground,reduced){
@@ -70,5 +112,8 @@ export function followCamera(view){
  }
  function zoom(){if(motion)motion.span=null}
  function stop(){motion=point=null}
- return {target,step,zoom,stop,get point(){return point}}
+ return {target,step,zoom,stop,get point(){return point},
+  // Once acquired, the marker travels with the camera, never ahead of it.
+  get marker(){return !point||motion?.initial?point:{...point,x:view.x,z:view.z}}
+ }
 }

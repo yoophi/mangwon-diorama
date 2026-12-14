@@ -21,8 +21,8 @@ test('GPS 좌표를 망원 기준 동·남 방향 미터로 변환하고 지도 
   assert.equal(mapFix({...coords,...bad}).error,'unavailable')
 })
 
-function device(){
- const states=[],calls=[],cleared=[],tracker=trackLocation(state=>states.push(state))
+function device(now=()=>6000){
+ const states=[],calls=[],cleared=[],tracker=trackLocation(state=>states.push(state),now)
  const geo={
   watchPosition(ok,fail,options){return calls.push({ok,fail,options})-1},
   clearWatch(id){cleared.push(id)}
@@ -42,13 +42,14 @@ test('명시적으로 시작해 한 번만 감시하고 취소한 세션과 오�
  calls[0].ok({coords});calls[0].fail({code:1})
  assert.deepEqual(states.at(-1),{waiting:true})
  calls[1].ok({coords,timestamp:1})
- calls[1].ok({coords:{...coords,longitude:126.91},timestamp:5})
+ calls[1].ok({coords:{...coords,longitude:126.9036},timestamp:1001})
  calls[1].ok({coords,timestamp:2})
  assert.equal(states.filter(s=>s.fix).length,2)
- assert.ok(states.at(-1).fix.x>500)
- calls[1].ok({coords:{...coords,latitude:35},timestamp:6})
- assert.equal(states.at(-1).error,'outside')
- assert.equal(tracker.active,false)
+ assert.ok(states.at(-1).fix.x>8)
+ calls[1].ok({coords:{...coords,latitude:35},timestamp:2000})
+ assert.equal(states.at(-1).stale,true)
+ assert.equal(tracker.active,true)
+ tracker.stop()
  assert.deepEqual(cleared,[0,1])
 })
 test('비보안 환경, 미지원, 권한 거부, 위치 오류, 시간 초과 후 다시 시도할 수 있다',()=>{
@@ -88,4 +89,67 @@ test('첫 위치에서 근접하고 위치 갱신 중에도 회전과 사용자 
  assert.equal(cam.step(3000,()=>0),false)
  assert.equal(view.y,41)
  assert.equal(cam.point,null)
+})
+
+function measurement(x,time,accuracy=9){
+ const [latitude,longitude]=coordinates(x,0)
+ return {coords:{latitude,longitude,accuracy},timestamp:time}
+}
+test('일시적인 시간 초과, 부정확한 위치, 단독 이상치는 기존 위치를 움직이지 않는다',()=>{
+ let time=20000
+ const {tracker,geo,calls,cleared,states}=device(()=>time)
+ tracker.start(geo,true)
+ const {ok,fail}=calls[0]
+ ok(measurement(0,time))
+ fail({code:3});fail({code:2})
+ ok(measurement(730,time+=1000,500))
+ ok(measurement(1500,time+=1000))
+ assert.equal(states.at(-1).stale,true)
+ assert.equal(states.filter(s=>s.fix).length,1)
+ assert.deepEqual(cleared,[])
+ ok(measurement(1,time+=1000))
+ assert.equal(states.at(-1).fix.x,0)
+ assert.equal(states.at(-1).recovered,true)
+ fail({code:1})
+ assert.equal(states.at(-1).error,'denied')
+ assert.deepEqual(cleared,[0])
+})
+test('갱신 중단 뒤에는 오래된 좌표를 버리고 연속 측정을 확인한 후 복귀한다',t=>{
+ t.mock.timers.enable({apis:['setTimeout']})
+ let time=20000
+ const {tracker,geo,calls,states}=device(()=>time)
+ tracker.start(geo,true)
+ const {ok}=calls[0]
+ ok(measurement(0,time))
+ time+=60000
+ t.mock.timers.tick(12000)
+ assert.equal(states.at(-1).stale,true)
+ ok(measurement(1500,time-30000))
+ ok(measurement(1500,time))
+ ok(measurement(1500,time))
+ assert.equal(states.filter(s=>s.fix).length,1)
+ ok(measurement(1510,time+=1000))
+ assert.equal(states.at(-1).recovered,true)
+ assert.ok(Math.abs(states.at(-1).fix.x-1510)<1e-5)
+ ok(measurement(1530,time+=1000))
+ assert.ok(Math.abs(states.at(-1).fix.x-1530)<1e-5)
+ tracker.stop()
+ t.mock.timers.tick(16000)
+ assert.equal(states.at(-1).stale,undefined)
+})
+test('신호 복귀 시 핀과 시점이 함께 이동하고 새 측정이 와도 화면이 순간 이동하지 않는다',()=>{
+ const view={x:0,y:0,z:0,span:550,a:0,e:1}
+ const cam=followCamera(view)
+ cam.target(mapFix(coords),1,0)
+ cam.step(800,()=>0)
+ cam.target({x:500,z:0,accuracy:10},1,2000,true)
+ assert.equal(cam.marker.x,0)
+ cam.step(2500,()=>0)
+ assert.ok(view.x>0&&view.x<250)
+ const before=view.x
+ cam.target({x:510,z:0,accuracy:10},1,2500)
+ cam.step(2500,()=>0)
+ assert.equal(cam.marker.x,before)
+ cam.step(6000,()=>0)
+ assert.equal(cam.marker.x,510)
 })
