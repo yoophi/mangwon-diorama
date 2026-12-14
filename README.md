@@ -1,6 +1,6 @@
-# 서울 3D 지도 · 망원역에서 시작하는 304구역
+# 서울 가상 투어 · 304개 구역을 한눈에 보는 3D 지도
 
-[서울 전체 3D](https://yoophi.github.io/seoul-tour/metro.html) · [2D 구역표](https://yoophi.github.io/seoul-tour/seoul.html) · [망원 구역 3D](https://yoophi.github.io/seoul-tour/atlas.html) · [남산](https://yoophi.github.io/seoul-tour/atlas.html#x4z0) · [잠실](https://yoophi.github.io/seoul-tour/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/seoul-tour/atlas.html?gangnam)
+[서울 전체 3D](https://yoophi.github.io/seoul-tour/) · [망원 상세](https://yoophi.github.io/seoul-tour/mangwon.html) · [2D 구역표](https://yoophi.github.io/seoul-tour/seoul.html) · [망원 구역 3D](https://yoophi.github.io/seoul-tour/atlas.html) · [남산](https://yoophi.github.io/seoul-tour/atlas.html#x4z0) · [잠실](https://yoophi.github.io/seoul-tour/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/seoul-tour/atlas.html?gangnam)
 
 **서울 전체**는 304개 구역을 한 화면에서 연속으로 탐색하는 정사영 지도다. 드래그를 시작할 때 화면 중앙에 보이는 지형 지점을 축으로 시점이 회전한다. 북쪽 정렬과 위에서 보기도 같은 기준을 사용한다. **스페이스를 누른 채 드래그**하거나 **트랙패드 두 손가락 클릭 후 드래그**하면 방향과 배율을 유지한 채 이동한다. 더블클릭이나 더블탭으로 해당 지점을 화면 중앙에 놓는다. 동작 줄이기를 사용하면 애니메이션을 생략한다.
 
@@ -76,13 +76,13 @@
 
 ## 망원역 · 골목과 한강
 
-[3D 디오라마 열기](https://yoophi.github.io/seoul-tour/) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md) · [남산과의 디자인 비교 및 개선 결과](docs/DESIGN-REVIEW.md)
+[3D 디오라마 열기](https://yoophi.github.io/seoul-tour/mangwon.html) · [자료와 정확도](DATA.md) · [제작 일지와 원작 비교 10회](WORKLOG.md) · [남산과의 디자인 비교 및 개선 결과](docs/DESIGN-REVIEW.md)
 
-[![망원동 봄 전경](public/shots/0-0.webp)](https://yoophi.github.io/seoul-tour/)
+[![망원동 봄 전경](public/shots/0-0.webp)](https://yoophi.github.io/seoul-tour/mangwon.html)
 
 망원역에서 시장, 망리단길, 한강까지 2 km × 2 km를 정사영으로 둘러보는 Three.js 모형이다. [남산 정상과 골목](https://namsan-summit.bouncydell16.chatgpt.site/)의 조작과 시점 전환을 참고해 새로 구현했다.
 
-- [건축 산책 → 강변과 공원 → 망원나들목](https://yoophi.github.io/seoul-tour/#mangwon-deck)에서 체육관과 주차장 상부 녹지, 테니스장을 확인한다.
+- [건축 산책 → 강변과 공원 → 망원나들목](https://yoophi.github.io/seoul-tour/mangwon.html#mangwon-deck)에서 체육관과 주차장 상부 녹지, 테니스장을 확인한다.
 - **망원역**에서 출구와 가로수를 확대해 본다. 건물을 누르면 층수와 높이 출처를 볼 수 있다.
 - **동네 정보 → 망원 빵지도**에서 다섯 곳을 차례로 둘러본다. **생활시설**에서는 화장실, 편의점, 지하철 출구, 자전거 대여소, 공공시설을 선택한다.
 - **라벨**에서 아홉 가지 표시 항목을 개별 선택하거나 한꺼번에 끈다. 지도가 복잡해지면 겹치는 이름을 줄인다.

@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict')
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(9000)
- const url=new URL('metro.html',process.argv[2]||'http://127.0.0.1:4177/').href
+ const url=new URL('./',process.argv[2]||'http://127.0.0.1:4177/').href
  await p.goto(url)
  await p.waitForSelector('body[data-ready]',{state:'attached'})
  const pose=async()=>p.evaluate(()=>location.hash.slice(3).split(',').map(Number))

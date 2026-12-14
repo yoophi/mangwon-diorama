@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
   const errors=[]
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,500))}})
-  await page.goto(process.argv[2]||'http://127.0.0.1:4177/')
+  await page.goto(new URL('mangwon.html',process.argv[2]||'http://127.0.0.1:4177/').href)
   await page.waitForSelector('#loading',{state:'hidden',timeout:60000})
   const shot=async name=>{
    await page.waitForTimeout(250)

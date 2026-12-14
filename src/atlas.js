@@ -346,7 +346,7 @@ if(!solo)areaButton.onclick=()=>{
 }
 else areaButton.onclick=()=>find('주요 명소')
 btn('#views',solo?'강남대로 374':'망원 중심',()=>solo?tiles.length&&place(tiles[0],tiles[0].D.guide[0]):navigate(home))
-link($('#views'),'망원 상세','./')
+link($('#views'),'망원 상세','./mangwon.html')
 link($('#views'),solo?'망원권 ↗':'강남대로 374 ↗',solo?'./atlas.html':'./atlas.html?gangnam')
 btn('#views','지형만').id='flat'
 btn('#views','위에서').id='top'

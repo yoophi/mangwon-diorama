@@ -5,7 +5,7 @@ const {writeFileSync}=require('node:fs')
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
  try{
   const page=await browser.newPage({viewport:{width:1440,height:930}})
-  await page.goto(process.argv[2]||'http://127.0.0.1:4177/')
+  await page.goto(new URL('mangwon.html',process.argv[2]||'http://127.0.0.1:4177/').href)
   await page.waitForSelector('#loading',{state:'hidden',timeout:60000})
   await page.evaluate(()=>document.querySelector('#play').click())
   for(const [k,sunset] of [1102,1155,1060,1034].entries()){

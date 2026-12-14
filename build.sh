@@ -10,4 +10,5 @@ cp src/seoul.html dist/seoul.html
 node scripts/metro.js
 ./node_modules/.bin/esbuild src/metro.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/metro.js
 cp src/metro.html dist/metro.html
+cp src/metro.html dist/index.html
 ./node_modules/.bin/esbuild src/metro-worker.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/metro-worker.js
