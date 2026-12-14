@@ -26,7 +26,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus8'
+ const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus9'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -102,7 +102,8 @@ export async function tile(region){
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(s.localSite){
    pin[4]=s.address
-   pin[5]=s.profile==='brickRow'?'지상 2층 · 지하 1층 · 옥상 포함 높이 '+s.height+' m 추정 · 외관 재구성':
+   pin[5]=s.profile==='hanseo'?'대장 3층 · 본당 용마루 약 12.6 m · 탑 십자가 포함 '+s.height+' m 추정':
+    s.profile==='brickRow'?'지상 2층 · 지하 1층 · 옥상 포함 높이 '+s.height+' m 추정 · 외관 재구성':
     s.profile==='gardenEdge'?'구 주택 자리 · 인접 시설과 녹지 재구성 · 용도 미확인 · 3.3 m 추정':
     s.profile==='sammun'?'망원정 터 동남쪽 삼문으로 추정 · 5.2 m 추정':
     s.profile==='pavilion'?'2층 누각 · 높이 6.9 m 추정 · 등고선과 계단에 맞춘 언덕':

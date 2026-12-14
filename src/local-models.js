@@ -1098,7 +1098,112 @@ function donggyoLane(k){
  if(mido&&near)for(const x of [-4.06,3.82])box(x,top/2,-4.93,.103,top,.105,stone)
 }
 
-const localProfiles={gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
+// Hanseo Methodist Church, A only. Local +Z faces the west courtyard.
+// The six tower openings are not storeys. Heights are photo estimates.
+function hanseo(k){
+ const {s,box,quad,solid,join,beam,near,fine,far}=k
+ const brick=0x8b5042,dark=0x714036,soffit=0xd6cbb2,edge=0x514441
+ const west=5.89,east=-9.01,eave=10.5,ridge=12.55,peak=s.height-2.4
+ const tower=[[7.13,4.28],[16.57,4.28],[16.62,8.84],[7.1,9.01]]
+ solid(s.outline,-s.depth,.53,0xa69787,stone)
+ solid(s.outline,.53,9.64,brick,0x91a8a6)
+ solid(tower,9.64,peak-.22,dark,0x85746b)
+ join(tower,tower,peak-.22,peak,edge)
+ // Each end wall stops at the pitched roof above the main hall.
+ const left=-16.77,right=7.08,mid=(east+west)/2
+ for(const z of [east-.17,west+.17]){
+  quad([left,eave,z],[right,eave,z],[right,ridge,mid],[left,ridge,mid],0x91c5cb)
+  box((left+right)/2,10.04,z,right-left,.93,.17,soffit)
+  if(near)for(let x=left+.24;x<right;x+=fine?.42:1.38)
+   beam([x,eave+.025,z],[x,ridge+.025,mid],.043,0x79afb9)
+ }
+ for(const x of [-16.59,7.03]){
+  const gable=[[east,9.63],[east,10.47],[mid,12.5],[west,10.47],[west,9.63]]
+  for(const [i,[z,y]] of gable.slice(0,-1).entries()){
+   const [b,h]=gable[i+1]
+   beam([x,y,z],[x,h,b],.21,soffit)
+  }
+  // Two side-by-side trapezoids meet under the ridge.
+  for(const z of [east,west])quad([x,9.63,z],[x,eave,z],[x,ridge,mid],[x,9.63,mid],brick)
+ }
+ box(-4.85,ridge+.045,mid,23.97,.14,.25,0x729da7)
+ // Long white cross on the south return, visible above the parapet.
+ box(16.73,17.91,6.73,.34,8.98,.42,0xf5eddb)
+ box(16.73,21.32,6.73,.32,.39,2.62,0xf5eddb)
+ if(far)return
+ elevations(k,s.outline,({i,l,panel,ledge})=>{
+  const opening=(t,y,w,h,lit)=>{
+   panel(t,y-.095,w+.18,h+.19,.04,0x4c332c)
+   panel(t,y,w,h,.064,0x424e58,lit)
+   if(!near)return
+   panel(t,y,.065,h,.087,edge)
+   ledge(t,y-.08,w+.23,.085,.17,0x64463c)
+   if(fine)ledge(t,y+h+.1,w+.24,.15,.18,dark)
+  }
+  if(i===0||i===2){
+   const count=i===2?7:10
+   for(let j=0;j<count;j++){
+    const t=(j+.5)*l/count
+    for(const [f,y] of [1.13,4.48,7.61].entries())
+     opening(t,y,1.24,f===0?.96:1.15,(j+f+i)%4===0)
+    if(near&&j)ledge(j*l/count,5.1,.22,9.22,.16,dark)
+   }
+   if(i===2)ledge(l/2,3.32,l,.17,1.05,0x51716c)
+   if(fine)for(let j=0;j<47;j++)panel(l/2,.68+j*.19,l,.012,.021,0x9b6051)
+  }else if(i===1){
+   for(let j=0;j<6;j++)opening(1.45+j*2.38,.98,1.02,1.25,j%2===0)
+   for(const t of [3.8,11.3])panel(t,4.56,.86,1.82,.08,t<5?0xa3564f:0x437771)
+  }else if(i===4){
+   // This edge runs from north to south.
+   for(let j=0;j<6;j++)opening(l-2.05,4.7+j*2.59,1.03,.98,j===1||j===4)
+   for(const t of [l-2.8,l-1.36])opening(t,.54,1.33,2.48,true)
+   ledge(l-2.08,3.23,3.6,.2,1.42,edge)
+   if(near){
+    // The entrance is on the low corner, a metre below the datum.
+    // Extend the stair base into the slope down to the courtyard.
+    for(let j=0;j<10;j++){
+     const top=.53-j*.17
+     ledge(l-2.08,(top-1.85)/2,3.66,top+1.85,.71+j*.296,0xa99884)
+    }
+    for(const side of [-1,1]){
+     beam([14.52,3.83,10.26],[14.52+side*1.78,3.34,10.26],.1,edge)
+     box(14.52+side*1.68,1.49,10.18,.09,3.58,.09,edge)
+    }
+    panel(3.14,1.15,2.74,1.35,.065,0xe1d8c5)
+    for(const y of [9.2,13.55,17.8])panel(l/2,y,l,.055,.054,0xad9079)
+    if(fine)for(let j=0;j<99;j++)panel(l/2,.68+j*.192,l,.014,.022,0x9b6051)
+   }
+  }else if(i===5){
+   for(const y of [1.06,4.3,7.48])opening(5.12,y,1.69,1.39,y>5)
+  }
+ })
+ if(!near)return
+ for(const y of [11.7,14.3,16.9]){
+  box(7.072,y,6.63,.09,.66,1.23,edge)
+  box(7.013,y,6.63,.05,.51,1.11,0x48545c,true)
+ }
+ if(fine)hanseoLetters(beam)
+}
+
+// Hand-drawn strokes of the vertical 한서감리교회 sign. No font textures.
+function hanseoLetters(beam){
+ const h=[[1,0,3,0],[0,1.2,4.2,1.2],[1,2.3,3.2,2.3,3.2,4.3,1,4.3,1,2.3]]
+ const glyphs=[
+  [...h,[6,0,6,5],[6,2.5,7.5,2.5],[1,5.5,1,7.2,6.5,7.2]],
+  [[2.4,.4,2.4,2.6,0,6],[2.4,2.6,4.6,6],[4,3,6.5,3],[6.5,0,6.5,7.4]],
+  [[0,.4,3.6,.4,3.6,3.7],[6,0,6,4],[6,2,7.4,2],[1,4.9,6,4.9,6,7.3,1,7.3,1,4.9]],
+  [[0,.4,4,.4,4,3.1,.2,3.1,.2,6,4.5,6],[6.5,0,6.5,7.4]],
+  [[.4,.6,6.2,.6,6.2,4.9],[0,6.3,7.2,6.3],[2,3.5,2,6.3],[4,3.5,4,6.3]],
+  [...h,[2,4.3,2,6],[0,6,4.8,6],[6.2,0,6.2,7.4]]
+ ]
+ glyphs.forEach((paths,i)=>{
+  const point=(u,v)=>[10.54+u*.124,18.27-i*1.82-v*.135,9.018-u*.0022]
+  for(const path of paths)for(let j=2;j<path.length;j+=2)
+   beam(point(path[j-2],path[j-1]),point(path[j],path[j+1]),.104,0xf3eddc)
+ })
+}
+
+const localProfiles={hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
  sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,

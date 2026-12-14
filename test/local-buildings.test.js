@@ -19,7 +19,7 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
   [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6],
   [2722,4.5],[3042,33.9],[1625,5.2],[5138,9.1],[1627,3.3],
-  [328,12.05],[2060,9.5],[2127,12.8],[4797,23.7],[4261,13.7]])
+  [328,12.05],[2060,9.5],[2127,12.8],[4797,23.7],[4261,13.7],[4454,22.4]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -210,4 +210,19 @@ test('동교로8안길 경수빌딩과 이웃 네 동은 각자의 대장과 검
   assert.deepEqual(walk[i],raw[i][0])
   assert.match(sitePlace(s).alias,/합정동/)
  }
+})
+
+test('망원로2길 75 한서교회 A동만 교체하고 탑의 창을 대장 층수에 더하지 않는다',()=>{
+ const s=localSites.find(s=>s.id==='local-33875703')
+ assert.deepEqual([s.rows,s.profile,s.floors,s.layer,s.source],[{c:[4454]},'hanseo',3,'other','estimate'])
+ assert.match(sitePlace(s).alias,/한서감리교회/)
+ const map=JSON.parse(readFileSync('public/map.json'))
+ const d=JSON.parse(readFileSync('dist/map.json'))
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ for(const i of [4454,1398]){
+  assert.deepEqual(walk[i],map.buildings[i][0])
+  assert.deepEqual(d.buildings[i],map.buildings[i])
+ }
+ assert(!s.rows.c.includes(1398))
+ assert.equal(map.buildings[4454][3],null)
 })
