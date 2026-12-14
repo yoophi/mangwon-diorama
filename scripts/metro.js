@@ -1,4 +1,5 @@
 import {prepareIlgamOverview} from '../src/ilgam.js'
+import {overviewWater} from './metro-water.js'
 import {riverField} from './han-field.js'
 import {mangwonAreas} from '../src/geography.js'
 import {gzipSync} from 'node:zlib'
@@ -7,12 +8,14 @@ import fs from 'node:fs'
 import {regions} from '../src/regions.js'
 import {left,north,width,depth} from '../src/metro-grid.js'
 fs.mkdirSync('dist/metro-data',{recursive:true})
-const index=[],han=riverField()
+const index=[],han=riverField(),water=overviewWater()
 const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('public/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
- han.add(q,q.id==='c'?mangwonAreas(d):d.areas)
+ const areas=q.id==='c'?mangwonAreas(d):d.areas
+ han.add(q,areas)
+ water.add(q,areas)
  index.push(bake(q,d))
  if(q.id==='x8z1')prepareIlgamOverview(d)
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
@@ -23,3 +26,4 @@ for(const q of regions){
 fs.writeFileSync('dist/metro-height.bin',heights)
 fs.writeFileSync('dist/metro-data/index.json',JSON.stringify(index))
 fs.writeFileSync('dist/han.bin',gzipSync(han.finish()))
+fs.writeFileSync('dist/metro-water.bin',gzipSync(water.finish()))

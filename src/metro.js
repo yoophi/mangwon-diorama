@@ -2,6 +2,7 @@ import {riverCruise} from './metro-cruise.js'
 import {railMaterial,railSurface} from './rail-surface.js'
 import {treePlaces} from './protected-places.js'
 import {mapMenu} from './metro-menu.js'
+import {waterSurface} from './metro-water.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {campuses,campusGround} from './campuses.js'
 import {renderDistrict} from './building-shadows.js'
@@ -68,8 +69,21 @@ function paint(){
  ctx.globalAlpha=1
  if(grid){
   ctx.strokeStyle='#1d4d5088';ctx.lineWidth=2
-  for(let x=0;x<=w;x+=128)for(let y=0;y<=h;y+=128)ctx.strokeRect(x,y,128,128)
+  ctx.beginPath()
+  for(let x=0;x<=w;x+=128){ctx.moveTo(x,0);ctx.lineTo(x,h)}
+  for(let y=0;y<=h;y+=128){ctx.moveTo(0,y);ctx.lineTo(w,y)}
+  ctx.stroke()
  }
+ // Reserve the upper half of the opaque floor's unused alpha channel for
+ // road and grid coverage. Keep the map colours for the fallback.
+ if(layers.ground){
+  ctx.save()
+  ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=.5
+  if(layers.roads)ctx.drawImage(map.roads,0,0)
+  if(grid)ctx.stroke()
+  ctx.restore()
+ }
+ water.show(layers.ground)
  texture.needsUpdate=true
  ground.scale.y=layers.ground||elevation?1:0
  ground.visible=elevation||layers.ground||layers.roads
@@ -78,6 +92,7 @@ function paint(){
 const ground=new T.Mesh(new T.PlaneGeometry(width,depth,width/125,depth/125).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:texture}))
 ground.position.set(cx,0,cz)
 scene.add(ground)
+const water=waterSurface(ground.material)
 riverMaterial(ground.material)
 const normal=ground.material,relief=makeRelief(T,ground.geometry,[0,820]).material
 railMaterial(normal);railMaterial(relief)
@@ -228,6 +243,8 @@ function anchorRotation(){
  if(point)Object.assign(view,{x:point.x,y:point.y,z:point.z})
 }
 async function start(){
+ // The original atlas stays usable even on a slow or failed water request.
+ water.load().then(()=>{water.show(layers.ground);update()})
  const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
  heights=new Uint16Array(raw)
  textureCanvas.width=image.width;textureCanvas.height=image.height
