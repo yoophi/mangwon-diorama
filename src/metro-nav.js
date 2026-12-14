@@ -1,5 +1,7 @@
 import {halls} from './campus-sites.js'
 import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
+import {courseCategory,courseMatches,coursePose} from './course-search.js'
+import {courseRow} from './walk-catalog.js'
 import {resultNavigation} from './result-nav.js'
 import {tourPose} from './tour-sites.js'
 import {flyovers} from './elevated.js'
@@ -54,7 +56,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  }
  $('#treeClose').onclick=()=>{showTree();if(!localView)history.replaceState(null,'',encodePose(view))}
  $('#treeEnable').onclick=showTrees
- let frame,timer,start,lastTap,pinch,selected,activeCampus
+ let frame,finishFlight,timer,start,lastTap,pinch,selected,activeCampus
  // A GPS-derived centre must never enter a share link or the back stack.
  // Resume URL updates only once a new destination has actually been reached.
  let localView=false
@@ -77,7 +79,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(!localView)timer=setTimeout(()=>history.replaceState(null,'',encodePose(view)),230)
  }
  function cancelFlight(){
-  cancelAnimationFrame(frame);clearTimeout(timer)
+  cancelAnimationFrame(frame);clearTimeout(timer);finishFlight=null
  }
  function stop(){
   cancelFlight();gps.stop()
@@ -98,15 +100,23 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   $('#back').disabled=!historyStack.length
   const d=end.a-from.a,arc=Math.atan2(Math.sin(d),Math.cos(d))
   const time=performance.now(),ms=remember&&Math.abs(from.span-end.span)<.01?560:780
+  // Walking can start before the map arrives. Keep the destination as the
+  // return view instead of cancelling the flight halfway across the city.
+  finishFlight=()=>{
+   cancelAnimationFrame(frame)
+   finishFlight=null
+   Object.assign(view,end);localView=false
+   history.replaceState(null,'',treePlace?.hash||encodePose(view))
+   update()
+  }
   function tick(now){
    const t=reduced.matches?1:clamp((now-time)/ms,0,1),f=t*t*(3-2*t)
+   if(t===1)return finishFlight()
    for(const k of ['x','y','z','e'])view[k]=from[k]+(end[k]-from[k])*f
    view.a=from.a+arc*f
    view.span=from.span*Math.pow(end.span/from.span,f)
-   if(t===1){Object.assign(view,end);localView=false}
    update()
-   if(t<1)frame=requestAnimationFrame(tick)
-   else history.replaceState(null,'',treePlace?.hash||encodePose(view))
+   frame=requestAnimationFrame(tick)
   }
   frame=requestAnimationFrame(tick)
  }
@@ -114,7 +124,8 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(results.current&&results.current!==q)results.clear()
   if(q.lines)revealStation(q)
   selected=null;$('#selection').hidden=true
-  const goal={x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
+  const goal=q.course?coursePose(q.course,innerWidth,innerHeight,height):
+   {x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
   if(q.poi||q.kind){
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
@@ -239,21 +250,24 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   }
   select(x,y)
  }
- let campusFilter=false
+ let category=''
  const allHint=field.placeholder
  function search(){
   const query=field.value.trim()
-  const campusOnly=campusFilter||campusCategory(query)
-  const term=campusOnly?'':query.replace(/\s/g,'').toLowerCase()
+  const campusOnly=category==='campuses'||!category&&campusCategory(query)
+  const coursesOnly=category==='walks'||!category&&courseCategory(query)
+  const term=campusOnly||coursesOnly?'':query.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
   list.scrollTop=0
   $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
-  $('#analysis').hidden=campusOnly
-  field.placeholder=campusFilter?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
+  $('#findCourses').setAttribute('aria-pressed',String(coursesOnly))
+  $('#analysis').hidden=campusOnly||coursesOnly
+  field.placeholder=category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
+   category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
   list.classList.toggle('campusList',campusOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',tourOnly)
   list.classList.toggle('districts',byDistrict)
@@ -266,7 +280,14 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   let items=regions
   const count=$('#campusSummary')
   count.hidden=!campusOnly
-  if(campusOnly){
+  const summary=$('#courseSummary')
+  summary.hidden=!coursesOnly
+  $('#courseSource').hidden=!coursesOnly
+  if(coursesOnly){
+   items=courseMatches(query)
+   summary.textContent=items.length+'개 코스 · 사람 1배속 기준 · 선택하면 지도에 경로가 표시됩니다.'
+  }
+  else if(campusOnly){
    items=campusMatches(query)
    count.textContent=new Set(items.map(c=>c.school)).size+'개교 · 캠퍼스 '+items.length+'곳'
   }
@@ -276,14 +297,21 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   else if(sitesOnly)items=places().filter(q=>q.site)
   else if(treesOnly)items=treePlaces
   else if(term){
-   items=[...campusMatches(query),...regions,...places().filter(q=>!duplicateCampus(q)),...treePlaces,...flyovers]
+   const walks=courseMatches(query)
+   const named=walks.filter(q=>q.name.replace(/\s/g,'').includes(term))
+   items=[...campusMatches(query),...named,...regions,...places().filter(q=>!duplicateCampus(q)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers]
    if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   }
   const matches=[]
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
-   const b=document.createElement('button')
+   if(!q.course&&!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
+   const index=matches.length
+   matches.push(q)
+   const b=q.course?courseRow(q.course,true):document.createElement('button')
+   b.onclick=()=>results.start(matches,index)
+   list.append(b)
+   if(q.course)continue
    if(q.lines)stationLabel(b,q)
    else if(q.campus){
     b.className='campusResult'
@@ -321,27 +349,23 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
     }
    }
    else b.textContent=q.poi?q.name+' · '+q.region:q.name
-   const index=matches.length
-   matches.push(q)
-   b.onclick=()=>results.start(matches,index)
-   list.append(b)
   }
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
- function openSearch(onlyCampuses=false){
-  campusFilter=onlyCampuses
+ function openSearch(filter=''){
+  category=filter
   field.value=''
   search()
   dialog.showModal()
   field.focus()
  }
  $('#search').onclick=()=>results.current?results.resume():openSearch()
- $('#findCampuses').onclick=()=>{
-  campusFilter=$('#findCampuses').getAttribute('aria-pressed')!=='true'
+ for(const [id,filter] of [['#findCampuses','campuses'],['#findCourses','walks']])$(id).onclick=()=>{
+  category=$(id).getAttribute('aria-pressed')==='true'?'':filter
   field.value='';search();field.focus()
  }
  for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findTrees','보호수']])$(id).onclick=()=>{
-  campusFilter=false
+  category=''
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search()
  }
@@ -364,7 +388,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  function restore(){
   results.clear()
   stop();localView=false;selected=null;$('#selection').hidden=true
-  if(location.hash==='#campuses')openSearch(true)
+  if(['#campuses','#walks'].includes(location.hash))openSearch(location.hash.slice(1))
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
@@ -407,5 +431,5 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
   ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
  }
- return {focus,sync,stop,follow:gps.step,attachWalk(w){walk=w},get selected(){return selected},get campus(){return activeCampus}}
+ return {focus,sync,stop,settle:()=>finishFlight?.(),follow:gps.step,attachWalk(w){walk=w},get course(){return results.current?.course},get selected(){return selected},get campus(){return activeCampus}}
 }

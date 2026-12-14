@@ -1,5 +1,6 @@
 import {preset} from './model-layers.js'
 import {renderDistrict,invalidateShadow} from './building-shadows.js'
+import {walkSettings,saveWalkSetting} from './walk-settings.js'
 import {walkCamera} from './walk-camera.js'
 import {sizes,walkingSpeed,renderGiantShadow} from './walk-giant.js'
 import {at,clamp} from './metro-grid.js'
@@ -11,10 +12,15 @@ export function playback({scene,stream,update,nav,edit}){
  const rig=walkCamera(scene),hud=$('walkHud'),pad=$('lookPad'),slider=$('walkSeek')
  const views={rear:$('walkRear'),first:$('walkFirst'),bird:$('walkBird')}
  const modes=Object.keys(views)
- const initial=new URLSearchParams(location.search).get('camera')
- if(modes.includes(initial))rig.mode=initial
+ const settings=walkSettings(new URLSearchParams(location.search))
+ rig.mode=settings.mode
  const tilt=$('birdTilt')
- tilt.oninput=()=>{rig.tilt=+tilt.value;update()}
+ function saveTilt(){
+  if(rig.mode!=='bird'||settings.tilt===rig.tilt)return
+  settings.tilt=rig.tilt
+  saveWalkSetting('tilt',rig.tilt)
+ }
+ tilt.oninput=()=>{rig.tilt=+tilt.value;saveTilt();update()}
  const pointers=new Map()
  let course,trail,playing=false,distance=0,last,ready=false
  let speed=1
@@ -33,11 +39,11 @@ export function playback({scene,stream,update,nav,edit}){
   for(const h of [0,...sizes])input.add(new Option(h?'거대괴물 '+h+' m':'사람',h))
   input.onchange=()=>{
    chooseSize(+input.value)
+   saveWalkSetting('height',rig.height)
    if(active())pad.focus()
   }
  }
- const requested=new URLSearchParams(location.search).get('giant')
- chooseSize(requested===null?0:sizes.includes(+requested)?+requested:150)
+ chooseSize(settings.height)
  function refresh(){
   const arrived=distance>=trail.length
   $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
@@ -58,7 +64,7 @@ export function playback({scene,stream,update,nav,edit}){
   hud.hidden=false
   document.body.classList.add('onFoot')
   $('walkWaiting').hidden=false
-  rig.enter();refresh();pad.focus()
+  rig.enter();rig.tilt=settings.tilt;refresh();pad.focus()
  }
  function stop(){
   if(!active())return
@@ -70,11 +76,16 @@ export function playback({scene,stream,update,nav,edit}){
   if(distance>=trail.length)distance=0
   playing=!playing;last=undefined;refresh()
  }
- function switchTo(mode){rig.mode=mode;refresh()}
+ function switchTo(mode){
+  rig.mode=mode
+  saveWalkSetting('camera',mode)
+  refresh()
+ }
+ function reset(){rig.reset();saveTilt();update()}
  $('walkMap').onclick=stop
  $('walkPlay').onclick=toggle
  for(const mode of modes)views[mode].onclick=()=>switchTo(mode)
- $('walkReset').onclick=()=>{rig.reset();update()}
+ $('walkReset').onclick=reset
  $('walkSpeed').onclick=()=>{speed=speed===16?1:speed*2;refresh()}
  slider.oninput=()=>{
   distance=+slider.value
@@ -99,7 +110,7 @@ export function playback({scene,stream,update,nav,edit}){
   if(pinch)rig.zoom(pinch/gap())
   update()
  }
- pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>pointers.delete(e.pointerId)
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointers.delete(e.pointerId))saveTilt()}
  pad.oncontextmenu=e=>e.preventDefault()
  pad.onwheel=e=>{e.preventDefault();rig.zoom(Math.exp(clamp(e.deltaY,-200,200)*.002));update()}
  window.addEventListener('keydown',e=>{
@@ -107,10 +118,10 @@ export function playback({scene,stream,update,nav,edit}){
   e.stopImmediatePropagation()
   if(e.target.tagName==='SELECT'||e.code==='Space'&&e.target.closest('button'))return
   if((e.target===slider||e.target===tilt)&&e.key.startsWith('Arrow'))return
-  const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:rig.reset,
+  const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
   const action=keys[e.code]
-  if(action){e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))action();update()}
+  if(action){e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))action();saveTilt();update()}
  },true)
  window.addEventListener('popstate',stop)
  document.addEventListener('visibilitychange',()=>{last=undefined})

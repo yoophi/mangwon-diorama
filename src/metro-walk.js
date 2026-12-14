@@ -1,4 +1,5 @@
 import {byCourse,metres} from './walk-courses.js'
+import {coursePreview} from './course-preview.js'
 import {walkCatalog} from './walk-catalog.js'
 import {floorHeight} from './walk-camera.js'
 import {playback} from './walk-playback.js'
@@ -6,9 +7,15 @@ import {marketWalk,route,segmentAt} from './walk-route.js'
 import {left,right,north,south,encodePose} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
-export function walking({view,pick,project,height,nav,update,scene,stream,enabled}){
+export function walking({view,pick,project,height,ground,nav,update,scene,stream,enabled}){
  const button=$('walk'),editor=$('routeEditor'),marks=$('walkMarks'),line=$('walkLine')
  const tour=playback({scene,stream,update,nav,edit:finish})
+ const preview=coursePreview($)
+ $('courseStart').onclick=()=>{
+  if(!nav.course)return
+  nav.settle()
+  startCourse(nav.course)
+ }
  let excursion
  function finish(){
   if(!excursion){setEdit(true);return}
@@ -94,7 +101,10 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   points.push([p.x,p.z]);refresh()
  }
  function draw(){
-  $('walkQuick').hidden=editing||view.span<30000
+  const course=editing?null:nav.course
+  $('walkQuick').hidden=editing||!!course||view.span<30000
+  const surfaces=course&&stream.floors()
+  preview(course,(x,z)=>project(x,ground(x,z,surfaces),z))
   if(!editing)return
   $('walkStart').disabled=!trail.length||!enabled()
   $('walkNote').textContent=enabled()?'지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그':'표고 모드를 끄고 지형 레이어를 켜세요'
