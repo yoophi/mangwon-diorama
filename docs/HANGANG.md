@@ -9,7 +9,7 @@
 | 장소 | 기준 자료와 표현 |
 |---|---|
 | [서울함공원](https://hangang.seoul.go.kr/www/contents/803.do?mid=527) | [전시 위치](https://mapcarta.com/W637859299)와 [공원 위치](https://mapcarta.com/N5576412683)를 대조해 모델의 물가에 맞춰 전시 선박, 관람로, 안내동과 계단을 배치했다. |
-| [여의도한강공원](https://hangang.seoul.go.kr/www/contents/669.do?mid=475) | [유람선 부두](https://mapcarta.com/W394095887) 주변 두 건물의 윤곽과 각도를 반영했다. 두 선착장 이름은 지도에서 구분하기 위한 명칭이다. 서쪽 서울마리나는 타원형 테라스와 요트 계류장을 표현했다. |
+| [여의도한강공원](https://hangang.seoul.go.kr/www/contents/669.do?mid=475) | [유람선 부두](https://mapcarta.com/W394095887) 주변 두 건물의 윤곽과 각도를 반영했다. 터미널별 매장과 번호 추정 근거는 [한강 선상 식당과 카페](RIVER-DINING.md)에 정리했다. 서쪽 서울마리나는 타원형 테라스와 요트 계류장을 표현했다. |
 | [여의도 물빛무대](https://hangang.seoul.go.kr/www/contents/801.do?mid=622) | 지도 내 시설 지점에 반원형 수상 무대, 아치와 관람 방향을 표현했다. |
 | [노들섬 라이브하우스](https://www.openstreetmap.org/way/813097034) | 기존 명소 지점을 중심으로 공연장, 잔디마당, 계단과 저층 연결부를 구성했다. |
 | [서울웨이브아트센터](https://mapcarta.com/W847013232) | 잠원한강공원 앞 사선으로 놓인 수상 갤러리에 유리 입면과 굴곡진 처마를 적용했다. |
