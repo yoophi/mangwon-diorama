@@ -12,6 +12,24 @@ function preview(points){
   <circle cx="${x}" cy="${z}" r="3.4" fill="white" stroke="currentColor" stroke-width="2"/><circle cx="${u}" cy="${v}" r="3.6" fill="currentColor"/></svg>`
 }
 
+export function courseRow(course,search=false){
+ const {area,name,kind,points,trail,minutes,start,end}=course
+ const b=document.createElement('button')
+ b.className='courseRow'
+ b.dataset.kind=kind
+ b.innerHTML=preview(points)+'<span><strong></strong><small></small></span><span><b></b><small></small></span>' + (search?'<em aria-hidden="true">›</em>':'<i aria-hidden="true"></i>')
+ b.querySelector('strong').textContent=name
+ b.querySelector('small').textContent=start+' → '+end
+ b.querySelector('b').textContent=metres(trail.length)
+ b.querySelector('span:last-of-type small').textContent='약 '+minutes+'분'
+ if(search){
+  b.setAttribute('aria-label',name+' 산책 코스')
+  b.setAttribute('aria-description',area+' · '+start+' → '+end+' · '+metres(trail.length)+' · 약 '+minutes+'분')
+  b.title=area+' · '+name+' 경로 보기'
+ }else b.title=area+' · '+name+' 바로 걷기'
+ return b
+}
+
 export function walkCatalog(start){
  const dialog=document.querySelector('dialog'),panel=$('walkCatalog'),list=$('courseList')
  const filters=$('courseFilters'),featured=courses[0]
@@ -34,15 +52,7 @@ export function walkCatalog(start){
   filters.append(b)
  }
  for(const course of courses){
-  const {area,name,kind,points,trail,minutes,start,end}=course
-  const b=document.createElement('button')
-  b.dataset.kind=kind
-  b.innerHTML=preview(points)+'<span><strong></strong><small></small></span><span><b></b><small></small></span><i aria-hidden="true"></i>'
-  b.querySelector('strong').textContent=name
-  b.querySelector('small').textContent=start+' → '+end
-  b.querySelector('b').textContent=metres(trail.length)
-  b.querySelector('span:last-of-type small').textContent='약 '+minutes+'분'
-  b.title=area+' · '+name+' 바로 걷기'
+  const b=courseRow(course)
   b.addEventListener('click',()=>play(course))
   list.append(b)
  }

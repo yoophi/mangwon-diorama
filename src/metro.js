@@ -229,8 +229,8 @@ async function start(){
   if(!layers.trees)setLayers({...layers,ground:true,trees:true})
  }
  resize()
- const gpsGround=(x,z)=>ground.scale.y?(floorHeight(stream?.floors()||[],x,z)??height(x,z)):0
- nav=navigation(view,{update,pick,height,ground:gpsGround,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
+ const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
+ nav=navigation(view,{update,pick,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,revealStation:subway.reveal,places:()=>[...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
@@ -244,7 +244,7 @@ async function start(){
  mapMenu($,nav.sync)
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
- walk=walking({view,pick,project,height,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
+ walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  ride=trainRide({nav,update,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  update()

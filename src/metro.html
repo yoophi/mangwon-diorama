@@ -298,16 +298,16 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #courseFilters button{padding:0 13px;min-height:36px;font-size:13px;background:#f1f4ef}
 #courseFilters button[aria-pressed=true]{background:var(--active);color:#fff}
 #courseList{max-height:min(56dvh,510px);overflow-y:auto;overscroll-behavior:contain}
-#courseList button{display:grid;grid-template-columns:64px 1fr auto 28px;width:100%;gap:12px;text-align:left;border-radius:12px;padding:11px 7px;white-space:normal;word-break:keep-all;line-height:1.35}
-#courseList button:hover,#courseList button:focus-visible{background:#eaf2ec}
-#courseList button:focus-visible{outline-offset:-2px}
-#courseList span{display:grid;gap:4px}
-#courseList span:last-of-type{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#courseList strong{font-size:15px}
-#courseList small,#walkCatalog>small{font-size:12px;color:#516861}
-#courseList svg{width:100%;border-radius:10px;color:#236756;background:#e3f1e6}
-#courseList [data-kind="물길"] svg{background:#e3f2fa;color:#207196}
-#courseList [data-kind="도심·역사"] svg{background:#f7ebdb;color:#995c32}
+.courseRow{display:grid;grid-template-columns:64px 1fr auto 28px;width:100%;gap:12px;text-align:left;border-radius:12px;padding:11px 7px;white-space:normal;word-break:keep-all;line-height:1.35}
+.courseRow:hover,.courseRow:focus-visible{background:#eaf2ec}
+.courseRow:focus-visible{outline-offset:-2px}
+.courseRow span{display:grid;gap:4px}
+.courseRow span:last-of-type{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.courseRow strong{font-size:15px}
+.courseRow small,#walkCatalog>small{font-size:12px;color:#516861}
+.courseRow svg{width:100%;border-radius:10px;color:#236756;background:#e3f1e6}
+.courseRow[data-kind="물길"] svg{background:#e3f2fa;color:#207196}
+.courseRow[data-kind="도심·역사"] svg{background:#f7ebdb;color:#995c32}
 #walkCatalog>small{display:block;margin-top:12px;word-break:keep-all}
 #walkCatalog a{color:#126856;padding:0;min-height:24px;text-decoration:underline}
 #walkNext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -319,10 +319,10 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  #courseNow i{width:24px;height:24px}
  dialog:has(#walkCatalog:not([hidden])){width:95vw;max-width:95vw;padding:14px}
  #courseFilters button{padding:0 9px;font-size:12px}
- #courseList button{gap:8px;padding:10px 3px;grid-template-columns:46px 1fr auto 24px}
+ .courseRow{gap:8px;padding:10px 3px;grid-template-columns:46px 1fr auto 24px}
  #courseList i{width:24px;height:24px}
- #courseList strong{font-size:14px}
- #courseList small{font-size:11px}
+ .courseRow strong{font-size:14px}
+ .courseRow small{font-size:11px}
  #routeEditor .walkerSize{flex-wrap:wrap}
 }
 @media(max-width:410px){
@@ -369,6 +369,32 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
 @media(max-width:360px){
  #resultNav{gap:0}
  #resultNav button,#resultNav #returnSearch{width:36px;min-width:36px}
+}
+#results .courseRow{background:#eff5f3;grid-template-columns:54px 1fr auto 18px;gap:9px;padding:10px}
+#results .courseRow:hover,#results .courseRow:focus-visible{background:#d9ebe3}
+#results .courseRow em{font:22px/1 system-ui;color:#306b5b}
+#courseSource:not([hidden])+small{display:none}
+#courseSource a{color:var(--active);padding:0 4px;text-decoration:underline}
+#courseSummary{margin:12px 0 -5px;font-size:12px;color:#43655d;word-break:keep-all}
+#coursePreview>svg{position:fixed;inset:0;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 3px #152e4433)}
+#coursePreview circle{stroke:white;stroke-width:3}
+#coursePreview text{text-anchor:middle;font-size:12px;font-weight:750;fill:white}
+#courseInfo{position:fixed;z-index:3;bottom:max(var(--pad),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 7px 7px 16px;width:max-content;max-width:min(444px,calc(100vw - 2 * var(--pad)))}
+#courseInfo strong{display:block;font-size:14px;line-height:1.32;word-break:keep-all}
+#courseInfo small{display:block;margin-top:3px;font-size:12px;color:#40685e}
+#courseStart{min-height:44px;background:var(--active);color:white;border-radius:13px;font-weight:700;gap:8px}
+#courseStart:hover{background:#064f47}
+#courseStart i{border:5px solid transparent;border-right:0;border-left:8px solid currentColor}
+body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden]) #coursePreview{display:none}
+@media(max-width:1000px){
+ #courseInfo{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
+ body:has(#selection:not([hidden])) #courseInfo{display:none}
+}
+@media(max-width:500px){
+ #courseInfo{gap:8px;padding-left:11px}
+ #courseInfo strong{font-size:13px}
+ #courseInfo small{font-size:11px}
+ #results .courseRow{grid-template-columns:38px 1fr auto 10px;gap:6px;padding:8px}
 }
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
@@ -431,6 +457,21 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
  <button id="treeEnable" hidden>지형과 나무 켜기</button>
 </aside>
 <div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구역 확대</button><a id="openTile">상세 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
+<section id="coursePreview" aria-label="추천 산책 경로" hidden>
+ <svg width="100%" height="100%" aria-hidden="true">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <polyline id="courseLine" stroke="var(--line,white)" stroke-width="var(--weight,9)"/>
+   <use href="#courseLine" style="--line:#1061c9;--weight:5"/>
+   <path id="courseArrows" stroke="white" stroke-width="2"/>
+  </g>
+  <g id="courseFrom" fill="#006253"><circle r="7"/><g><rect x="-22" y="-12" width="44" height="24" rx="9"/><text y="4">출발</text></g></g>
+  <g id="courseTo" fill="#ad421b"><circle r="7"/><g><rect x="-22" y="-12" width="44" height="24" rx="9"/><text y="4">도착</text></g></g>
+ </svg>
+ <div id="courseInfo" class="glass">
+  <div aria-live="polite"><strong id="courseEnds"></strong><small id="courseLength"></small></div>
+  <button id="courseStart"><i aria-hidden="true"></i>걷기 시작</button>
+ </div>
+</section>
 <div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
@@ -495,8 +536,9 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
  <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
 </div></div>
-<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">자치구 25</button><button id="findTour" type="button" aria-pressed="false">건축 투어 100</button><button id="findCampuses" type="button" aria-pressed="false" aria-controls="results">대학교</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
-<input id="query" placeholder="구역·명소·대학교·역명·호선·보호수 검색" aria-label="구역·명소·대학교·역명·호선·보호수 검색"><div id="campusSummary" role="status" hidden></div><div id="results"></div>
+<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">자치구 25</button><button id="findCourses" type="button" aria-pressed="false" aria-controls="results">추천 산책</button><button id="findTour" type="button" aria-pressed="false">건축 투어 100</button><button id="findCampuses" type="button" aria-pressed="false" aria-controls="results">대학교</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
+<input id="query" placeholder="구역·명소·산책·대학교·역명·호선·보호수 검색" aria-label="구역·명소·산책·대학교·역명·호선·보호수 검색"><div id="courseSummary" role="status" hidden></div><div id="campusSummary" role="status" hidden></div><div id="results"></div>
+<small id="courseSource" hidden>서울시 산책길 일부를 재구성했습니다. <a href="https://github.com/yoophi/seoul-tour/blob/main/docs/SEOUL-WALKS.md" target="_blank" rel="noopener">코스 출처 ↗</a></small>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></section>
 <section id="walkCatalog" aria-labelledby="courseHeading" hidden>
  <h2 id="courseHeading">서울 추천 산책</h2>
@@ -535,4 +577,4 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=57"></script></body></html>
+<script type="module" src="metro.js?v=59"></script></body></html>
