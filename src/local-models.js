@@ -716,12 +716,119 @@ function towers(k){
  }
 }
 
+// Janus, Poeun-ro 49. Looking from the street (-Z), +X is on the left.
+// Every two floors the north end steps back by one bay.
+function cafeComma(k){
+ const {s,outline:p,join,cap,quad,box,beam,far,near,fine}=k
+ const white=0xf2f7ff,cobalt=0x1167da,ink=0x213343,deck=0xb8bfbe
+ const right=p[2][0],start=p[3][0],front=p[2][1],bay=(right-start)/6,dy=s.height/6
+ join(p,p,-s.depth,0,0x918e86)
+ for(let tier=0;tier<3;tier++){
+  const x=start+bay*tier,bottom=2*tier*dy,top=bottom+2*dy
+  const ring=p.slice()
+  ring[3]=[x,front]
+  ring[4]=[x,p[4][1]]
+  // Leave the entire street face open for the folded glass and blue reveals.
+  for(let i=0;i<ring.length;i++){
+   if(i===2)continue
+   const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length]
+   quad([a,bottom,b],[a,top,b],[c,top,d],[c,bottom,d],white)
+  }
+  if(tier===2)cap(ring,top,deck)
+  else{
+   const back=ring[4][1]
+   cap([[x,front],[x+bay,front],[x+bay,back],[x,back]],top,deck)
+   if(near){
+    box(x+.14,top+.48,(back+front)/2,.07,.96,back-front-.26,0x9bbbc9)
+    box(x+bay/2,top+.48,front+.14,bay-.24,.96,.07,0x9bbbc9)
+   }
+  }
+  if(!far)elevations(k,ring,({i,l,panel,ledge})=>{
+   if(i===1||i===2)return
+   const count=i===3?2:Math.max(1,Math.round(l/3.6))
+   for(let row=0;row<2;row++){
+    const y=bottom+row*dy
+    for(let j=0;j<count;j++){
+     const t=(j+.5)*l/count,w=l/count-.6
+     panel(t,y+.32,w,dy-.64,.04,ink)
+     panel(t,y+.41,w-.18,dy-.82,.08,0x647e91,true)
+     if(fine)panel(t,y+.41,.08,dy-.82,.12,ink)
+    }
+    if(near&&i!==3)ledge(l/2,y+dy-.1,l,.18,.24,white)
+   }
+  })
+  for(let row=0;row<2;row++){
+   const floor=tier*2+row,y=dy*floor,lo=y+(floor?.29:.08),hi=y+dy-.28
+   function strip(a,b,u,v){
+    quad([a,u,front],[a,v,front],[b,v,front],[b,u,front],white)
+   }
+   strip(x,right,y,lo)
+   strip(x,right,hi,y+dy)
+   for(let j=tier;j<6;j++){
+    const a=start+bay*j,b=a+bay,l=a+(j===tier?.54:.31),r=b-(j===5?.54:.31)
+    strip(a,l,lo,hi)
+    strip(r,b,lo,hi)
+    const entry=!floor&&j===3
+    const deep=front+(floor?1.65:.67),shallow=front+(floor?.16:.67)
+    if(far){
+     quad([l,lo,front],[l,hi,front],[r,hi,front],[r,lo,front],0x365f91)
+     continue
+    }
+    const pane=(t,h)=>[l+t*(r-l),h,deep+t*(shallow-deep)]
+    for(const t of [0,1]){
+     const u=t?r:l
+     quad([u,lo,front],[u,hi,front],pane(t,hi),pane(t,lo),cobalt)
+    }
+    for(const h of [lo,hi])quad([l,h,front],pane(0,h),pane(1,h),[r,h,front],h===lo&&!floor?deck:cobalt)
+    // Separate reflected sky from the warm ceiling without layering glass.
+    const glass=entry?0xad8864:floor?0x8cb6d4:0x536d7e
+    if(near&&floor){
+     const a=pane(0,hi-.97),b=pane(1,hi-.17)
+     quad(pane(0,lo),a,b,pane(1,lo),glass,true)
+     quad(a,pane(0,hi),pane(1,hi),b,(j+floor)%3?0xffce92:0x4f7095,true)
+    }else quad(pane(0,lo),pane(0,hi),pane(1,hi),pane(1,lo),glass,true)
+    if(!near)continue
+    for(const t of [0,entry?.61:.26,1])beam(pane(t,lo),pane(t,hi),.085,ink)
+    if(entry)beam(pane(0,lo+2.51),pane(1,lo+2.51),.12,ink)
+    if(fine){
+     for(const h of [lo+.05,hi-.05])beam(pane(0,h),pane(1,h),.09,ink)
+     if(entry)for(const t of [.28,.66])beam(pane(t,.86),pane(t,1.56),.055,0xcfb283)
+     if(!entry&&floor<2&&j>0&&j<5){
+      // Bookshelves seen through the lower windows.
+      const shelf=(t,y)=>{const v=pane(t,y);v[2]-=.035;return v}
+      for(let i=0;i<3;i++){
+       const h=lo+.21+i*.36
+       quad(shelf(.32,h),shelf(.32,h+.29),shelf(.93,h+.29),shelf(.93,h),0xbe956b,true)
+      }
+     }
+    }
+   }
+  }
+ }
+ if(!fine)return
+ // Small illuminated lettering over the third opening from the south.
+ const letters={C:['111','100','100','100','111'],A:['111','101','111','101','101'],
+  F:['111','100','111','100','100'],E:['111','100','111','100','111'],
+  O:['111','101','101','101','111'],M:['10001','11011','10101','10001','10001']}
+ let cursor=bay/2+1.6
+ for(const char of 'CAFE COMMA'){
+  const rows=letters[char]
+  if(rows)rows.forEach((row,i)=>{
+   for(const m of row.matchAll(/1+/g)){
+    const r=cursor-m.index*.072,l=r-m[0].length*.072,h=dy+.18-i*.072
+    quad([l,h-.072,front-.04],[l,h,front-.04],[r,h,front-.04],[r,h-.072,front-.04],0xfff1cb,true)
+   }
+  })
+  cursor-=rows?(rows[0].length+1)*.072:.18
+ }
+}
+
 function hallsAndShops(k){
  const {s,outline:p,solid,box,near,fine,far,glass,trim,wall}=k
  const {profile:id,height:h}=s
  const gym=id==='gym',check=id==='inspection',car=id==='carPort',hall=id==='assembly'
- const shed=id==='depot',market=id==='arcade',shop=id==='poeun',plaza=id==='royal'
- const top=h-(hall?6:gym?.55:check?2.2:shop||plaza?1.7:.35)
+ const shed=id==='depot',market=id==='arcade',plaza=id==='royal'
+ const top=h-(hall?6:gym?.55:check?2.2:plaza?1.7:.35)
  const tint=gym||check||id==='community'?0xd5d8cf:hall?0xc9b9a1:0x75a498
  solid(p,-s.depth,top,wall,tint)
  if(hall){
@@ -735,7 +842,7 @@ function hallsAndShops(k){
    box(x,h-.165,z,w+.34,.15,d+.34,metal)
    box(x,h-.045,z,w,.09,d,0x425865)
   }
- }else if(shop||plaza){
+ }else if(plaza){
   const [x,z,r]=s.plant
   box(x,h-.85,z,r,1.7,r,stone)
  }else{
@@ -768,7 +875,7 @@ function hallsAndShops(k){
    }
    if(near)ledge(l/2,(j+1)*dy-.19,l,.25,market?.77:.24,plaza?0x407677:trim)
   }
-  if(near&&l>8&&(car||gym||shop||market||plaza||hall)&&nz<-.5){
+  if(near&&l>8&&(car||gym||market||plaza||hall)&&nz<-.5){
    ledge(l/2,2.94,5,.21,1.12,metal)
    panel(l/2,.04,3,2.76,.15,blue,true)
   }
@@ -1206,7 +1313,7 @@ function hanseoLetters(beam){
 const localProfiles={hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
  sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
- assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,
+ assembly:hallsAndShops,carPort:hallsAndShops,poeun:cafeComma,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}
 
 export function localModel(kit,s){

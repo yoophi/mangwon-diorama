@@ -2,6 +2,20 @@
 
 2026-12-15. [서울도시공간포털](https://urban.seoul.go.kr/view/map/main.html) 윤곽을 [서울시 건축물대장 표제부](https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do)와 대조했다. [대응표](../scripts/local-sites.tsv)에 OBJECTID, 원본 행, 대장 일련번호, 주소와 높이, 보존 레이어, 모형과 색을 기록했다. 높이는 지상 기준이다.
 
+## 포은로 49 카페꼼마 합정점 · 2026-12-15
+
+[서울 전역에서 정면과 측면 보기](https://yoophi.github.io/seoul-tour/#v=287,25,361,1.33,.74,54) · [선택한 시점](https://yoophi.github.io/seoul-tour/#v=287.34151,14.89475,239.35094,0.02389,0.33133,159.60131)
+
+- **위치와 높이**. 서울도시공간포털 OBJECTID 34151108과 표제부 10151100275103은 합정동 441-35, 지상 6층 철근콘크리트 제2종근린생활시설 한 동이다. 대장 높이 24.31 m와 연면적 863.52 ㎡를 확인했다. 대장 건축면적 189.97 ㎡와 지도 윤곽 면적 182.1 ㎡는 다르다. 포은로 중심선에서 약 5.3 m, 공동주택 1572번에서 2.4 m 떨어진 원본 8점 윤곽을 유지했다. 도로 방향은 [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 포은로 335520757과 대조했다.
+- **사진에서 확인한 특징**. [카페꼼마 지점 안내](https://cafecomma.com/branchlist/?bmode=view&idx=15542644)와 [서울관광재단 외부 사진](https://korean.visitseoul.net/restaurants/%EC%B9%B4%ED%8E%98-%EA%BC%BC%EB%A7%88-%ED%95%A9%EC%A0%95%EC%A0%90/KOP039840)으로 지점과 주소를 확인했다. [유현준건축사사무소 Janus 소개와 신경섭 사진](https://globaldesignnews.com/hyunjoonyoo-architects-have-designed-a-cafe-and-bookshop-for-a-publishing-house-with-different-faces-and-layers-of-bookcases-integrating-with-the-overall-architectural-design/)에서 포은로 쪽 흰 격자, 파란 창 안쪽, 기울여 배치한 유리, 남쪽 흰 벽, 북쪽 두 단의 테라스와 간판 위치를 대조했다. 아래 이미지는 자체 렌더링이며 원본 사진은 배포하지 않는다.
+- **추정한 치수와 색**. 사진에서 두 층씩 6·5·4칸을 읽고, 23.42 m를 6등분해 약 3.90 m씩 후퇴시켰다. 층고 약 4.05 m, 상층 유리 후퇴 0.16~1.65 m, 난간 0.96 m, 창틀과 간판 치수는 비례 추정이다. 외장 색과 유리 반사, 서가와 야간 조명은 시각적 근사치다. 뒷면 창 배열과 옥상 마감은 단순화했다.
+- **검증**. 기존 `local-34151108` 하나만 갱신했다. `public/map.json` 5195번, 보행 윤곽, 상업·업무 레이어는 유지했다. 기준 지면 15.80 m, 꼭짓점 15.37~15.80 m, 기초 하단 12.80 m다. 생성 결과 두 번 일치, 빌드 및 테스트 250개 통과. 전역 LOD 1·1.5·2·3은 각각 272·776·2,324·3,374 삼각형이며 지붕 충돌 후보가 없었다. 각 단계에서 모형 ID는 한 개, 일반 건물 청크의 5195번은 0개였다. 망원 구역 지도는 지점 검색 후 확대·축소로 확인했다. 두 지도에서 14시와 22시, 상업·업무 및 지형 레이어 해제와 복원을 점검했다.
+
+| 변경 전 | 변경 후 |
+|---|---|
+| ![이전 정면](../research/evidence/local/coBefore.jpg) | ![계단식 정면](../research/evidence/local/coClose3-14.jpg) |
+| ![포은로 사선 낮](../research/evidence/local/coSide3-14.jpg) | ![포은로 사선 밤](../research/evidence/local/coSide3-22.jpg) |
+
 ## 필지의 공통 속성과 실제 시설이 다른 곳
 
 - [당산 s 1461](https://yoophi.github.io/seoul-tour/#v=-147,19,1421,0.35,0.61,125)은 선유로에서 약 48 m 떨어진 공원 안 시설이다. 38 m 이내에 다른 원본 건물이 없다. 당산동 1의 1979년 여과지, 2층 수질측정소, 2002년 공공사무소가 함께 검색된다. 지도와 대장의 용도 설명과 연면적 2,564.91㎡, [여과지 재사용 설명](https://www.seah.co.kr/resources/contents/webzine/webzine_2022_03_04.pdf#page=26)과 [방문자 안내소](https://www.openstreetmap.org/way/892361576)를 대조해 공공사무소 1층 6.89 m를 채택했다. 지하 2층은 지상 높이에 더하지 않았다. 1,251㎡ 외곽은 기단으로, 건축면적 483.8㎡에 해당하는 상부는 [벽돌 건물 사진](https://blog.naver.com/goingon76/223447881481)과 OSM을 참고한 T자형으로 근사했다. 건물과 대장의 대응은 추정이다. [OpenStreetMap 기여자 및 ODbL](https://www.openstreetmap.org/copyright)
@@ -105,7 +119,7 @@
 | c 5605 | 메세나폴리스 세아타워 | 164 | 서교동 490 [업무동](https://drawingoffice.co.kr/insights/459) 32층과 39층 주택을 구분했다. 4783은 유지했다. |
 | c 3747 | 합정오피스빌딩 | 117.8 | [옛 지번](https://www.dorojuso.com/view.asp?id=1144012200103820031000001)과 합정동 471을 대조했다. 3746 인접 24층 동으로 옥상 착륙장 반영. |
 | c 1626 | 망원정(희우정) | 6.9 추정 | 동교로8안길 23의 2층 기와 건물. 지도 윤곽 175.74㎡와 대장 건축면적 110.97㎡·연면적 178.29㎡, [문화유산](https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2331100090000&pageNo=1_1_1_1)과 [정면 세 칸](https://ncms.nculture.org/beautiful-scenery/story/13015)을 대조해 해당 행 하나에 배치했다. |
-| c 5195 | 포은로 49 | 24.31 | 1572와 2.4 m 떨어진 6층 근린시설. |
+| c 5195 | 포은로 49 카페꼼마 합정점 | 24.31 | 1572와 2.4 m 떨어진 6층 근린시설. |
 | c 298 | 월드컵로3길 76 | 13 | 1154 인접 1,049㎡ 네 층 근린시설. |
 | c 3545 | 서울동교초 다목적동 | 23.3 | 곡면 외곽 1,092㎡와 5층 동 1,025.49㎡를 대조했다. 원본 연면적은 다른 4층 동과 같아 대응은 추정이다. |
 | c 1960 | 성산임대아파트 상가동 | 6.9 추정 | 월드컵로 205, 4158 옆의 ㄱ자형 2층 상가. |

@@ -226,3 +226,28 @@ test('망원로2길 75 한서교회 A동만 교체하고 탑의 창을 대장 �
  assert(!s.rows.c.includes(1398))
  assert.equal(map.buildings[4454][3],null)
 })
+
+test('카페꼼마는 포은로 49의 한 동을 유지하고 두 층마다 한 칸씩 후퇴한다',async()=>{
+ const {makeLandmark}=await import('../src/landmarks.js')
+ const s=localSites.find(v=>v.id==='local-34151108')
+ assert.deepEqual([s.rows,s.name,s.layer,s.floors,s.height,s.source],
+  [{c:[5195]},'카페꼼마 합정점','business',6,24.31,'register'])
+ assert.match(sitePlace(s).alias,/까페 콤마 합정점/)
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ const raw=JSON.parse(readFileSync('public/map.json')).buildings
+ for(const i of [5195,1572])assert.deepEqual(walk[i],raw[i][0])
+ const theta=s.angle*Math.PI/180
+ for(const level of [1,1.5,2,3]){
+  const m=makeLandmark(s,level)
+  const pos=m.children[0].geometry.attributes.position
+  const width=s.outline[2][0]-s.outline[3][0]
+  for(const tier of [0,1,2]){
+   const top=(tier+1)*s.height/3
+   let left=Infinity
+   for(let i=0;i<pos.count;i++)if(Math.abs(pos.getY(i)-top)<.001)
+    left=Math.min(left,pos.getX(i)*Math.cos(theta)+pos.getZ(i)*Math.sin(theta))
+   assert(Math.abs(left-(s.outline[3][0]+tier*width/6))<.01)
+  }
+  if(level>1)assert(m.userData.lamp)
+ }
+})
