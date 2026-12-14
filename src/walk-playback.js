@@ -1,3 +1,4 @@
+import {advanceWalk} from './walk-route.js'
 import {preset} from './model-layers.js'
 import {renderDistrict,invalidateShadow} from './building-shadows.js'
 import {walkSettings,saveWalkSetting} from './walk-settings.js'
@@ -23,6 +24,14 @@ export function playback({scene,stream,update,nav,edit}){
  tilt.oninput=()=>{rig.tilt=+tilt.value;saveTilt();update()}
  const pointers=new Map()
  let course,trail,playing=false,distance=0,last,ready=false
+ const repeat=$('walkRoundTrip')
+ let returning=false
+ const atEnd=()=>returning?distance<=0:distance>=trail.length
+ function advance(step){
+  const next=advanceWalk(distance,returning,step,trail.length,repeat.checked)
+  distance=next.distance
+  returning=next.returning
+ }
  let speed=1
  const active=()=>!hud.hidden
  const sizeInputs=[$('walkSize'),$('rideSize')]
@@ -45,8 +54,7 @@ export function playback({scene,stream,update,nav,edit}){
  }
  chooseSize(settings.height)
  function refresh(){
-  const arrived=distance>=trail.length
-  $('walkPlay').textContent=arrived?'다시 걷기':playing?'일시 정지':'계속 걷기'
+  $('walkPlay').textContent=atEnd()?'다시 걷기':playing?'일시 정지':'계속 걷기'
   for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
   $('birdAngle').hidden=rig.mode!=='bird'
   $('walkHelp').hidden=rig.mode==='bird'
@@ -59,7 +67,7 @@ export function playback({scene,stream,update,nav,edit}){
   $('walkMap').textContent=course?'‹ 지도':'‹ 경로 편집'
   $('walkNext').textContent=course?.name||''
   $('walkMeters').textContent=''
-  nav.stop();trail=route;distance=0;last=undefined;ready=false
+  nav.stop();trail=route;distance=0;returning=false;last=undefined;ready=false
   playing=true;slider.max=trail.length;slider.value=0
   hud.hidden=false
   document.body.classList.add('onFoot')
@@ -73,7 +81,10 @@ export function playback({scene,stream,update,nav,edit}){
   rig.exit();course=undefined;edit();update()
  }
  function toggle(){
-  if(distance>=trail.length)distance=0
+  if(atEnd()){
+   if(repeat.checked)advance(0)
+   else{distance=0;returning=false}
+  }
   playing=!playing;last=undefined;refresh()
  }
  function switchTo(mode){
@@ -90,7 +101,12 @@ export function playback({scene,stream,update,nav,edit}){
  slider.oninput=()=>{
   distance=+slider.value
   // Range input values can round down a few decimal places at the right edge.
-  if(distance>=trail.length-.01){distance=trail.length;playing=false}
+  if(distance>=trail.length-.01)distance=trail.length
+  if(distance<.01)distance=0
+  if(playing&&atEnd()){
+   if(repeat.checked)advance(0)
+   else playing=false
+  }
   last=undefined;ready=false;refresh()
  }
  const gap=()=>{
@@ -116,7 +132,7 @@ export function playback({scene,stream,update,nav,edit}){
  window.addEventListener('keydown',e=>{
   if(!active()||e.ctrlKey||e.metaKey||e.altKey)return
   e.stopImmediatePropagation()
-  if(e.target.tagName==='SELECT'||e.code==='Space'&&e.target.closest('button'))return
+  if(e.target.tagName==='SELECT'||e.code==='Space'&&e.target.closest('button,input[type=checkbox]'))return
   if((e.target===slider||e.target===tilt)&&e.key.startsWith('Arrow'))return
   const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
@@ -129,18 +145,18 @@ export function playback({scene,stream,update,nav,edit}){
   const dt=last===undefined?0:clamp((now-last)/1000,0,.1)
   last=now
   if(playing&&ready&&!document.hidden){
-   distance=Math.min(trail.length,distance+dt*speed*walkingSpeed(rig.height))
-   if(distance===trail.length){playing=false;refresh()}
+   advance(dt*speed*walkingSpeed(rig.height))
+   if(atEnd()){playing=false;refresh()}
   }
   // A roads-only map has no ground to walk on. Borrow the full model during
   // this tour without overwriting the user’s shared layer settings.
   if(course&&!layers.ground)layers=tourLayers
-  const point=trail.sample(distance,Math.max(course?5:1.6,rig.height*.28))
+  const point=trail.sample(distance,Math.max(course?5:1.6,rig.height*.28),returning)
   const view={...point,span:Math.max(120,rig.height*4.2),walking:true,course}
   shadowView=view;shadowLayers=layers
   view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)
-  ready=rig.place(point,distance,playing,stream.floors(),environment.dark,stream.facades())
+  ready=rig.place(point,returning?2*trail.length-distance:distance,playing,stream.floors(),environment.dark,stream.facades())
   if(rig.mode==='bird'){
    if(tilt.valueAsNumber!==rig.tilt)tilt.value=rig.tilt
    $('birdDegrees').textContent=rig.tilt+'°'
@@ -149,9 +165,9 @@ export function playback({scene,stream,update,nav,edit}){
   if(!ready)$('walkWaiting').textContent=state.missing?'길을 다시 불러오는 중…':'거리 모형을 불러오는 중…'
   stream.animate(layers,view,environment)
   $('walkRegion').textContent=course?.area||at(point.x,point.z).name
-  const arrived=distance>=trail.length
-  $('walkNext').textContent=course?course.name+(arrived?' · 도착':''):
-   arrived?'도착':(point.next+1)+'번째 지점까지 '+Math.ceil(trail.stops[point.next]-distance)+' m'
+  const arrived=atEnd()
+  const next=course?.name||((point.next+1)+'번째 지점까지 '+Math.ceil(Math.abs(trail.stops[point.next]-distance))+' m')
+  $('walkNext').textContent=arrived?(course?course.name+' · 도착':'도착'):(returning?'복귀 중 · ':'')+next
   slider.value=distance
   $('walkMeters').textContent=Math.round(distance)+' / '+Math.round(trail.length)+' m'
   if(playing&&ready)update()

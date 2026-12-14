@@ -1,5 +1,5 @@
 import {birdPad} from './bird-pad.js'
-import {cruises} from './cruise-route.js'
+import {advanceCruise,cruises} from './cruise-route.js'
 import {cruiseBoat} from './cruise-boat.js'
 import {clamp} from './metro-grid.js'
 import {waterfront} from './waterfront-sites.js'
@@ -10,7 +10,7 @@ const subjects={'서울함공원':shipPark,'노들섬':{x:4831,z:4141},'서울�
  '세빛섬':{x:8105,z:4778},'물빛무대':{x:2162,z:2545},'반포대교':{x:8184,z:4429}}
 export function riverCruise({scene,nav,update,prepare,enabled,height}){
  const hud=$('cruiseHud'),pad=$('cruisePad'),select=$('cruiseRoute'),seek=$('cruiseSeek')
- const list=$('cruisePlaces')
+ const list=$('cruisePlaces'),repeat=$('cruiseRoundTrip')
  const orbit=birdPad(pad,$('cruiseTilt'),update)
  const active=()=>!hud.hidden
  let route,boat,playing,last,time,restore,rate,focus
@@ -74,7 +74,10 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
  select.onchange=()=>start(cruises.find(r=>r.id===select.value))
  seek.oninput=()=>{
   time=+seek.value;focus=null
-  if(time>=route.duration)playing=false
+  if(playing&&time>=route.duration){
+   if(repeat.checked)time=0
+   else playing=false
+  }
   last=undefined;update()
  }
  window.addEventListener('keydown',e=>{
@@ -87,7 +90,7 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
  document.addEventListener('visibilitychange',()=>{last=undefined})
  function frame(now,dark){
   if(playing&&last!==undefined&&!document.hidden){
-   time=Math.min(route.duration,time+Math.min(.25,(now-last)/1000)*rate)
+   time=advanceCruise(time,Math.min(.25,(now-last)/1000)*rate,route.duration,repeat.checked)
    if(time>=route.duration)playing=false
   }
   last=now

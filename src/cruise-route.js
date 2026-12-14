@@ -3,6 +3,11 @@ import {clamp} from './metro-grid.js'
 
 // Virtual return trips in map metres. The outward and return channels are
 // separate so the boat can turn continuously instead of flipping at a stop.
+export function advanceCruise(time,step,duration,repeat){
+ // The last and first coordinates coincide at Yeouido. Keep both channels.
+ return repeat?(time+step)%duration:Math.min(duration,time+step)
+}
+
 const pier=[3117,3228,'여의도 선착장']
 const west=[pier,[3130,3090],[3020,2820],[2744,2531,'마포대교'],[2490,2340],[2230,2160,'밤섬']]
 const home=[[2170,2310,'물빛무대'],[2440,2450],[2660,2598,'마포대교'],[2900,2860],[3050,3110],pier]

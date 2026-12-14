@@ -361,7 +361,13 @@ body:is(.editingWalk,.onFoot,.onTrain,.onCruise) #campusReview,body:has(#selecti
 #walkCatalog>small{display:block;margin-top:12px;word-break:keep-all}
 #walkCatalog a{color:#126856;padding:0;min-height:24px;text-decoration:underline}
 #walkNext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#walkMeters{flex:none}
+#walkMeters,#cruiseDistance{flex:none;white-space:nowrap}
+.roundTrip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:30px;margin:0 7px;color:var(--active);font-size:13px;cursor:pointer}
+.roundTrip input{margin:0;width:16px;height:16px;accent-color:var(--active);cursor:pointer}
+#walkNext{margin-right:auto}
+#cruisePlace{min-width:0}
+#cruisePoint{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:390px){.roundTrip{margin:0 3px;font-size:12px;gap:3px}#walkMeters{font-size:11px}}
 @media(max-width:480px){
  #mapControls{gap:6px}
  #walkQuick #courseNow{padding:0 6px;gap:6px}
@@ -591,7 +597,7 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
  </div>
  <div id="rideInfo" class="walkerSize glass"><select id="rideSize" aria-label="이동 중 모드와 키"></select><span id="ridePace"></span></div>
  <div id="walkDock" class="glass">
-  <div><strong id="walkNext"></strong><span id="walkMeters"></span></div>
+  <div><strong id="walkNext"></strong><label class="roundTrip" title="양 끝에서 돌아서 같은 경로를 반복합니다"><input id="walkRoundTrip" type="checkbox">왕복</label><span id="walkMeters"></span></div>
   <input id="walkSeek" type="range" min="0" max="1" step="any" value="0" aria-label="산책 위치"/>
   <div><button id="walkPlay"></button><button id="walkSpeed" aria-label="걷기 배속"></button><small id="walkHelp">드래그로 둘러보기 · 휠로 줌</small>
    <label id="birdAngle" hidden><span>각도</span><input id="birdTilt" type="range" min="10" max="90" value="60" aria-label="버드뷰 각도"><b id="birdDegrees">60°</b></label><button id="walkReset">정면</button></div>
@@ -680,7 +686,7 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
   <button class="glass" id="cruiseExit">지도 복귀</button>
  </div>
  <div class="glass" id="cruiseDock">
-  <div><button id="cruisePrev" aria-label="이전 명소">‹</button><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="한강 명소로 이동"></select></label><span id="cruiseDistance"></span><button id="cruiseNext" aria-label="다음 명소">›</button></div>
+  <div><button id="cruisePrev" aria-label="이전 명소">‹</button><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="한강 명소로 이동"></select></label><label class="roundTrip" title="여의도에 도착하면 같은 코스로 다시 출항합니다"><input id="cruiseRoundTrip" type="checkbox">왕복</label><span id="cruiseDistance"></span><button id="cruiseNext" aria-label="다음 명소">›</button></div>
   <input id="cruiseSeek" type="range" min="0" step="0.1" aria-label="유람선 진행 위치">
   <div><button id="cruisePlay">일시 정지</button><button id="cruiseRate" title="재생 속도">16×</button>
    <label>각도 <input id="cruiseTilt" type="range" min="12" max="90"></label><button id="cruiseView">시점 초기화</button></div>
@@ -706,4 +712,4 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=96"></script></body></html>
+<script type="module" src="metro.js?v=97"></script></body></html>

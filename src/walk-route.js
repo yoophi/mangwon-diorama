@@ -5,6 +5,14 @@ import {clamp} from './metro-grid.js'
 export const marketWalk=[[263.9,-1.1],[239.3,-98.1],[197.4,-257.3]]
 export const pace=1.35
 export const eyeHeight=1.6
+// Carry excess distance through either endpoint, even on very short routes.
+export function advanceWalk(distance,returning,step,length,repeat){
+ if(!repeat||!length)return {distance:clamp(distance+(returning?-step:step),0,length),returning}
+ const cycle=2*length
+ const phase=((returning?cycle-distance:distance)+step)%cycle
+ return {distance:phase>=length?cycle-phase:phase,returning:phase>=length}
+}
+
 export function route(points){
  const line=path(points)
  const stops=[0]
@@ -12,11 +20,12 @@ export function route(points){
   const [x,z]=points[i],prev=points[i-1]
   stops.push(stops[i-1]+Math.hypot(x-prev[0],z-prev[1]))
  }
- function sample(distance,lookAhead=1.6){
+ function sample(distance,lookAhead=1.6,returning=false){
   if(!line.length)return
   const s=clamp(distance,0,line.length),[x,z,angle]=line.at(s)
   const [a,b]=line.at(Math.max(0,s-lookAhead)),[c,d]=line.at(Math.min(line.length,s+lookAhead))
   const heading=Math.hypot(c-a,d-b)<.01?angle:Math.atan2(d-b,c-a)
+  if(returning)return {x,z,heading:heading+Math.PI,next:Math.max(0,stops.findLastIndex(v=>v<s))}
   const next=stops.findIndex(v=>v>s)
   return {x,z,heading,next:next===-1?points.length-1:next}
  }
