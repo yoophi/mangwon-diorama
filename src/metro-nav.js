@@ -399,6 +399,13 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   reviewAt(view)
   changed()
  }
+ window.addEventListener('resize',()=>{
+  const course=results.current?.course
+  if(!course||walk?.editing)return
+  finishFlight?.()
+  Object.assign(view,coursePose(course,innerWidth,innerHeight,height))
+  changed()
+ })
  window.addEventListener('popstate',restore)
  restore()
  const mini=$('#mini')

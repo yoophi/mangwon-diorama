@@ -3,7 +3,9 @@ import {metres} from './walk-courses.js'
 // Work in screen pixels so that turning the map or zooming doesn't change
 // the arrow size or spacing. Skip arrows too close to either endpoint.
 export function directionMarks(points){
- let next=70,d=''
+ const [endX,endY]=points.at(-1)
+ const short=Math.hypot(endX-points[0][0],endY-points[0][1])<130
+ let next=short?36:70,d=''
  for(let i=1;i<points.length;i++){
   const [x,y]=points[i-1],[u,v]=points[i]
   const length=Math.hypot(u-x,v-y)
@@ -11,7 +13,7 @@ export function directionMarks(points){
   const a=(u-x)/length,b=(v-y)/length
   for(;next<length;next+=104){
    const px=x+a*next,py=y+b*next
-   if(Math.hypot(px-points.at(-1)[0],py-points.at(-1)[1])<48)continue
+   if(Math.hypot(px-endX,py-endY)<(short?28:48))continue
    d+='M'+(px-4*a-3*b)+','+(py-4*b+3*a)+'L'+px+','+py+' '+(px-4*a+3*b)+','+(py-4*b-3*a)
   }
   next-=length

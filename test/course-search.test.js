@@ -24,7 +24,7 @@ test('추천 산책 검색은 실제 걷기에 쓰는 코스를 같은 순서로
 test('가로와 세로 화면에서 추천 산책의 모든 경유지가 미리보기 안에 들어온다',()=>{
  const height=(x,z)=>170+50*Math.sin(x*.01)*Math.cos(z*.01)
  for(const c of courses){
-  for(const [w,h] of [[1512,839],[844,390],[390,844],[320,568]]){
+  for(const [w,h] of [[1512,839],[844,390],[667,375],[568,320],[390,844],[320,568]]){
    const pose=coursePose(c,w,h,height)
    const {x,y,z,a,e,span}=pose
    assert.equal(a,0)
@@ -32,7 +32,9 @@ test('가로와 세로 화면에서 추천 산책의 모든 경유지가 미리�
     const px=w/2+(u-x)*w/span
     const py=h/2+((v-z)*Math.sin(e)-(height(u,v)-y)*Math.cos(e))*w/span
     assert.ok(px>40&&px<w-40,c.name)
-    assert.ok(py>115&&py<h-115,c.name)
+    assert.ok(py>110&&py<h-100,c.name)
+    if(w<600&&h>=540)assert.ok(py+37<h-160,c.name+' 하단 코스 정보')
+    if(w>=760)assert.ok(py+37<h-92,c.name+' 가로 화면 걷기 버튼')
     return [px,py]
    })
    const arrows=directionMarks(points)
