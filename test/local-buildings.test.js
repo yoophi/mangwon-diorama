@@ -17,7 +17,7 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [883,33.15],[4480,3.8],[4061,10.5],[1874,39.9],[4392,7.2],[2656,18.03],
   [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
-  [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65]])
+  [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -104,4 +104,20 @@ test('성산검사소 패널은 지붕면보다 높고 어느 단계에서도 �
    assert(Math.abs(area.get(900)-(5*11+4.5*10+6*9))<.01)
   }
  }
+})
+
+test('희우정로10안길 5-6은 원본 13층 속성을 옮기지 않고 골목 윤곽과 주택 레이어를 보존한다',()=>{
+ const s=localSites.find(v=>v.id==='local-33871644')
+ assert.deepEqual(s.rows,{c:[2680]})
+ assert.deepEqual([s.profile,s.layer,s.floors,s.height,s.source],['alleyHouse','homes',0,3.6,'estimate'])
+ assert.match(sitePlace(s).alias,/희우정로10안길 5-6.*망원동 394-43/)
+ const {buildings}=JSON.parse(readFileSync('public/map.json'))
+ const [ring,raw]=buildings[2680]
+ assert.equal(raw,13)
+ assert.equal(ring.length,6)
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ assert.deepEqual(walk[2680],ring)
+ const a=s.angle*Math.PI/180,c=Math.cos(a),r=Math.sin(a)
+ for(const [x,z] of ring)assert(s.outline.some(([u,v])=>Math.hypot(s.x+u*c-v*r-x,s.z+u*r+v*c-z)<.05))
+ assert.deepEqual(localSites.find(v=>v.profile==='blenheim').rows,{c:[5401]})
 })

@@ -633,7 +633,44 @@ function courtyardHomes(k){
  }
 }
 
-const localProfiles={ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
+// c:2680 is a tiny stepped roof in the alley, not the 13-storey
+// Blenheim address associated with the source attributes (c:5401).
+function alleyHouse({s,outline,join,box,quad,beam,wall,glass,far,near,fine}){
+ const sheet=0x508faa,edge=0x396579
+ const eaves=[[3.77,1.94],[3.77,-1.94],[-.98,-1.94],[-.98,-.62],[-3.77,-.62],[-3.77,1.94]]
+ const top=(x,z,offset=0)=>[x,s.height-(z+1.94)*.14+offset,z]
+ join(outline,outline,-s.depth,.36,0x998e81)
+ for(let i=0;i<outline.length;i++){
+  const j=(i+1)%outline.length,a=outline[i],b=outline[j],u=eaves[i],v=eaves[j]
+  quad([a[0],.36,a[1]],top(...a,-.1),top(...b,-.1),[b[0],.36,b[1]],wall)
+  quad(top(...a,-.1),top(...u,-.1),top(...v,-.1),top(...b,-.1),edge)
+  quad(top(...u,-.1),top(...u),top(...v),top(...v,-.1),edge)
+ }
+ for(const [l,r,z] of [[-3.77,-.98,-.62],[-.98,3.77,-1.94]]){
+  quad(top(l,z),top(r,z),top(r,1.94),top(l,1.94),sheet)
+  if(fine)for(let x=l+.2;x<r;x+=.39)beam(top(x,z+.2,.006),top(x,1.91,.006),.034,0x70a7b9)
+ }
+ if(far)return
+ // The lane-facing openings are inferred. The front row hides the facade.
+ box(-.6,1.32,1.85,1.02,2.16,.12,0x755546)
+ for(const x of [-2.37,1.85]){
+  box(x,1.65,1.86,1.68,1.14,.12,glass,true)
+  if(!near)continue
+  for(const u of [-.84,0,.84])box(x+u,1.65,1.94,.065,1.17,.06,edge)
+  for(const y of [1.04,2.26])box(x,y,1.94,1.8,.08,.16,stone)
+ }
+ if(!near)return
+ box(-.6,1.91,1.93,.72,.57,.05,glass,true)
+ box(-.6,2.54,2.05,1.44,.09,.58,edge)
+ box(-.6,.04,2.02,1.25,.46,.52,stone)
+ if(fine){
+  box(0,2.96,1.95,7.55,.12,.12,metal)
+  box(3.46,1.58,1.93,.095,2.78,.095,metal)
+  box(-.23,1.16,1.96,.05,.21,.07,stone)
+ }
+}
+
+const localProfiles={alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}
