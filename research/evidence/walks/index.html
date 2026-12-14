@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 추천 산책 · 거리 경관 전후 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f1;color:#173b32;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+main{max-width:1460px;margin:auto;padding:clamp(16px,4vw,64px)}
+header,.bar,.links,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #ccd6ce;padding-bottom:16px;margin-bottom:28px}
+b{letter-spacing:.09em;font-size:.78rem}a{color:#236b55;text-underline-offset:4px}
+h1{font-size:clamp(26px,3.5vw,45px);line-height:1.14;letter-spacing:-.045em;margin:0 0 10px}
+p{margin:0 0 24px;color:#486257}
+select,button{font:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid #c9d4ce;border-radius:9px;min-height:43px;padding:6px 13px}
+select{max-width:100%;font-weight:650}
+button:hover{background:#e2ece3}
+button[aria-pressed=true]{background:#165444;color:#fff;border-color:#165444}
+button:disabled{opacity:.5;cursor:default}
+.bar{margin:18px 0}.links{margin-left:auto;gap:16px}
+nav{gap:6px;margin-bottom:17px}nav button{font-size:14px;min-height:38px;padding:4px 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;position:relative;min-width:0}
+figure a{display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(#cadde3,#eaf2eb 48%,#fff8ef)}
+.night figure a{background:linear-gradient(#111b31,#454360 54%,#191f30)}
+img{width:100%;display:block}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;margin:10px 0}
+strong{font-size:17px}
+footer{border-top:1px solid #ccd6ce;padding-top:18px;font-size:14px;margin-top:25px}
+footer p{margin-bottom:12px}#status{font-size:14px;margin:4px 0 14px}
+@media(max-width:750px){.pair{grid-template-columns:1fr}.links{margin:4px 0;width:100%}figcaption{margin:6px 0}.bar{gap:6px}header{margin-bottom:20px}nav{gap:4px}}
+</style>
+<main>
+<header><b>SEOUL TOUR　/　2026.12.14</b><a href="https://github.com/yoophi/seoul-tour/blob/main/docs/WALK-REVIEW.md">코스별 조치와 검증 기록 ↗</a></header>
+<h1>서울 추천 산책길의 변화</h1>
+<p>21개 코스의 같은 위치와 방향에서 바라본 거리입니다. 105개 정규 지점에 굽은 길과 교량·계단 33곳, 야간 18곳을 더했습니다.</p>
+<div class="bar">
+<select id="course" aria-label="산책 코스"></select>
+<button id="day" aria-pressed="true">낮</button><button id="night" aria-pressed="false">밤</button>
+<div class="links"><a id="source">서울시 안내 ↗</a><a id="walk">이 코스 걷기 →</a></div>
+</div>
+<nav id="points" aria-label="비교 지점"></nav>
+<p id="status" aria-live="polite">검증 데이터를 읽고 있습니다.</p>
+<section class="pair">
+<figure><a target="_blank" rel="noopener"><img alt="변경 전"></a><figcaption><strong>변경 전</strong><span></span></figcaption></figure>
+<figure><a target="_blank" rel="noopener"><img alt="변경 후"></a><figcaption><strong>변경 후</strong><span></span></figcaption></figure>
+</section>
+<footer>
+<p>사람 1인칭 · 눈높이 1.6m · 960 × 540 · 5월 15일 낮 14:30 / 밤 21:30. 야간은 경의선숲길·청계천·서울숲 공원길에서 확인했습니다. 주행 차량과 행인은 순간마다 달라집니다.</p>
+<p>한 지점에서 12프레임의 간격 중앙값과 평균 그리기 호출 수를 표시합니다. 이미지를 누르면 원본 WebP가 열립니다. 지도 화면의 투명한 하늘에는 이 페이지에서 배경색을 입혔습니다.</p>
+<a href="samples.json">측정 데이터 JSON</a>　<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>
+</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id)
+const records=await fetch('samples.json').then(r=>r.json())
+const select=$('course')
+records.forEach((c,i)=>select.add(new Option(String(i+1).padStart(2,'0')+'　'+c.name,c.id)))
+const [id,mode,point]=location.hash.slice(1).split('/')
+if(records.some(c=>c.id===id))select.value=id
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length
+function show(night=false,name='0'){
+ const c=records[select.selectedIndex]
+ $('night').disabled=!c.points.some(p=>p.night)
+ night=!!night&&!$('night').disabled
+ const items=c.points.filter(p=>p.night===night),a=items.find(p=>p.name===name)||items[0]
+ document.body.classList.toggle('night',night)
+ $('day').setAttribute('aria-pressed',!night)
+ $('night').setAttribute('aria-pressed',night)
+ $('source').href=c.url
+ $('walk').href='../metro.html?walk='+c.id+'&camera=first&giant=0'
+ $('points').replaceChildren(...items.map(p=>{
+  const b=document.createElement('button')
+  b.textContent=p.name==='bend'?'굽은 길':p.name.startsWith('at')?p.d+' m':p.name+'%'
+  b.setAttribute('aria-pressed',p===a)
+  b.onclick=()=>{show(night,p.name);$('points').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  return b
+ }))
+ $('status').textContent=c.area+' · '+c.name+'　'+a.d.toFixed(1)+' / '+c.play.distance.toFixed(1)+' m　·　'+(night?'21:30':'14:30')
+ document.querySelectorAll('figure').forEach((fig,i)=>{
+  const key=i?'after':'before',f=a[key],t=[...f.dt].sort((x,y)=>x-y)
+  fig.querySelector('a').href=fig.querySelector('img').src=key+'/'+a.image
+  fig.querySelector('img').alt=c.name+' '+a.d.toFixed(1)+'m '+(i?'개선 후':'개선 전')
+  fig.querySelector('span').textContent=avg(t.slice(5,7)).toFixed(1)+' ms　·　그리기 '+avg(f.calls).toFixed(1)+'회'
+ })
+ history.replaceState(null,'','#'+c.id+'/'+(night?'night':'day')+'/'+a.name)
+ $('day').onclick=()=>show(false,a.name)
+ $('night').onclick=()=>show(true,a.name)
+}
+select.onchange=()=>show()
+show(mode==='night',point)
+</script>
+</html>
