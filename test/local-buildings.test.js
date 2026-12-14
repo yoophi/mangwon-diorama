@@ -7,10 +7,11 @@ import {buildingLayer} from '../src/model-layers.js'
 import {elevation} from '../src/geography.js'
 import {sitePlace} from '../src/landmarks.js'
 
-test('선유도와 망원동의 열 개 원본 행과 지도 레이어, 기초 높이',()=>{
+test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',()=>{
  assert.deepEqual(localSites.map(s=>[s.rows[s.tile][0],s.height]),[
   [1461,6.89],[2693,26.8],[2694,9.9],[1432,12.6],[1694,13.2],[2953,14.5],
-  [815,14.9],[2762,18.2],[1430,17.3],[3708,13.1]])
+  [815,14.9],[2762,18.2],[1430,17.3],[3708,13.1],
+  [1512,27.7],[2946,6.9],[813,10],[5401,42.8]])
  for(const tile of ['s','c']){
   const path=tile==='s'?'tiles/s.json':'map.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -26,4 +27,16 @@ test('선유도와 망원동의 열 개 원본 행과 지도 레이어, 기초 �
    }
   }
  }
+})
+
+test('망원동 네 곳의 검색 이름과 원본 용도, 높이의 근거를 보존한다',()=>{
+ const find=i=>localSites.find(s=>s.rows.c?.includes(i))
+ const dorm=find(1512),row=find(2946),villa=find(813),block=find(5401)
+ assert.equal(dorm.layer,'business')
+ assert.match(sitePlace(dorm).alias,/롯데장학재단기숙사/)
+ assert.match(sitePlace(villa).alias,/비동/)
+ assert.match(sitePlace(row).name,/무지개그린빌라/)
+ assert.deepEqual([dorm,row,villa,block].map(s=>s.source),['register','estimate','estimate','register'])
+ assert.deepEqual(block.towers.map(t=>[t.floors,t.height]),[[10,32.6],[13,42.8],[13,42.8]])
+ assert.equal(find(4453),undefined)
 })

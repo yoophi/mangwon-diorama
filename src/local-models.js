@@ -118,11 +118,164 @@ function villa(k){
  }
 }
 
+// Draw panels in the local frame of each surveyed edge. Flush glazing is
+// batched with the other panes, boxes are reserved for projecting details.
+function elevations(k,p,draw){
+ const sign=Math.sign(p.reduce((sum,[x,z],i)=>{const [a,b]=p[(i+1)%p.length];return sum+x*b-a*z},0))
+ for(let i=0;i<p.length;i++){
+  const [x,z]=p[i],[a,b]=p[(i+1)%p.length],l=Math.hypot(a-x,b-z)
+  if(l<2)continue
+  const u=(a-x)/l,v=(b-z)/l
+  const at=(t,y,d)=>[x+u*t+sign*v*d,y,z+v*t-sign*u*d]
+  function panel(t,y,w,h,d,color,lit=false){
+   const left=t-w/2,right=t+w/2
+   k.quad(at(left,y,d),at(left,y+h,d),at(right,y+h,d),at(right,y,d),color,lit)
+  }
+  function ledge(t,y,w,h,d,color){
+   k.box(...at(t,y,d/2-.02),w,h,d,color,false,Math.atan2(v,u))
+  }
+  draw({l,panel,ledge,nx:sign*v,nz:-sign*u})
+ }
+}
+
+function brickHouse(k){
+ const {solid,outline,s,far,near,fine,glass,trim,box}=k
+ const long=s.profile==='brickRow',top=s.height-.35,brick=long?0xa15d45:0x8a5040
+ solid(outline,-s.depth,.55,0x887f77)
+ solid(outline,.55,top,brick)
+ solid(outline,top,far?s.height:s.height-.25,0x74635a,0x718681)
+ if(far)return
+ elevations(k,outline,({l,panel,ledge,nx,nz})=>{
+  const side=Math.abs(nx)>.9,n=side?2:Math.max(1,Math.round(l/3.75))
+  for(let j=0;j<n;j++){
+   const t=(j+.5)*l/n
+   for(let f=0;f<s.floors;f++){
+    const small=side&&j===1,w=small?.84:Math.min(l/n*.69,long?2.42:1.84)
+    const y=.55+f*(top-.55)/s.floors+(small?1.31:.82),h=small?.78:1.41
+    const door=!f&&nz<-.95&&j===Math.floor(n/2)&&l>6
+    if(door){
+     panel(t,.1,1.7,2.33,.07,glass,true)
+     ledge(t,2.52,2.32,.19,.79,stone)
+     continue
+    }
+    panel(t,y,w,h,.052,trim)
+    panel(t,y+.09,w-.17,h-.18,.079,glass,true)
+    if(near)panel(t,y,.07,h,.105,trim)
+    if(fine&&long&&!small&&(j+f)%3===0)
+     for(let a=-4;a<=4;a++)panel(t+a*w*.095,y,.027,h,.12,metal)
+   }
+  }
+  if(near){
+   ledge(l/2,s.height-.15,l,.3,.24,stone)
+   if(l>6)ledge(.18,top/2,.095,top,.16,metal)
+  }
+  if(fine)for(let y=.7;y<top;y+=.16)panel(l/2,y,l,.012,.02,0xc58c72)
+ })
+ for(const x of long?[-7,5]:[0]){
+  box(x,s.height-.13,-1.3,1.32,.26,1.15,stone)
+  if(near)box(x,s.height-.03,-1.3,1,.06,.86,metal)
+ }
+}
+
+function dormitory(k){
+ const {s,solid,outline,box,far,near,fine,glass,trim}=k
+ const stonework=0xe7dfd0,pier=0xbfaa88
+ solid(outline,-s.depth,3.9,0x71675b)
+ solid(outline,3.9,24.5,stonework,0xa49e90)
+ solid(rect(-10.8,3,6,6),24.5,s.height,stonework)
+ // Open roof canopies above the Heiujeong-ro elevation and west wing.
+ box(0,27.56,10.8,30.9,.28,4.34,0x857660)
+ box(-13.28,27.56,-1.8,4.1,.28,22,0x857660)
+ for(const x of [-14.6,-7.3,0,7.3,14.6])box(x,15.64,12.46,.86,23.6,.72,pier)
+ for(const z of [-11.8,-4.8,2.2,9])box(-14.91,15.64,z,.76,23.6,.87,pier)
+ if(far)return
+ elevations(k,outline,({l,panel,nx,nz})=>{
+  const bays=Math.max(1,Math.round(l/3.75))
+  for(let j=0;j<bays;j++){
+   const t=l*(j+.5)/bays
+   panel(t,.47,l/bays-.33,3.07,.05,glass,true)
+   if(nx<-.95&&t>l-7)continue
+   for(let f=0;f<6;f++){
+    const y=4.73+f*3.38
+    panel(t,y,1.41,1.76,.06,metal)
+    panel(t,y+.08,1.25,1.6,.09,0x47657a,true)
+    if(near)panel(t,y,.08,1.76,.14,trim)
+   }
+  }
+  if(fine)for(let y=4.2;y<24.5;y+=.59)panel(l/2,y,l,.016,.025,0xbdb19d)
+ })
+ box(-14.69,13.97,11.92,1.56,20.94,1.7,0x40647b,true)
+ box(-4.18,13.99,-8.56,5.83,20.98,.31,glass,true)
+ box(-3.8,3.49,13.42,6,.26,2.15,metal)
+ if(!near)return
+ for(let j=0;j<12;j++){
+  box(-14.69,4+j*1.81,11.92,1.64,.092,1.78,metal)
+  box(-4.18,4+j*1.81,-8.76,5.92,.098,.14,metal)
+ }
+ for(let i=0;i<6;i++)box(-15.24,21.4,5.55+i*.69,.17,.64,.5,0x973938)
+ for(let i=0;i<8;i++)box(2+i*1.4,24.97,4,1.18,.94,2.8,metal)
+}
+
+function blenheim(k){
+ const {s,solid,outline,near,far,fine,glass,trim,wall}=k
+ const base=7.6
+ solid(outline,-s.depth,base,0x996d58,0xa09883)
+ if(!far)elevations(k,outline,({l,panel,ledge})=>{
+  const n=Math.ceil(l/4)
+  for(let j=0;j<n;j++){
+   const t=(j+.5)*l/n
+   panel(t,.36,l/n*.89,3.6,.08,glass,true)
+   if(near)panel(t,4.8,l/n*.72,1.91,.08,metal)
+  }
+  ledge(l/2,4.18,l,.23,.52,0x65493f)
+ })
+ for(const tower of s.towers){
+  const {outline:p,height:h,floors}=tower
+  // Keep roof equipment inside the registered height envelope.
+  const cx=p.reduce((v,q)=>v+q[0],0)/p.length,cz=p.reduce((v,q)=>v+q[1],0)/p.length
+  const eaves=h-1.72
+  solid(p,base,eaves,wall)
+  solid(p,eaves,eaves+.32,trim,0x889492)
+  solid(rect(cx,cz,10,6),eaves+.32,h,wall,0xced3cf)
+  if(near){
+   for(const side of [-1,1])for(const dx of [-5,-2,1,4]){
+    k.box(cx+dx,eaves+.67,cz+side*5.5,2,.7,2.35,trim)
+    k.box(cx+dx,eaves+1.05,cz+side*5.5,1.57,.09,1.87,metal)
+   }
+  }
+  if(far)continue
+  const n=near?floors-2:4,step=(eaves-base)/n
+  elevations(k,p,({l,panel,ledge,nz})=>{
+   for(let j=0;j<5;j++){
+    const t=l*(j+.5)/5,w=l/5
+    panel(t,base,w-.06,eaves-base,.04,j%2?0x778797:0xe0e2de)
+    if(near&&j%2)ledge(t-w/2,base+(eaves-base)/2,.38,eaves-base,.45,trim)
+    for(let f=0;f<n;f++){
+     const y=base+step*f
+     const pane=j===2?.45:j%2?.82:.69
+     panel(t,y+step*.21,w*pane,step*.64,.093,j%2?0x526476:0x628897,(j*5+f*3+tower.floors)%7!==0)
+     if(!near)continue
+     panel(t,y+step*.21,.09,step*.64,.12,trim)
+     if(Math.abs(nz)>.8&&j===1){
+      ledge(t,y+.1,w*.87,.21,.74,metal)
+      ledge(t,y+.92,w*.87,.08,.74,trim)
+     }
+     if(fine&&j!==2)for(let b=0;b<3;b++)panel(t,y+.21+b*.23,w*pane,.045,.16,metal)
+    }
+   }
+   if(near)ledge(l/2,eaves+.13,l+.48,.26,.67,trim)
+  })
+ }
+}
+
 export function localModel(kit,s){
  const k=shell(kit,s)
  if(s.profile==='visitor')visitor(k)
  else if(s.profile==='sport')sport(k)
  else if(s.profile==='store')store(k)
+ else if(s.profile==='brickRow'||s.profile==='brickVilla')brickHouse(k)
+ else if(s.profile==='dormitory')dormitory(k)
+ else if(s.profile==='blenheim')blenheim(k)
  else villa(k)
  k.flush()
 }
