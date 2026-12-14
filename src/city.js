@@ -39,7 +39,7 @@ const ends=[],firstFace=idx.length/3
 for(const house of D.buildings){
  if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const box=boxFor(house)
- const [p,floors,k,height]=house,f=floors||2
+ const [p,floors,k,height]=house,f=floors||house[6]?.assumed||2
  let x=0,z=0,l=0,a=0,y=0
  for(let j=0;j<p.length;j++){
   const [u,v]=p[j],[X,Z]=p[(j+1)%p.length];x+=u;z+=v;y+=h(u,v)
@@ -71,7 +71,7 @@ for(const house of D.buildings){
   continue
  }
  if(campus){
-  campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a,!!campus.lid),box})
+  campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a,!!campus.lid||campus.school!=null),box})
   ends.push(idx.length/3)
   continue
  }

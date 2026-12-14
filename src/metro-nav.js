@@ -1,3 +1,4 @@
+import {schoolMatches} from './school-search.js'
 import {roseMatch} from './rose-site.js'
 import {commercialPlaces,heightSources} from './commercial-sites.js'
 import {bikePlaces} from './bike-roads.js'
@@ -147,6 +148,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    Object.assign(goal,{a,e,span:Math.max(span,span*.6*innerWidth/innerHeight),y:height(q.x,q.z)+(hall.kind==='gate'?21:10)})
   }
   if(q.campus)Object.assign(goal,campusPose(campuses.find(c=>c.osm===q.osm),innerWidth/innerHeight))
+  if(q.grade!=null)Object.assign(goal,{a:-.18,e:.85,span:Math.max(300,240*innerWidth/innerHeight)})
   if(q.viaduct)Object.assign(goal,{y:q.y,e:.48,span:Math.max(300,215*innerWidth/innerHeight)})
   if(q.exit){
    const a=q.angle*Math.PI/180
@@ -291,16 +293,18 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   const coursesOnly=category==='walks'||!category&&courseCategory(query)
   const text=query.replace(/\s/g,'').toLowerCase()
   const commercialOnly=category==='commercial'||!category&&['고층상업','고층상업건물','상업건물','15층이상','서울고층'].includes(text)
-  const term=campusOnly||coursesOnly||commercialOnly?'':text
+  const schoolsOnly=category==='schools'||!category&&['초등학교','중학교','고등학교','초중고','초·중·고'].includes(text)
+  $('#findSchools').setAttribute('aria-pressed',String(schoolsOnly))
+  const term=schoolsOnly||campusOnly||coursesOnly||commercialOnly?'':text
   $('#findCommercial').setAttribute('aria-pressed',String(commercialOnly))
   list.replaceChildren()
   list.scrollTop=0
   $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
   $('#findCourses').setAttribute('aria-pressed',String(coursesOnly))
-  $('#analysis').hidden=campusOnly||coursesOnly||commercialOnly
-  field.placeholder=category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
+  $('#analysis').hidden=schoolsOnly||campusOnly||coursesOnly||commercialOnly
+  field.placeholder=category==='schools'?'학교명, 학교급 또는 시·구 검색':category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
    category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
-  list.classList.toggle('campusList',campusOnly)
+  list.classList.toggle('campusList',campusOnly||schoolsOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
   const yeouidoOnly=term==='여의도고층'
   const bikesOnly=['자전거','자전거길','자전거도로','서울자전거길','서울자전거도로','한강자전거길','한강자전거도로'].includes(term)
@@ -324,11 +328,18 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
   const count=$('#campusSummary')
-  count.hidden=!campusOnly
+  count.hidden=!campusOnly&&!schoolsOnly
   const summary=$('#courseSummary')
   summary.hidden=!coursesOnly
   $('#courseSource').hidden=!coursesOnly
-  if(coursesOnly){
+  if(schoolsOnly){
+   items=schoolMatches(text.replaceAll('·','')==='초중고'?'':query)
+   $('#findPlaces h2').textContent='지도 내 초·중·고등학교'
+   const counts=[0,0,0]
+   for(const q of items)counts[q.grade]++
+   count.textContent=items.length.toLocaleString('ko-KR')+'개교 · 초 '+counts[0]+' · 중 '+counts[1]+' · 고 '+counts[2]
+  }
+  else if(coursesOnly){
    items=courseMatches(query)
    summary.textContent=items.length+'개 코스 · 사람 1배속 기준 · 선택하면 지도에 경로가 표시됩니다.'
   }
@@ -359,7 +370,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    const visits=diningPlaces(all).filter(q=>(q.name+q.alias).replace(/\s/g,'').toLowerCase().includes(term))
    // Preserve an exact landmark search, including the full three-island view.
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
-   items=[...campusMatches(query),...named,...regions,...bikePlaces,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
+   items=[...campusMatches(query),...schoolMatches(query),...named,...regions,...bikePlaces,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
    if(term.endsWith('구청')){
     // Retain nearby station matches, but present an exact office name first.
     const office=items.findIndex(q=>q.site?.hall&&q.name.split(' ')[0]===term)
@@ -374,7 +385,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    list.append(b)
    if(q.course)return
    if(q.lines)stationLabel(b,q)
-   else if(q.campus){
+   else if(q.campus||q.grade!=null){
     b.className='campusResult'
     b.setAttribute('aria-label',q.name)
     b.setAttribute('aria-description',q.gu)
@@ -419,7 +430,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   }
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
+   if(q.grade==null&&!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
    matches.push(q)
   }
   // Keep the complete navigation sequence but mount only one page at a time.
@@ -451,7 +462,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   field.focus()
  }
  $('#search').onclick=()=>results.current?results.resume():openSearch()
- for(const [id,filter] of [['#findCommercial','commercial'],['#findCampuses','campuses'],['#findCourses','walks']])$(id).onclick=()=>{
+ for(const [id,filter] of [['#findCommercial','commercial'],['#findCampuses','campuses'],['#findSchools','schools'],['#findCourses','walks']])$(id).onclick=()=>{
   category=$(id).getAttribute('aria-pressed')==='true'?'':filter
   field.value='';search();field.focus()
  }

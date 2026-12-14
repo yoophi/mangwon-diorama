@@ -6,7 +6,8 @@ const read=file=>JSON.parse(readFileSync('dist/'+file+'.json'))
 test('지적도와 건물 높이 출처',()=>{
  const {buildings}=read('map')
  assert.equal(read('parcels').length,8224)
- assert.equal(buildings.length,5811)
+ assert.equal(buildings.length,5811+1)
+ assert.equal(buildings[5811][6].added,'w688833867')
  assert.equal(buildings.filter(b=>b[3]).length,3180)
  for(const b of buildings){
   assert.ok(meters(b)>0)

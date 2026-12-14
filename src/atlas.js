@@ -150,6 +150,7 @@ function details(name,lines,url){
  dirty=true
 }
 function sourceOf(t,row){
+ if(row[6]?.outline)return '건물 윤곽 · '+(row[6].outline==='image'?'항공영상 추정':'OpenStreetMap')
  if(row[6]?.kind==='ecc')return '건물 윤곽 · OpenStreetMap, 지상부 높이는 모형'
  const origin=t.D.origins?.[t.D.buildings.indexOf(row)]
  return '건물 윤곽 · '+(origin==='OSM'?'OpenStreetMap':origin||'서울시')

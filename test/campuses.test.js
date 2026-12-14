@@ -53,7 +53,7 @@ test('대학 건물의 중간·상세 윤곽과 지붕, 검색 지점이 일치�
   prepareCampuses(region(id),d)
   const houses=new Map([0,1,2,3].flatMap(i=>read(id+'-m'+i)).flatMap(p=>p.houses).map(r=>[r[0],r]))
   const parts=Array.from({length:16},(_,i)=>read(id+'-'+i))
-  const detail=parts.flatMap(p=>p.buildings.filter(b=>b[6]))
+  const detail=parts.flatMap(p=>p.buildings.filter(b=>b[6]&&b[6].school==null))
   const rings=new Set(detail.map(b=>JSON.stringify(b[0])))
   assert.equal(rings.size,detail.length)
   for(const [i,b] of d.buildings.entries()){
@@ -132,7 +132,7 @@ test('일반 대학 건물은 단계별 기단과 지붕이 일치하고 양쪽 
   const indices=new Map(original.map((r,i)=>[JSON.stringify(r[0]),i]))
   for(let j=0;j<16;j++){
    const d=read(id+'-'+j)
-   for(const row of d.buildings.filter(b=>b[6]&&!b[6].kind)){
+   for(const row of d.buildings.filter(b=>b[6]&&b[6].school==null&&!b[6].kind)){
     const i=indices.get(JSON.stringify(row[0])),m=row[6],[md,b]=middle.get(i)
     assert.equal(m.height,meters(original[i]))
     if(original[i][3]!=null)registered++

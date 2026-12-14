@@ -1,5 +1,6 @@
 // Both the distance mesh and the city mesh call these builders. Only the
 // latter needs windows, small details and planting. Coordinates in metres.
+import {schoolWing} from './school-models.js'
 import {fits,inside} from './geography.js'
 import {clipWing} from './campus-sites.js'
 export const gateSupports=p=>[clipWing(p,([x,z])=>z-x-443),clipWing(p,([x,z])=>x-z+408)]
@@ -221,6 +222,10 @@ export function campusModel(args){
   for(const zone of wings||[args]){
    const h=zone.y+height
    sides(zone.p,zone.base,zone.y,0xb4a995)
+   if(args.school!=null){
+    schoolWing(zone,args,slab,sides,rect)
+    continue
+   }
    if(args.lid){
     aerialRoof(zone,args,slab,sides,rect)
     continue
@@ -229,6 +234,7 @@ export function campusModel(args){
    slab(zone.p,h-.4,h,0xe0d8c6,roof)
   }
  }
+ if(args.school!=null)return
  if(kind)models[kind]({...args,b,slab,rect,gable,sides,detail})
  else if(top&&!wings&&detail){
   const high=args.facade===9

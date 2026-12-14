@@ -1,3 +1,4 @@
+import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {olympicGround} from './olympic-ground.js'
 import {campusGround} from './campuses.js'
@@ -136,6 +137,7 @@ export function tilePaint(D,markings,region){
   olympicGround(ctx,region)
   neighbourhoodGround(ctx,region)
   campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
+  schoolGround(ctx,D.schoolFields)
   villageGround(ctx,region)
   palaceGround(ctx,region)
  })

@@ -32,7 +32,7 @@ test('망원 건물의 주용도 분류와 용도 미상 처리',()=>{
  const {buildings}=JSON.parse(readFileSync('dist/map.json'))
  const counts={homes:0,business:0,other:0}
  for(const house of buildings)counts[buildingLayer(house)]++
- assert.deepEqual(counts,{homes:4136,business:1337,other:338})
+ assert.deepEqual(counts,{homes:4136,business:1337,other:339})
  assert.equal(buildingLayer([]),'other')
 })
 

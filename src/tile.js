@@ -1,3 +1,4 @@
+import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {prepareApartments} from './apartment-models.js'
 import {railMaterial} from './rail-surface.js'
@@ -26,7 +27,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus9'
+ const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic3':'schools1'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -50,7 +51,7 @@ export async function tile(region){
  if(D.campusTrees)D.trees.push(...D.campusTrees)
  if(D.campusPlanting)D.trees.push(...D.campusPlanting)
  clearVenueTrees(region,D)
- if(id==='c'||campus||sites.some(s=>s.royal&&s.tile===id)){
+ if(id==='c'||D.schoolFields?.length||campus||sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width
   const ctx=canvas.getContext('2d')
@@ -58,6 +59,7 @@ export async function tile(region){
   ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
   neighbourhoodGround(ctx,region)
   if(campus)campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
+  schoolGround(ctx,D.schoolFields)
   palaceGround(ctx,region)
   tex.image=canvas;tex.needsUpdate=true
  }

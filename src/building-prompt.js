@@ -33,7 +33,7 @@ export function tileTarget(q,i,data){
  prepareApartments(data)
  const target=rowTarget(q,i,data.buildings[i])
  // ECC is appended for rendering and has no row in the municipal source.
- if(i>=originalCount)target.refs=[]
+ if(i>=originalCount||data.buildings[i][6]?.added)target.refs=[]
  return target
 }
 
@@ -43,7 +43,7 @@ export function rowTarget(q,i,row){
  const x=q.x+p.reduce((v,a)=>v+a[0],0)/p.length,z=q.z+p.reduce((v,a)=>v+a[1],0)/p.length
  const id=row[7]?.id||row[6]?.id
  return {tile:q.id,id,refs:[[q.id,[i]]],name:name||use||'일반 건물',x,z,
-  info:[row[7]?'scripts/apartments.tsv · src/apartment-models.js':id?'src/campus-sites.js · src/campus-models.js':'',use,layerNames[buildingLayer(row)],heightText(row)].filter(Boolean).join(' · ')}
+  info:[row[6]?.school!=null?'scripts/school-sites.json · src/school-models.js':row[7]?'scripts/apartments.tsv · src/apartment-models.js':id?'src/campus-sites.js · src/campus-models.js':'',use,layerNames[buildingLayer(row)],heightText(row)].filter(Boolean).join(' · ')}
 }
 function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s

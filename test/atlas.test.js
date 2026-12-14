@@ -75,7 +75,7 @@ test('독립 강남을 포함한 모든 구역이 유일한 주소를 가진다'
  assert.equal(new Set(regions.map(t=>[t.x,t.z].join(','))).size,regions.length)
 })
 test('외곽 구역의 건물과 가로수 수 일치',()=>{
- for(const [r,b,h,s] of [[2,63457,23771,32678],[3,96720,36618,38860]]){
+ for(const [r,b,h,s] of [[2,63457+1,23771,32678],[3,96720+2,36618,38860]]){
   const ring=tiles.filter(t=>Math.max(Math.abs(t.x),Math.abs(t.z))===r*2000)
   assert.equal(ring.length,8*r);assert.deepEqual(sum(ring).slice(0,3),[b,h,s])
  }
@@ -102,7 +102,7 @@ test('서울 외곽 포함 304칸의 자료와 강남 독립 구역을 구분한
  assert.equal(tiles.length,304)
  const [n,h,trees]=sum(tiles)
  const center=JSON.parse(readFileSync('dist/trees.json'))
- assert.deepEqual([n,h,trees+center.length],[716468,258337,281710])
+ assert.deepEqual([n,h,trees+center.length],[716468+30,258337,281710])
  assert.equal(new Set(regions.map(t=>t.name)).size,304)
  assert.equal(regions.reduce((n,t)=>n+neighbors(t).filter(q=>!q.center&&q.target).length,0),2226)
 })

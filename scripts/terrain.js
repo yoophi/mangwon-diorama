@@ -1,3 +1,4 @@
+import {applySchools,applySchoolGround} from './school-models.js'
 import {gradeMangwonjeong,plantMangwonjeong} from './mangwonjeong.js'
 import {borderTrees,iparkTrees} from '../src/neighbourhood-ground.js'
 import {campuses} from '../src/campuses.js'
@@ -153,6 +154,7 @@ function prepareTerrain(){
    for(let i=0;i<row.length;i++)row[i]=Math.round(ground[k+i]*10)/10
   })
   if(q.id==='x8z1')prepareIlgam(d)
+  applySchoolGround(q,d)
   prepareParks(q,d)
   if(q.id==='c'){
    plantMangwonjeong(d,inside)
@@ -183,6 +185,7 @@ for(const q of regions){
  const d=source(q)
  applyTerrain(q,d)
  apartments(q.id,d)
+ applySchools(q,d)
  writeFileSync('dist/'+filename(q),JSON.stringify(d))
 }
 

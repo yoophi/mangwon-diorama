@@ -31,7 +31,7 @@ test('높이 출처와 가정의 일관성',()=>{
   else if(!b[1]){assumed++;assert.match(provenance(b),/가정/)}
   else assert.match(provenance(b),/계산/)
  }
- assert.deepEqual([registry,assumed],[3180,209])
+ assert.deepEqual([registry,assumed],[3180,209+1])
 })
 import {fits} from '../src/geography.js'
 test('한강 수면과 주차장 상부를 지상 건물로 덮지 않는다',()=>{
