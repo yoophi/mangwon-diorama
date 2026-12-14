@@ -274,9 +274,17 @@ def generate(records, regions):
         strips = []
         if occupancy[key, i] == 1:
             strips = line_lengths(poly, edge, bay, buildings, streets, penalties, fits)
+        # Surveyed corner entrance in Mangwon. The generic nearest-wall ray
+        # finds the right wing, but the logo belongs over the chamfered door.
+        if (key, i, label, floor) == ("c", 1062, "CU", 1) and occupancy[key, i] == 1:
+            edge, bay = 3, 0
+            (a, b), (u, v) = poly.exterior.coords[edge:edge+2]
+            x, z = (a+u)/2, (b+v)/2
+            assert math.hypot(x-ox+264.515, z-oz+.825) < .01
+            strips = [0, 0, "corner"]
         if strips:
             stats["line "+label] += 1
-            stats["sides"] += sum(n > 0 for n in strips)
+            stats["sides"] += 2 if strips[-1] == "corner" else sum(n > 0 for n in strips)
         result[key].append([i, edge, bay, label, floor if raw else 0, round(x-ox, 2), round(z-oz, 2), *strips])
         stats["walk" if walk else "road"] += 1
         stats["osm"] += corroborated

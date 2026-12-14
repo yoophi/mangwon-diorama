@@ -1,4 +1,4 @@
-import {drawStorePanel,storePanel,storeAtlas} from './store-signs.js'
+import {drawStorePanel,drawCornerPanel,storePanel,storeAtlas} from './store-signs.js'
 import {apartmentModel} from './apartment-models.js'
 import {campusModel} from './campus-models.js'
 import {hanokKey,hanokModel} from './namsangol.js'
@@ -87,12 +87,12 @@ for(const [id,house] of D.buildings.entries()){
  }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  const panel=panels?.find(s=>s.floor===1&&s.edge===j)
+  const panel=panels?.find(s=>s.floor===1&&(s.edge===j||s.edges?.includes(j)))
   const shop=family===4&&(panel||facing(u,v))
   surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
   const len=hypot(v[0]-u[0],v[1]-u[1])
-  if(shop&&len>3.5&&style>.16){
+  if(shop&&!panel?.path&&len>3.5&&style>.16){
    const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
    const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
    const level=y-.35+(b-y+.35)*.84/f
@@ -110,6 +110,16 @@ for(const [id,house] of D.buildings.entries()){
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
  }
  if(panels)for(const panel of panels){
+  if(panel.path){
+   drawCornerPanel(panel,(lit,points)=>{
+    surface=lit?-1:0
+    const i=pos.length/3
+    for(const args of points)vert(...args)
+    idx.push(i,i+1,i+2)
+    if(points.length===4)idx.push(i,i+2,i+3)
+   })
+   continue
+  }
   surface=-1
   const i=pos.length/3
   drawStorePanel(panel,box,vert)

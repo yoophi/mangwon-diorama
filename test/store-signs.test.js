@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {cityModel} from '../src/city.js'
-import {drawStorePanel,storePanel} from '../src/store-signs.js'
+import {drawCornerPanel,drawStorePanel,storePanel} from '../src/store-signs.js'
 import {elevation,inside} from '../src/geography.js'
 import {meters} from '../src/heights.js'
 import {replacements} from '../src/landmark-sites.js'
@@ -39,10 +39,13 @@ test('편의점 간판은 확인한 건물의 해당 층 바깥쪽 한 칸에만
    assert(inside([cx-.01*nx,cz-.01*nz],p)&&!inside([cx+.2*nx,cz+.2*nz],p))
    assert(width>2&&width<=4.2&&start>.11&&end<Math.hypot(u-a,v-b)-.11)
    if(bands.length){
-    assert.equal(bands.length,2)
     assert.equal(d.storeSigns[i].length,1)
-    assert(bands.every(n=>Number.isInteger(n)&&n>=0))
-    assert(span>=width+.44&&span<=16)
+    if(panel.path)assert.deepEqual([id,i,...bands],['c',1062,0,0,'corner'])
+    else{
+     assert.equal(bands.length,2)
+     assert(bands.every(n=>Number.isInteger(n)&&n>=0))
+     assert(span>=width+.44&&span<=16)
+    }
     if(id!=='gangnam')lines[brand]=(lines[brand]||0)+1
    }else assert(Math.abs(span-width)<1e-6)
    assert(y-height/2>bottom+(panel.floor-1)*rise&&y+height/2<bottom+panel.floor*rise)
@@ -68,7 +71,7 @@ test('망원 상세 청크에서 간판과 외벽의 선택 및 레이어가 일
   }
  }
  assert.deepEqual(seen,d.storeSigns)
- const ids=[1062,290,2276],buildings=ids.map(i=>d.buildings[i])
+ const ids=[1468,290,2276],buildings=ids.map(i=>d.buildings[i])
  const storeSigns=ids.map(i=>d.storeSigns[i])
  const boxes=[]
  const {city,ends}=cityModel({D:{buildings,roads:d.roads,storeSigns},h:()=>10,skirt:false,
@@ -121,4 +124,35 @@ test('도로 쪽 색띠를 연장해도 외곽 방향에 관계없이 로고 위
   const shared=storePanel(p,ref,0,9,3,false)
   assert(Math.abs(shared.span-shared.width)<1e-6)
  }
+})
+
+test('망원 CU는 모서리 출입구 중앙에 로고가 하나 있고 양쪽 도로에 색띠가 이어진다',()=>{
+ const d=tile('c'),house=d.buildings[1062],p=house[0],refs=d.storeSigns[1062]
+ const panel=storePanel(p,refs[0],0,6.5,2)
+ assert.deepEqual(panel.edges,[2,3,4])
+ const faces=[]
+ drawCornerPanel(panel,(lit,vertices)=>{
+  assert(vertices.flat().every(Number.isFinite))
+  if(lit)faces.push(vertices)
+ })
+ const logos=faces.filter(([a,,b])=>(a[4]-.5)*(b[4]-.5)<0)
+ assert.equal(logos.length,1)
+ const [a,,b]=logos[0]
+ for(const [i,axis] of [[0,0],[2,1]]){
+  const center=(p[3][axis]+p[4][axis])/2
+  assert(Math.abs((a[i]+b[i])/2-center-.25*[panel.nx,panel.nz][axis])<1e-6)
+ }
+ for(const face of faces)if(face!==logos[0]){
+  assert(face.every(v=>v[4]<=.125)||face.every(v=>v[4]>=.875))
+ }
+ for(let i=1;i<faces.length;i++)assert.deepEqual(faces[i-1][2].slice(0,3),faces[i][1].slice(0,3))
+ const boxes=[]
+ const {city,ends}=cityModel({D:{buildings:[house],roads:d.roads,storeSigns:[refs]},h:()=>10,
+  skirt:false,rand:()=>.9,pick:a=>a[0],boxFor:()=> (...args)=>boxes.push(args),mat:()=>({}),mesh:g=>g})
+ assert(!boxes.some(b=>b[4]===.24||b[5]===.72))
+ assert.equal(city.attributes.finish.array.filter(x=>x===-1).length,faces.length*4)
+ const layers=filterBuildings(city,0,ends,['business'])
+ assert.equal(layers.pick(ends[0]-1),0)
+ layers.apply({business:false})
+ assert.equal(city.drawRange.count,0)
 })

@@ -39,7 +39,7 @@ export function storeAtlas(){
 }
 
 // Reserve a single shop bay. Use the same storey grid as the facade shader.
-export function storePanel(ring,[edge,bay,label,level,before=0,after=0],bottom,top,floors,onlySign=true){
+export function storePanel(ring,[edge,bay,label,level,before=0,after=0,shape],bottom,top,floors,onlySign=true){
  const [x,z]=ring[edge],[u,v]=ring[(edge+1)%ring.length]
  const length=Math.hypot(u-x,v-z),pitch=length/Math.max(1,Math.round(length/3.8))
  const width=Math.min(4.2,pitch-.24),rise=(top-bottom)/floors
@@ -57,7 +57,12 @@ export function storePanel(ring,[edge,bay,label,level,before=0,after=0],bottom,t
  const start=along-width/2-(onlySign?before/100:0)
  const end=along+width/2+(onlySign?after/100:0)
  const span=end-start,shift=sign*((start+end)/2-along)
- return {edge,cx,cz,nx,nz,y,width,height,start,end,span,shift,angle:Math.atan2(dz,dx),floor,row}
+ const panel={edge,cx,cz,nx,nz,y,width,height,start,end,span,shift,angle:Math.atan2(dz,dx),floor,row}
+ if(onlySign&&shape==='corner'){
+  panel.edges=[(edge+ring.length-1)%ring.length,edge,(edge+1)%ring.length]
+  panel.path=cornerPath(ring,panel,sign)
+ }
+ return panel
 }
 
 export function drawStorePanel(panel,box,vertex){
@@ -68,4 +73,45 @@ export function drawStorePanel(panel,box,vertex){
   const d=(a-.5)*span+shift
   vertex(cx+.232*nx+d*nz,y+(b-.5)*height,cz+.232*nz-d*nx,0xffffff,.5+d/width,1-(row*144+136-b*128)/432)
  }
+}
+
+// Sweep a lightbox across the two street walls and their chamfer. The front
+// turns around the wall vertices, with a single uninterrupted logo on the door.
+function cornerPath(ring,{edges,width},sign){
+ const path=[]
+ let previous
+ for(const [k,edge] of edges.entries()){
+  const [x,z]=ring[edge],[u,v]=ring[(edge+1)%ring.length]
+  const len=Math.hypot(u-x,v-z),dx=(u-x)/len,dz=(v-z)/len
+  const nx=-dz*sign,nz=dx*sign
+  const at=(a,b,fx,fz,s)=>path.push({x:a,z:b,frontX:a+.25*fx,frontZ:b+.25*fz,s})
+  const stripe=.5+(k===2 ? .375 : -.375)*sign
+  if(previous){
+   const angle=Math.atan2(previous.nz,previous.nx)
+   const turn=Math.atan2(previous.nx*nz-previous.nz*nx,previous.nx*nx+previous.nz*nz)
+   for(let j=1;j<=6;j++){
+    const a=angle+turn*j/6
+    at(x,z,Math.cos(a),Math.sin(a),k===1 ? .5-sign*len/(2*width) : stripe)
+   }
+  }else at(x+.12*dx,z+.12*dz,nx,nz,stripe)
+  const inset=k===2 ? .12 : 0
+  at(u-inset*dx,v-inset*dz,nx,nz,k===1 ? .5+sign*len/(2*width) : stripe)
+  previous={nx,nz}
+ }
+ return path
+}
+
+export function drawCornerPanel({path,y,height,row},emit){
+ const face=(p,t)=>[p.frontX,y+(t-.5)*height,p.frontZ,0xffffff,p.s,1-(row*144+136-t*128)/432]
+ const trim=(p,t,front)=>[front?p.frontX:p.x,y+(t-.5)*height,front?p.frontZ:p.z,0x253439]
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i]
+  emit(true,[face(a,0),face(a,1),face(b,1),face(b,0)])
+  for(const t of [0,1]){
+   const rim=[trim(a,t,false),trim(a,t,true),trim(b,t,true)]
+   if(a.x!==b.x||a.z!==b.z)rim.push(trim(b,t,false))
+   emit(false,rim)
+  }
+ }
+ for(const p of [path[0],path.at(-1)])emit(false,[trim(p,0,false),trim(p,1,false),trim(p,1,true),trim(p,0,true)])
 }
