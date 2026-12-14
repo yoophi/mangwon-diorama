@@ -8,11 +8,14 @@ import fs from 'node:fs'
 import {regions} from '../src/regions.js'
 import {left,north,width,depth} from '../src/metro-grid.js'
 fs.mkdirSync('dist/metro-data',{recursive:true})
+const residences=[]
 const index=[],han=riverField(),water=overviewWater()
 const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('dist/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
+ for(const a of Object.values(d.apartments||{}))if(!a.fragment)
+  residences.push([a.label,q.x+a.x,q.z+a.z,a.y,a.h,a.f,a.id,q.name,a.source])
  const areas=q.id==='c'?mangwonAreas(d):d.areas
  han.add(q,areas)
  water.add(q,areas)
@@ -24,6 +27,7 @@ for(const q of regions){
  }
 }
 fs.writeFileSync('dist/metro-height.bin',heights)
+fs.writeFileSync('dist/metro-data/residences.json',JSON.stringify(residences))
 fs.writeFileSync('dist/metro-data/index.json',JSON.stringify(index))
 fs.writeFileSync('dist/han.bin',gzipSync(han.finish()))
 fs.writeFileSync('dist/metro-water.bin',gzipSync(water.finish()))

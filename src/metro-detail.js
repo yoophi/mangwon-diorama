@@ -50,7 +50,13 @@ export function blocks(tile,data,height){
    const key=[l.homes,l.business,l.other,blend].join()
    if(key===last)return
    last=key;o.count=0
-   for(const [x,z,h,k,,id] of rows[i])if(l[k]){
+   for(const [x,z,h,k,,id,apt] of rows[i])if(l[k]){
+    if(apt){
+     const [w,d,a,y,base]=apt
+     visibleRows[o.count]=id
+     put(o,x,(y+h+base)/2,z,w,y+h-base,d,0xdedbce,a)
+     continue
+    }
     const match=houses?.get(id)
     const u=match?blend:0
     const width=match?34+(match[5]-34)*u:34

@@ -1,3 +1,4 @@
+import {apartments} from './apartments.js'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {inside,mangwonAreas} from '../src/geography.js'
 import {meters} from '../src/heights.js'
@@ -161,5 +162,10 @@ const applyTerrain=prepareTerrain()
 for(const q of regions){
  const d=source(q)
  applyTerrain(q,d)
+ apartments(q.id,d)
  writeFileSync('dist/'+filename(q),JSON.stringify(d))
 }
+
+const solo=JSON.parse(readFileSync('public/tiles/gangnam.json'))
+apartments('gangnam',solo)
+writeFileSync('dist/tiles/gangnam.json',JSON.stringify(solo))

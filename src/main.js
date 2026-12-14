@@ -1,3 +1,4 @@
+import {prepareApartments} from './apartment-models.js'
 import {localSites} from './neighbourhood-sites.js'
 import {bikeControl} from './bike-roads.js'
 import {railSurface,railMaterial} from './rail-surface.js'
@@ -27,12 +28,13 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=ground1').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=housing1').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
 prepareDistricts({x:0,z:0},D)
 clearWaterfront({x:0,z:0,id:'c'},D)
+prepareApartments(D)
 const h=(x,z)=>elevation(D.terrain,x,z)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
 const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -421,8 +423,8 @@ function describe(e){
  putText('b',names.join(' · ')||b[5]||b[4]||'건물 정보')
  putText('span',heightText(b));putText('small',b[2]||'구조 미상')
  putText('small',provenance(b))
- const a=putText('a',b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
- a.href=b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
+ const a=putText('a',b[7]?'주거동 자료와 추정 기준':b[3]?'서울시 건축물대장':'서울도시공간포털 · 외곽선')
+ a.href=b[7]?'https://github.com/yoophi/seoul-tour/blob/main/docs/APARTMENTS.md':b[3]?'https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do':'https://urban.seoul.go.kr/view/map/main.html'
  a.target='_blank';card.hidden=false
  const [lat,lon]=coordinates(hit.point.x,hit.point.z).map(n=>n.toFixed(6))
  const pin=putText('a','선택 위치 · '+lat+', '+lon)

@@ -16,7 +16,7 @@ import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
-import {at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
+import {dataVersion,at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
@@ -155,6 +155,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    showBikes()
    Object.assign(goal,{a:0,e:1.18,span:Math.max(930,620*innerWidth/innerHeight)})
   }
+  if(q.residence)Object.assign(goal,{y:q.y+q.h*.46,span:Math.max(255,(q.h+55)*innerWidth/innerHeight*1.4),a:.36,e:.57})
   if(q.dining||q.site?.floating)Object.assign(goal,diningPose(q,innerWidth/innerHeight))
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
@@ -266,6 +267,21 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   }
   select(x,y)
  }
+ let residences,loadingResidences=false
+ function loadResidences(){
+  if(residences||loadingResidences)return
+  loadingResidences=true
+  fetch('metro-data/residences.json'+dataVersion).then(r=>{
+   if(!r.ok)throw Error(String(r.status))
+   return r.json()
+  }).then(rows=>{
+   residences=rows.map(([name,x,z,y,h,f,id,region,source])=>({
+    name,x,z,y,id,h,poi:true,residence:true,alias:'아파트 공동주택 고층주택 15층이상주거 '+f+'층 '+region,
+    region:region+' · '+f+'층 · '+heightSources[source]+' '+h+' m'
+   }))
+   if(dialog.open&&!category&&field.value.trim())search()
+  }).catch(()=>{loadingResidences=false})
+ }
  let category=''
  const allHint=field.placeholder
  function search(){
@@ -337,11 +353,12 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(term){
    const walks=courseMatches(query)
    const named=walks.filter(q=>q.name.replace(/\s/g,'').includes(term))
+   loadResidences()
    const all=places()
    const visits=diningPlaces(all).filter(q=>(q.name+q.alias).replace(/\s/g,'').toLowerCase().includes(term))
    // Preserve an exact landmark search, including the full three-island view.
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
-   items=[...campusMatches(query),...named,...regions,...bikePlaces,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers]
+   items=[...campusMatches(query),...named,...regions,...bikePlaces,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
    if(term.endsWith('구청')){
     // Retain nearby station matches, but present an exact office name first.
     const office=items.findIndex(q=>q.site?.hall&&q.name.split(' ')[0]===term)

@@ -1,3 +1,4 @@
+import {prepareApartments} from './apartment-models.js'
 import {railMaterial} from './rail-surface.js'
 import {dining} from './river-dining.js'
 import {hallHeight} from './borough-sites.js'
@@ -24,7 +25,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const r=await fetch('./'+name+'.json?v=halls1')
+ const r=await fetch('./'+name+'.json?v=housing1')
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
 }
@@ -43,6 +44,7 @@ export async function tile(region){
  clearWaterfront(region,D)
  prepareTourSites(region,D)
  const campus=prepareCampuses(region,D)
+ prepareApartments(D)
  if(D.campusTrees)D.trees.push(...D.campusTrees)
  if(D.campusPlanting)D.trees.push(...D.campusPlanting)
  clearVenueTrees(region,D)

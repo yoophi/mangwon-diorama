@@ -1,3 +1,4 @@
+import {prepareApartments} from '../src/apartment-models.js'
 import {prepareCampuses} from '../src/campuses.js'
 import {clearWaterfront} from '../src/waterfront-sites.js'
 import {prepareTourSites} from '../src/tour-sites.js'
@@ -23,6 +24,7 @@ export function chunks(q,d){
  clearVenueTrees(q,d)
  if(q.id==='c')Object.assign(d,{street:read('trees'),canopy:read('canopy'),walks:read('walks'),flow:read('flow'),guide:[['주요 명소','망원역',585,-86],['주요 명소','망원시장',229,-128],['주요 명소','망리단길',147,48],...read('guide')]})
  prepareCampuses(q,d)
+ prepareApartments(d,true)
  const h=(x,z)=>elevation(d.terrain,x,z)
  const parts=Array.from({length:16},(_,id)=>{
   const i=id%4,j=Math.floor(id/4),x=i*500-1000,z=j*500-1000
@@ -33,6 +35,7 @@ export function chunks(q,d){
  const owner=(x,z)=>parts[clamp(x)+4*clamp(z)]
  const boxes=new Map(),custom=replacements(q.id,d.buildings)
  for(const [id,row] of d.buildings.entries()){
+  if(row[7]?.fragment)continue
   if(custom.has(row)&&row[5]!=='롯데월드타워')continue
   const p=row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
@@ -60,6 +63,14 @@ export function chunks(q,d){
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
   }
   if(part.lotte===row)continue
+  if(row[7]){
+   const {angle,y,base}=row[7],c=Math.cos(angle),s=Math.sin(angle)
+   const a=p.map(([x,z])=>x*c+z*s),b=p.map(([x,z])=>z*c-x*s)
+   const u=(Math.max(...a)+Math.min(...a))/2,v=(Math.max(...b)+Math.min(...b))/2
+   boxes.set('apt'+id,[u*c-v*s,u*s+v*c,meters(row),'homes',parts.indexOf(part),id,
+    [Math.max(...a)-Math.min(...a),Math.max(...b)-Math.min(...b),angle,y,base]])
+   continue
+  }
   const k=Math.floor(x/65)+','+Math.floor(z/65)
   if(!boxes.has(k)||boxes.get(k)[2]<meters(row))boxes.set(k,[Math.round(x),Math.round(z),Math.round(meters(row)),buildingLayer(row),parts.indexOf(part),id])
  }

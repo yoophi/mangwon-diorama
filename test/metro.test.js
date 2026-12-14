@@ -63,7 +63,8 @@ test('망원과 홍대입구 32조각의 표고, 건물 소유권, 나무 수를
   assert.equal(parts.length,16)
   assert.equal(parts.reduce((n,p)=>n+p.trees.length,0),source.trees.length)
   const removed=replacements(id,source.buildings)
-  assert.equal(parts.reduce((n,p)=>n+p.buildings.length,0)+removed.size,source.buildings.length)
+  const fragments=Object.values(source.apartments||{}).filter(a=>a.fragment)
+  assert.equal(parts.reduce((n,p)=>n+p.buildings.length,0)+removed.size+fragments.length,source.buildings.length)
   for(const [i,p] of parts.entries()){
    if(i%4<3)assert.deepEqual(p.terrain.map(r=>r[32]),parts[i+1].terrain.map(r=>r[0]))
    if(i<12)assert.deepEqual(p.terrain[32],parts[i+4].terrain[0])

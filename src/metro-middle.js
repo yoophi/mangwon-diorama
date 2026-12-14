@@ -1,3 +1,4 @@
+import {apartmentModel} from './apartment-models.js'
 import {campusModel} from './campus-models.js'
 import {hanokModel} from './namsangol.js'
 import {wallColor,roofColor} from './finishes.js'
@@ -24,9 +25,14 @@ export function middleGeometry(d){
   const top=ring.map(point)
   for(const [i,j,k] of T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]))tri(top[k],top[j],top[i],tint)
  }
- for(const [id,x,z,h,type,w,depth,deg,outline,campus] of d.houses){
+ for(const [id,x,z,h,type,w,depth,deg,outline,campus,apt] of d.houses){
   const finish=d.finishes?.[ends.length]
   const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  if(apt){
+   apartmentModel(outline,apt,face,cap,false)
+   ends.push(vertices.length/9);types.push('homes')
+   continue
+  }
   if(campus){
    campusModel({...campus,p:outline,a,c:wallColor(finish),roof:roofColor(finish),wall:face,cap,detail:false})
    ends.push(vertices.length/9);types.push('other')

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {BoxGeometry,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {buildingHit,promptText,rowTarget,tileTarget} from '../src/building-prompt.js'
+import {prepareApartments} from '../src/apartment-models.js'
 import {prepareCampusBuildings} from '../src/campuses.js'
 import {filterBuildings} from '../src/model-layers.js'
 
@@ -12,14 +13,17 @@ const rows=JSON.parse(readFileSync('public/tiles/x3z-1.json')).buildings
 test('상세 묶음에서 원본 건물의 행 번호를 보존한다',()=>{
  const prepared=JSON.parse(readFileSync('dist/tiles/'+q.id+'.json'))
  prepareCampusBuildings(q,prepared)
+ assert.deepEqual(prepared.buildings.filter((_,i)=>prepared.apartments[i]),rows.filter((_,i)=>prepared.apartments[i]))
+ prepareApartments(prepared,true)
  let count=0,enhanced=0
  for(let i=0;i<16;i++){
   const d=JSON.parse(gunzipSync(readFileSync('dist/metro-data/x3z-1-'+i+'.bin')))
   for(const [n,b] of d.buildings.entries()){
    const index=d.buildingRows[n]
-   assert.equal(JSON.stringify(b[0]),JSON.stringify(rows[index][0]))
+   assert.equal(JSON.stringify(b[0]),JSON.stringify(prepared.apartments[index]?.outline??rows[index][0]))
    assert.equal(JSON.stringify(b),JSON.stringify(prepared.buildings[index]))
-   if(b[6])enhanced++
+   if(b[7])assert.equal(b[7].id,prepared.apartments[index].id)
+   else if(b[6])enhanced++
    else assert.equal(JSON.stringify(b),JSON.stringify(rows[index]))
    count++
   }

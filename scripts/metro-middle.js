@@ -25,7 +25,11 @@ function footprint(row,id){
  // Preserve concave footprints instead of covering neighbouring streets.
  const poly=Math.max(w,d)>32&&Math.abs(area)<1.45*w*d
  const box=[id,round(x),round(z),Math.max(1,round(meters(row))),kind,Math.max(1,round(w)),Math.max(1,round(d)),round(angle*180/Math.PI)]
- if(row[6]){
+ if(row[7]){
+  const {x,z,y,base,h,f,profile,angle,radius}=row[7]
+  box.push(p,null,{x,z,y,base,h,f,profile,angle,radius})
+ }
+ else if(row[6]){
   const {kind,y,base,height,wings}=row[6]
   box.push(p,{kind,y,base,height,wings})
  }
@@ -43,7 +47,7 @@ export function middlePacks(parts,buildings,blocks){
    const key=coord(0)+','+coord(1)
    const hanok=p.namsan&&hanokKey(row)
    if(hanok)hanoks[id]=hanok
-   if(row[6]||hanok||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
+   if(row[7]||row[6]||hanok||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
    const old=buckets.get(key)
    if(!old||meters(row)>meters(old)){
     if(old!==null)buckets.set(key,row)

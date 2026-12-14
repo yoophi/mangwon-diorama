@@ -1,3 +1,4 @@
+import {apartmentModel} from './apartment-models.js'
 import {campusModel} from './campus-models.js'
 import {hanokKey,hanokModel} from './namsangol.js'
 import {finishCode,roofColor,wallColor} from './finishes.js'
@@ -64,6 +65,11 @@ for(const house of D.buildings){
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=wallColor(finish),roof=roofColor(finish)
+ if(house[7]){
+  apartmentModel(p,house[7],wall,(ring,y,c)=>cap(ring,y,c,a),true)
+  ends.push(idx.length/3)
+  continue
+ }
  if(campus){
   campusModel({...campus,p,f,c,roof,a,wall,cap:(ring,h,t)=>cap(ring,h,t,a),box})
   ends.push(idx.length/3)
