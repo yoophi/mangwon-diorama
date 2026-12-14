@@ -1,3 +1,4 @@
+const railPixels=require('./rail-pixels.cjs')
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
  const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
@@ -39,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    const visible=async(id,show)=>page.waitForSelector(id,{state:show?'visible':'hidden'})
    await visible('#trainPin',true)
    // Read the actual mesh in WebGL above the centre, independent of
-   // the route canvas and the accessible DOM label.
+   // the station labels and the accessible DOM label.
    const pinPixels=()=>page.evaluate(()=>{
     const gl=document.querySelector('#scene').getContext('webgl2')
     const ratio=gl.drawingBufferWidth/innerWidth
@@ -58,25 +59,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    await visible('#trainPin',false)
    assert.ok(await pinPixels()<.25)
    await visible('#trainPath',true)
-   const stroke=()=>page.evaluate(()=>{
-    const c=document.querySelector('#trainPath')
-    const px=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data
-    return px[3]>0
-   })
-   assert.ok(await stroke())
+   // The rail now lives in the WebGL scene. Only names use the HUD.
+   const line=async show=>{
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))
+    const [,orange]=await page.evaluate(railPixels)
+    assert.equal(orange>10,show)
+   }
+   await line(true)
    await toggle('lines')
-   await page.waitForFunction(()=>{
-    const c=document.querySelector('#trainPath')
-    return !c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]
-   })
+   await line(false)
    await toggle('pin')
    await visible('#trainPin',true)
    await toggle('names')
    await visible('#trainPath',false)
    await toggle('lines')
-   await visible('#trainPath',true)
-   assert.ok(await stroke())
+   await line(true)
+   await visible('#trainPath',false)
    await toggle('names')
+   await visible('#trainPath',true)
    await seek(100)
    await page.waitForFunction(()=>document.querySelector('#trainNext').textContent.includes('합정역 정차'))
    assert.equal(await page.innerText('#trainVelocity'),'0 km/h')
@@ -92,16 +92,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    await page.click('#trainBack')
    await page.click('#trainStart')
    await page.click('#trainExit')
-   await page.waitForSelector('#tracks')
+   await page.waitForSelector('#trainTools')
    assert.equal(await page.evaluate(()=>location.hash),pose)
    await page.click('#trainTools [data-rail-toggle="lines"]')
-   await visible('#tracks',false)
+   await line(false)
    await visible('#labels .station',true)
    await page.reload()
    await visible('#train',true)
    assert.equal(await page.getAttribute('#trainTools [data-rail-toggle="lines"]','aria-pressed'),'false')
    await page.click('#trainTools [data-rail-toggle="lines"]')
-   await visible('#tracks',true)
+   await line(true)
    assert.deepEqual(errors,[])
    console.log(mobile?'mobile':'desktop','train OK')
    await page.close()

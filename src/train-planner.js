@@ -7,14 +7,14 @@ const label=q=>q.name==='신촌역'?q.name+' ('+q.region+')':q.name
 export function trainPlanner(start,enabled){
  const dialog=document.querySelector('dialog'),panel=$('trainPlan'),results=$('trainOptions')
  const fields=[$('trainFrom'),$('trainTo')]
- const startButton=$('trainStart')
+ const startButton=$('trainStart'),gpsButton=$('trainGpsStart')
  let plan
  function refresh(){
   const [a,b]=fields.map(f=>sorted.find(q=>label(q)===f.value.trim()||label(q)===f.value.trim()+'역'))
   plan=itinerary(a,b)
   const summary=$('trainSummary'),list=$('trainLegs')
   list.replaceChildren()
-  startButton.disabled=!plan||!enabled()
+  gpsButton.disabled=startButton.disabled=!plan||!enabled()
   if(!plan){
    summary.textContent=a&&a===b?'도착역을 다르게 선택하세요.':'출발역과 도착역을 목록에서 선택하세요.'
    return
@@ -63,16 +63,16 @@ export function trainPlanner(start,enabled){
  function open(){
   $('lineKey').open=false
   $('findPlaces').hidden=true;panel.hidden=false;results.hidden=true
-  $('trainNote').textContent=enabled()?'지상 버드뷰 · 중간역 30초 정차 · 환승 3분 · 모의 운행':'표고를 끄고 지형 레이어를 켜야 이동할 수 있습니다.'
+  $('trainNote').textContent=enabled()?'모의 운행은 중간역에서 30초, 환승역에서 3분 정차합니다. GPS는 기기의 현재 위치를 표시합니다.':'표고를 끄고 지형 레이어를 켜야 이동할 수 있습니다.'
   refresh();dialog.showModal()
  }
  dialog.addEventListener('close',()=>{panel.hidden=true;$('findPlaces').hidden=false})
  $('train').disabled=false
  $('train').onclick=open
- startButton.onclick=()=>{
+ for(const button of [startButton,gpsButton])button.onclick=()=>{
   if(!plan||!enabled())return
   dialog.close()
-  start(plan)
+  start(plan,button===gpsButton)
  }
  if(new URLSearchParams(location.search).get('trip')==='1')open()
  return open

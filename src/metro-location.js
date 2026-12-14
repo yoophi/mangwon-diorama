@@ -1,6 +1,6 @@
 import {followCamera,trackLocation} from './metro-gps.js'
 
-const messages={
+export const locationMessages={
  insecure:'HTTPS에서 열어 주세요',
  unsupported:'이 브라우저는 위치를 지원하지 않아요',
  denied:'사이트 설정에서 위치를 허용해 주세요',
@@ -17,20 +17,22 @@ export function locationControl(view,{begin,update,ground,project,reduced}){
   if(status.textContent!==text)status.textContent=text
   status.hidden=!text
  }
- const watch=trackLocation(({waiting,fix,error})=>{
+ const watch=trackLocation(({waiting,fix,error,stale,recovered})=>{
   clearTimeout(timer)
   button.setAttribute('aria-pressed',String(watch.active))
-  button.title=waiting?'위치 확인 취소':fix?'내 위치 따라가기 중지':'내 위치 따라가기'
+  button.title=waiting?'위치 확인 취소':watch.active?'내 위치 따라가기 중지':'내 위치 따라가기'
   if(waiting)return message('위치 확인 중…')
+  marker.classList.toggle('stale',!!stale)
+  if(stale)return message(camera.point?'GPS 갱신 대기 · 마지막 위치':'정확한 위치 대기 중…')
   if(fix){
    if(!camera.point)begin()
-   camera.target(fix,innerWidth/innerHeight,performance.now())
+   camera.target(fix,innerWidth/innerHeight,performance.now(),recovered)
    const metres=Math.ceil(fix.accuracy)
    message('따라가는 중 · ±'+(metres>=1000?(metres/1000).toFixed(1)+' km':metres+' m'))
   }else{
    camera.stop()
    marker.hidden=true
-   message(messages[error]||'')
+   message(locationMessages[error]||'')
    if(error)timer=setTimeout(()=>message(''),6500)
   }
   update()
@@ -47,7 +49,7 @@ export function locationControl(view,{begin,update,ground,project,reduced}){
   if(camera.step(now,ground,reduced.matches))update()
  }
  function draw(){
-  const p=camera.point
+  const p=camera.marker
   if(!p)return
   const y0=view.x===p.x&&view.z===p.z?view.y:ground(p.x,p.z)
   const [x,y]=project(p.x,y0,p.z)

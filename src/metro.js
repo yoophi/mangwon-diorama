@@ -1,3 +1,4 @@
+import {railMaterial,railSurface} from './rail-surface.js'
 import {treePlaces} from './protected-places.js'
 import {mapMenu} from './metro-menu.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
@@ -78,6 +79,7 @@ ground.position.set(cx,0,cz)
 scene.add(ground)
 riverMaterial(ground.material)
 const normal=ground.material,relief=makeRelief(T,ground.geometry,[0,820]).material
+railMaterial(normal);railMaterial(relief)
 let elevation=false
 const highlight=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x893148,depthTest:false}))
 highlight.renderOrder=10;highlight.frustumCulled=false;highlight.visible=false
@@ -162,6 +164,7 @@ function update(){
   }
   riverFrame(environment.minutes,environment.quarter,environment.elapsed,layers.ground&&!elevation)
   if(walk?.tour.active()){
+   railSurface(null)
    const lens=walk.tour.frame(now,layers,environment)
    if(lens)walk.tour.render(renderer,sun,lens)
    return
@@ -172,6 +175,7 @@ function update(){
    highlight.visible=false;highlighted=undefined
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
+   railSurface(ride.surface,pose,true)
    renderDistrict(renderer,scene,camera,sun,pose,layers)
    ride.draw(renderer,camera,pose)
    return
@@ -185,6 +189,7 @@ function update(){
   showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
+  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single)
   renderDistrict(renderer,scene,camera,sun,view,layers)
   nav.sync();drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1

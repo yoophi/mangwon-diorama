@@ -20,44 +20,6 @@ export function network(routes){
  return {links:[...links.values()],stops:[...stops]}
 }
 
-function draw(ctx,graph,points,scale,single,project){
- const weight=(single?1:0)+Math.min(5,Math.max(2,scale/32))
- ctx.lineCap=ctx.lineJoin='round'
- for(const {points:path,colors} of graph.links){
-  const screen=path.map(p=>points.get(p)??project(p))
-  // A curve can enter the viewport even when both stations are outside.
-  if(screen.every(([x])=>x< -16)||screen.every(([x])=>x>innerWidth+16)||
-     screen.every(([,y])=>y< -16)||screen.every(([,y])=>y>innerHeight+16))continue
-  function stroke(color,width,offset){
-   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
-   for(let i=0;i<screen.length;i++){
-    let [x,y]=screen[i]
-    if(offset){
-     const [u,v]=screen[i-1]||screen[i],[r,s]=screen[i+1]||screen[i]
-     const scale=offset/(Math.hypot(r-u,s-v)||1)
-     x+=(v-s)*scale;y+=(r-u)*scale
-    }
-    if(i)ctx.lineTo(x,y)
-    else ctx.moveTo(x,y)
-   }
-   ctx.stroke()
-  }
-  stroke('#ffffffee',weight*colors.length+2,0)
-  colors.forEach((c,i)=>stroke(c,weight,(i-(colors.length-1)/2)*weight))
- }
- for(const q of graph.stops){
-  const [x,y]=points.get(q)
-  if(x< -10||x>innerWidth+10||y< -10||y>innerHeight+10)continue
-  const transfer=q.lines.length>1
-  if(scale<16&&!single&&!transfer)continue
-  ctx.beginPath()
-  ctx.arc(x,y,weight*(transfer?1.24:.87),0,Math.PI*2)
-  ctx.fillStyle='white';ctx.fill()
-  ctx.strokeStyle=transfer?'#1c363d':q.lines[0].color
-  ctx.lineWidth=weight*.45+.55;ctx.stroke()
- }
-}
-
 // Both line switches control the same preference. The ride has its own
 // station-name setting, independent of the main map's general labels.
 function displaySettings(update){
@@ -79,7 +41,6 @@ function displaySettings(update){
 
 export function subwayOverlay($,update){
  const visibility=displaySettings(update)
- const canvas=$('#tracks'),ctx=canvas.getContext('2d')
  const toggle=$('#subway'),key=$('#lineKey'),summary=$('#lineChoice'),menu=$('#lineMenu')
  const query=new URLSearchParams(location.search)
  let enabled=query.get('subway')==='1',chosen,graph
@@ -107,7 +68,6 @@ export function subwayOverlay($,update){
  function sync(){
   toggle.setAttribute('aria-pressed',enabled)
   key.hidden=!enabled;key.open=false
-  if(!enabled)canvas.hidden=true
   update()
  }
  toggle.onclick=()=>{enabled=!enabled;sync()}
@@ -118,17 +78,13 @@ export function subwayOverlay($,update){
  return {
   visibility,
   get enabled(){return enabled},
+  get surface(){return enabled&&visibility.lines?graph:null},
+  get single(){return !!chosen},
   reveal(q){
    if(enabled&&chosen&&!graph.stops.includes(q))select()
   },
   render(project,height,scale,show){
-   canvas.hidden=!enabled||!show||!visibility.lines
    if(!enabled||!show)return
-   const ratio=Math.min(devicePixelRatio,2)
-   const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
-   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-   ctx.setTransform(ratio,0,0,ratio,0,0)
-   ctx.clearRect(0,0,innerWidth,innerHeight)
    const points=new Map()
    visible.clear()
    const screen=q=>project(q.x,height(q.x,q.z),q.z)
@@ -137,7 +93,6 @@ export function subwayOverlay($,update){
     points.set(q,p)
     if(p[0]>=0&&p[0]<=innerWidth&&p[1]>=0&&p[1]<=innerHeight)visible.add(q)
    }
-   if(visibility.lines)draw(ctx,graph,points,scale,!!chosen,screen)
    // Favor large interchanges at city scale. At street scale the station
    // nearest the centre takes precedence, including after a search.
    const score=q=>{

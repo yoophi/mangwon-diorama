@@ -1,3 +1,4 @@
+import {railMaterial} from './rail-surface.js'
 import {elevatedModel,groundRoads} from './elevated.js'
 import {exitModel} from './station-exits.js'
 import {villageGround} from './namsangol.js'
@@ -137,6 +138,7 @@ function surfaceMesh(root,d,size){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const floor=new T.Mesh(g,mat({map}))
  if(d.areas.some(([,kind])=>kind==='water'))riverMaterial(floor.material)
+ railMaterial(floor.material)
  floor.receiveShadow=true;root.add(floor)
  return {floor,map,ctx,surface}
 }
