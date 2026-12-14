@@ -1,13 +1,36 @@
+import {byCourse,metres} from './walk-courses.js'
+import {walkCatalog} from './walk-catalog.js'
 import {floorHeight} from './walk-camera.js'
 import {playback} from './walk-playback.js'
 import {marketWalk,route,segmentAt} from './walk-route.js'
 import {left,right,north,south,encodePose} from './metro-grid.js'
 
 const $=id=>document.getElementById(id)
-const metres=m=>m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m'
 export function walking({view,pick,project,height,nav,update,scene,stream,enabled}){
  const button=$('walk'),editor=$('routeEditor'),marks=$('walkMarks'),line=$('walkLine')
- const tour=playback({scene,stream,update,nav,edit:()=>setEdit(true)})
+ const tour=playback({scene,stream,update,nav,edit:finish})
+ let excursion
+ function finish(){
+  if(!excursion){setEdit(true);return}
+  const {restore,previous,id}=excursion
+  excursion=null
+  const url=new URL(location.href)
+  if(url.searchParams.get('walk')===id){
+   if(previous)url.searchParams.set('walk',previous)
+   else url.searchParams.delete('walk')
+   history.replaceState(null,'',url)
+  }
+  if(restore)setEdit(true)
+  else update()
+ }
+ function startCourse(course){
+  const url=new URL(location.href),previous=url.searchParams.get('walk')
+  excursion={restore:editing,previous:previous==='market'?previous:null,id:course.id}
+  if(editing)setEdit(false)
+  url.searchParams.set('walk',course.id)
+  history.replaceState(null,'',url)
+  tour.start(course.trail,course)
+ }
  const points=[],markers=[],handles=[],insertions=[]
  let coords=[]
  let editing=false,trail=route(points)
@@ -71,6 +94,7 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   points.push([p.x,p.z]);refresh()
  }
  function draw(){
+  $('walkQuick').hidden=editing||view.span<30000
   if(!editing)return
   $('walkStart').disabled=!trail.length||!enabled()
   $('walkNote').textContent=enabled()?'지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그':'표고 모드를 끄고 지형 레이어를 켜세요'
@@ -113,7 +137,11 @@ export function walking({view,pick,project,height,nav,update,scene,stream,enable
   if(!enabled()||!trail.length)return
   setEdit(false);tour.start(trail)
  }
+ walkCatalog(startCourse)
  button.disabled=false
- if(new URLSearchParams(location.search).get('walk')==='market'){setEdit(true);example()}
+ const params=new URLSearchParams(location.search)
+ const walk=params.get('walk'),course=byCourse(walk)
+ if(walk==='market'){setEdit(true);example()}
+ else if(course&&params.get('trip')!=='1')startCourse(course)
  return {tour,get editing(){return editing},draw,add,close:()=>setEdit(false)}
 }

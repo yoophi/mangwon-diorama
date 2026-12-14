@@ -1,3 +1,4 @@
+import {preset} from './model-layers.js'
 import {renderDistrict,invalidateShadow} from './building-shadows.js'
 import {walkCamera} from './walk-camera.js'
 import {sizes,walkingSpeed,renderGiantShadow} from './walk-giant.js'
@@ -6,6 +7,7 @@ import {at,clamp} from './metro-grid.js'
 const $=id=>document.getElementById(id)
 export function playback({scene,stream,update,nav,edit}){
  let shadowView,shadowLayers
+ const tourLayers=preset('all')
  const rig=walkCamera(scene),hud=$('walkHud'),pad=$('lookPad'),slider=$('walkSeek')
  const views={rear:$('walkRear'),first:$('walkFirst'),bird:$('walkBird')}
  const modes=Object.keys(views)
@@ -14,7 +16,7 @@ export function playback({scene,stream,update,nav,edit}){
  const tilt=$('birdTilt')
  tilt.oninput=()=>{rig.tilt=+tilt.value;update()}
  const pointers=new Map()
- let trail,playing=false,distance=0,last,ready=false
+ let course,trail,playing=false,distance=0,last,ready=false
  let speed=1
  const active=()=>!hud.hidden
  const sizeInputs=[$('walkSize'),$('rideSize')]
@@ -46,7 +48,11 @@ export function playback({scene,stream,update,nav,edit}){
   $('ridePace').textContent=(walkingSpeed(rig.height)*3.6*speed).toFixed(1)+' km/h'
   update()
  }
- function start(route){
+ function start(route,selected){
+  course=selected
+  $('walkMap').textContent=course?'‹ 지도':'‹ 경로 편집'
+  $('walkNext').textContent=course?.name||''
+  $('walkMeters').textContent=''
   nav.stop();trail=route;distance=0;last=undefined;ready=false
   playing=true;slider.max=trail.length;slider.value=0
   hud.hidden=false
@@ -58,7 +64,7 @@ export function playback({scene,stream,update,nav,edit}){
   if(!active())return
   hud.hidden=true;playing=false;pointers.clear()
   document.body.classList.remove('onFoot')
-  rig.exit();edit();update()
+  rig.exit();course=undefined;edit();update()
  }
  function toggle(){
   if(distance>=trail.length)distance=0
@@ -72,7 +78,8 @@ export function playback({scene,stream,update,nav,edit}){
  $('walkSpeed').onclick=()=>{speed=speed===16?1:speed*2;refresh()}
  slider.oninput=()=>{
   distance=+slider.value
-  if(distance>=trail.length)playing=false
+  // Range input values can round down a few decimal places at the right edge.
+  if(distance>=trail.length-.01){distance=trail.length;playing=false}
   last=undefined;ready=false;refresh()
  }
  const gap=()=>{
@@ -114,7 +121,10 @@ export function playback({scene,stream,update,nav,edit}){
    distance=Math.min(trail.length,distance+dt*speed*walkingSpeed(rig.height))
    if(distance===trail.length){playing=false;refresh()}
   }
-  const point=trail.sample(distance,Math.max(1.6,rig.height*.28))
+  // A roads-only map has no ground to walk on. Borrow the full model during
+  // this tour without overwriting the user’s shared layer settings.
+  if(course&&!layers.ground)layers=tourLayers
+  const point=trail.sample(distance,Math.max(course?5:1.6,rig.height*.28))
   const view={...point,span:Math.max(120,rig.height*4.2),walking:true}
   shadowView=view;shadowLayers=layers
   view.sight=rig.follow(point,stream.floors())
@@ -127,9 +137,10 @@ export function playback({scene,stream,update,nav,edit}){
   $('walkWaiting').hidden=ready
   if(!ready)$('walkWaiting').textContent=state.missing?'길을 다시 불러오는 중…':'거리 모형을 불러오는 중…'
   stream.animate(layers,view,environment)
-  const location=at(point.x,point.z).name
-  $('walkRegion').textContent=location
-  $('walkNext').textContent=distance>=trail.length?'도착':(point.next+1)+'번째 지점까지 '+Math.ceil(trail.stops[point.next]-distance)+' m'
+  $('walkRegion').textContent=course?.area||at(point.x,point.z).name
+  const arrived=distance>=trail.length
+  $('walkNext').textContent=course?course.name+(arrived?' · 도착':''):
+   arrived?'도착':(point.next+1)+'번째 지점까지 '+Math.ceil(trail.stops[point.next]-distance)+' m'
   slider.value=distance
   $('walkMeters').textContent=Math.round(distance)+' / '+Math.round(trail.length)+' m'
   if(playing&&ready)update()
