@@ -20,7 +20,6 @@ export function mapMenu($,sync){
  $('#modelClose').addEventListener('click',()=>toggle.focus())
  $('#debugClose').onclick=()=>{$('#debugSwitch').click();toggle.focus()}
  $('#subwayClose').onclick=()=>{$('#subway').click();toggle.focus()}
- $('#timeClose').onclick=()=>{$('#timeToggle').click();toggle.focus()}
  help.ontoggle=()=>{
   if(!help.open)return
   sync()

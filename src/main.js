@@ -6,7 +6,8 @@ import {grounded,replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
 import {riverSites} from './han-crossings.js'
 import {makeLandmark,tileCrossing} from './landmarks.js'
-import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
+import {clockControls} from './clock-ui.js'
+import {seasons,mapScale,showPlayback,nextDayDuration,saveScene} from './map-ui.js'
 import {actorModel} from './actors.js'
 import {layerPanel,layerSelection} from './model-layers.js'
 import {diorama} from './diorama.js'
@@ -186,7 +187,7 @@ const top=()=>[0,0,0,0,PI/2-.0001,max(2230,2600*innerWidth/innerHeight)]
 const nadulmok=['망원나들목',-383,121,500,-.52]
 const views=[
  ['전경',home],['망원역',()=>marker(584,-81,1.34,.86,51)],['망원시장',()=>marker(264,-12,.22,.7,55)],['망리단길',()=>marker(121,-70,-.39,1.23,innerWidth<620?320:487)],['한강공원',()=>marker(-275,399,-.6,.66,650)],['시내버스',()=>marker(590,-86,1,.93,103)],['서울 택시',()=>marker(543,-156,-1,.99,100)],['위에서',top]]
-let id=0,travel,follow=false,before,clock=870,day=false,paused=false,speed=1,duration=120,quarter=0,dirty=true
+let id=0,travel,follow=false,before,paused=false,speed=1,duration=120,dirty=true
 let animate=()=>{},targets={}
 const press=(b,v)=>b.setAttribute('aria-pressed',String(v))
 function button(parent,t,fn,id){
@@ -327,19 +328,17 @@ function sync(){
  mapScale(s,view[3],view[4])
  roadLayer();neighborhoodUI.update()
 }
-function playback(){showPlayback(!paused,day,speed)}
+function playback(){showPlayback(!paused,environment.day,speed)}
 $('#play').onclick=()=>{paused=!paused;playback()}
-$('#dayPlay').onclick=()=>{day=!day;playback()}
 $('#rate').onclick=()=>{speed=speed===4?.5:speed*2;playback()}
 $('#speed').onclick=()=>{duration=nextDayDuration(duration)}
 function lighting(){
- const total=setDemand(traffic,flow.stations,clock)
+ const total=setDemand(traffic,flow.stations,environment.minutes)
  $('#volume').textContent='차량 '+total+'대'
  $('#volume').title=flow.period+' 기준 모형 내 차량 수 · 출처 보기'
- const time=clock|0,lat=.6555,dec=[9,23,-10,-23][quarter]*PI/180,a=(time-752)*PI/720
- updateTime(time,lat,dec)
+ const time=environment.minutes|0,lat=.6555,dec=environment.dec,a=(time-752)*PI/720
  const elev=sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(a),light=clamp((elev+.11)*4,0,1),warm=clamp(1-Math.abs(elev)*2.8,0,1)
- night.value=1-light;night.clock.value=clock;terrain.material.emissiveIntensity=quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
+ night.value=1-light;night.clock.value=environment.minutes;terrain.material.emissiveIntensity=environment.quarter===3 ? .68*light:0;body.classList.toggle('night',light<.43)
  const blend=(d,s,n)=>new T.Color(d).lerp(new T.Color(s),warm).lerp(new T.Color(n),1-light)
  sun.position.set(-sin(a)*cos(dec),max(.11,elev),sin(lat)*cos(dec)*cos(a)-cos(lat)*sin(dec)).normalize().multiplyScalar(3000).add(sun.target.position)
  sun.color.copy(blend(0xffefd4,0xff954b,0x87aaff));sun.intensity=.35+light*2.24
@@ -348,8 +347,6 @@ function lighting(){
  body.style.background='radial-gradient(ellipse at 42% 72%,'+bg(0xfff9ed,0xffd9a4,0x283955)+','+bg(0xc3d3d5,0xd39b94,0x0b1425)+')'
  r.shadowMap.needsUpdate=true;dirty=true
 }
-$('#time').oninput=e=>{day=false;clock=+e.target.value;lighting();playback()}
-seasonButtons(k=>{quarter=k;season(k);lighting()})
 function stop(pan=false){
  travel=null;if(pan)follow=false;view[5]=span();dirty=true;group()
 }
@@ -443,7 +440,7 @@ onkeydown=e=>{
 $('#save').onclick=()=>{
  render()
  const mode=layer==='plane'?'평면':layer==='land'?'용지':layer==='height'?'지형':!map.hidden?'도로':!selection3D.ground?'평면도로':views[id]?.[0]||'산책'
- saveScene(cv,'망원역-'+seasons[quarter]+'-'+mode,[map,$('#profilePoints')],!layer&&map.hidden&&selection3D.ground)
+ saveScene(cv,'망원역-'+seasons[environment.quarter]+'-'+mode,[map,$('#profilePoints')],!layer&&map.hidden&&selection3D.ground)
 }
 $('#tour').onclick=()=>{
  panel.innerHTML='<h2>건축 산책</h2><p>역에서 시장 골목을 지나 한강까지</p><div id="district"><button>역과 시장</button><button>강변과 공원</button><button>동네 전경</button></div><div id="places"></div>'
@@ -477,7 +474,7 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 function frame(t){
  if(t-prev<30&&!travel&&!dirty)return requestAnimationFrame(frame)
  const dt=min(.15,(t-prev)/1000);prev=t
- if(day&&!layer){clock=(clock+dt*1440/duration)%1440;if(t-lastLight>95){lighting();lastLight=t}}
+ if(environment.day&&!layer){timeline.advance(dt,duration);if(t-lastLight>95){lighting();lastLight=t}}
  if(!paused&&!layer&&!reduced.matches&&wetView){waterTime+=dt;dirty=true}
  if(!paused&&!layer&&selection3D.traffic){animate(dt*speed);dirty=true}else if(dirty||travel)animate(0)
  if(travel){
@@ -517,13 +514,13 @@ const center=path([[386.8,-372.1],[426.1,-317.5],[592.54,-83.99],[603.12,-69.2],
 const paints=[0xfaf7ed,0x39434c,0xdddfe3,0xf2f3f1,0x94a5ab,0x435d76,0xc74f38]
 const coats=[0x246b6b,0xf49949,0x965961,0x313b48,0xe3d7ac,0xf5d5be,0x4893bb]
 $('#volume').onclick=()=>{
- day=false;playback()
- const hour=Math.floor(clock/60)
+ if(environment.day)timeline.play(false)
+ const hour=Math.floor(environment.minutes/60)
  panel.innerHTML='<h2>'+hour+'시 교통량</h2><p>'+flow.period+' 서울시 TOPIS · 양방향 시간당 평균</p><h3>모형 차량 수 · 시각 선택</h3><div id="hours"></div><h3>지점별 관측값</h3>'+
  Object.entries(flow.stations).map(([k,d])=>'<p><b>'+d.name+'</b>　'+d.rate[hour].toLocaleString()+'대/시간 · '+d.samples[hour]+'일</p>').join('')+
  '<p>강변북로는 난지 지점, 서부간선로·선유로는 성산대교, 농수산시장로는 월드컵대교, 월드컵로 등은 성산로의 시간별 패턴을 빌렸습니다. 시각을 바꾸면 각 지점의 최대 교통량 대비 비율로 차량 수가 달라집니다. 추적용 버스와 택시는 유지합니다.</p><p>화면의 대수는 전체 모형에 배치된 수입니다. 실시간 차량 수나 골목별 관측값과 다릅니다.</p><a target="_blank" href="'+flow.source+'">서울시 교통량 조사자료</a>'
  demandByHour(traffic,flow.stations).forEach((total,i)=>{
-  const btn=button('#hours',i+'시',()=>{clock=i*60;lighting();dlg.close()},'hour'+i)
+  const btn=button('#hours',i+'시',()=>{timeline.setTime(i*60);dlg.close()},'hour'+i)
   btn.insertAdjacentHTML('beforeend','<small>'+total+'대</small>');press(btn,i===hour)
  })
  dlg.showModal()
@@ -553,7 +550,15 @@ for(const [kind,points] of walking){
   person(line,t,(rand()-.5)*(kind==='market'?2.8:direct?.45:.25))
  }
 }
-setDemand(traffic,flow.stations,clock)
+let appliedSeason
+const timeline=clockControls(({quarter})=>{
+ if(appliedSeason!==quarter)season(appliedSeason=quarter)
+ lighting();playback()
+})
+const environment=timeline.state
+appliedSeason=environment.quarter
+season(appliedSeason)
+setDemand(traffic,flow.stations,environment.minutes)
 let seconds=0
 const motion=actorModel(actors,model,h,traffic,walkers)
 animate=dt=>{
@@ -604,7 +609,7 @@ backdrop.add(new T.Mesh(new T.PlaneGeometry(2,2),copy))
 let stamp='',shadowZone=null
 render=()=>{
  updateCamera()
- const W=cv.width,H=cv.height,stamp2=[layer,...view,W,H,quarter,clock|0].join('/')
+ const W=cv.width,H=cv.height,stamp2=[layer,...view,W,H,environment.quarter,environment.minutes|0].join('/')
  const size=span()<280?210:span()<940?750:1500
  if(!shadowZone||shadowZone.size!==size||size<1500&&hypot(shadowZone.x-view[0],shadowZone.z-view[2])>size*.38){
   shadowZone={x:view[0],z:view[2],size}
@@ -615,7 +620,7 @@ render=()=>{
   sun.target.position.set(size===1500?0:view[0],15,size===1500?0:view[2])
   sun.position.add(sun.target.position);r.shadowMap.needsUpdate=true
  }
- if(model.update(selection3D,view[0],view[2],span(),quarter))r.shadowMap.needsUpdate=true
+ if(model.update(selection3D,view[0],view[2],span(),environment.quarter))r.shadowMap.needsUpdate=true
  if(stamp!==stamp2||r.shadowMap.needsUpdate){
   const display=selection3D.ground?scene:selection3D.roads?surfaces.flat:emptyScene
   const active=layer==='plane'?planeScene:layer==='land'?landScene:layer==='height'?reliefScene:display
@@ -624,7 +629,7 @@ render=()=>{
   stamp=stamp2;sync()
  }
  warmPools.visible=night.value>.03;glowMat.opacity=night.value*.59;fill.color.copy(sky.color);fill.intensity=sky.intensity;beam.color.copy(sun.color);beam.position.copy(sun.position);beam.intensity=sun.intensity
- riverFrame(clock,quarter,waterTime,selection3D.ground&&!layer)
+ riverFrame(environment.minutes,environment.dec,waterTime,selection3D.ground&&!layer)
  updateRiver(camera)
  wetView=riverVisible(camera)
  r.render(backdrop,screen);if(layer||!selection3D.traffic)return;r.autoClear=false;r.render(actors,camera);r.autoClear=true
@@ -637,7 +642,7 @@ function applyLayers(){
  body.classList.toggle('noGround',!selection3D.ground)
  body.classList.toggle('noTraffic',!selection3D.traffic)
  model.select(selection3D)
- season(quarter);lighting();group()
+ season(environment.quarter);lighting();group()
  neighborhoodUI.clear(id)
  stamp='';dirty=true
 }
@@ -652,7 +657,7 @@ function openScene(){
   go(-1,marker(x,z,a,1.04,tourSpan(w,innerWidth,innerHeight)))
  }
  if(location.hash==='#plane'&&layer!=='plane')toggleLayer('plane')
- if(location.hash==='#timelapse')day=true
+ if(location.hash==='#timelapse')timeline.play(true,true)
 }
 addEventListener('hashchange',openScene);openScene()
 group();lighting();playback();render();$('#poster').hidden=true;$('#loading').hidden=true;requestAnimationFrame(frame)
