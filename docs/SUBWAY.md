@@ -14,7 +14,17 @@
 1. 위 자료 페이지에서 지하철역_GEOM CSV를 다운로드한다. 이번 [원본 파일](https://t-data.seoul.go.kr/dataprovide/download.do?id=10229)의 SHA-256은 `f6a1eb4282660041ce791ef9391848f320a3b8f7ea7ffbd4365372ea6e5b1608`이다.
 2. `src/subway-lines.js`에서 호선별 운행 순서와 색상을 확인한다. 숫자는 CSV 첫 열의 식별자다. 환승역 중 일부는 다른 노선의 식별자를 공유한다. 경부·경인·경원 구간과 2·5호선 지선, 6호선 순환 등은 ID 정렬만으로 복원할 수 없다.
 3. `node scripts/subway.js stations.csv > src/subway-data.js`로 다시 생성한다. 누락된 ID, 범위 밖 좌표, 550 m 넘게 떨어진 동명역은 직접 확인한다. 일반 빌드는 외부 자료를 다시 받지 않는다.
-4. `npm run build`와 `npm test`를 실행한다. 역 수나 연결 관계 변경 시 차이를 확인한 뒤 테스트와 문서를 갱신한다.
+4. 역 순서나 위치가 달라지면 아래 절차로 선로를 다시 생성한다.
+5. `npm run build`와 `npm test`를 실행한다. 역 수나 연결 관계 변경 시 차이를 확인한 뒤 테스트와 문서를 갱신한다.
+
+## 선로 좌표
+
+[Geofabrik 대한민국 발췌본](https://download.geofabrik.de/asia/south-korea/)에서 여객 철도·지하철·경전철 선로를 추출했다. [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). 가공한 [선로 좌표](../src/rail-points.js)는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. 역 위치와 연결 순서는 위의 TAIMS 자료 및 기존 운행 계통을 따른다.
+
+- 입력은 2026년 12월 13일자 `south-korea-261213.osm.pbf`다. SHA-256은 `dbdd5bac198ea6203128cbad8da7b4df46e4b010bbecb8267eadf21cb7b6bac4`다.
+- 저장소 루트에서 `uv run --no-project --with osmium==4.4.0 --with shapely==2.2.0 python scripts/rail.py /path/to/south-korea-261213.osm.pbf`를 실행한다. 생성 과정에서 Node.js로 역 목록을 읽는다. 일반 빌드에는 Python이나 원본 발췌본이 필요 없다.
+- 영업 노선별로 실제 철도 이름을 대응시킨 뒤 기지·측선 등을 제외한 선로에서 인접 역의 투영점을 연결한다. 선로 후보가 없거나 연결이 끊기면 생성을 중단한다. 환승역은 기존 대표점에서 이어지도록 각 끝에서 최대 450 m에 걸쳐 좌표를 조정한다. 좌표를 미터 단위로 반올림하고 허용 오차 2 m로 단순화한다. 이 수치는 단순화 설정이며 실제 위치 정확도를 보증하지 않는다.
+- 19개 노선의 467개 구간에 중간점 3,252개가 있다. 이 중 11구간은 단순화 후 두 끝점만 남는다. 상하행 구분, 선로별 승강장, 터널 깊이와 실제 영업 거리는 표현하지 않는다.
 
 ## 노선 보기
 
