@@ -1,3 +1,4 @@
+import {railPath,alongRail} from './rail-path.js'
 import {stations,routes} from './subway.js'
 
 // Scheduled km/h includes dwell. See docs/SUBWAY.md for sources and defaults.
@@ -11,10 +12,10 @@ const outgoing=new Map(stations.map(s=>[s,[]]))
 function service(line,path,speed,loop=0){
  const train={line,speed}
  function add(a,b){
-  const metres=Math.hypot(a.x-b.x,a.z-b.z)
+  const track=railPath(line,a,b),{metres}=track
   // Short hops need enough time for acceleration and braking.
   const run=Math.max(2*Math.sqrt(metres/1.1),metres*3.6/speed-dwell)
-  outgoing.get(a).push({a,b,train,metres,run})
+  outgoing.get(a).push({a,b,train,track,metres,run})
  }
  for(let i=1;i<path.length;i++){
   add(path[i-1],path[i])
@@ -80,13 +81,13 @@ function schedule(steps){
  function sample(t){
   const arrived=t>=duration
   const step=steps.find(s=>s.arrival>t)||steps.at(-1)
-  const {a,b,run,departure}=step
+  const {track,run,departure}=step
   const wait=Math.max(0,departure-t)
   const phase=arrived?'도착':!wait?'운행':step.wait===change?'환승':'정차'
   // Symmetric acceleration, cruise and braking. The integral is one hop.
   const f=arrived?1:Math.min(1,Math.max(0,(t-departure)/run)),r=.2
   const part=(f<r?f*f/(2*r):f>1-r?1-r-(1-f)**2/(2*r):f-r/2)/(1-r)
-  return {step,phase,wait,x:a.x+(b.x-a.x)*part,z:a.z+(b.z-a.z)*part,
+  return {step,phase,wait,...alongRail(track,step.metres*part),
    distance:step.startMetres+step.metres*part,kmh:step.metres*3.6/run*Math.min(f/r,1,(1-f)/r)/(1-r)}
  }
  return {steps,legs,metres,duration,sample}

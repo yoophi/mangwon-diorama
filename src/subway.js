@@ -4,7 +4,7 @@ import {stationData} from './subway-data.js'
 const byId=new Map()
 export const stations=stationData.map(([ids,base,x,z])=>{
  const name=base==='서울역'?base:base+'역'
- const station={name,x,z,poi:true,lines:[],alias:base==='이수'?'총신대입구역':''}
+ const station={railId:ids[0],name,x,z,poi:true,lines:[],alias:base==='이수'?'총신대입구역':''}
  for(const id of ids)byId.set(id,station)
  return station
 })

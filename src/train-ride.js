@@ -19,15 +19,17 @@ function paint(canvas,plan,sample,project,visibility,pin){
  const [mx,my]=project(sample)
  const stops=new Map()
  for(const s of plan.steps){
-  const [x,y]=project(s.a),[u,v]=project(s.b)
-  if(Math.min(x,u)>innerWidth+100||Math.max(x,u)<-100||Math.min(y,v)>innerHeight+50||Math.max(y,v)<-50)continue
-  stops.set(s.a,[x,y]);stops.set(s.b,[u,v])
+  const path=s.track.points.map(project)
+  if(path.every(([x])=>x>innerWidth+100)||path.every(([x])=>x< -100)||
+     path.every(([,y])=>y>innerHeight+50)||path.every(([,y])=>y< -50))continue
+  stops.set(s.a,path[0]);stops.set(s.b,path.at(-1))
   if(!visibility.lines)continue
-  ctx.beginPath();ctx.moveTo(x,y)
-  // The terrain elevation at the camera target can differ from the
-  // interpolation of the two station elevations.
-  if(s===step)ctx.lineTo(mx,my)
-  ctx.lineTo(u,v)
+  ctx.beginPath();ctx.moveTo(...path[0]);ctx.lineJoin='round'
+  for(let i=1;i<path.length;i++){
+   // Terrain at the pin can differ from the interpolated vertex heights.
+   if(s===step&&i===sample.segment)ctx.lineTo(mx,my)
+   ctx.lineTo(...path[i])
+  }
   ctx.strokeStyle='#ffffffde';ctx.lineWidth=8;ctx.stroke()
   ctx.strokeStyle=s.train.line.color;ctx.lineWidth=5;ctx.stroke()
  }
