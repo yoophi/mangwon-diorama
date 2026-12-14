@@ -56,3 +56,16 @@ python3 scripts/walks.py
 ## 재점검에서 바꾼 해석
 
 월드컵로는 역 앞의 전용 시뮬레이션이 대체하는 구간만 일반 차량 경로에서 제외한다. 나머지 구간이 함께 빠지던 오류를 수정했다. 빵지도는 가게 데이터의 tourOrder를 따른다. 어글리베이커리·이웃집통통이·투떰즈업 출처는 재점검 시 자동 접속이 거절됐다. 모든 상점은 자료 수록 시점 기준이며 현재 운영을 보증하지 않는다.
+
+## 서울 대학교 검색
+
+[서울 소재 대학교 목록](https://yoophi.github.io/seoul-tour/#campuses)은 프로젝트에 등록된 56개교의 서울 캠퍼스 63곳을 보여 준다. 같은 학교라도 교정이 다르면 각각 선택할 수 있다. 이 수치는 지도 수록 범위이며 서울시 전체 고등교육기관을 집계한 통계와는 다르다.
+
+[캠퍼스 모형 자료](https://github.com/yoophi/seoul-tour/blob/5d6f3b874fcd9002fba28eb64e2042ec9a8c35df/docs/CAMPUSES.md)의 이름과 부지 안 대표점을 사용했다. [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) 자료에서 파생한 위치와 범위는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 따른다. 대표점이 포함된 [서울시 자치구 경계](https://github.com/KnellBalm/kr-admin-geojson/blob/3a859f2a45be8acf8237d9eefd9565f99cc603da/sig.geojson)를 대조했다. 여러 구에 걸친 캠퍼스도 구 이름을 한 개만 표시한다.
+
+[검색 자료](src/campus-directory.json)의 `center`는 망원 기준 동·남 방향 미터 좌표다. `extent`는 대표점 기준으로 경계 전체를 감싸는 폭과 깊이다. 목록을 갱신할 때는 저장소 루트에서 [추출 스크립트](scripts/campus-directory.js)에 [캠퍼스 JSON](https://github.com/yoophi/seoul-tour/blob/5d6f3b874fcd9002fba28eb64e2042ec9a8c35df/src/campuses.json)과 위 시군구 경계 파일을 전달한다.
+
+```sh
+node scripts/campus-directory.js /path/to/campuses.json /path/to/sig.geojson
+node --test test/campus-search.test.js
+```

@@ -249,7 +249,12 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #findPlaces .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 #findPlaces .filters button{font-size:13px;vertical-align:middle;padding:6px 12px;background:#e5eee7;color:#214c41}
 #findPlaces .filters button[aria-pressed=true]{background:#245e51;color:white}
-#results.tourList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+#results .campusResult{display:flex;flex:1 1 224px;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;text-align:left;background:#e8f1ed;color:#174238;white-space:normal;word-break:keep-all}
+#results .campusResult:is(:hover,:focus-visible){background:#d2e9de}
+#results .campusResult strong{font-size:14px;line-height:1.4}
+#results .campusResult small{flex:none;color:#40685e;font-size:12px;font-weight:600}
+#campusSummary{margin:12px 0 -6px;color:#40685e;font-size:13px}
+#results.campusList,#results.tourList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
 #results.tourList .site{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;white-space:normal;word-break:keep-all;border-radius:12px;padding:10px 13px;font-size:14px}
 #results.tourList small{font-size:11px;font-weight:600;color:#40685e}
 #results.tourList .site span{font-size:12px;line-height:1.45;color:#365b57;font-weight:500}
@@ -477,8 +482,8 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
  <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
 </div></div>
-<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">자치구 25</button><button id="findTour" type="button" aria-pressed="false">건축 투어 100</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findCampuses" type="button" aria-pressed="false">대학교</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
-<input id="query" placeholder="구역·명소·역명·호선·보호수 검색" aria-label="구역·명소·역명·호선·보호수 검색"><div id="results"></div>
+<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">자치구 25</button><button id="findTour" type="button" aria-pressed="false">건축 투어 100</button><button id="findCampuses" type="button" aria-pressed="false" aria-controls="results">대학교</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
+<input id="query" placeholder="구역·명소·대학교·역명·호선·보호수 검색" aria-label="구역·명소·대학교·역명·호선·보호수 검색"><div id="campusSummary" role="status" hidden></div><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></section>
 <section id="walkCatalog" aria-labelledby="courseHeading" hidden>
  <h2 id="courseHeading">서울 추천 산책</h2>
@@ -517,4 +522,4 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=52"></script></body></html>
+<script type="module" src="metro.js?v=54"></script></body></html>

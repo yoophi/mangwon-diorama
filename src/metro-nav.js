@@ -1,4 +1,5 @@
 import {halls} from './campus-sites.js'
+import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
 import {tourPose} from './tour-sites.js'
 import {flyovers} from './elevated.js'
 import {exitPlaces} from './station-exits.js'
@@ -12,7 +13,7 @@ import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
 export function navigation(view,{update,pick,height,ground,project,places,treesVisible,showTrees,anchorRotation,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
- const campuses=places().filter(q=>q.campus)
+ const polygonsById=new Map(places().filter(q=>q.campus).map(c=>[c.osm,c]))
  // Temporary review bar. Use the same order and framing as the university filter.
  let campusIndex=-1
  function reviewAt({x,z}){
@@ -114,7 +115,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
   }
-  activeCampus=q.campus?q:null
+  activeCampus=q.campus?polygonsById.get(q.osm):null
   const hall=q.poi&&halls.find(h=>h.name===q.name)
   if(hall){
    const [a,e,span]={
@@ -123,10 +124,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    }[hall.kind]
    Object.assign(goal,{a,e,span:Math.max(span,span*.6*innerWidth/innerHeight),y:height(q.x,q.z)+(hall.kind==='gate'?21:10)})
   }
-  if(q.campus){
-   const w=2*Math.max(q.right-q.x,q.x-q.left),d=2*Math.max(q.south-q.z,q.z-q.north)
-   Object.assign(goal,{a:0,e:.87,span:Math.max(260,w*1.24,(d*.8+90)*1.24*innerWidth/innerHeight)})
-  }
+  if(q.campus)Object.assign(goal,campusPose(campuses.find(c=>c.osm===q.osm),innerWidth/innerHeight))
   if(q.viaduct)Object.assign(goal,{y:q.y,e:.48,span:Math.max(300,215*innerWidth/innerHeight)})
   if(q.exit){
    const a=q.angle*Math.PI/180
@@ -236,40 +234,60 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   }
   select(x,y)
  }
+ let campusFilter=false
+ const allHint=field.placeholder
  function search(){
-  const term=field.value.replace(/\s/g,'').toLowerCase()
+  const query=field.value.trim()
+  const campusOnly=campusFilter||campusCategory(query)
+  const term=campusOnly?'':query.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
+  list.scrollTop=0
+  $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
+  $('#analysis').hidden=campusOnly
+  field.placeholder=campusFilter?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
+  list.classList.toggle('campusList',campusOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',tourOnly)
   list.classList.toggle('districts',byDistrict)
   $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
-  const universities=term==='대학교'||term==='캠퍼스'
-  $('#findCampuses').setAttribute('aria-pressed',String(universities))
   $('#findPalaces').setAttribute('aria-pressed',String(palaces))
   $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
   const treesOnly=term==='보호수'
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
-  if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
+  const count=$('#campusSummary')
+  count.hidden=!campusOnly
+  if(campusOnly){
+   items=campusMatches(query)
+   count.textContent=new Set(items.map(c=>c.school)).size+'개교 · 캠퍼스 '+items.length+'곳'
+  }
+  else if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
   else if(tourOnly)items=places().filter(q=>q.site?.tour)
-  else if(universities)items=places().filter(q=>q.campus)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
   else if(treesOnly)items=treePlaces
   else if(term){
-   const all=places()
-   items=[...all.filter(q=>q.campus),...regions,...all.filter(q=>!q.campus),...treePlaces,...flyovers]
+   items=[...campusMatches(query),...regions,...places().filter(q=>!duplicateCampus(q)),...treePlaces,...flyovers]
    if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   }
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!tourOnly&&!universities&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
+   if(!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
+   else if(q.campus){
+    b.className='campusResult'
+    b.setAttribute('aria-label',q.name)
+    b.setAttribute('aria-description',q.gu)
+    const name=document.createElement('strong'),district=document.createElement('small')
+    name.textContent=q.name
+    district.textContent=q.gu
+    b.append(name,district)
+   }
    else if(q.tree){
     b.className='treeResult'
     const title=document.createElement('strong'),note=document.createElement('small')
@@ -277,7 +295,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
     note.textContent=q.tree.age+'년 · '+q.status
     b.append(title,note)
    }
-   else if(q.site||q.campus){
+   else if(q.site){
     b.className='site'
     b.textContent=q.name
     if(tourOnly){
@@ -302,10 +320,22 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   }
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
- $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findCampuses','대학교'],['#findTrees','보호수']])$(id).onclick=()=>{
+ function openSearch(onlyCampuses=false){
+  campusFilter=onlyCampuses
+  field.value=''
+  search()
+  dialog.showModal()
+  field.focus()
+ }
+ $('#search').onclick=()=>openSearch()
+ $('#findCampuses').onclick=()=>{
+  campusFilter=$('#findCampuses').getAttribute('aria-pressed')!=='true'
+  field.value='';search();field.focus()
+ }
+ for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findTrees','보호수']])$(id).onclick=()=>{
+  campusFilter=false
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
-  search();list.scrollTop=0
+  search()
  }
  field.oninput=search
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button')?.click()}}
@@ -324,13 +354,14 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
  })
  function restore(){
   stop();localView=false;selected=null;$('#selection').hidden=true
+  if(location.hash==='#campuses')openSearch(true)
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
   const q=regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
-  activeCampus=campuses.find(c=>c.x===view.x&&c.z===view.z)
+  activeCampus=polygonsById.get(campuses.find(c=>c.x===view.x&&c.z===view.z)?.osm)
   reviewAt(view)
   changed()
  }
@@ -347,7 +378,8 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(treePlace)$('#treeEnable').hidden=treesVisible()
   const q=at(view.x,view.z)
   const whole=view.span>=30000
-  $('#areaName').textContent=whole?'서울':q.name
+  const campus=!whole&&campuses.find(c=>c.x===view.x&&c.z===view.z)
+  $('#areaName').textContent=whole?'서울':campus?.name||q.name
   const region=selected||(whole&&origin&&view.x===cx&&view.z===cz?origin:q)
   $('#focus').href='./atlas.html#'+region.id
   $('#table').href='./seoul.html#'+region.id
