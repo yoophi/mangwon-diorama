@@ -36,6 +36,7 @@ place('tree','올림픽공원','올림픽공원 나홀로나무','몽촌토성 �
 // The camera is orthographic. Even a distant tower can obscure a small
 // pavilion. Approach from the open plaza, lake or lawn in those cases.
 const approaches={
+ tree:[3.08,.28],
  thanks:[1.22,.49],king:[-.16,.54],admiral:[-.19,.67],spring:[1.65,.79],
  stele:[-.12,.57],arch:[.51,.56],namsan:[-.41,.55],beacon:[-.51,.58],
  yeoKing:[-1.07,.57],samo:[-.98,.59],yeoui:[.85,.59],horses:[-.35,.53]

@@ -20,7 +20,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const r=await fetch('./'+name+'.json?v=parks1')
+ const r=await fetch('./'+name+'.json?v=parks2')
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
 }

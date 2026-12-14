@@ -1,9 +1,22 @@
+import groves from './olympic-groves.json' with {type:'json'}
+import {inside} from '../src/geography.js'
 import {parkSites} from '../src/park-sites.js'
 
 // Bake once before atlas export and metro subdivision. The full feather
 // rotates with the building. It can reach a neighbouring tile diagonally.
 const feather=32
 export function prepareParks(q,d){
+ // Olympic Park spans two adjacent tiles. Only replace the procedural
+ // trees inside its boundary. Surveyed street trees keep their row IDs.
+ const park={x9z2:12,x10z2:8}[q.id]
+ if(park!==undefined){
+  const [boundary,kind]=d.areas[park]
+  if(kind!=='park'||!inside([19000+(q.x===18000?-5:5)-q.x,-370],boundary))throw Error('Olympic Park outline changed')
+  d.trees=d.trees.filter(p=>!inside(p,boundary))
+  for(const [x,z] of groves)if(x>=q.x-1000&&x<q.x+1000){
+   d.trees.push([+(x-q.x).toFixed(1),+(z-q.z).toFixed(1)])
+  }
+ }
  const n=d.terrain.length-1
  const pads=[]
  for(const s of parkSites){
