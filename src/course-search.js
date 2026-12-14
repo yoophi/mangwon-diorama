@@ -27,6 +27,11 @@ export function coursePose({points},w,h,height){
  const e=1.22
  const width=extent(xs)+40
  const depth=extent(zs)*Math.sin(e)+(extent(ys)+45)*Math.cos(e)
- const padX=Math.min(72,w*.16),padY=Math.min(w<=1000?193:143,h*.33)
- return {x:mid(xs),y:mid(ys),z:mid(zs),a:0,e,span:Math.max(260,width*w/(w-2*padX),depth*w/(h-2*padY))}
+ const padX=Math.min(72,w*.16)
+ // A narrow portrait display stacks the course card above the map controls.
+ const top=w<=700&&h>=540?168:125,bottom=w<600&&h>=540?218:135
+ const scale=Math.min(1,h*.72/(top+bottom))
+ const span=Math.max(260,width*w/(w-2*padX),depth*w/(h-scale*(top+bottom)))
+ const shiftZ=(bottom-top)*scale*span/(2*w*Math.sin(e))
+ return {x:mid(xs),y:mid(ys),z:mid(zs)+shiftZ,a:0,e,span}
 }

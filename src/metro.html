@@ -386,9 +386,16 @@ body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw 
 #courseStart:hover{background:#064f47}
 #courseStart i{border:5px solid transparent;border-right:0;border-left:8px solid currentColor}
 body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden]) #coursePreview{display:none}
-@media(max-width:1000px){
+@media(min-width:600px) and (max-width:1000px){
+ #courseInfo{left:auto;right:var(--pad);transform:none;max-width:min(420px,calc(100vw - 302px))}
+}
+@media(max-width:599px) and (min-height:540px){
  #courseInfo{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
  body:has(#selection:not([hidden])) #courseInfo{display:none}
+}
+@media(max-width:599px) and (max-height:539px){
+ body:has(#coursePreview:not([hidden])) #caption :is(#search,#menuToggle span:first-child){display:none}
+ #courseInfo{left:auto;right:var(--pad);transform:none;max-width:calc(100vw - 100px)}
 }
 @media(max-width:500px){
  #courseInfo{gap:8px;padding-left:11px}
@@ -577,4 +584,4 @@ body:is(.onFoot,.onTrain,.editingWalk) #coursePreview,body:has(#resultNav[hidden
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=59"></script></body></html>
+<script type="module" src="metro.js?v=61"></script></body></html>
