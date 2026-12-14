@@ -43,3 +43,47 @@ test('모든 보호수 줄기가 건물·수면·차도 밖에 있으며 해당 
   }
  }
 })
+
+import * as T from 'three'
+import {protectedTree,protectedStand} from '../src/protected-trees.js'
+
+test('보호수 두 단계의 실제 높이와 수관 반경, 가슴높이둘레, 낙엽 여부가 제원과 일치한다',()=>{
+ for(const tree of trees)for(const detail of [false,true]){
+  const {group,season}=protectedTree(tree,detail)
+  const [wood,leaves]=group.children
+  const {width,evergreen,colors}=profile(tree)
+  const box=new T.Box3().setFromObject(group)
+  assert.ok(Math.abs(box.max.y-tree.height)<.01,tree.code)
+  const p=leaves.geometry.attributes.position
+  let r=0
+  for(let i=0;i<p.count;i++)r=Math.max(r,Math.hypot(p.getX(i),p.getZ(i)))
+  assert.ok(Math.abs(r-width/2)<.01,tree.code)
+  const v=wood.geometry.attributes.position
+  assert.ok(Math.abs(Math.hypot(v.getX(2),v.getZ(2))*2*Math.PI-tree.girth)<.001,tree.code)
+  season(3)
+  assert.equal(leaves.visible,evergreen)
+  season(2)
+  assert.ok(leaves.visible&&leaves.material.color.getHex()===colors[2])
+ }
+})
+test('보호수는 상세 구역과 500 m 셀에 한 번씩만 나타나며 주변 일반 나무와 중복되지 않는다',()=>{
+ const q={id:'c',x:0,z:0},parent=new T.Group(),cells=new T.Group()
+ const stand=protectedStand(parent,q,()=>13)
+ for(let x=-1000;x<1000;x+=500)for(let z=-1000;z<1000;z+=500){
+  protectedStand(cells,q,()=>13,{x,z},false)
+ }
+ const names=g=>g.children.map(o=>o.name).sort()
+ assert.deepEqual(names(parent),['tree:서14-13','tree:서14-16'])
+ assert.deepEqual(names(cells),names(parent))
+ stand.update(0,false)
+ for(const o of parent.children){
+  assert.equal(o.visible,false)
+  assert.equal(o.position.y,13)
+  assert.equal(stand.free(o.position.x,o.position.z),false)
+ }
+ stand.update(0,true)
+ assert.ok(parent.children.every(o=>o.visible))
+ const other=new T.Group()
+ protectedStand(other,{...q,id:'gangnam'},()=>0)
+ assert.equal(other.children.length,0)
+})
