@@ -18,7 +18,8 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
   [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6],
-  [2722,4.5],[3042,33.9],[1625,5.2],[5138,9.1],[1627,3.3]])
+  [2722,4.5],[3042,33.9],[1625,5.2],[5138,9.1],[1627,3.3],
+  [328,12.05],[2060,9.5],[2127,12.8],[4797,23.7],[4261,13.7]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -193,5 +194,20 @@ test('망원정 보정 지형은 15 m 등고선과 표고점을 따르고 수관
  for(const t of crowns){
   assert(!d.buildings.some(([p])=>inside(t,p)))
   assert(t[2]>2&&t[2]<6)
+ }
+})
+
+test('동교로8안길 경수빌딩과 이웃 네 동은 각자의 대장과 검색 주소를 쓴다',()=>{
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ const raw=JSON.parse(readFileSync('public/map.json')).buildings
+ const tsv=readFileSync('scripts/local-sites.tsv','utf8').trim().split('\n').map(row=>row.split('\t'))
+ for(const [i,no,reg] of [[328,'35-1','10151100275603'],[2060,'39-1','10151100275563'],
+  [2127,'35','1015124671'],[4797,'31','1015124215'],[4261,'41','10151100194572']]){
+  const s=localSites.find(s=>s.rows.c?.includes(i))
+  assert.equal(tsv.find(r=>r[1]==='c:'+i)[2],reg)
+  assert.equal(s.address,'마포구 동교로8안길 '+no)
+  assert.deepEqual([s.source,s.floors,s.height],['register',raw[i][1],raw[i][3]])
+  assert.deepEqual(walk[i],raw[i][0])
+  assert.match(sitePlace(s).alias,/합정동/)
  }
 })

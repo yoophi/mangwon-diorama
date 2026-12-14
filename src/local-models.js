@@ -135,7 +135,7 @@ function elevations(k,p,draw){
   function ledge(t,y,w,h,d,color){
    k.box(...at(t,y,d/2-.02),w,h,d,color,false,Math.atan2(v,u))
   }
-  draw({l,panel,ledge,nx:sign*v,nz:-sign*u})
+  draw({i,l,panel,ledge,nx:sign*v,nz:-sign*u})
  }
 }
 
@@ -977,7 +977,129 @@ function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
  }
 }
 
-const localProfiles={sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
+// Alley along Donggyo-ro 8an-gil. Facade numbers refer to the oriented
+// local rings in local-buildings.json, starting at the first vertex.
+function donggyoLane(k){
+ const {s,box,cap,solid,join,outline:p,far,near,fine}=k
+ const {profile,height:h,floors}=s
+ const office=profile==='donggyoOffice',mido=profile==='mido'
+ const block=profile==='blockEight',dongin=profile==='dongin',gy=profile==='gyeongsu'
+ const finish=office?0xc9c5bc:mido?0x96594c:gy?0xdedbd2:dongin?0xd1c7bf:0xb0a79c
+ const trim=gy||block?0x393b3c:0xe2ddd3,frame=0x454746
+ const roof=dongin?0x81a48c:office?0x568679:gy?0x8f9993:mido?0x887560:0x615956
+ const top=h-(office?1.24:dongin?.87:gy?.64:.32),step=top/floors
+ const [cx,cz,r]=s.plant
+ if(far){
+  solid(p,-s.depth,h,finish,roof)
+  return
+ }
+ if(gy||office||dongin){
+  // Recess the lobby, carrying the surveyed upper outline on piers.
+  solid(rect(cx,cz,r*1.38,r*1.15),-s.depth,step,0x585756,frame)
+  solid(rect(cx,cz,r*1.39,r*1.16),.36,step-.21,0x495c62,metal,true)
+  for(const [x,z] of p){
+   const u=x*.92+cx*.08,v=z*.92+cz*.08
+   box(u,(step-s.depth)/2,v,.42,step+s.depth,.42,finish)
+  }
+  cap(p,step,0x8c8881)
+  solid(p,step,top,finish,roof)
+ }else{
+  solid(p,-s.depth,.57,0x69635c,frame)
+  solid(p,.57,top,finish,roof)
+ }
+ join(p,p,top,top+.24,trim)
+ if(near){
+  for(const [i,[x,z]] of p.entries()){
+   const [a,b]=p[(i+1)%p.length]
+   box((x+a)/2,top+.17,(z+b)/2,Math.hypot(a-x,b-z)+.04,.14,.16,trim,false,Math.atan2(b-z,a-x))
+  }
+ }
+ // Keep the green roof decks open. Set the stair head and vents to
+ // different sides according to the aerial silhouette of each roof.
+ if(office){
+  solid(rect(4.2,-2.86,4.14,4.44),top,h,0xd5d0c4,0xe2ded2)
+  if(near)for(let j=0;j<3;j++)box(-6.2+j*1.34,top+.29,5.83,1.1,.58,1.2,metal)
+ }else if(dongin){
+  solid(rect(8.42,-1.63,4.48,2.64),top,h,0xb3ac9b,stone)
+  if(near)box(-6.32,top+.16,1.46,1.28,.32,1.24,metal)
+ }else if(gy){
+  solid(rect(-2.72,-1.1,3.76,2.42),top,h,0x918e85,0xb7b6ac)
+  if(near)for(let i=0;i<2;i++)box(.63+i*1.19,top+.21,2.97,.94,.42,.87,metal)
+ }else if(mido){
+  box(-.07,top+.16,-3.55,2.87,.32,2.02,metal)
+  if(near)for(let j=0;j<4;j++)box(-3.28+j*1.12,top+.12,3.6,.86,.24,.76,0xaaa49a)
+ }else{
+  box(cx,top+.16,cz,r*.78,.32,r*.63,metal)
+ }
+ elevations(k,p,({i,l,panel,ledge})=>{
+  const lane=gy&&i===6,front=office&&i===13
+  if(office&&(i===1||i===14)){
+   panel(l/2,step,l,top-step,.022,0xb7b9b4)
+   if(fine)for(let t=.1;t<l;t+=.18)panel(t,step,.026,top-step,.041,0x9c9e99)
+  }
+  if(front){
+   // Punched-out balconies on an otherwise blind concrete street wall.
+   for(let f=1;f<floors;f++){
+    const y=step*f
+    panel(l/2,y,l,.06,.04,0x9c9993)
+    panel(4.07,y+.2,3.35,step-.38,.06,0x4c4946)
+    panel(4.46,y+.34,1.86,step-.66,.08,0x455257,f%2===1)
+    if(near)for(let j=0;j<3;j++)ledge(4.07,y+.48+j*.34,3.41,.06,.23,metal)
+    if(fine)for(let t=2.6;t<5.8;t+=.41)panel(t,y+.22,.038,.98,.24,metal)
+   }
+   if(near)ledge(3.56,step+.18,6,.34,1.12,stone)
+   return
+  }
+  if(gy&&i===3){
+   // The river view catches the broad white return beside a narrow sash.
+   for(let f=1;f<floors;f++){
+    panel(l-.81,f*step+.41,.78,step-.88,.048,frame)
+    panel(l-.81,f*step+.47,.66,step-1,.072,0x505e65,f===2)
+    if(fine)for(let j=0;j<16;j++)panel(l/2,f*step+j*step/16,l,.017,.027,0xbcb8af)
+   }
+   return
+  }
+  if(mido&&i===12){
+   panel(l/2,.61,1.76,2.39,.06,0x3c4145,true)
+   panel(l/2,3.2,.83,top-3.35,.09,0x556773,true)
+   if(near)ledge(l/2,3.04,2.19,.18,.48,stone)
+   return
+  }
+  if(l<2.55)return
+  const count=lane?1:Math.max(1,Math.floor(l/(mido?2.18:office?3.9:2.85)))
+  for(let f=gy||office||dongin?1:0;f<floors;f++){
+   const y=step*f
+   if(dongin&&near)panel(l/2,y+.16,l,.037,.024,0xa69e98)
+   for(let j=0;j<count;j++){
+    const t=lane?3.57:(j+.5)*l/count
+    const width=Math.min(l/count-.6,block?2.58:office?2.42:lane?1.53:1.79)
+    const bottom=y+(lane?.19:f===0?.91:.69),wh=step-(lane?.38:1.19)
+    panel(t,bottom-.078,width+.16,wh+.15,.05,frame)
+    panel(t,bottom,width,wh,.08,0x51636a,(f+2*j+i)%4===1)
+    if(!near)continue
+    ledge(t,bottom-.1,width+.22,.1,.19,trim)
+    if(!lane)panel(t,bottom,.057,wh,.11,trim)
+    if(lane||block||office)panel(t,bottom+wh*.72,width,.058,.12,trim)
+    if(mido&&fine&&f===0)for(let u=-.44;u<=.44;u+=.11)
+     panel(t+u*width,bottom,.028,wh,.17,stone)
+   }
+   if(near&&dongin&&l>4.4)for(const dy of [.33,.55])panel(.38,y+dy,.76,.105,.13,0x5e5854)
+  }
+ })
+ if(gy){
+  // Projecting black iron rails on the recessed entry corner.
+  for(let f=1;f<floors;f++){
+   const y=step*f
+   box(3.03,y,-2.69,2.62,.15,1.34,stone)
+   box(3.03,y+.96,-3.32,2.62,.06,.07,frame)
+   if(near)for(let j=0;j<=13;j++)box(1.73+j*.2,y+.51,-3.32,.034,.94,.038,frame)
+  }
+ }
+ if(mido&&near)for(const x of [-4.06,3.82])box(x,top/2,-4.93,.103,top,.105,stone)
+}
+
+const localProfiles={gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,
+ sammun,jwHouse,gardenEdge,daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}

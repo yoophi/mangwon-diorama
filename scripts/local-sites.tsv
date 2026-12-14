@@ -47,3 +47,8 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 33908442	c:1625		망원정 솟을삼문	마포구 동교로8안길 23	2	0	5.2	other	sammun	jade	estimate
 33908441	c:5138	1015124227	JW.HOUSE	마포구 동교로8안길 19	3	3	9.1	homes	jwHouse	brick	register
 33908445	c:1627		망원정마당 서편 녹지와 소형 시설	마포구 합정동 455-10	0	0	3.3	other	gardenEdge	steel	estimate
+33908444	c:328	10151100275603	경수빌딩	마포구 동교로8안길 35-1	4	4	12.05	business	gyeongsu	cream	register
+33908447	c:2060	10151100275563	BLOCK 8	마포구 동교로8안길 39-1	3	3	9.5	business	blockEight	sand	register
+34149410	c:2127	1015124671	미도맨션	마포구 동교로8안길 35	4	4	12.8	homes	mido	brick	register
+34210330	c:4797	1015124215	동교로8안길 31 업무시설	마포구 동교로8안길 31	7	7	23.7	business	donggyoOffice	steel	register
+33908448	c:4261	10151100194572	동인리버빌2차	마포구 동교로8안길 41	5	5	13.7	homes	dongin	cream	register
