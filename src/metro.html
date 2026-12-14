@@ -254,7 +254,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
   <div class="shortcuts">
    <button id="modelLayers"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-layer-label>레이어</span></button>
    <button id="walk" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="3.5" r="1.7"/><path d="m4 12 3-4 5-1 4 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg>걷기</button>
-   <button id="subway" aria-controls="tracks trainTools" aria-pressed="false" title="역 사이를 직선으로 연결한 노선 보기"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M10 6h4M8 14.5h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></svg>지하철</button>
+   <button id="subway" aria-controls="tracks trainTools" aria-pressed="false" title="실제 선로를 따라 그린 노선 보기"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M10 6h4M8 14.5h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></svg>지하철</button>
    <button id="timeToggle" aria-expanded="false" aria-controls="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>시간<span id="timeLabel" class="srOnly">14:30</span></button>
   </div>
   <div class="toggles">
@@ -337,7 +337,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </details>
 </section>
 <div id="clock">
-<div id="trainTools"><button id="train" class="glass" disabled>지하철 이동</button><button class="glass" data-rail-toggle="lines" aria-pressed="true" title="지하철 노선 표시 전환">노선 표시</button><details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>역 사이를 직선으로 연결한 안내도</small></div></details><button id="subwayClose" class="glass" aria-label="지하철 닫기">×</button></div>
+<div id="trainTools"><button id="train" class="glass" disabled>지하철 이동</button><button class="glass" data-rail-toggle="lines" aria-pressed="true" title="지하철 노선 표시 전환">노선 표시</button><details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>OpenStreetMap 선로 기반 · 역 주변은 단순화</small></div></details><button id="subwayClose" class="glass" aria-label="지하철 닫기">×</button></div>
 <div id="timeline" class="glass" hidden>
  <div><div id="seasons"></div><button id="timeClose" aria-label="시간 닫기">×</button></div>
  <div><button id="dayPlay"></button><output for="time">14:30</output><input type="range" id="time" min="0" max="1439" value="870" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
@@ -376,4 +376,4 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=32"></script></body></html>
+<script type="module" src="metro.js?v=39"></script></body></html>

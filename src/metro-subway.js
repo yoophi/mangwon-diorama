@@ -1,3 +1,4 @@
+import {railPath} from './rail-path.js'
 import {routes,stations} from './subway.js'
 
 // Draw shared track once, with one parallel stripe per service. Canonical
@@ -9,25 +10,37 @@ export function network(routes){
    stops.add(q)
    if(!i)continue
    const p=path[i-1],[a,b]=p.x<q.x||p.x===q.x&&p.z<q.z?[p,q]:[q,p]
-   const key=[a.x,a.z,b.x,b.z].join(',')
-   if(!links.has(key))links.set(key,{a,b,colors:[]})
+   // Only combine services whose tracks actually coincide.
+   const {points}=railPath(route,a,b)
+   const key=points.map(p=>p.x+','+p.z).join(';')
+   if(!links.has(key))links.set(key,{a,b,points,colors:[]})
    links.get(key).colors.push(route.color)
   }
  }
  return {links:[...links.values()],stops:[...stops]}
 }
 
-function draw(ctx,graph,points,scale,single){
+function draw(ctx,graph,points,scale,single,project){
  const weight=(single?1:0)+Math.min(5,Math.max(2,scale/32))
- ctx.lineCap='round'
- for(const {a,b,colors} of graph.links){
-  const [x,y]=points.get(a),[u,v]=points.get(b)
-  if(Math.max(x,u)<-12||Math.min(x,u)>innerWidth+12||Math.max(y,v)<-12||Math.min(y,v)>innerHeight+12)continue
-  const length=Math.hypot(x-u,y-v)||1
+ ctx.lineCap=ctx.lineJoin='round'
+ for(const {points:path,colors} of graph.links){
+  const screen=path.map(p=>points.get(p)??project(p))
+  // A curve can enter the viewport even when both stations are outside.
+  if(screen.every(([x])=>x< -16)||screen.every(([x])=>x>innerWidth+16)||
+     screen.every(([,y])=>y< -16)||screen.every(([,y])=>y>innerHeight+16))continue
   function stroke(color,width,offset){
-   const dx=(y-v)*offset/length,dy=(u-x)*offset/length
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
-   ctx.moveTo(x+dx,y+dy);ctx.lineTo(u+dx,v+dy);ctx.stroke()
+   for(let i=0;i<screen.length;i++){
+    let [x,y]=screen[i]
+    if(offset){
+     const [u,v]=screen[i-1]||screen[i],[r,s]=screen[i+1]||screen[i]
+     const scale=offset/(Math.hypot(r-u,s-v)||1)
+     x+=(v-s)*scale;y+=(r-u)*scale
+    }
+    if(i)ctx.lineTo(x,y)
+    else ctx.moveTo(x,y)
+   }
+   ctx.stroke()
   }
   stroke('#ffffffee',weight*colors.length+2,0)
   colors.forEach((c,i)=>stroke(c,weight,(i-(colors.length-1)/2)*weight))
@@ -118,12 +131,13 @@ export function subwayOverlay($,update){
    ctx.clearRect(0,0,innerWidth,innerHeight)
    const points=new Map()
    visible.clear()
+   const screen=q=>project(q.x,height(q.x,q.z),q.z)
    for(const q of stations){
-    const p=project(q.x,height(q.x,q.z),q.z)
+    const p=screen(q)
     points.set(q,p)
     if(p[0]>=0&&p[0]<=innerWidth&&p[1]>=0&&p[1]<=innerHeight)visible.add(q)
    }
-   if(visibility.lines)draw(ctx,graph,points,scale,!!chosen)
+   if(visibility.lines)draw(ctx,graph,points,scale,!!chosen,screen)
    // Favor large interchanges at city scale. At street scale the station
    // nearest the centre takes precedence, including after a search.
    const score=q=>{
