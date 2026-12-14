@@ -1,0 +1,150 @@
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {inside,mangwonAreas} from '../src/geography.js'
+import {meters} from '../src/heights.js'
+import {riverSites} from '../src/han-crossings.js'
+import {sites} from '../src/landmark-sites.js'
+import {regions} from '../src/regions.js'
+import {left,north,width,depth,clamp} from '../src/metro-grid.js'
+import {prepareIlgam} from '../src/ilgam.js'
+
+// Work on one continuous 15.625 m grid. Neighbouring tiles share their last
+// sample, so neither the neighbourhood nor the blend stops at a tile seam.
+const step=2000/128,cols=width/step+1,rows=depth/step+1
+const index=(x,z)=>(z-north)/step*cols+(x-left)/step
+const field=()=>new Float32Array(cols*rows)
+const filename=q=>(q.id==='c'?'map':'tiles/'+q.id)+'.json'
+const source=q=>JSON.parse(readFileSync('public/'+filename(q)))
+
+function raster(q,polygon,target,value){
+ const xs=polygon.map(p=>p[0]),zs=polygon.map(p=>p[1])
+ const x0=Math.ceil(Math.min(...xs)/step),x1=Math.floor(Math.max(...xs)/step)
+ const z0=Math.ceil(Math.min(...zs)/step),z1=Math.floor(Math.max(...zs)/step)
+ for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+  const x=i*step,z=j*step,k=index(q.x+x,q.z+z)
+  if(target[k]<value&&inside([x,z],polygon))target[k]=value
+ }
+}
+
+// Separable square windows. Clip the footprint only at the outer city border.
+function filter(data,radius,op='mean'){
+ function pass(input,n,stride){
+  const result=field()
+  for(let i=0;i<input.length;i++){
+   const u=stride===1?i%n:Math.floor(i/stride)
+   const lo=Math.max(-radius,-u),hi=Math.min(radius,n-u-1)
+   let v=0
+   if(op==='mean'){
+    for(let j=lo;j<=hi;j++)v+=input[i+j*stride]
+    v/=hi-lo+1
+   }else{
+    v=input[i]
+    if(op==='max')for(let j=lo;j<=hi;j++)v=Math.max(v,input[i+j*stride])
+    else for(let j=lo;j<=hi;j++)v=Math.min(v,input[i+j*stride])
+   }
+   result[i]=v
+  }
+  return result
+ }
+ return pass(pass(data,cols,1),rows,cols)
+}
+
+function corrected(raw,buildings,wood,water){
+ // A morphological opening estimates the ground under narrow positive
+ // returns. Smooth first so that an isolated low sample cannot set the base.
+ const base=filter(filter(filter(filter(raw,2),8,'min'),8,'max'),3)
+ const trees=filter(wood,5),shore=filter(water,5)
+ const density=filter(buildings.map(v=>v>0?1:0),5),tall=filter(buildings,5,'max')
+ const seeds=field()
+ for(let i=0;i<raw.length;i++){
+  const excess=raw[i]-base[i]
+  if(excess<14||base[i]>=100||trees[i]>=.10)continue
+  const built=tall[i]>=40||density[i]>=.16
+  const bank=shore[i]>.04&&base[i]<25&&excess>=16
+  // A set-back floodplain park can have no buildings or mapped water
+  // in this window. Require a sharp one-cell step as additional evidence.
+  const sharp=base[i]<25&&excess>=20&&raw[i]-Math.min(raw[i-cols],raw[i+cols],
+   i%cols?raw[i-1]:raw[i],i%cols<cols-1?raw[i+1]:raw[i])>15
+  if(built||bank||sharp)seeds[i]=1
+ }
+ // Reconstruct the immediate neighbourhood of each spike, feather the
+ // perimeter and fade out on wooded slopes and higher ground.
+ const weight=filter(filter(seeds,6,'max'),4)
+ return raw.map((y,i)=>{
+  if(!weight[i])return y
+  const t=weight[i]*clamp((.45-trees[i])/.35,0,1)*clamp((115-base[i])/25,0,1)
+  const delta=base[i]-y
+  return Math.round((y+t*Math.min(water[i]?0:12,delta))*10)/10
+ })
+}
+
+// The bridge models already define a deck profile in world metres. A grid
+// cell touching that deck must stay underneath it, even at oblique crossings.
+// Compare each cap to the original surface so overlapping samples never
+// compound the falloff. Keep the river bed and the model itself unchanged.
+function clearDecks(ground){
+ const before=ground.slice()
+ for(const {line,deckWidth,altitude} of riverSites){
+  const radius=deckWidth/2+step*Math.SQRT2,fade=2*step
+  const count=Math.ceil(line.length/(step/2))
+  for(let n=0;n<=count;n++){
+   const t=line.length*n/count,[x,z]=line.at(t),cap=altitude(t)-.6
+   const u=(x-left)/step,v=(z-north)/step,r=(radius+fade)/step
+   for(let j=Math.max(0,Math.ceil(v-r));j<=Math.min(v+r,rows-1);j++){
+    for(let i=Math.max(0,Math.ceil(u-r));i<=Math.min(u+r,cols-1);i++){
+     const k=j*cols+i
+     if(ground[k]<=cap)continue
+     const mix=clamp((Math.hypot(u-i,v-j)*step-radius)/fade,0,1)
+     ground[k]=Math.min(ground[k],cap+(before[k]-cap)*mix)
+    }
+   }
+  }
+ }
+}
+
+function sample(grid,x,z){
+ const u=(x-left)/step,v=(z-north)/step,i=Math.floor(u),j=Math.floor(v)
+ const row=k=>grid[k*cols+i]*(1-u+i)+grid[k*cols+i+1]*(u-i)
+ return row(j)*(1-v+j)+row(j+1)*(v-j)
+}
+
+function prepareTerrain(){
+ const raw=field(),buildings=field(),wood=field(),water=field()
+ for(const q of regions){
+  const d=source(q)
+  d.terrain.forEach((row,j)=>raw.set(row,index(q.x-1000,q.z-1000+j*step)))
+  for(const b of d.buildings)raster(q,b[0],buildings,meters(b))
+  for(const [p,k] of q.id==='c'?mangwonAreas(d):d.areas){
+   if(k==='wood'||k==='forest')raster(q,p,wood,1)
+   if(k==='water')raster(q,p,water,1)
+  }
+ }
+ const ground=corrected(raw,buildings,wood,water)
+ clearDecks(ground)
+ // Models shared by two tiles must move as a single unit. Preserve custom
+ // water levels, bridge decks and separately graded historic precincts.
+ const anchors={}
+ for(const s of sites){
+  if(s.structure||s.waterfront||s.royal||s.district)continue
+  const y=sample(ground,s.x,s.z),before=sample(raw,s.x,s.z)
+  if(Math.abs(y-before)>.1&&(s.yeouido||s.ground>y))anchors[s.id]=+y.toFixed(2)
+ }
+ return (q,d)=>{
+  d.terrain.forEach((row,j)=>{
+   const k=index(q.x-1000,q.z-1000+j*step)
+   for(let i=0;i<row.length;i++)row[i]=Math.round(ground[k+i]*10)/10
+  })
+  if(q.id==='x8z1')prepareIlgam(d)
+  for(const s of sites)if(anchors[s.id]!=null&&(s.tile===q.id||s.rows[q.id])){
+   d.anchors??={}
+   d.anchors[s.id]=anchors[s.id]
+  }
+ }
+}
+
+mkdirSync('dist/tiles',{recursive:true})
+const applyTerrain=prepareTerrain()
+for(const q of regions){
+ const d=source(q)
+ applyTerrain(q,d)
+ writeFileSync('dist/'+filename(q),JSON.stringify(d))
+}

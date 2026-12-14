@@ -1,5 +1,5 @@
 import {landmarkScene,siteNames,sitePlace} from './landmarks.js'
-import {sites} from './landmark-sites.js'
+import {sites,grounded} from './landmark-sites.js'
 import {transitionCells,coverage,alignEdges} from './metro-transition.js'
 import * as T from 'three'
 import {regions} from './regions.js'
@@ -135,8 +135,10 @@ export function allocateCells(cells,level,mid,maxCells,maxPacks,cap){
 export async function streaming(scene,ground,height,update,renderer){
  const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
  const index=manifest(source)
- const custom=landmarkScene(scene)
- const places=sites.map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!siteNames.has(p.name)))
+ const anchors=Object.assign({},...source.map(q=>q.anchors))
+ const models=sites.map(s=>grounded(s,anchors))
+ const custom=landmarkScene(scene,models)
+ const places=models.map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!siteNames.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
  const cache=new Map(),replace=replaceCells(ground)

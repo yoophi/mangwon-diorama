@@ -1,3 +1,4 @@
+import {prepareIlgamOverview} from '../src/ilgam.js'
 import {overviewWater} from './metro-water.js'
 import {riverField} from './han-field.js'
 import {mangwonAreas} from '../src/geography.js'
@@ -11,11 +12,12 @@ const index=[],han=riverField(),water=overviewWater()
 const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
- const d=JSON.parse(fs.readFileSync('public/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
+ const d=JSON.parse(fs.readFileSync('dist/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
  const areas=q.id==='c'?mangwonAreas(d):d.areas
  han.add(q,areas)
  water.add(q,areas)
- index.push(bake(q,d))
+ index.push({...bake(q,d),anchors:d.anchors})
+ if(q.id==='x8z1')prepareIlgamOverview(d)
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
   const col=(q.x-1000-left)/125+i,row=(q.z-1000-north)/125+j
   heights[row*stride+col]=Math.round(d.terrain[j*8][i*8]*10)

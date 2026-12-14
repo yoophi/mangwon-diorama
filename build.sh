@@ -1,6 +1,7 @@
 set -eu
 mkdir -p dist
 node scripts/assets.js
+node scripts/terrain.js
 ./node_modules/.bin/esbuild src/entry.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/viewer.js
 node scripts/pages.js
 touch dist/.nojekyll

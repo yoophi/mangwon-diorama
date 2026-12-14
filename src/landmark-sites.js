@@ -8,6 +8,7 @@ import {citySites,gangnamSites} from './city-sites.js'
 import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
 export const sites=[]
+export const grounded=(s,anchors)=>anchors?.[s.id]!=null?{...s,ground:anchors[s.id]}:s
 export const gangnamLandmarks=[...gangnamSites,...gangnamTour]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
  sites.push({id,name,tile,x,z,ground,height,width,angle,rows,alias,layer})
