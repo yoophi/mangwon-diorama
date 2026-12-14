@@ -1,3 +1,4 @@
+import signs from './store-signs.json' with {type:'json'}
 import {applySchools,applySchoolGround} from './school-models.js'
 import {gradeMangwonjeong,plantMangwonjeong} from './mangwonjeong.js'
 import {borderTrees,iparkTrees} from '../src/neighbourhood-ground.js'
@@ -179,6 +180,15 @@ function prepareTerrain(){
  }
 }
 
+function applyStores(tile,d){
+ if(!signs[tile])return
+ d.storeSigns={}
+ for(const [id,edge,bay,brand,floor] of signs[tile]){
+  const panels=d.storeSigns[id]??=[]
+  panels.push([edge,bay,brand,floor])
+ }
+}
+
 mkdirSync('dist/tiles',{recursive:true})
 const applyTerrain=prepareTerrain()
 for(const q of regions){
@@ -186,9 +196,11 @@ for(const q of regions){
  applyTerrain(q,d)
  apartments(q.id,d)
  applySchools(q,d)
+ applyStores(q.id,d)
  writeFileSync('dist/'+filename(q),JSON.stringify(d))
 }
 
 const solo=JSON.parse(readFileSync('public/tiles/gangnam.json'))
 apartments('gangnam',solo)
+applyStores('gangnam',solo)
 writeFileSync('dist/tiles/gangnam.json',JSON.stringify(solo))

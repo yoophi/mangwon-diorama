@@ -1,0 +1,66 @@
+import * as T from 'three'
+
+// One shared, mipmapped lightbox atlas. Only the main thread creates a canvas.
+// Each panel uses a 5:1 image with a gutter above and below the lettering.
+const brands=['CU','7-ELEVEN','GS25']
+let atlas
+export function storeAtlas(){
+ if(atlas)return atlas
+ const canvas=document.createElement('canvas')
+ canvas.width=640;canvas.height=3*144
+ const ctx=canvas.getContext('2d')
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ function rect(x,y,w,h,color){
+  ctx.fillStyle=color;ctx.fillRect(x,y,w,h)
+ }
+ function text(s,x,y,size,color){
+  ctx.fillStyle=color;ctx.font='900 '+size+'px Arial, sans-serif'
+  ctx.fillText(s,x,y)
+ }
+ rect(0,0,640,144,'#62229a')
+ rect(0,8,640,14,'#a6d638')
+ rect(0,111,640,25,'#a6d638')
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(216,11,208,122,60);ctx.fill()
+ text('C',286,79,94,'#76b829');text('U',354,79,94,'#692799')
+ ctx.translate(0,144)
+ rect(0,0,640,144,'#fffdf4')
+ for(const [y,c] of [[21,'#f77b20'],[58,'#129361'],[95,'#d82a2e']])rect(0,y,640,28,c)
+ rect(234,8,172,128,'#007453')
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(266,14,108,116,10);ctx.fill()
+ text('7',320,82,121,'#e63423');rect(290,28,59,14,'#ff8420')
+ rect(270,70,100,24,'#fff');text('ELEVEN',320,84,23,'#007453')
+ ctx.translate(0,144)
+ rect(0,0,640,144,'#11416e')
+ rect(0,12,640,9,'#1acbe3');rect(0,124,640,8,'#1acbe3')
+ text('GS',267,80,96,'#fff');text('25',390,80,96,'#4fe0f6')
+ atlas=new T.CanvasTexture(canvas)
+ atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4
+ return atlas
+}
+
+// Reserve a single shop bay. Use the same storey grid as the facade shader.
+export function storePanel(ring,[edge,bay,label,level],bottom,top,floors){
+ const [x,z]=ring[edge],[u,v]=ring[(edge+1)%ring.length]
+ const length=Math.hypot(u-x,v-z),pitch=length/Math.max(1,Math.round(length/3.8))
+ const width=Math.min(4.2,pitch-.24),rise=(top-bottom)/floors
+ const height=Math.min(width/5,rise*.245),floor=level||1
+ const y=bottom+rise*(floor-1)+Math.min(4.35,rise)-height/2-.05
+ const area=ring.reduce((s,[a,b],i)=>{
+  const [c,d]=ring[(i+1)%ring.length]
+  return s+a*d-b*c
+ },0)
+ const sign=area<0?1:-1,dx=(u-x)/length,dz=(v-z)/length
+ const along=pitch*(bay+.5),cx=x+dx*along,cz=z+dz*along
+ const nx=-dz*sign,nz=dx*sign
+ const row=brands.indexOf(label)
+ return {edge,cx,cz,nx,nz,y,width,height,along,angle:Math.atan2(dz,dx),floor,row}
+}
+
+export function drawStorePanel(panel,box,vertex){
+ const {cx,cz,nx,nz,y,width,height,angle,row}=panel
+ box(cx+.105*nx,y,cz+.105*nz,width+.06,height+.06,.23,0x253439,angle)
+ for(const [a,b] of [[0,0],[0,1],[1,1],[1,0]]){
+  const d=(a-.5)*width
+  vertex(cx+.232*nx+d*nz,y+(b-.5)*height,cz+.232*nz-d*nx,0xffffff,a,1-(row*144+136-b*128)/432)
+ }
+}

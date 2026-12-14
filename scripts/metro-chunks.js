@@ -45,6 +45,10 @@ export function chunks(q,d){
    part.golden=true;part.guide.push(['주요 명소','63빌딩',-752.69,-75.99]);b[4]+=250
   }else if(row[5]==='서울월드컵경기장'){part.arena=row;b[4]+=50}
   else{
+   if(d.storeSigns?.[id]){
+    part.storeSigns??={}
+    part.storeSigns[part.buildings.length]=d.storeSigns[id]
+   }
    part.buildings.push(row)
    ;(part.buildingRows??=[]).push(id)
    // Share only segments which can reach another ground texture.

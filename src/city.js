@@ -1,3 +1,4 @@
+import {drawStorePanel,storePanel,storeAtlas} from './store-signs.js'
 import {apartmentModel} from './apartment-models.js'
 import {campusModel} from './campus-models.js'
 import {hanokKey,hanokModel} from './namsangol.js'
@@ -36,7 +37,7 @@ if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
 }
 const night={value:0,clock:{value:870}},snow={value:0}
 const ends=[],firstFace=idx.length/3
-for(const house of D.buildings){
+for(const [id,house] of D.buildings.entries()){
  if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const box=boxFor(house)
  const [p,floors,k,height]=house,f=floors||house[6]?.assumed||2
@@ -75,6 +76,7 @@ for(const house of D.buildings){
   ends.push(idx.length/3)
   continue
  }
+ const panels=D.storeSigns?.[id]?.map(r=>storePanel(p,r,y-.35,b,f))
  cap(p,b,gym?0xb3bdc1:roof,a)
  if(gym){
   // Two blue photovoltaic strips are visible on the gym in Seoul S-MAP.
@@ -85,7 +87,8 @@ for(const house of D.buildings){
  }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
-  const shop=family===4&&facing(u,v)
+  const panel=panels?.find(s=>s.floor===1&&s.edge===j)
+  const shop=family===4&&(panel||facing(u,v))
   surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
   const len=hypot(v[0]-u[0],v[1]-u[1])
@@ -93,12 +96,24 @@ for(const house of D.buildings){
    const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
    const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
    const level=y-.35+(b-y+.35)*.84/f
-   for(const [offset,depth,drop,tint] of [[.34,.72,.1,shade],[.69,.08,.24,shade]]){
-    box((u[0]+v[0])/2-dz*offset,level-drop/2,(u[1]+v[1])/2+dx*offset,len-.45,drop,depth,tint,Math.atan2(dz,dx))
+   // Retain neighbouring awnings, leaving just the signed bay clear.
+   const spans=panel?[[.225,panel.along-panel.width/2-.09],[panel.along+panel.width/2+.09,len-.225]]:[[.225,len-.225]]
+   for(const [start,end] of spans){
+    if(end-start<=.35)continue
+    const mid=(start+end)/2
+    for(const [offset,depth,drop,tint] of [[.34,.72,.1,shade],[.69,.08,.24,shade]]){
+     box(u[0]+dx*mid-dz*offset,level-drop/2,u[1]+dz*mid+dx*offset,end-start,drop,depth,tint,Math.atan2(dz,dx))
+    }
    }
   }
   if(len>2.8)box((u[0]+v[0])/2,b+.16,(u[1]+v[1])/2,len+.1,.32,.23,0xd7d3c9,Math.atan2(v[1]-u[1],v[0]-u[0]))
   if(foundation<y-.35)wall(u,v,foundation,y-.34,0xafa69b)
+ }
+ if(panels)for(const panel of panels){
+  surface=-1
+  const i=pos.length/3
+  drawStorePanel(panel,box,vert)
+  idx.push(i,i+1,i+2,i,i+2,i+3)
  }
  ends.push(idx.length/3)
  // Group small services on large flat roofs. Keep them inside the footprint
@@ -143,14 +158,17 @@ export function cityMaterial(mat,night,snow,rim){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{night,snow,minutes:night.clock})
+ s.uniforms.storeAtlas={value:storeAtlas()}
  s.uniforms.roofRim={value:rim}
  s.uniforms.roofFrame={value:new T.Vector3(...(rim?.userData?.frame||[-1000,-1000,2000]))}
- s.fragmentShader='uniform sampler2D roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
+ s.fragmentShader='uniform sampler2D storeAtlas,roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
  s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow,minutes;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
  float windowPane=0.,lightOn=0.;
- if(tile.x>=0.){
+ if(wallID<-.5){
+   diffuseColor.rgb=texture2D(storeAtlas,tile).rgb;
+ }else if(tile.x>=0.){
    float style=fract(wallID);
    float aa=clamp(max(fwidth(tile.x),fwidth(tile.y)),.002,.48);
    float nearFade=1.-smoothstep(.018,.115,aa);
@@ -253,6 +271,7 @@ cityMat.onBeforeCompile=s=>{
    diffuseColor.rgb*=(campus?mix(.82,1.,ao):mix(.19,1.,ao*ao))*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
  }`).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
  outgoingLight+=lamp*windowPane*night*lightOn;
+ if(wallID<-.5)outgoingLight=mix(outgoingLight,diffuseColor.rgb,.55+.45*night);
  #include <opaque_fragment>`)
 }
  return cityMat
