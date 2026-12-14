@@ -139,9 +139,112 @@ function elevations(k,p,draw){
  }
 }
 
-function brickHouse(k){
+// Mangwon-ro 2-gil 59. The long +Z wall faces Heeujeong-ro 16-gil.
+// The barred bottom row lights the basement, below the two storeys.
+function brickRow(k){
+ const {s,outline,join,solid,far,near,fine,box,beam}=k
+ const plaster=0xdad4c9,dark=0x493f3c,brick=0x985340
+ const deck=7.04,cap=7.35
+ join(outline,outline,-s.depth,.48,0x968b7d)
+ solid(outline,.48,deck,brick,0x719185)
+ const heads=[-7.73,5.5]
+ for(const x of heads){
+  solid(rect(x,-1.55,3.06,3.62),deck,s.height-.16,0x946556)
+  box(x,s.height-.08,-1.55,3.23,.16,3.78,x<0?0xb9b5a7:0x938e80)
+  if(near){
+   box(x,7.98,.29,1.01,1.81,.11,metal)
+   box(x+.84,8.35,.3,.55,.39,.12,0x48585a)
+  }
+ }
+ if(far)return
+ // Split roof membrane and continuous coping, including the short returns.
+ box(-6.3,deck+.018,1.41,10.4,.036,4.64,0x87947a)
+ box(-.94,deck+.024,1.43,3.42,.048,4.58,0x886f61)
+ for(let i=0;i<outline.length;i++){
+  const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length]
+  const angle=Math.atan2(v-z,u-x),length=Math.hypot(v-z,u-x)
+  box((x+u)/2,(deck+cap)/2,(z+v)/2,length+.12,cap-deck,.19,0x82766c,false,angle)
+  if(near)box((x+u)/2,deck-.06,(z+v)/2,length+.08,.14,.28,plaster,false,angle)
+ }
+ const bays=[-10.07,-7.01,-4.47,-1.51,1.5,4.52,7.04,10.05]
+ const widths=[2.16,2.19,2.22,2.19,2.23,2.16,2.21,2.15]
+ const levels=[[.55,1.07],[2.84,1.33],[5.36,1.31]]
+ const frames=[0xe5e2d8,0x594d48,0xb1a49a]
+ const frameRows=[[0,0,0,0,0,1,1,1],[1,0,0,0,1,1,1,2],[0,0,2,1,0,1,0,0]]
+ const panes=[0x516973,0x6e858d,0x46575e,0x819490]
+ elevations(k,outline,({l,nx,nz,panel,ledge})=>{
+  if(nz>.99){
+   // Eight windows across, with mixed replacement frames and paired lintels.
+   for(let j=0;j<bays.length;j++)for(const [f,[y,h]] of levels.entries()){
+    const t=bays[j]+11.73,w=widths[j]
+    const frame=frames[frameRows[f][j]]
+    panel(t,y,w,h,.042,frame)
+    panel(t,y+.082,w-.16,h-.16,.064,panes[(f*3+j)%4],true)
+    if(!near)continue
+    ledge(t,y-.018,w+.08,.087,.19,plaster)
+    if(f===1&&[1,2,5,6].includes(j))ledge(t,y+h+.16,w+.09,.31,.11,0xc4baaa)
+    const divisions=f===2&&j%3===0?3:2
+    for(let i=1;i<divisions;i++)panel(t-w/2+w*i/divisions,y,.057,h,.092,frame)
+    if(fine&&(f===0||f===1&&j===4||f===2&&j===3)){
+     const color=f===0&&j<5?frames[0]:dark
+     for(let i=-7;i<=7;i++)panel(t+i*w/16,y,.024,h,.121,color)
+     panel(t,y+h*.47,w,.033,.135,color)
+    }
+   }
+   if(!fine)return
+   // Staggered masonry is baked into the opaque batch. Skip covered bricks.
+   const shades=[0x935240,0x894737,0xad6851,0x915440,0x814939,0xa65e47]
+   panel(l/2,.48,l,6.48,.009,0xb9907a)
+   for(let row=0;row<56;row++){
+    const y=.48+row*.116
+    const band=levels.find(([b,h])=>y>=b&&y+.104<=b+h)
+    for(let col=0;col<89;col++){
+     const left=(col-(row%2)/2)*.27,right=Math.min(l,left+.257)
+     const width=right-Math.max(0,left)
+     if(width<=0)continue
+     const t=right-width/2
+     if(band&&bays.some((x,j)=>Math.abs(t-11.73-x)+width/2<widths[j]/2))continue
+     const seed=(Math.imul(31*row+col*233,2654435761)>>>12)%shades.length
+     panel(t,y,width,.104,.017,shades[seed])
+    }
+   }
+  }else if(nz<-.99&&l>=4&&l<6){
+   // The two projecting landings align with the rooftop structures.
+   ledge(l/2,1.86,1.4,2.21,.16,dark)
+   panel(l/2,1.24,1.14,1.49,.18,0x53626a,true)
+   panel(l/2,4.1,1.61,1.68,.09,0x587580,true)
+   if(near){
+    ledge(l/2,3.12,2.18,.15,.74,stone)
+    ledge(l/2,-.24,1.87,2.05,.54,stone)
+    ledge(l/2,-.38,2,1.96,.91,0x9a9187)
+   }
+  }else{
+   const count=Math.max(1,Math.round(l/3.45))
+   for(let i=0;i<count;i++)for(const [y,h] of levels){
+    const t=l*(i+.5)/count,w=Math.abs(nx)>.99?1.29:1.89
+    panel(t,y,w,h,.036,plaster)
+    panel(t,y+.09,w-.18,h-.18,.063,0x60747a,true)
+    if(near)panel(t,y,.06,h,.081,dark)
+   }
+  }
+ })
+ if(!near)return
+ for(const x of [-8.59,.02,8.53]){
+  beam([x,-1,4.03],[x,7.17,4.03],.096,plaster)
+  if(fine)for(const y of [1.7,4.63,6.8])box(x,y,4.04,.14,.065,.17,metal)
+ }
+ if(fine){
+  box(-4.36,1.99,4.1,.93,.59,.42,0xd5cfc3)
+  box(-4.49,2,4.32,.48,.46,.035,metal)
+  for(let i=-2;i<=2;i++)box(-4.49,2+i*.08,4.35,.46,.02,.042,stone)
+  beam([-3.85,1.96,4.08],[-3.85,7.34,4.08],.041,0x54453e)
+  beam([-3.85,7.34,4.08],[-3.85,7.39,3.72],.041,0x54453e)
+ }
+}
+
+function brickVilla(k){
  const {solid,outline,s,far,near,fine,glass,trim,box}=k
- const long=s.profile==='brickRow',top=s.height-.35,brick=long?0xa15d45:0x8a5040
+ const top=s.height-.35,brick=0x8a5040
  solid(outline,-s.depth,.55,0x887f77)
  solid(outline,.55,top,brick)
  solid(outline,top,far?s.height:s.height-.25,0x74635a,0x718681)
@@ -151,7 +254,7 @@ function brickHouse(k){
   for(let j=0;j<n;j++){
    const t=(j+.5)*l/n
    for(let f=0;f<s.floors;f++){
-    const small=side&&j===1,w=small?.84:Math.min(l/n*.69,long?2.42:1.84)
+    const small=side&&j===1,w=small?.84:Math.min(l/n*.69,1.84)
     const y=.55+f*(top-.55)/s.floors+(small?1.31:.82),h=small?.78:1.41
     const door=!f&&nz<-.95&&j===Math.floor(n/2)&&l>6
     if(door){
@@ -162,8 +265,6 @@ function brickHouse(k){
     panel(t,y,w,h,.052,trim)
     panel(t,y+.09,w-.17,h-.18,.079,glass,true)
     if(near)panel(t,y,.07,h,.105,trim)
-    if(fine&&long&&!small&&(j+f)%3===0)
-     for(let a=-4;a<=4;a++)panel(t+a*w*.095,y,.027,h,.12,metal)
    }
   }
   if(near){
@@ -172,10 +273,8 @@ function brickHouse(k){
   }
   if(fine)for(let y=.7;y<top;y+=.16)panel(l/2,y,l,.012,.02,0xc58c72)
  })
- for(const x of long?[-7,5]:[0]){
-  box(x,s.height-(near?.155:.13),-1.3,1.32,near?.21:.26,1.15,stone)
-  if(near)box(x,s.height-.03,-1.3,1,.06,.86,metal)
- }
+ box(0,s.height-(near?.155:.13),-1.3,1.32,near?.21:.26,1.15,stone)
+ if(near)box(0,s.height-.03,-1.3,1,.06,.86,metal)
 }
 
 function dormitory(k){
@@ -778,7 +877,8 @@ export function localModel(kit,s){
  else if(s.profile==='visitor')visitor(k)
  else if(s.profile==='sport')sport(k)
  else if(s.profile==='store')store(k)
- else if(s.profile==='brickRow'||s.profile==='brickVilla')brickHouse(k)
+ else if(s.profile==='brickRow')brickRow(k)
+ else if(s.profile==='brickVilla')brickVilla(k)
  else if(s.profile==='dormitory')dormitory(k)
  else if(s.profile==='blenheim')blenheim(k)
  else if(s.profile==='panelShed')panelShed(k)

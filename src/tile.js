@@ -102,7 +102,8 @@ export async function tile(region){
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(s.localSite){
    pin[4]=s.address
-   pin[5]=s.profile==='greenBank'?'옹벽과 수목 재구성 · 수관까지 약 '+s.height+' m · 건물 현황 미확인':
+   pin[5]=s.profile==='brickRow'?'지상 2층 · 지하 1층 · 옥상 포함 높이 '+s.height+' m 추정 · 외관 재구성':
+    s.profile==='greenBank'?'옹벽과 수목 재구성 · 수관까지 약 '+s.height+' m · 건물 현황 미확인':
     !s.floors?'층수 미상 · 모형 높이 '+s.height+' m 추정 · 외관 재구성':
     s.towers?'101동 10층 32.6 m · 102동 13층 42.8 m · 대장 높이 · 외관 추정':
     '대장 '+s.floors+'층 · '+(s.source==='estimate'?'추정 높이 ':'')+s.height+' m · 외관 추정'

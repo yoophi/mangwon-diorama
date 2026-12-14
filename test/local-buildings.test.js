@@ -12,7 +12,7 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
  assert.deepEqual(localSites.map(s=>[s.rows[s.tile][0],s.height]),[
   [1461,6.89],[2693,26.8],[2694,9.9],[1432,12.6],[1694,13.2],[2953,14.5],
   [815,14.9],[2762,18.2],[1430,17.3],[3708,13.1],
-  [1512,27.7],[2946,6.9],[813,10],[5401,42.8],
+  [1512,27.7],[2946,9.2],[813,10],[5401,42.8],
   [4059,3.8],[1431,3.2],[2761,2.9],[1868,6.4],
   [883,33.15],[4480,3.8],[4061,10.5],[1874,39.9],[4392,7.2],[2656,18.03],
   [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
@@ -136,5 +136,30 @@ test('망원1차대림아파트 상가와 103동은 같은 필지의 각각 다�
   assert.deepEqual([raw[i][1],raw[i][4]],[2,'제1종근린생활시설'])
   assert.deepEqual(walk[i],raw[i][0])
   assert(sitePlace(s).alias.includes(address)&&sitePlace(s).alias.includes('망원동 496'))
+ }
+})
+
+test('망원로2길 59는 한 행에 지상 두 층과 반지하 채광창을 구분하고 B동과 분리한다',async()=>{
+ const {makeLandmark}=await import('../src/landmarks.js')
+ const s=localSites.find(v=>v.id==='local-34097359')
+ assert.deepEqual(s.rows,{c:[2946]})
+ assert.deepEqual([s.layer,s.floors,s.source,s.height],['homes',2,'estimate',9.2])
+ assert.match(sitePlace(s).alias,/405-61/)
+ assert.deepEqual(localSites.find(v=>v.id==='local-34143401').rows,{c:[813]})
+ const raw=JSON.parse(readFileSync('public/map.json')).buildings[2946][0]
+ assert.deepEqual(JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))[2946],raw)
+ const a=s.angle*Math.PI/180,c=Math.cos(a),r=Math.sin(a)
+ for(const [x,z] of raw)assert(s.outline.some(([u,v])=>Math.hypot(s.x+u*c-v*r-x,s.z+u*r+v*c-z)<.05))
+ for(const level of [1.5,2,3]){
+  const group=makeLandmark(s,level)
+  const p=group.children.find(m=>m.material===group.userData.lamp).geometry.attributes.position
+  // Count the four glass vertices per opening on the street facade.
+  const bands=[0,0,0]
+  for(let i=0;i<p.count;i++){
+   if(p.getZ(i)*c-p.getX(i)*r<3.9)continue
+   const y=p.getY(i)
+   bands[y<2?0:y<5?1:2]++
+  }
+  assert.deepEqual(bands,[32,32,32])
  }
 })

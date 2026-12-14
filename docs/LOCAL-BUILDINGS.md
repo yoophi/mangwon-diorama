@@ -27,7 +27,7 @@
 | 원본 행과 선택 시점 | 서울시 객체 | 지상층과 적용 높이 | 원본 레이어 | 기준 지면 / 기초 깊이 |
 |---|---|---|---|---|
 | [1512](https://yoophi.github.io/seoul-tour/#v=-75.84811,11.51593,160.71275,-2.79663,0.45975,169.42775) | 33881033 | 7층 27.7 m 대장 | 상업·업무 | 13.06 / 4 m |
-| [2946](https://yoophi.github.io/seoul-tour/#v=-73.14212,11.51593,98.0437,-2.79663,0.45975,105.68115) | 34097359 | 2층 6.9 m 추정 | 주택 | 15.66 / 3 m |
+| [2946](https://yoophi.github.io/seoul-tour/#v=-73.14212,11.51593,98.0437,-2.79663,0.45975,105.68115) | 34097359 | 2층, 옥상 포함 9.2 m 추정 | 주택 | 15.66 / 3 m |
 | [813](https://yoophi.github.io/seoul-tour/#v=-73.14212,11.51593,98.0437,-2.79663,0.45975,105.68115) | 34143401 | 3층 10 m 추정 | 주택 | 15.40 / 3 m |
 | [5401](https://yoophi.github.io/seoul-tour/#v=260.74501,15.51597,-254.72903,-4.24296,0.63604,417.55931) | 33871426 | 101동 10층 32.6 m, 102동 13층 42.8 m 대장 | 주택 | 14.62 / 4 m |
 
@@ -45,7 +45,7 @@
 | 위치 | 변경 전 | 변경 후 | 야간 근접 |
 |---|---|---|---|
 | 장학관 | ![전](../research/evidence/local/hall-old.jpg) | ![후](../research/evidence/local/hall.jpg) | ![밤](../research/evidence/local/hall-night.jpg) |
-| 빌라 두 동 | ![전](../research/evidence/local/villas-old.jpg) | ![후](../research/evidence/local/villas.jpg) | ![밤](../research/evidence/local/villas-night.jpg) |
+| 빌라 두 동 (초기 버전) | ![전](../research/evidence/local/villas-old.jpg) | ![후](../research/evidence/local/villas.jpg) | ![밤](../research/evidence/local/villas-night.jpg) |
 | 블렌하임 | ![전](../research/evidence/local/mapo-old.jpg) | ![후](../research/evidence/local/mapo.jpg) | ![밤](../research/evidence/local/mapo-night.jpg) |
 
 주간 근접 화면은 [장학관](../research/evidence/local/hall-front.jpg), [빌라 두 동](../research/evidence/local/villas-front.jpg), [블렌하임](../research/evidence/local/mapo-front.jpg)에서 볼 수 있다.
@@ -174,3 +174,31 @@
 | ![두 대상 변경 전](../research/evidence/local/daelim-bsOld.jpg) | ![상가와 103동](../research/evidence/local/daelim-dfNew.jpg) | ![야간](../research/evidence/local/daelim-dfNight.jpg) |
 
 동일 표제부로 두 번 생성해 해시 일치를 확인했다. 건물마다 외곽 128점에서 지형을 표본 조사했다. 전역 네 단계의 주야간에서 세 모형 ID가 각각 한 번씩 표시됐고 청크 로드 실패는 없었다. 구역 지도에서는 고정 상세 모형의 검색·정보창·확대·축소와 주야간을 확인했다. 두 지도에서 상업·업무를 끄면 상가와 103동이 사라지고 c 2680은 남았다. 지형을 껐다가 레이어를 복원해 재표시를 확인했다. 원본 행과 걷기 윤곽, 일반 건물 청크의 중복 제거, 전 단계 지붕 겹침을 검사했다. 빌드 성공, 자동 테스트 244건 통과.
+
+## 무지개그린빌라 망원로2길 59 입면 보완
+
+2026-12-14. [사용자 시점](https://yoophi.github.io/seoul-tour/#v=-20.17269,15,82.33627,-1.35787,0.60059,152.42594) · [창과 옥상 확인](https://yoophi.github.io/seoul-tour/#v=-71.45,19,77.36,0.04,1.03,44) · [모형 대응표](../scripts/local-sites.tsv)
+
+### 위치와 높이
+
+- [망원로2길 59](https://dorojuso.kr/1144012300104050061014089/서울특별시-마포구-망원로2길-59-망원동-무지개그린빌라)는 망원동 405-61이다. [서울도시공간포털](https://urban.seoul.go.kr/view/map/main.html) 34097359의 건물 면적은 172.08㎡, 원본 c 2946은 172.06㎡다. 희우정로16길을 향한 긴 면과 반대편 두 돌출부를 유지했다. 2718과의 간격은 약 0.84 m다. 망원동 405-48의 B동 813, C동 4453은 각각 약 3.14 m, 3.03 m 떨어져 있다.
+- [서울시 건축물대장](https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do) 1015127090과 [공개 건물 정보](https://realty.daangn.com/buildings/10294772)에서 벽돌구조, 지상 2층·지하 1층, 건축면적 166.56㎡와 연면적 499.68㎡를 대조했다. 대장 높이 0은 미상으로 처리했다. 대조한 OSM 자료에서도 독립적인 높이를 찾지 못했다.
+- **모형 치수는 추정이다.** 기존 6.9 m의 균일한 2층 모델에서 반지하 창을 따로 드러내고 지상 두 층 창 하단을 기준 지면 위 2.84 m, 5.36 m에 뒀다. 옥상 바닥은 7.04 m, 앞쪽 난간 상단은 7.35 m, 두 옥상 돌출부를 포함한 최고점은 9.2 m다. 돌출부의 실제 용도와 높이, 방수재, 보이지 않는 뒤쪽 계단과 출입문은 확인하지 못했다.
+
+### 입면과 지붕
+
+[주소 페이지의 네이버 거리뷰](https://dorojuso.kr/1144012300104050061014089/서울특별시-마포구-망원로2길-59-망원동-무지개그린빌라)를 양쪽으로 돌려 도로 쪽 세 줄의 창, 반지하 창살, 층마다 다른 밝은색·어두운색 창틀, 밝은 창 상부 띠, 외부 배관과 실외기를 확인했다. 세 줄을 각각 여덟 개의 개구부로 근사했다. 상세 단계는 엇갈린 벽돌 줄눈과 창살을 표현한다. [카카오맵 스카이뷰](https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=서울%20마포구%20망원로2길%2059)와 [스마트서울맵](https://map.seoul.go.kr/smgis2/seoulMap)의 녹회색 옥상, 중앙의 갈색 구획과 두 돌출부를 참고했다. 색과 패턴은 재구성했다. 지도 영상의 촬영일은 미확인이고 원본 영상은 포함하지 않았다.
+
+| 기존 근접 | 변경 후 같은 각도 |
+|---|---|
+| ![기존 모형](../research/evidence/local/mangwon59-vOld1.jpg) | ![변경 모형](../research/evidence/local/mangwon59-vNew1.jpg) |
+
+| 도로 쪽 14시 | 도로 쪽 22시 |
+|---|---|
+| ![창과 옥상](../research/evidence/local/mangwon59-vRoofDay.jpg) | ![야간](../research/evidence/local/mangwon59-vRoofNight.jpg) |
+
+### 검증
+
+- local-34097359 하나가 c 2946 한 행을 소유한다. 원본 배열, 걷기 윤곽과 주택 레이어를 보존했다. 12개 꼭짓점의 위치 차는 각각 5 cm 미만이며, 원본과 모형의 평면 대칭차 면적은 원본의 약 0.10%다. 기초 하단은 12.66 m, 외곽 128점 지면은 14.69~16.43 m로 최소 2.03 m 매입된다.
+- 전역 LOD 1·1.5·2·3에서 삼각형은 각각 102·482·1,214·8,304개다. 전 단계의 최고점이 같고 일반 건물 청크에 중복되지 않는다. LOD 1에서는 창을 생략한다. 나머지 세 단계에서 반지하와 지상 두 층의 도로 쪽 창을 검사한다. B동의 네 단계 정점·법선·색·인덱스 해시는 변경 전과 같다. 두 건물의 수평 지붕 겹침 후보는 0건이다.
+- 전역 네 단계와 구역 고정 상세 모형에서 14시·22시, 구역 검색과 확대·축소, 두 지도의 주택·지형 전환과 복원을 확인했다. 동일한 대장으로 두 번 생성해 파일 해시가 일치했다. 빌드 성공, 전체 테스트 245건 통과.
