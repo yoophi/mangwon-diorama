@@ -36,6 +36,8 @@
 
 [자치구 25곳 선정과 적용](docs/DISTRICTS.md) · [5대 궁궐 조사와 적용](docs/PALACES.md) · [고궁·랜드마크·건물 56장면 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/seoul-tour/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
 
+[서울 가상 투어 작업 이력과 여의도 전후 비교](research/SEOUL-TOUR-HISTORY.md) · [개발 인사이트와 주의사항](docs/SEOUL-TOUR-LESSONS.md)
+
 [개발 이력과 연구 자료](research/README.md) · [FluffyDAG 계획과 검토 순서](research/fluffy-dag/README.md) · [구현·배포 커밋 대조표](research/COMMITS.md)
 
 서울 전체 지도에서 **검색 → 대학교**를 누르면 [서울 63개 캠퍼스](docs/CAMPUSES.md)를 볼 수 있다. 홍문관, 언더우드관, ECC 등 대표 건물 이름으로도 이동할 수 있다.

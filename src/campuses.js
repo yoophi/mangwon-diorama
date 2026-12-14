@@ -1,7 +1,6 @@
 import {court} from './campus-courts.js'
 import {campusLandscape} from './campus-landscape.js'
 import {halls,hallFor,campusPlacement} from './campus-sites.js'
-import {prepareIlgam} from './ilgam.js'
 import data from './campuses.json' with {type:'json'}
 
 // One world-space boundary, even when a campus crosses several 2 km tiles.
@@ -66,7 +65,6 @@ export function campusGround(ctx,q,areas,size=2000,dx=-1000,dz=-1000,selected=nu
 // Additional geometry is attached to its source row, never a second owner.
 const names=new Set(campuses.map(c=>c.name))
 export function prepareCampuses(q,d){
- if(q.id==='x8z1')prepareIlgam(d)
  // An old POI can be in another tile (Hansung). Preserve facilities such
  // as bicycle stations which happen to have the same name.
  d.guide=d.guide.filter(([kind,name])=>kind!=='주요 명소'||!names.has(name))

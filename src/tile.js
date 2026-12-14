@@ -7,7 +7,7 @@ import {prepareCampuses,campusGround} from './campuses.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark,tileCrossing} from './landmarks.js'
-import {sites,replacements,outsidePlaza,outsideTowerBase,gangnamLandmarks} from './landmark-sites.js'
+import {grounded,sites,replacements,outsidePlaza,outsideTowerBase,gangnamLandmarks} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside,mangwonAreas} from './geography.js'
 import {site63,sixtyThree} from './tower.js'
@@ -21,7 +21,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const r=await fetch('./'+name+'.json')
+ const r=await fetch('./'+name+'.json?v=ground1')
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
 }
@@ -81,7 +81,7 @@ export async function tile(region){
  const monuments=new Map()
  for(const s of id==='gangnam'?gangnamLandmarks:sites){
   if(!s.structure&&s.tile!==id&&!s.rows[id])continue
-  const obj=s.structure?tileCrossing(s,region):makeLandmark(s,3)
+  const obj=s.structure?tileCrossing(s,region):makeLandmark(grounded(s,D.anchors),3)
   if(!obj)continue
   obj.position.x-=region.x;obj.position.z-=region.z
   groups[s.layer].add(obj)

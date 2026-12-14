@@ -12,6 +12,8 @@ tiles = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e',
     "import {regions} from './src/regions.js';console.log(JSON.stringify(regions))"
 ], cwd=root))
+# Use the same corrected heights for baked hill shading and the 3D surface.
+subprocess.run(['node','scripts/terrain.js'], cwd=root, check=True)
 # Resolve the use codes through the same classifier as the live 3D model.
 uses = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e', """
@@ -44,7 +46,7 @@ pens = {k:ImageDraw.Draw(v) for k,v in masks.items()}
 trips = []
 widths = {'motorway':5,'trunk':4,'primary':3,'secondary':2,'tertiary':1}
 for t in tiles:
-    src = data / ('map.json' if t['id']=='c' else 'tiles/'+t['id']+'.json')
+    src = root / 'dist' / ('map.json' if t['id']=='c' else 'tiles/'+t['id']+'.json')
     tile = json.loads(src.read_bytes())
     i = (t['x']-1000-left)*step//2000
     j = (t['z']-1000-top)*step//2000

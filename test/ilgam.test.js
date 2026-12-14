@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import {prepareIlgam} from '../src/ilgam.js'
 import {prepareCampuses} from '../src/campuses.js'
 import {inside,elevation} from '../src/geography.js'
 import {at,chunkHeight,left,north,width} from '../src/metro-grid.js'
@@ -21,7 +22,10 @@ function checkSurface(height){
 test('건국대 일감호의 두 수면은 평평하고 섬, 한강과 타일 경계는 보존된다',()=>{
  assert.equal(water.length,2)
  const d=source(),before=source()
+ prepareIlgam(d)
+ const prepared=structuredClone(d.terrain)
  prepareCampuses(q,d)
+ assert.deepEqual(d.terrain,prepared)
  assert.deepEqual(d.areas,before.areas)
  assert(!water.some(p=>inside([-710,-315],p)))
  d.terrain.forEach((row,j)=>row.forEach((y,i)=>{

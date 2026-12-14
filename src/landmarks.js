@@ -60,14 +60,14 @@ export const sitePlace=s=>({name:s.name,alias:s.alias,x:s.x,z:s.z,y:s.ground+(s.
 export const siteNames=new Set(sites.map(s=>s.name))
 
 // One owner per site, even while neighbouring chunks or LODs overlap.
-export function landmarkScene(scene){
+export function landmarkScene(scene,models=sites){
  const live=new Map(),matrix=new T.Matrix4(),frustum=new T.Frustum()
- const bounds=sites.map(s=>new T.Box3(
+ const bounds=models.map(s=>new T.Box3(
   new T.Vector3(s.x-s.width/2,s.ground-40,s.z-s.width/2),
   new T.Vector3(s.x+s.width/2,s.ground+(s.hotelHeight||s.height),s.z+s.width/2)))
  function sync(camera,view,layers,level,dark){
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  sites.forEach((s,i)=>{
+  models.forEach((s,i)=>{
    const old=live.get(s)
    const visible=level&&layers.ground&&layers[s.layer]&&(frustum.intersectsBox(bounds[i])||view.sight?.intersectsBox(bounds[i]))
    const lod=visible?(Math.hypot(s.x-view.x,s.z-view.z)>900?Math.min(level,2):level):0

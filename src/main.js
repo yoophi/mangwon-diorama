@@ -2,7 +2,7 @@ import {waterfront,clearWaterfront} from './waterfront-sites.js'
 import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {entrances} from './station-exits.js'
 import {citySites} from './city-sites.js'
-import {replacements} from './landmark-sites.js'
+import {grounded,replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
 import {riverSites} from './han-crossings.js'
 import {makeLandmark,tileCrossing} from './landmarks.js'
@@ -22,7 +22,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=ground1').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -52,7 +52,7 @@ const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
-for(const site of [...districts,...citySites,...waterfront])if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
+for(const site of [...districts,...citySites,...waterfront])if(site.tile==='c')groups[site.layer].add(makeLandmark(grounded(site,D.anchors),3))
 for(const s of riverSites){
  const bridge=tileCrossing(s,{id:'c',x:0,z:0})
  if(bridge)groups.roads.add(bridge)

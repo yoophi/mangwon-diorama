@@ -245,7 +245,7 @@ function anchorRotation(){
 async function start(){
  // The original atlas stays usable even on a slow or failed water request.
  water.load().then(()=>{water.show(layers.ground);update()})
- const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=2':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
+ const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=3':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
  heights=new Uint16Array(raw)
  textureCanvas.width=image.width;textureCanvas.height=image.height
  map={}
