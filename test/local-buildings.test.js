@@ -214,6 +214,12 @@ test('동교로8안길 경수빌딩과 이웃 네 동은 각자의 대장과 검
 
 test('망원로2길 75 한서교회 A동만 교체하고 탑의 창을 대장 층수에 더하지 않는다',()=>{
  const s=localSites.find(s=>s.id==='local-33875703')
+ const read=suffix=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/c'+suffix+'.bin')))
+ const low=read('').map(row=>row[5])
+ const mid=Array.from({length:4},(_,i)=>read('-m'+i)).flat().flatMap(p=>p.houses.map(row=>row[0]))
+ const high=Array.from({length:16},(_,i)=>read('-'+i)).flatMap(p=>p.buildingRows)
+ for(const rows of [low,mid,high])assert(!rows.includes(4454))
+ assert.equal(high.filter(i=>i===1398).length,1)
  assert.deepEqual([s.rows,s.profile,s.floors,s.layer,s.source],[{c:[4454]},'hanseo',3,'other','estimate'])
  assert.match(sitePlace(s).alias,/한서감리교회/)
  const map=JSON.parse(readFileSync('public/map.json'))

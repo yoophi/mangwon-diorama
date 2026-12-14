@@ -1209,7 +1209,7 @@ function donggyoLane(k){
 // The six tower openings are not storeys. Heights are photo estimates.
 function hanseo(k){
  const {s,box,quad,solid,join,beam,near,fine,far}=k
- const brick=0x8b5042,dark=0x714036,soffit=0xd6cbb2,edge=0x514441
+ const brick=0x89574b,dark=0x724438,soffit=0xd6cbb2,edge=0x514441
  const west=5.89,east=-9.01,eave=10.5,ridge=12.55,peak=s.height-2.4
  const tower=[[7.13,4.28],[16.57,4.28],[16.62,8.84],[7.1,9.01]]
  solid(s.outline,-s.depth,.53,0xa69787,stone)
@@ -1233,6 +1233,12 @@ function hanseo(k){
   // Two side-by-side trapezoids meet under the ridge.
   for(const z of [east,west])quad([x,9.63,z],[x,eave,z],[x,ridge,mid],[x,9.63,mid],brick)
  }
+ // The flat south wing has a pale coping, separate from the gabled hall.
+ if(near){
+  box(11.75,9.79,east,9.42,.3,.21,soffit)
+  box(16.43,9.79,-2.4,.2,.3,13.15,soffit)
+  box(-4.83,10.47,east-.26,23.78,.15,.18,soffit)
+ }
  box(-4.85,ridge+.045,mid,23.97,.14,.25,0x729da7)
  // Long white cross on the south return, visible above the parapet.
  box(16.73,17.91,6.73,.34,8.98,.42,0xf5eddb)
@@ -1247,7 +1253,33 @@ function hanseo(k){
    ledge(t,y-.08,w+.23,.085,.17,0x64463c)
    if(fine)ledge(t,y+h+.1,w+.24,.15,.18,dark)
   }
-  if(i===0||i===2){
+  if(i===0&&near){
+   // The east alley faces the long wall. Brick piers flank recessed
+   // pairs of casements, with lighter frames along the lowest row.
+   const pitch=l/10
+   for(let j=0;j<10;j++){
+    const t=(j+.5)*pitch
+    for(const [floor,y] of [1.24,4.67,7.92].entries()){
+     const low=floor===0,h=low?1.02:floor===1?1.15:.9
+     const w=low?1.14:1.38,frame=low?0xddd5c3:0x433536
+     panel(t,y-.08,w+.16,h+.16,.05,frame)
+     panel(t,y,w,h,.078,low?0x60706d:0x536475,(j+floor)%4===0)
+     panel(t,y,.065,h,.107,frame)
+     ledge(t,y-.14,w+.3,.12,.22,0x674138)
+     ledge(t,y+h+.15,w+.32,.16,.2,dark)
+     if(fine&&low&&j<=3){
+      for(let k=-3;k<=3;k++)panel(t+k*.145,y,.031,h,.14,0x393537)
+      panel(t,y+.47,w,.04,.16,edge)
+     }
+    }
+    if(j)ledge(j*pitch,5.02,.48,9.07,.19,j%2?0x825143:0x805045)
+   }
+   ledge(l/2,.83,l,.14,.29,soffit)
+   if(fine){
+    for(const t of [pitch*2,pitch*8])ledge(t,5.09,.09,9.01,.27,metal)
+    for(let j=0;j<47;j++)panel(l/2,.68+j*.19,l,.014,.022,0xaa7968)
+   }
+  }else if(i===0||i===2){
    const count=i===2?7:10
    for(let j=0;j<count;j++){
     const t=(j+.5)*l/count
@@ -1260,6 +1292,10 @@ function hanseo(k){
   }else if(i===1){
    for(let j=0;j<6;j++)opening(1.45+j*2.38,.98,1.02,1.25,j%2===0)
    for(const t of [3.8,11.3])panel(t,4.56,.86,1.82,.08,t<5?0xa3564f:0x437771)
+   if(near){
+    ledge(l/2,6.21,l,.11,.12,edge)
+    for(const t of [l/2-.95,l/2+.95])ledge(t,6.48,.13,1.28,.21,soffit)
+   }
   }else if(i===4){
    // This edge runs from north to south.
    for(let j=0;j<6;j++)opening(l-2.05,4.7+j*2.59,1.03,.98,j===1||j===4)
@@ -1289,11 +1325,11 @@ function hanseo(k){
   box(7.072,y,6.63,.09,.66,1.23,edge)
   box(7.013,y,6.63,.05,.51,1.11,0x48545c,true)
  }
- if(fine)hanseoLetters(beam)
+ hanseoLetters(beam,fine)
 }
 
-// Hand-drawn strokes of the vertical 한서감리교회 sign. No font textures.
-function hanseoLetters(beam){
+// Reuse the tower lettering on the north gable and entrance.
+function hanseoLetters(beam,fine){
  const h=[[1,0,3,0],[0,1.2,4.2,1.2],[1,2.3,3.2,2.3,3.2,4.3,1,4.3,1,2.3]]
  const glyphs=[
   [...h,[6,0,6,5],[6,2.5,7.5,2.5],[1,5.5,1,7.2,6.5,7.2]],
@@ -1303,11 +1339,16 @@ function hanseoLetters(beam){
   [[.4,.6,6.2,.6,6.2,4.9],[0,6.3,7.2,6.3],[2,3.5,2,6.3],[4,3.5,4,6.3]],
   [...h,[2,4.3,2,6],[0,6,4.8,6],[6.2,0,6.2,7.4]]
  ]
- glyphs.forEach((paths,i)=>{
-  const point=(u,v)=>[10.54+u*.124,18.27-i*1.82-v*.135,9.018-u*.0022]
-  for(const path of paths)for(let j=2;j<path.length;j+=2)
-   beam(point(path[j-2],path[j-1]),point(path[j],path[j+1]),.104,0xf3eddc)
- })
+ function sign(chars,at,width){
+  chars.forEach((glyph,i)=>{
+   for(const path of glyphs[glyph])for(let j=2;j<path.length;j+=2)
+    beam(at(i,path[j-2],path[j-1]),at(i,path[j],path[j+1]),width,0xf3eddc)
+  })
+ }
+ sign([0,1,2,3,4,5],(i,u,v)=>[10.54+u*.124,18.27-i*1.82-v*.135,9.038-u*.0022],.104)
+ // 한서교회 reads toward +Z when facing the north end from -X.
+ sign([0,1,4,5],(i,u,v)=>[-16.79,10.18-v*.083,-2.93+i*.74+u*.071],.068)
+ if(fine)sign([0,1,4,5],(i,u,v)=>[13.14+i*.62+u*.062,4.19-v*.062,9.08],.058)
 }
 
 const localProfiles={hanseo,gyeongsu:donggyoLane,blockEight:donggyoLane,mido:donggyoLane,donggyoOffice:donggyoLane,dongin:donggyoLane,

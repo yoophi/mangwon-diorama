@@ -28,6 +28,9 @@ export function promptText(target,custom,request){
 }
 
 export function tileTarget(q,i,data){
+ // A row hit from an older chunk must resolve like a hit on its replacement.
+ const owner=sites.find(s=>s.localSite&&s.rows[q.id]?.includes(i))
+ if(owner)return siteTarget(owner)
  const originalCount=data.buildings.length
  prepareCampusBuildings(q,data)
  prepareApartments(data)
@@ -49,7 +52,7 @@ function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s
  const source=s.large?'scripts/large-buildings.tsv · '+(s.profile==='station'?'src/yeongdeungpo.js':'src/large-models.js'):
   s.localSite?'scripts/local-sites.tsv · src/local-models.js':s.yeoksam?'scripts/yeoksam.py · src/yeoksam.js':s.commercial?'scripts/commercial.tsv · src/commercial-models.js · '+s.floors+'층 · '+({register:'대장',osm:'OSM',estimate:'추정'})[s.source]:s.id==='kukkiwon'?'src/kukkiwon.js · 높이 추정':s.floating?'src/river-dining.js · src/dining-models.js':s.hall?'scripts/borough-halls.tsv · src/borough-models.js':'src/landmark-sites.js'
- return {tile,id,name,x,z,refs:Object.entries(rows),info:source+' · '+layerNames[layer]+' · 모형 높이 '+height+' m'}
+ return {tile,id,name,x,z,refs:Object.entries(rows),info:source+' · '+layerNames[layer]+' · 모형 높이 '+height+' m'+(s.localSite&&s.source==='estimate'?' 추정':'')}
 }
 
 // Raycast the currently displayed geometry, including the repacked index

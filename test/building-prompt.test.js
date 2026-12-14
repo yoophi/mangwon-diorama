@@ -67,3 +67,17 @@ test('대학교 전용 모형 지시문은 대표동 ID를 찾고 원본이 없�
  assert.deepEqual(gate.refs,[['e',[i]]])
  assert.match(gate.info,/campus-sites/)
 })
+
+test('한서교회 원본 행을 선택해도 A동 전용 모형을 안내하고 옆 건물은 구분한다',()=>{
+ const load=()=>JSON.parse(readFileSync('dist/map.json'))
+ const tile={id:'c',x:0,z:0}
+ const a=tileTarget(tile,4454,load())
+ assert.equal(a.id,'local-33875703')
+ assert.deepEqual(a.refs,[['c',[4454]]])
+ const text=promptText({...a,pose:'#v=-89,15,141,-1.15,.64,598',lod:2},true,'')
+ assert.match(text,/한서교회 A동/)
+ assert.match(text,/22\.4 m 추정/)
+ assert.match(text,/기존 전용 모형을 개선/)
+ assert.doesNotMatch(text,/커스텀 폴리곤으로 교체/)
+ assert.notEqual(tileTarget(tile,1398,load()).id,a.id)
+})
