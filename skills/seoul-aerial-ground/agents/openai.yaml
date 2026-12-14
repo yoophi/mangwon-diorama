@@ -1,0 +1,4 @@
+interface:
+  display_name: "서울 항공사진 기반 수목·바닥 모델링"
+  short_description: "항공사진을 분석해 나무를 배치하고 운동장과 포장면 색상을 보정합니다"
+  default_prompt: "$seoul-aerial-ground 스킬로 대상 부지의 항공사진을 분석해 나무를 배치하고 운동장과 포장면의 색을 맞춰 주세요."
