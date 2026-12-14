@@ -1,3 +1,4 @@
+import {exitModel} from './station-exits.js'
 import {gangnamSites,clearVenueTrees} from './city-sites.js'
 import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
@@ -67,6 +68,8 @@ export async function tile(region){
  model.finish()
  group.add(model.surfaces.flat)
  const {groups}=model
+ const exits=exitModel(region,h)
+ if(exits)groups.roads.add(exits)
  const monuments=new Map()
  for(const s of id==='gangnam'?gangnamSites:sites){
   if(s.tile!==id&&!s.rows[id])continue

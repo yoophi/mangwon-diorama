@@ -1,3 +1,4 @@
+import {exitPlaces} from './station-exits.js'
 import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
@@ -89,6 +90,10 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(q.poi||q.kind){
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
+  }
+  if(q.exit){
+   const a=q.angle*Math.PI/180
+   Object.assign(goal,{a:Math.PI/2-a+.48,e:.76,span:Math.max(42,32*innerWidth/innerHeight),y:goal.y+3})
   }
   if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
@@ -205,6 +210,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   else if(sitesOnly)items=places().filter(q=>q.site)
   else if(treesOnly)items=treePlaces
   else if(term)items=[...regions,...places(),...treePlaces]
+  if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
    if(!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue

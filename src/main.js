@@ -1,4 +1,5 @@
 import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
+import {entrances} from './station-exits.js'
 import {citySites} from './city-sites.js'
 import {replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
@@ -95,9 +96,16 @@ for(let j=-60;j<57;j+=3){
 }
 for(let i=-6;i<=6;i++)for(let x of [8,-37])roadBox(x,i*.95,.22,3.5,.027,.49,0xf1f0e5)
 for(let x of [5,11,-40,-34])roadBox(x,0,.22,.38,.03,12.55,cream)
-const signal=[],b=st.b
+const signal=[]
+const exits=entrances({id:'c',x:0,z:0})
 for(const side of [1,-1]){
- const z=side*9.75
+ const num=side===1?'2':'1'
+ const exit=exits.find(p=>p.ref===num&&Math.hypot(p.x-585,p.z+86)<35)
+ const ratio=exit.width/2.9
+ const gate=local(exit.x,exit.z,exit.angle*PI/180,'roads')
+ const b=(u,v,y,w,t,d,...rest)=>gate.b(u-2.96,v*ratio,y,w,t,d*ratio,...rest)
+ const sign=(u,v,y,w,t,...rest)=>gate.sign(u-2.96,v*ratio,y,w*(Math.abs(v)<.01?ratio:1),t,...rest)
+ const z=0
  b(-4,z,.44,13,.21,3.35,0x34434a)
  for(let j=0;j<11;j++)b(2.26-j*.32,z,.54-j*.013,.25,.075,2.9,0x788587)
  for(const edge of [-1,1]){
@@ -113,15 +121,14 @@ for(const side of [1,-1]){
   b(-4,z+(i-3.5)*.48,4.32-.048*(i-3.5)**2,13.7,.09,.59,i%2?0x56878e:0x81b0b6,0,ang)
   for(let j=-10.8;j<3.1;j+=1.95)b(j,z+(i-3.5)*.48,4.39-.048*(i-3.5)**2,.075,.08,.61,0xd2dbd7,0,ang)
  }
- const num=side===1?'2':'1'
  b(2.96,z,3.58,.25,1.09,3.78,steel)
- st.sign(3.1,z,3.58,3.72,1.04,'⑥  망원   '+num,'#16303b','#fff7de',PI/2)
+ sign(3.1,z,3.58,3.72,1.04,'⑥  망원   '+num,'#16303b','#fff7de',PI/2)
  b(3.1,z,3.02,.26,.097,3.75,0xc97732)
  b(3.6,z+side*1.53,2.86,.31,5.1,.31,steel)
  b(3.6,z+side*1.53,5.31,.38,1.57,1.62,0xe5aa27)
- st.sign(3.8,z+side*1.53,5.31,1.61,1.55,num,'#f6bc37','#262a28',PI/2)
+ sign(3.8,z+side*1.53,5.31,1.61,1.55,num,'#f6bc37','#262a28',PI/2)
  b(-3,z-side*1.75,3.39,8.2,1,.25,0x173835)
- st.sign(-3,z-side*1.89,3.4,8.15,.98,'⑥  망원역   Mangwon    '+num,'#1d3538','#fff',side===1?PI:0)
+ sign(-3,z-side*1.89,3.4,8.15,.98,'⑥  망원역   Mangwon    '+num,'#1d3538','#fff',side===1?PI:0)
  b(-3,z-side*1.89,2.83,8.3,.13,.14,0xc67b37)
  for(let j of [-32,12,33]){
   roadBox(j,side*6.9,3.37,.15,6,.15,steel);roadBox(j,side*5.4,6.3,.15,.16,3.15,steel);roadBox(j,side*4,6.22,.59,.13,1.03,cream)

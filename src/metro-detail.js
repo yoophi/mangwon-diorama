@@ -1,3 +1,4 @@
+import {exitModel} from './station-exits.js'
 import {villageGround} from './namsangol.js'
 import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
@@ -204,6 +205,8 @@ export function detail(q,d){
  for(const p of d.trees)if(heritage.free(p[0],p[1])&&(q.id!=='x4z0'||outsideTowerBase(p)))forest.tree(p[0],p[1],1.18)
  const sizes={'양버즘나무':1.25,'은행나무':.99,'느티나무':1.1,'이팝나무':.9}
  for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
+ const exits=exitModel(q,h,d)
+ if(exits)root.add(exits)
  const stripes=roadPaint(root,d)
  const move=motion(root,d,h,night,put,instance)
  let last=''
@@ -213,6 +216,7 @@ export function detail(q,d){
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
+  if(exits)exits.visible=l.ground&&l.roads&&level>=2
   stripes(level>=2&&l.roads,l.ground,view.span,dark)
   const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking].join()
   if(last!==key){
