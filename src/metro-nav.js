@@ -1,3 +1,4 @@
+import {yeouidoPlaces} from './yeouido-sites.js'
 import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
 import {courseCategory,courseMatches,coursePose} from './course-search.js'
 import {courseRow} from './walk-catalog.js'
@@ -235,10 +236,11 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
   list.classList.toggle('campusList',campusOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
+  const yeouidoOnly=term==='여의도고층'
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
-  list.classList.toggle('tourList',tourOnly)
+  list.classList.toggle('tourList',tourOnly||yeouidoOnly)
   list.classList.toggle('districts',byDistrict)
   $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
@@ -261,6 +263,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    count.textContent=new Set(items.map(c=>c.school)).size+'개교 · 캠퍼스 '+items.length+'곳'
   }
   else if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
+  else if(yeouidoOnly)items=yeouidoPlaces(places())
   else if(tourOnly)items=places().filter(q=>q.site?.tour)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
@@ -274,7 +277,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   const matches=[]
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!q.course&&!q.campus&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
+   if(!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
    const index=matches.length
    matches.push(q)
    const b=q.course?courseRow(q.course,true):document.createElement('button')
@@ -298,16 +301,17 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
     note.textContent=q.tree.age+'년 · '+q.status
     b.append(title,note)
    }
-   else if(q.site){
+   else if(q.site||q.highrise){
     b.className='site'
     b.textContent=q.name
-    if(tourOnly){
+    if(tourOnly||yeouidoOnly){
+     const data=q.highrise||q.site
      const meta=document.createElement('small')
-     meta.textContent=q.site.area+' · '+q.site.height+' m'
+     meta.textContent=(yeouidoOnly?data.floors+'층':data.area)+' · '+data.height+' m'
      b.setAttribute('aria-label',q.name+' · '+meta.textContent)
      const feature=document.createElement('span')
-     feature.textContent=q.site.feature
-     b.setAttribute('aria-description',q.site.feature)
+     feature.textContent=yeouidoOnly?data.address+' · '+({register:'대장 높이',osm:'OSM 높이',estimate:'추정 높이'})[data.source]:data.feature
+     b.setAttribute('aria-description',feature.textContent)
      b.prepend(meta)
      b.append(feature)
     }
