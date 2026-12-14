@@ -1,3 +1,4 @@
+import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
 import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
 import hall from './kukkiwon.json' with {type:'json'}
@@ -60,7 +61,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,...commercial,...yeoksam)
+sites.push(kukkiwon,...commercial,...yeoksam,...localSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

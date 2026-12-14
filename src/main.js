@@ -1,3 +1,4 @@
+import {localSites} from './neighbourhood-sites.js'
 import {bikeControl} from './bike-roads.js'
 import {railSurface,railMaterial} from './rail-surface.js'
 import {waterfront,clearWaterfront} from './waterfront-sites.js'
@@ -58,6 +59,11 @@ const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 const localTowers=commercial.filter(s=>s.rows.c).map(s=>makeLandmark(s,3))
 groups.business.add(...localTowers)
+for(const s of localSites)if(s.rows.c){
+ const obj=makeLandmark(s,3)
+ groups[s.layer].add(obj)
+ localTowers.push(obj)
+}
 for(const site of [...districts,...citySites,...waterfront])if(site.tile==='c')groups[site.layer].add(makeLandmark(grounded(site,D.anchors),3))
 for(const s of riverSites){
  const bridge=tileCrossing(s,{id:'c',x:0,z:0})

@@ -95,6 +95,11 @@ export async function tile(region){
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  if(s.localSite){
+   pin[4]=s.address
+   pin[5]='대장 '+s.floors+'층 · '+s.height+' m · 외관 추정'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/LOCAL-BUILDINGS.md'
+  }
   if(s.yeoksam){
    pin[4]=s.address
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
