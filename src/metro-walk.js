@@ -1,3 +1,4 @@
+import {walkPlanner} from './walk-plan.js'
 import {byCourse,metres} from './walk-courses.js'
 import {coursePreview} from './course-preview.js'
 import {walkCatalog} from './walk-catalog.js'
@@ -39,14 +40,29 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   tour.start(course.trail,course)
  }
  const points=[],markers=[],handles=[],insertions=[]
- let coords=[]
+ const planner=walkPlanner()
+ let coords=[],pending=false,problem='',timer
+ function cancelPlan(){
+  clearTimeout(timer)
+  planner.cancel()
+ }
+ const midpoint=i=>trail.sample((trail.stops[i-1]+trail.stops[i])/2)
  let editing=false,trail=route(points)
  const valid=p=>p&&p.x>=left&&p.x<right&&p.z>=north&&p.z<south
  const apart=(p,i)=>!points[i]||Math.hypot(p.x-points[i][0],p.z-points[i][1])>=1
  function refresh(){
   coords=[]
   trail=route(points)
-  $('routeStats').textContent=points.length<2?points.length?'다음 지점을 찍으세요':'지도에 출발점을 찍으세요':points.length+'개 지점 · '+metres(trail.length)
+  cancelPlan()
+  problem=''
+  pending=points.length>1
+  if(pending)timer=setTimeout(()=>planner.plan(points,+$('walkSize').value,(error,corrected)=>{
+   pending=false
+   problem=error||''
+   if(corrected)trail=corrected
+   coords=[]
+   update()
+  }),100)
   $('walkUndo').disabled=$('walkClear').disabled=!points.length
   const count=Math.max(0,points.length-1)
   while(handles.length>count)handles.pop().remove()
@@ -55,7 +71,7 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
    b.hidden=true;b.textContent='＋'
    b.title=i+'번과 '+(i+1)+'번 사이에 경유지 추가'
    b.setAttribute('aria-label',b.title)
-   b.onclick=()=>insert(i,.5)
+   b.onclick=()=>insert(i,midpoint(i))
    $('walkInserts').append(b);handles.push(b)
   }
   while(markers.length>points.length)markers.pop().remove()
@@ -83,18 +99,20 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   button.setAttribute('aria-pressed',open)
   editor.hidden=marks.hidden=!open
   if(open)refresh()
-  else update()
+  else{cancelPlan();update()}
  }
- function insert(i,t){
-  const [x,z]=points[i-1],[u,v]=points[i]
-  const p={x:x+(u-x)*t,z:z+(v-z)*t}
-  if(!apart(p,i-1)||!apart(p,i))return
+ function insert(i,p){
+  if(!p||!apart(p,i-1)||!apart(p,i))return
   points.splice(i,0,[p.x,p.z]);insertions.push(i);refresh()
  }
  function add(x,y){
   if(!coords.length&&points.length)draw()
   const hit=segmentAt(coords,x,y)
-  if(hit){insert(hit.i,hit.t);return}
+  if(hit){
+   const [x,z]=trail.points[hit.i-1],[u,v]=trail.points[hit.i]
+   insert(trail.marks.findIndex(n=>n>=hit.i),{x:x+(u-x)*hit.t,z:z+(v-z)*hit.t})
+   return
+  }
   const p=pick(x,y)
   if(!valid(p)||!apart(p,points.length-1))return
   insertions.push(points.length)
@@ -106,20 +124,25 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   const surfaces=course&&stream.floors()
   preview(course,(x,z)=>project(x,ground(x,z,surfaces),z))
   if(!editing)return
-  $('walkStart').disabled=!trail.length||!enabled()
-  $('walkNote').textContent=enabled()?'지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그':'표고 모드를 끄고 지형 레이어를 켜세요'
+  $('routeStats').textContent=points.length<2?points.length?'다음 지점을 찍으세요':'지도에 출발점을 찍으세요':points.length+'개 지점 · '+metres(trail.length)
+  $('walkStart').disabled=pending||!trail.length||!enabled()
+  $('walkStart').textContent=problem?'다시 시도':'걷기 시작'
+  $('walkNote').textContent=!enabled()?'표고 모드를 끄고 지형 레이어를 켜세요':pending?'건물 확인 중…':
+   problem||(trail.adjusted?'건물 우회 적용 · 선 또는 ＋로 중간점 삽입 · 번호 드래그':'지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그')
 
   const floors=stream.floors()
-  coords=points.map(([x,z],i)=>{
-   const [u,v]=project(x,floorHeight(floors,x,z)??height(x,z),z)
-   const b=markers[i]
+  const screen=(x,z)=>project(x,floorHeight(floors,x,z)??height(x,z),z)
+  coords=trail.points.map(([x,z])=>screen(x,z))
+  markers.forEach((b,i)=>{
+   const [u,v]=coords[trail.marks[i]]
    b.style.left=u+'px';b.style.top=v+'px'
    b.hidden=u<0||u>innerWidth||v<0||v>innerHeight
-   return [u,v]
   })
   handles.forEach((b,j)=>{
-   const [x,y]=coords[j],[u,v]=coords[j+1]
-   const a=(x+u)/2,c=(y+v)/2
+   const [x,y]=coords[trail.marks[j]],[u,v]=coords[trail.marks[j+1]]
+   const p=midpoint(j+1)
+   if(!p){b.hidden=true;return}
+   const [a,c]=screen(p.x,p.z)
    b.hidden=a<0||c<0||a>innerWidth||c>innerHeight||Math.hypot(x-u,y-v)<70||trail.stops[j+1]-trail.stops[j]<2
    if(!b.hidden){b.style.left=a+'px';b.style.top=c+'px'}
   })
@@ -143,9 +166,11 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   refresh()
  }
  $('walkExample').onclick=example
+ $('walkSize').addEventListener('change',()=>{if(editing)refresh()})
  $('walkStart').onclick=()=>{
-  if(!enabled()||!trail.length)return
-  setEdit(false);tour.start(trail)
+  if(!enabled()||pending||!trail.length)return
+  if(problem){refresh();return}
+  setEdit(false);tour.start(trail,undefined,points.slice())
  }
  walkCatalog(startCourse)
  button.disabled=false

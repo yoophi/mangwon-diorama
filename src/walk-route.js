@@ -13,13 +13,14 @@ export function advanceWalk(distance,returning,step,length,repeat){
  return {distance:phase>=length?cycle-phase:phase,returning:phase>=length}
 }
 
-export function route(points){
+export function route(points,marks=points.map((_,i)=>i)){
  const line=path(points)
- const stops=[0]
+ const distances=[0]
  for(let i=1;i<points.length;i++){
   const [x,z]=points[i],prev=points[i-1]
-  stops.push(stops[i-1]+Math.hypot(x-prev[0],z-prev[1]))
+  distances.push(distances[i-1]+Math.hypot(x-prev[0],z-prev[1]))
  }
+ const stops=marks.map(i=>distances[i])
  function sample(distance,lookAhead=1.6,returning=false){
   if(!line.length)return
   const s=clamp(distance,0,line.length),[x,z,angle]=line.at(s)
@@ -27,9 +28,9 @@ export function route(points){
   const heading=Math.hypot(c-a,d-b)<.01?angle:Math.atan2(d-b,c-a)
   if(returning)return {x,z,heading:heading+Math.PI,next:Math.max(0,stops.findLastIndex(v=>v<s))}
   const next=stops.findIndex(v=>v>s)
-  return {x,z,heading,next:next===-1?points.length-1:next}
+  return {x,z,heading,next:next===-1?stops.length-1:next}
  }
- return {length:line.length,stops,sample}
+ return {length:line.length,points,marks,stops,sample}
 }
 
 // Compare in CSS pixels so the hit area stays consistent while zooming.

@@ -185,7 +185,7 @@ body:is(.onFoot,.onTrain,.onCruise)>:is(#mapControls,#clock,#rail,#labels,#selec
 #walkHud{z-index:5;font-variant-numeric:tabular-nums}
 #lookPad{touch-action:none;cursor:grab;outline:none}
 #lookPad:active{cursor:grabbing}
-#walkWaiting{display:grid;place-items:center;background:#e6efeb;pointer-events:none}
+#walkWaiting{display:grid;place-items:center;text-align:center;padding:18px;word-break:keep-all;background:#e6efeb;pointer-events:none}
 #walkTop{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #walkTop>div{display:flex;align-items:center;padding:4px;pointer-events:auto}
 #walkRegion{padding:0 15px;border-left:1px solid #17373730;white-space:nowrap}
@@ -585,7 +585,7 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
  <div class="walkerSize"><button id="courseBrowse" aria-haspopup="dialog">추천 산책</button><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span></div>
- <small id="walkNote">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
+ <small id="walkNote" role="status">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
  <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>걷기 시작</button></div>
 </section>
 <section id="walkHud" aria-label="걷기 모드" hidden>
@@ -712,4 +712,4 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=98"></script></body></html>
+<script type="module" src="metro.js?v=99"></script></body></html>

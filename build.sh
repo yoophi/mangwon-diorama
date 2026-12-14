@@ -13,6 +13,7 @@ node scripts/metro.js
 cp src/bike-lines.json dist/bike-lines.json
 cp src/metro.html dist/metro.html
 cp src/metro.html dist/index.html
+./node_modules/.bin/esbuild src/walk-worker.js --format=esm --bundle --minify --outfile=dist/walk-worker.js
 ./node_modules/.bin/esbuild src/metro-worker.js --format=esm --bundle --minify --legal-comments=linked --outfile=dist/metro-worker.js
 # Viewer QA is static and loaded only by the comparison page.
 mkdir -p dist/walk-review

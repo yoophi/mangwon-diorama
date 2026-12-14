@@ -106,6 +106,9 @@ export function chunks(q,d){
  return {parts,blocks:[...boxes.values()]}
 }
 export function bake(q,d){
+ // Carry the surveyed ground outlines even when a custom mesh replaces
+ // a row in the rendering chunks. Walking loads only tiles along its route.
+ write(q.id+'-walk',d.buildings.map(row=>row[0]))
  const {parts,blocks}=chunks(q,d)
  function write(id,data){
   const file=gzipSync(JSON.stringify(data),{level:3})

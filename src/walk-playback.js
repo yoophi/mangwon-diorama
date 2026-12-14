@@ -1,3 +1,4 @@
+import {walkPlanner} from './walk-plan.js'
 import {advanceWalk} from './walk-route.js'
 import {preset} from './model-layers.js'
 import {renderDistrict,invalidateShadow} from './building-shadows.js'
@@ -24,6 +25,8 @@ export function playback({scene,stream,update,nav,edit}){
  tilt.oninput=()=>{rig.tilt=+tilt.value;saveTilt();update()}
  const pointers=new Map()
  let course,trail,playing=false,distance=0,last,ready=false
+ const planner=walkPlanner()
+ let original,planning=false,problem=''
  const repeat=$('walkRoundTrip')
  let returning=false
  const atEnd=()=>returning?distance<=0:distance>=trail.length
@@ -49,12 +52,14 @@ export function playback({scene,stream,update,nav,edit}){
   input.onchange=()=>{
    chooseSize(+input.value)
    saveWalkSetting('height',rig.height)
-   if(active())pad.focus()
+   if(active()){replan();pad.focus()}
   }
  }
  chooseSize(settings.height)
  function refresh(){
-  $('walkPlay').textContent=atEnd()?'다시 걷기':playing?'일시 정지':'계속 걷기'
+  slider.disabled=planning||!!problem
+  $('walkPlay').disabled=planning
+  $('walkPlay').textContent=planning?'확인 중…':problem?'다시 시도':atEnd()?'다시 걷기':playing?'일시 정지':'계속 걷기'
   for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
   $('birdAngle').hidden=rig.mode!=='bird'
   $('walkHelp').hidden=rig.mode==='bird'
@@ -62,7 +67,29 @@ export function playback({scene,stream,update,nav,edit}){
   $('ridePace').textContent=(walkingSpeed(rig.height)*3.6*speed).toFixed(1)+' km/h'
   update()
  }
- function start(route,selected){
+ function replan(){
+  planning=true;problem=''
+  const waiting=$('walkWaiting')
+  waiting.hidden=false
+  waiting.textContent='건물을 피하는 경로를 계산 중…'
+  refresh()
+  planner.plan(original,rig.height,(error,corrected)=>{
+   planning=false
+   if(error){
+    problem=waiting.textContent=error
+   }else{
+    // Keep progress relative to the same pair of waypoints on a size change.
+    const i=trail.stops.findIndex(s=>s>distance)
+    const t=i>0?(distance-trail.stops[i-1])/(trail.stops[i]-trail.stops[i-1]):1
+    trail=corrected
+    distance=i>0?trail.stops[i-1]+t*(trail.stops[i]-trail.stops[i-1]):trail.length
+    slider.max=trail.length;slider.value=distance;last=undefined;ready=false
+   }
+   refresh()
+  })
+ }
+ function start(route,selected,points=route.points){
+  original=points
   course=selected
   $('walkMap').textContent=course?'‹ 지도':'‹ 경로 편집'
   $('walkNext').textContent=course?.name||''
@@ -72,15 +99,21 @@ export function playback({scene,stream,update,nav,edit}){
   hud.hidden=false
   document.body.classList.add('onFoot')
   $('walkWaiting').hidden=false
-  rig.enter();rig.tilt=settings.tilt;refresh();pad.focus()
+  rig.enter();rig.tilt=settings.tilt
+  if(course)replan()
+  else refresh()
+  pad.focus()
  }
  function stop(){
   if(!active())return
+  planner.cancel();planning=false;problem=''
   hud.hidden=true;playing=false;pointers.clear()
   document.body.classList.remove('onFoot')
   rig.exit();course=undefined;edit();update()
  }
  function toggle(){
+  if(planning)return
+  if(problem){replan();return}
   if(atEnd()){
    if(repeat.checked)advance(0)
    else{distance=0;returning=false}
@@ -142,6 +175,7 @@ export function playback({scene,stream,update,nav,edit}){
  window.addEventListener('popstate',stop)
  document.addEventListener('visibilitychange',()=>{last=undefined})
  function frame(now,layers,environment){
+  if(planning||problem)return null
   const dt=last===undefined?0:clamp((now-last)/1000,0,.1)
   last=now
   if(playing&&ready&&!document.hidden){
