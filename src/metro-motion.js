@@ -5,7 +5,7 @@ import {density} from './mobility.js'
 
 // Shared paths have the same phase in each chunk. Only the owner of the
 // current position submits the actor, even as it crosses a 500 m seam.
-export function motion(root,d,h,night,put,instance){
+export function motion(root,d,h,night,put,instance,q){
  const cars=[],walkers=[]
  let seed=1
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -26,7 +26,7 @@ export function motion(root,d,h,night,put,instance){
  for(const p of d.walks)route(p,false)
  const parent=new T.Group();root.add(parent)
  const unit=new T.BoxGeometry()
- const actors=actorModel(parent,{unit,put,inst:(...a)=>instance(parent,...a),night},h,cars,walkers)
+ const actors=actorModel(parent,{unit,put,inst:(...a)=>instance(parent,...a),night},h,cars,walkers,q)
  const trips=[...cars,...walkers]
  let hour=-1,rates={}
  return function move(enabled,time,minutes,span){

@@ -1,5 +1,6 @@
 // World metres east/south of Mangwon. Ground is estimated from local terrain,
 // independent of the streaming LOD. Heights without official data are illustrative.
+import {riverSites} from './han-crossings.js'
 import {citySites,gangnamSites} from './city-sites.js'
 import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
@@ -35,7 +36,7 @@ site('raim','서울로봇인공지능과학관','x6z-6',12894,-11138,30,27,53,0,
 site('east','흥인지문','x5z-1',9384,-1772,26,22,60,-7,{'x5z-1':[5662]},'동대문')
 site('station','문화역서울284','x3z0',6023,-88,32,27,157,-90,{x3z0:[647]},'서울역 구역사 옛서울역')
 site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'세빛둥둥섬 반포')
-site('bridge','반포대교 달빛무지개분수','x4z2',8182,4423,5,15,1390,0,{},'잠수교')
+sites.push(...riverSites)
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
 sites.push(...districts,...citySites)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')

@@ -41,6 +41,7 @@ function modal(title){body.replaceChildren();add(body,'h2',title);dialog.showMod
 $('#close').onclick=()=>dialog.close()
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,32000)
 const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
+r.localClippingEnabled=true
 r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFShadowMap
 const sky=new T.HemisphereLight(0xf3faff,0xe1c9b9,1.9),sun=new T.DirectionalLight(0xffeed9,2.1)
 scene.add(sky,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth>700?2048:1024)
@@ -155,7 +156,8 @@ function place(tile,p){
   const {s}=monument
   if(!layers.ground||onlyTerrain()||!layers[s.layer]){reset();return}
   move(s.x,s.z,max(s.width*1.7,(s.height+s.width*.5)*innerWidth/innerHeight*1.45),s.ground+s.height*.43)
-  if(s.id==='lotte')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
+  if(s.structure)details(name,[s.length+' m · 반영 폭 '+s.deckWidth+' m','서울시 교량 제원과 지도 선형 · 높이 및 세부 형상은 추정'],url)
+  else if(s.id==='lotte')details(name,[addr,heightText(b),'시공사 자료와 대장 높이 일치 · 외벽과 상부는 모형'],lotteSource)
   else if(s.id==='namsan')details(name,[addr,'전체 높이 236.7 m · 운영사 자료','OSM 부지 내 대표점 · 전망대와 외형은 모형'],towerSource)
   else details(name,[kind,addr,info],url)
   return

@@ -4,7 +4,7 @@ import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
-import {makeLandmark} from './landmarks.js'
+import {makeLandmark,tileCrossing} from './landmarks.js'
 import {sites,replacements,outsidePlaza} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside,mangwonAreas} from './geography.js'
@@ -72,12 +72,14 @@ export async function tile(region){
  if(exits)groups.roads.add(exits)
  const monuments=new Map()
  for(const s of id==='gangnam'?gangnamSites:sites){
-  if(s.tile!==id&&!s.rows[id])continue
-  const obj=makeLandmark(s,3)
+  if(!s.structure&&s.tile!==id&&!s.rows[id])continue
+  const obj=s.structure?tileCrossing(s,region):makeLandmark(s,3)
+  if(!obj)continue
   obj.position.x-=region.x;obj.position.z-=region.z
   groups[s.layer].add(obj)
+  if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
-  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(old)D.guide.splice(D.guide.indexOf(old),1)
   D.guide.unshift(pin)
   monuments.set(pin,{s,obj})
@@ -106,7 +108,7 @@ export async function tile(region){
   const line=path(coords)
   for(let t=rand()*46;t<line.length;t+=42+rand()*54)walkers.push({line,t,v:rand()>.5?1.15:-1.26,c:pick([0x274477,0xc05426,0xd7d5bc,0x536976])})
  }
- const motion=actorModel(groups.traffic,model,h,cars,walkers)
+ const motion=actorModel(groups.traffic,model,h,cars,walkers,region)
  let seconds=0
  function move(dt,minute,span){
   seconds+=dt

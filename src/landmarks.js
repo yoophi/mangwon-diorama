@@ -1,7 +1,8 @@
+import {crossing} from './bridge-models.js'
 import {cityModel} from './city-models.js'
 import {districtModel} from './district-models.js'
 import {palaceModel} from './palace-models.js'
-import {lotte,namsan,gate,ddp,peace,arena,parc,museum,raim,station,islands,bridge,tanks,garden} from './landmark-models.js'
+import {lotte,namsan,gate,ddp,peace,arena,parc,museum,raim,station,islands,tanks,garden} from './landmark-models.js'
 import * as T from 'three'
 import {sites} from './landmark-sites.js'
 import {modelKit} from './landmark-kit.js'
@@ -32,10 +33,11 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,bridge,tanks,garden}
+const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.kind&&s.w)cityModel(kit,s)
+ if(s.structure)crossing(kit,s)
+ else if(s.kind&&s.w)cityModel(kit,s)
  else if(s.district)districtModel(kit,s)
  else if(s.royal)palaceModel(kit,s)
  else builders[s.id](kit,s)
@@ -78,4 +80,27 @@ export function landmarkScene(scene){
   document.body.dataset.landmarks=[...live.keys()].map(s=>s.id).join(',')
  }
  return {sync,labels:()=>[...live.keys()].map(sitePlace),walls:()=>[...live.values()].flatMap(v=>v.group.children)}
+}
+
+// Atlas tiles are independently loaded. Clip a crossing to each tile it
+// traverses, keeping a single searchable/pickable name at its owner.
+export function tileCrossing(s,q){
+ if(q.id==='gangnam')return
+ const x=q.x,z=q.z
+ const bounds=new T.Box3(new T.Vector3(x-1000,-100,z-1000),new T.Vector3(x+1000,500,z+1000))
+ const pad=s.deckWidth/2+20
+ if(!s.points.some(([u,v],i)=>{
+  if(!i)return false
+  const [a,b]=s.points[i-1]
+  return bounds.intersectsBox(new T.Box3(new T.Vector3(Math.min(a,u)-pad,0,Math.min(b,v)-pad),new T.Vector3(Math.max(a,u)+pad,1,Math.max(b,v)+pad)))
+ }))return
+ const planes=[
+  new T.Plane(new T.Vector3(1,0,0),1000-x),new T.Plane(new T.Vector3(-1,0,0),1000+x),
+  new T.Plane(new T.Vector3(0,0,1),1000-z),new T.Plane(new T.Vector3(0,0,-1),1000+z)]
+ const model=makeLandmark(s,3)
+ for(const m of model.children){
+  m.material.clippingPlanes=planes
+  m.material.clipShadows=true
+ }
+ return model
 }

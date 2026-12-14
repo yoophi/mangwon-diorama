@@ -257,24 +257,6 @@ export function islands({oval,near,beam,level}){
   }
  }
 }
-export function bridge({beam,box,near,fine,level}){
- // Track the two bends of the existing road. Leave its traffic at the deck level.
- const path=[[-68,-251],[182,423],[353,865]]
- for(let i=1;i<path.length;i++){
-  const [x,z]=path[i-1],[u,v]=path[i],theta=Math.atan2(v-z,u-x),len=Math.hypot(u-x,v-z)
-  const pt=(t,y,side)=>[x+(u-x)*t-182-sin(theta)*side,y,z+(v-z)*t-423+cos(theta)*side]
-  for(const side of [-1,1]){
-   const k=13.8*side
-   box(...pt(.5,.45,k),len,.88,.82,0x6a858a,true,theta)
-   if(level>1)for(let j=0;j<len;j+=36)box(...pt(j/len,1.6,k),.36,3.2,.36,slate)
-   if(near)for(let j=0;j<len;j+=fine?11:24){
-    const t=j/len,y=5+3*cos(j*.047)
-    const arc=f=>pt(t,.6+4*y*f*(1-f),k+side*f*17)
-    for(let a=0;a<5;a++)beam(arc(a/5),arc((a+1)/5),.32,0x8ec6d7,true)
-   }
-  }
- }
-}
 export function tanks({oval,near,beam,level}){
  for(const [x,z,g,d,c] of [[31,-42,29,44,0x805346],[-64,44,14,38,glass],[-125,-47,36,46,0x995f45],[114,-28,28,30,0x827870],[-45,-80,33,38,0x784939]]){
   oval(x,g+3,z,d,21,d,c,1,c===glass)

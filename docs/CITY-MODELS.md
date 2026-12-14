@@ -33,3 +33,27 @@
 - 역명·호선·번호가 일치하고 출입구가 하나인 1,378곳에 공사 기록을 연결했다. 폭이 있는 1,348곳은 m 단위 그대로, 나머지는 기본 3.2m를 사용한다. 미설치 334곳과 자료 미연결 지점에 지붕을 임의로 씌우지 않는다. 계단 방향은 인접 계단선, 그다음 인접 도로 접선을 사용했다. 계단 길이, 차양 높이·색·곡률, 역명 없는 지점의 귀속은 근사치다. 지하 구조나 실제 보행 안내를 제공하지 않는다.
 - [출입구 배열](../src/exit-data.json)은 순서대로 x, z, 방향(도), 번호, 폭(0은 미상), 지붕 구분, 역 식별자, 대조한 호선이다. OSM에서 파생된 좌표 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. 일반 빌드에는 원본 자료가 필요 없다.
 - 재생성은 저장소 루트에서 `uv run --no-project --with osmium --with shapely python scripts/exits.py seoul.osm.pbf canopy.csv`로 한다. 입력 SHA-256은 서울 발췌본 `36d85802f07ac22c974a4e1676fe67440f137e18eb451f2a26bc0ccc32cf7394`, 서울교통공사 CSV `52058af19bdd4e7f2c13e979ba19b7dcfd31adfeb3af675b29a74991328c8ae2`다.
+
+## 한강 교량
+
+서울시 [한강상 교량 현황](https://news.seoul.go.kr/safe/archives/29950)의 [2025년 말 통계표](https://news.seoul.go.kr/safe/files/2014/11/6a6beba45ccf12.95696655.hwpx) 32개 중 현재 지도에 들어오는 29개를 구현했다. 팔당대교·미사대교·일산대교는 지도 밖이다. 상·하행, 구·신교 및 반포대교와 잠수교는 각각 한 지점으로 묶었다. 기존 반포 분수 지점을 교체해 건축물과 교량을 합한 랜드마크가 119개가 됐다.
+
+[교량별 제원과 중심선](../src/han-crossings.js)은 서울시의 연장·폭·최대경간장·차로 수와 [국토교통부·한국건설기술연구원 교량조서](https://bti.kict.re.kr/bti/publicMain/main.do)의 경간 수를 참고했다. 지도에 맞춘 도로·철도 중심선은 [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 교량 윤곽과 선형을 단순화했다. 접속도로와 섬을 포함하는 화면상의 길이는 본교의 공표 연장과 다르다. 여러 상판은 폭을 합치고 폭이 달라지는 구간은 대표 폭을 썼다. 교각 위치와 수면 위 높이, 케이블 수, 색상, 일부 주탑 높이는 근사치다.
+
+| 지도에서 보기 | 반영한 특징 |
+|---|---|
+| [한강대교](https://yoophi.github.io/seoul-tour/metro.html#v=4755,20,4412,-1.99,0.36,580) | 노들섬 남쪽의 반복 아치와 행어, 구·신교 합산 8차로. 한강철교는 별도 트러스와 선로로 표현 |
+| [월드컵대교](https://yoophi.github.io/seoul-tour/metro.html#v=-1610,53,-111,-2,0.38,840) | [서울시 소개](https://mediahub.seoul.go.kr/archives/2002596)의 높이 100m와 78도 기울기를 주탑에 적용 |
+| [반포대교](https://yoophi.github.io/seoul-tour/metro.html#v=8170,18,4420,-1.2,0.36,475) | 분수와 하부 795m × 18m 잠수교를 별도로 구성. [청담대교](https://news.seoul.go.kr/safe/archives/744)에는 하부 철도를 설치 |
+| [잠실철교](https://yoophi.github.io/seoul-tour/metro.html#v=17265,18,2960,-1.1,0.47,220) | [서울미래유산](https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=309)의 복선 9.2m, 양측 각각 4.4m. 신천동 방향은 자전거도로로 표현 |
+| [고덕토평대교](https://yoophi.github.io/seoul-tour/metro.html#v=21590,48,-1930,-0.73,0.45,2130) | [시공사 설명](https://newsroom.hdec.kr/kr/newsroom/news_view.aspx?NewsListType=inter_list&NewsSeq=1210&NewsType=JOURNAL)과 대조해 두 주탑 사이 540m 적용 |
+
+## 고가도로와 일반 도로교
+
+[내부순환로](https://yoophi.github.io/seoul-tour/metro.html#v=2880,50,-3235,0.4,0.44,380) 등 주요 도로의 입체 구간을 표시한다. 지도 경계 안의 OSM 도로 가운데 교량 또는 고가 표기가 있는 간선·연결로를 선별했다. 한강 교량과 중복되는 축, 짧은 일반 교량, [철거된 서소문고가](https://news.seoul.go.kr/safe/archives/516664)는 제외했다. 방향과 진출입로별로 나뉜 **1,668개 선형 구간**에는 서울 밖 일부와 일반 도로교가 포함된다. [서울시의 고가차도 시설물 집계](https://news.seoul.go.kr/safe/archives/45739)와 단위가 다르다.
+
+- [도로 교량 및 터널 현황정보시스템](https://bti.kict.re.kr/bti/publicMain/main.do) → 자료실 → 다운로드 → 2026 도로 교량 및 터널 현황조서(Excel)의 `2025_교량` 시트를 사용했다. 위치·시설명·연장을 대조한 28개 시설 50구간은 시설물번호로 총폭을 연결하고, 양방향을 분리해 그린 경우 총폭을 두 축에 배분했다. 예를 들어 탄천2고가교(110440)의 26.6m는 축마다 13.3m로 반영했다. 교각 간격은 등록 연장과 경간 수로 구한 평균을 참고했다.
+- 15구간은 OSM 폭을 썼다. 나머지 1,603구간은 차로당 3.25m와 양측 여유 폭 합계 1.4m로 추정했다. 차로 수가 비어 있으면 도로 등급과 일방통행 여부로 추정했다. 높이는 지형과 입체 교차 단계당 6.1m를 바탕으로 연결부를 보간했다. 실제 구조물의 높이나 통행 가능 높이와 차이가 있다.
+- [입체 도로 처리](../src/elevated.js)는 도로 위치와 방향이 일치하는 부분에서 바닥의 중복 도로를 지우고 차량을 상판 높이에 맞춘다. 교차하는 하부 도로를 유지한다. 평면 보기에서는 원본 도로망을 사용한다. 걷기와 GPS는 지형 기준이며 복층 도로의 실제 주행 경로를 판정하지 않는다.
+- [생성 자료](../src/elevated-data.json)는 명칭, 적용 폭(0은 추정 대상), 차로 수, 높이 단계, 지도상의 x·y·z 좌표열 순이다. 조서와 연결된 구간에는 시설물번호와 평균 경간을 덧붙인다. OSM 파생 좌표와 선형은 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다.
+- 재생성은 출입구와 같은 PBF 및 시설물번호가 있는 현황조서(SHA-256 `077ebf5406e273da731f0445ecdb6d7f2c085edbdeb31ea2288ebee692e93405`)로 `uv run --no-project --with osmium --with shapely --with xlrd python scripts/viaducts.py seoul.osm.pbf 2026_도로_교량_및_터널현황조서.xls`를 실행한다. 원본 교체 시 [대조 목록](../scripts/viaducts.py)과 [교량 검증](../test/bridges.test.js)을 함께 확인한다.

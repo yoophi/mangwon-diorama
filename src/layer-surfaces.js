@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Default ground.webp contains roads and baked shadows. Load clean layers
 // only for the layer panel, keeping normal startup and the original view intact.
-export function layerSurfaces(terrain,paint){
+export function layerSurfaces(terrain,paint,split=false){
  const original=terrain.material,clean=original.clone()
  clean.map=null
  const flat=new T.Scene()
@@ -39,16 +39,17 @@ export function layerSurfaces(terrain,paint){
  }
  function select(layers){
   enabled.value=layers.roads
-  const full=layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees
+  const full=!split&&layers.roads&&layers.homes&&layers.business&&layers.other&&layers.trees
   if(!full&&paint&&!roads.value){
-   const [earth,network]=paint()
-   clean.map=earth;roads.value=paper.map=network
+   const [earth,network,flatNetwork]=paint()
+   clean.map=earth;roads.value=network;paper.map=flatNetwork||network
   }
   terrain.material=full?original:clean
  }
  function dispose(){
   // The active material and the flat mesh are released by the scene owner.
   const inactive=terrain.material===original?clean:original
+  if(split)roads.value?.dispose()
   inactive.map?.dispose();inactive.dispose()
  }
  return {flat,prepare,select,dispose,materials:[original,clean]}

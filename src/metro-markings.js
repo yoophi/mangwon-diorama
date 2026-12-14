@@ -76,13 +76,18 @@ export function markingOpacity(span,width){
  const fade=(a,b)=>T.MathUtils.smoothstep(px,a,b)
  return [fade(.24,.47),fade(.47,.65)]
 }
-export function roadPaint(root,d){
- let meshes
+export function roadPaint(root,d,lower=d.roads){
+ let meshes,mode
  return (show,ground,span,dark)=>{
   const alpha=markingOpacity(span,innerWidth)
+  if(meshes&&mode!==ground&&lower!==d.roads){
+   for(const o of meshes){o.removeFromParent();o.geometry.dispose();o.material.dispose()}
+   meshes=null
+  }
+  mode=ground
   if(!meshes){
    if(!show||!alpha[0])return
-   meshes=markingGeometry(d).map(g=>{
+   meshes=markingGeometry(ground?{...d,roads:lower}:d).map(g=>{
     const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,
      depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
     m.forceSinglePass=true

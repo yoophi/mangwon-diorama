@@ -3,7 +3,8 @@ import {entrances} from './station-exits.js'
 import {citySites} from './city-sites.js'
 import {replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
-import {makeLandmark} from './landmarks.js'
+import {riverSites} from './han-crossings.js'
+import {makeLandmark,tileCrossing} from './landmarks.js'
 import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
 import {actorModel} from './actors.js'
 import {layerPanel,layerSelection} from './model-layers.js'
@@ -28,6 +29,7 @@ prepareDistricts({x:0,z:0},D)
 const h=(x,z)=>elevation(D.terrain,x,z)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
 const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true})
+r.localClippingEnabled=true
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xfff3d8,2.15),sky=new T.HemisphereLight(0xf1f8ff,0xe3d3cd,1.84)
 scene.add(sun,sun.target,sky)
@@ -49,6 +51,10 @@ const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','
 const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 for(const site of [...districts,...citySites])if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
+for(const s of riverSites){
+ const bridge=tileCrossing(s,{id:'c',x:0,z:0})
+ if(bridge)groups.roads.add(bridge)
+}
 await riverReady
 for(const m of surfaces.materials)riverMaterial(m,true)
 const selection3D=layerSelection()

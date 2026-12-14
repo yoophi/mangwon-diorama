@@ -1,3 +1,4 @@
+import {elevatedModel,groundRoads} from './elevated.js'
 import {exitModel} from './station-exits.js'
 import {villageGround} from './namsangol.js'
 import {outsideTowerBase} from './landmark-sites.js'
@@ -107,7 +108,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking){
  if(l.roads){
   // Draw footways first. A minor approach must not overpaint the main road.
   const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
-  const roads=[...d.roads].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
+  const roads=[...(l.ground?groundRoads(q,d.roads):d.roads)].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
   for(const [p,w,,,kind] of roads)stroke(p,w+(w>=6&&kind!=='trunk'?4:1),w>=6?'#ded2c1':'#b7ad9d')
   for(const row of roads){
    const [p,w,,,kind]=row,r=rank(row)
@@ -163,12 +164,15 @@ export function middle(tile,data){
   const {floor,map,ctx}=surfaceMesh(group,d,256)
   const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
   const special=landmark(group,d,h)
+  const raised=elevatedModel(tile.q,d,true)
+  if(raised)group.add(raised)
   const heritage=protectedStand(group,tile.q,h,d,false)
   const trees=instance(group,new T.IcosahedronGeometry(1),mat(),d.trees.length)
   for(const [x,z,r] of d.trees)if(heritage.free(x,z))put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
   let last
   function apply(l,view,grid,level,{quarter}){
    special.visible=d.lotte||d.golden?l.business:l.other
+   if(raised)raised.visible=l.ground&&l.roads
    heritage.update(quarter,l.trees)
    trees.visible=l.trees
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
@@ -207,8 +211,10 @@ export function detail(q,d){
  for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
  const exits=exitModel(q,h,d)
  if(exits)root.add(exits)
- const stripes=roadPaint(root,d)
- const move=motion(root,d,h,night,put,instance)
+ const raised=elevatedModel(q,d)
+ if(raised)root.add(raised)
+ const stripes=roadPaint(root,d,groundRoads(q,d.roads))
+ const move=motion(root,d,h,night,put,instance,q)
  let last=''
  function apply(l,view,grid,level,environment){
   const {quarter,dark}=environment
@@ -216,6 +222,7 @@ export function detail(q,d){
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
+  if(raised)raised.visible=l.ground&&l.roads
   if(exits)exits.visible=l.ground&&l.roads&&level>=2
   stripes(level>=2&&l.roads,l.ground,view.span,dark)
   const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking].join()
