@@ -9,8 +9,14 @@ button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:v
 .glass,dialog{color:inherit;background:var(--paper);border:1px solid #ffffffaa;border-radius:26px;box-shadow:0 2px 4px #091c2514,0 6px 28px #0d29292b}
 .pill{padding:4px;display:flex;align-items:center}
 #rail,#status,#labels{position:fixed}
-#rail{top:max(var(--pad),env(safe-area-inset-top));right:var(--pad);z-index:2}
-#north{width:46px;height:46px;padding:0}
+#rail{top:max(var(--pad),env(safe-area-inset-top));right:var(--pad);z-index:2;display:flex;align-items:center;gap:8px}
+#north,#locate{width:46px;height:46px;padding:0;flex:none}
+#locate svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#locate[aria-pressed=true]{background:#115fcd;color:white}
+#gpsStatus{padding:8px 13px;max-width:calc(100vw - var(--pad) * 2 - 112px);font-size:12px;word-break:keep-all;font-variant-numeric:tabular-nums;pointer-events:none}
+#gpsPoint{position:fixed;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);background:#1973ff26;box-shadow:inset 0 0 0 1px #196de78f;z-index:1}
+#gpsPoint:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#1169ef;border:3px solid white;box-shadow:0 1px 5px #0a234b88,0 0 0 5px #297cff42}
+.editingWalk :is(#locate,#gpsStatus){display:none}
 #north svg{width:30px;height:30px}
 body:not(.onTrain,.onFoot,.editingWalk):before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(transparent 73%,#0c20205c);pointer-events:none}
 #mapControls{position:fixed;bottom:max(var(--pad),env(safe-area-inset-bottom));left:var(--pad);z-index:4}
@@ -242,7 +248,7 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #results.districts b{flex:none;width:58px;color:#865337}
 #results button.site{background:#e5eee7;color:#174238}
 /* Temporary campus review controls */
-#campusReview{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2;width:min(408px,calc(100% - 2 * var(--pad) - 56px));display:flex;align-items:center;gap:6px;padding:5px;border-radius:19px}
+#campusReview{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2;width:min(408px,calc(100% - 2 * var(--pad) - 108px));display:flex;align-items:center;gap:6px;padding:5px;border-radius:19px}
 #campusReview button{min-height:42px;border-radius:14px;padding:0 13px;background:#e2f2ec;color:#10584c}
 #campusReview button:hover{background:#cce7dd}
 #campusReview #campusNext{background:var(--active);color:var(--contrast)}
@@ -252,7 +258,8 @@ body:has(#tracks:not([hidden])):not(.onFoot):not(.onTrain):not(.editingWalk) #sc
 #campusReview strong{display:block;font-size:14px}
 #campusName:empty{display:none}
 body:is(.editingWalk,.onFoot,.onTrain) #campusReview,body:has(#selection:not([hidden])) #campusReview{display:none}
-@media(max-width:560px){
+@media(max-width:1150px){body:has(#gpsStatus:not([hidden])) #campusReview{display:none}}
+@media(max-width:680px){
  #campusReview{left:var(--pad);transform:none;gap:4px}
  #campusReview button{padding:0 9px;font-size:13px}
  #campusReview strong{font-size:13px}
@@ -260,7 +267,7 @@ body:is(.editingWalk,.onFoot,.onTrain) #campusReview,body:has(#selection:not([hi
 
 #results .treeResult{flex:1 1 215px;display:grid;justify-items:start;justify-content:start;gap:3px;text-align:left;padding:10px 13px;background:#e9f1e9;color:#163e32;border-radius:13px}
 #results .treeResult:hover,#results .treeResult:focus-visible{background:#d7e8d9}
-#treeInfo{position:fixed;left:var(--pad);top:var(--pad);max-width:calc(100vw - 82px);padding:14px 18px;border-radius:19px;font-size:13px;line-height:1.55;word-break:keep-all;z-index:2}
+#treeInfo{position:fixed;left:var(--pad);top:var(--pad);max-width:calc(100vw - 2 * var(--pad) - 110px);padding:14px 18px;border-radius:19px;font-size:13px;line-height:1.55;word-break:keep-all;z-index:2}
 #treeInfo strong{display:block;font-size:16px;color:#144436}
 #treeInfo small,#results .treeResult small{display:block;color:#49645a;font-size:12px}
 #treeInfo div{margin:7px 0 2px;font-variant-numeric:tabular-nums}
@@ -332,9 +339,18 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  #routeEditor .walkerSize{font-size:12px}
  #routeEditor .walkerSize select{max-width:90px}
 }
+@media(max-width:600px){#selection{top:calc(var(--pad) + 56px)}}
+@media(max-width:1000px){
+ body:has(#gpsStatus:not([hidden])) #treeInfo{display:none}
+ body:has(#gpsStatus:not([hidden])):not(:has(#lineKey:not([hidden]))) #selection{top:calc(var(--pad) + 56px)}
+}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
-<div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button></div>
+<div id="gpsPoint" aria-hidden="true" hidden></div>
+<div id="rail">
+<span class="glass" id="gpsStatus" role="status" hidden></span>
+<button class="glass" id="locate" aria-label="내 위치 따라가기" title="내 위치 따라가기" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" stroke="none" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
+<button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button></div>
 <nav class="glass" id="campusReview" aria-label="대학교 보기" hidden>
  <button id="campusPrev" aria-label="이전 대학교">‹ Prev</button>
  <div role="status" aria-atomic="true"><small>대학교 보기 · <span id="campusCount"></span></small><strong id="campusName"></strong></div>
@@ -373,6 +389,7 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
    <canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치" hidden></canvas>
    <div id="scale"><span id="distance"></span><div id="bar"></div><small id="elevation"></small></div>
    <p>드래그로 회전하고 휠이나 두 손가락으로 확대하세요. 스페이스를 누른 채 드래그하거나 우클릭 드래그로 이동합니다. 더블클릭이나 더블탭으로 중심을 옮깁니다.</p>
+   <p>나침반 옆 내 위치 버튼을 누르고 위치 접근을 허용하면 파란 점을 따라갑니다. 원은 기기가 알려 준 오차 범위입니다. 버튼을 다시 누르거나 지도를 옮기면 추적이 멈춥니다.</p>
    <button id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그 데이터<i aria-hidden="true"></i></button>
   </details>
  </nav>
@@ -489,4 +506,4 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=44"></script></body></html>
+<script type="module" src="metro.js?v=46"></script></body></html>
