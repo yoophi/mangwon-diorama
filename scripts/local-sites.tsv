@@ -42,3 +42,5 @@ object	rows	register	name	address	raw	floors	height	layer	profile	palette	source
 33881024	c:4571	10151100271610	마포한강아이파크 105동	마포구 희우정로 77	18	18	53.65	business	ipark	cream	register
 34165127	c:3011	10151100271674	마포한강아이파크 106동	마포구 희우정로 77	18	18	53.65	business	ipark	cream	register
 33871644	c:2680		희우정로10안길 5-6 골목집	마포구 희우정로10안길 5-6	13	0	3.6	homes	alleyHouse	cream	estimate
+33875667	c:2722	1015127698	망원1차대림아파트 상가	마포구 희우정로10길 15	2	1	4.5	business	daelimShops	sand	register
+34199484	c:3042	1015127695	망원1차대림아파트 103동	마포구 망원로2길 103	2	12	33.9	business	daelim103	ice	register

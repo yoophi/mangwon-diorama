@@ -17,7 +17,8 @@ test('선유도와 망원동의 원본 행과 지도 레이어, 기초 높이',(
   [883,33.15],[4480,3.8],[4061,10.5],[1874,39.9],[4392,7.2],[2656,18.03],
   [3788,19.9],[3391,122.31],[5605,164],[3747,117.8],[1626,6.9],[5195,24.31],
   [298,13],[3545,23.3],[1960,6.9],[2432,9],[5519,30.4],[725,19.6],
-  [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6]])
+  [2994,52.35],[656,49.5],[657,43.8],[2134,53.65],[4571,53.65],[3011,53.65],[2680,3.6],
+  [2722,4.5],[3042,33.9]])
  for(const tile of ['s','c','n']){
   const path=tile==='c'?'map.json':'tiles/'+tile+'.json'
   const d=JSON.parse(readFileSync('dist/'+path)),raw=JSON.parse(readFileSync('public/'+path))
@@ -120,4 +121,20 @@ test('희우정로10안길 5-6은 원본 13층 속성을 옮기지 않고 골목
  const a=s.angle*Math.PI/180,c=Math.cos(a),r=Math.sin(a)
  for(const [x,z] of ring)assert(s.outline.some(([u,v])=>Math.hypot(s.x+u*c-v*r-x,s.z+u*r+v*c-z)<.05))
  assert.deepEqual(localSites.find(v=>v.profile==='blenheim').rows,{c:[5401]})
+})
+
+test('망원1차대림아파트 상가와 103동은 같은 필지의 각각 다른 동별 표제부를 쓴다',()=>{
+ const raw=JSON.parse(readFileSync('public/map.json')).buildings
+ const walk=JSON.parse(gunzipSync(readFileSync('dist/metro-data/c-walk.bin')))
+ for(const [i,id,floors,height,address] of [
+  [2722,'local-33875667',1,4.5,'희우정로10길 15'],
+  [3042,'local-34199484',12,33.9,'망원로2길 103']
+ ]){
+  const s=localSites.find(m=>m.id===id)
+  assert.deepEqual(s.rows,{c:[i]})
+  assert.deepEqual([s.floors,s.height,s.layer,s.source],[floors,height,'business','register'])
+  assert.deepEqual([raw[i][1],raw[i][4]],[2,'제1종근린생활시설'])
+  assert.deepEqual(walk[i],raw[i][0])
+  assert(sitePlace(s).alias.includes(address)&&sitePlace(s).alias.includes('망원동 496'))
+ }
 })

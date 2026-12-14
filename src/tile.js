@@ -26,7 +26,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus5'
+ const version=name==='tiles/x9z2'||name==='tiles/x10z2'?'olympic2':'campus6'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()

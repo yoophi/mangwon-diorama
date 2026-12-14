@@ -670,7 +670,104 @@ function alleyHouse({s,outline,join,box,quad,beam,wall,glass,far,near,fine}){
  }
 }
 
-const localProfiles={alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
+// The retail frontage runs at an angle to the back of the parcel.
+function daelimShops({s,outline,cap,join,quad,box,wall,trim,far,near,fine}){
+ const [[x1,z1],,,[x0,z0]]=outline
+ const angle=Math.atan2(z1-z0,x1-x0),c=Math.cos(angle),r=Math.sin(angle)
+ const span=Math.hypot(x1-x0,z1-z0)
+ const point=(u,y,v)=>[x0+u*c-v*r,y,z0+u*r+v*c]
+ const unit=(u,y,v,w,h,d,color,lit=false)=>box(...point(u,y,v),w,h,d,color,lit,angle)
+ const tile=0x886659
+ join(outline,outline,-s.depth,.24,0x857c70)
+ join(outline,outline,.24,3.46,wall)
+ const inset=outline.map(([x,z])=>[x*.964,z*.79-.51])
+ cap(inset,s.height,0xaaa592)
+ join(outline,inset,3.46,s.height,tile)
+ if(far)return
+ const breaks=[.25,9.4,17.7,22.4,27.7,33.5,39.2,43.8,span-.28]
+ const panels=[0x665091,trim,0xcac2af,0xeadfc7,0x5d826e,0xe4dfd3,0xb38a69,0xc9b996]
+ for(let i=0;i<panels.length;i++){
+  const a=breaks[i],b=breaks[i+1],w=b-a-.15,x=(a+b)/2
+  unit(x,1.44,.04,w-.16,2.36,.12,i%2?0x536267:0x485854,true)
+  unit(x,3.03,.13,w,.82,.3,panels[i])
+  if(!near)continue
+  unit(a,1.42,.1,.22,2.4,.32,trim)
+  unit(x,-.18,.23,w,1.01,.51,stone)
+  unit(x,2.33,.13,w-.22,.075,.11,metal)
+  const n=Math.ceil(w/1.6)
+  for(let j=1;j<n;j++)unit(a+.075+w*j/n,1.33,.15,.07,2.06,.09,metal)
+  if(!i){
+   unit(x+.8,3.04,.32,w*.55,.21,.1,0xa7c64b)
+   unit(x,2.54,.55,w-.25,.095,1.12,metal)
+  }else if(fine){
+   unit(x,3,.31,w*.41,.13,.075,i===4?trim:0x655746)
+   unit(a+.76,1.2,.22,.054,.42,.07,trim)
+  }
+ }
+ if(fine)for(let i=1;i<6;i++){
+  const t=i/6
+  const at=(j,f)=>{
+   const [x,z]=outline[j],[u,v]=inset[j]
+   return [x+f*(u-x),3.48+1.04*f,z+f*(v-z)]
+  }
+  quad(at(3,t),at(0,t),at(0,t+.027),at(3,t+.027),0x735649)
+ }
+}
+
+// 103 has a stepped skyline. The 21 flats suggest 9 + 12 floors.
+// Keep the recess in the north elevation and use one continuous plinth.
+function daelim103({s,outline,solid,box,quad,wall,trim,far,near,fine}){
+ const [a,b,c,d,e,f,g,h]=outline
+ const pitch=(s.height-1.5)/s.floors
+ solid(outline,-s.depth,.31,0x959493)
+ for(const [p,l,r,n,side] of [
+  [[c,d,e,f,[-.1,6.33],[-.1,-4.95]],-13.25,-.1,9,-1],
+  [[a,b,[-.1,-4.95],[-.1,6.33],g,h],-.1,13.2,12,1]
+ ]){
+  const top=pitch*n,x=(l+r)/2
+  solid(p,.31,top,wall,0xb7ac9a)
+  for(const sign of [-1,1]){
+   const z=sign*6.32,y=top+1.5
+   quad([l,top,z],[r,top,z],[r,y,0],[l,y,0],0x997260)
+   const end=sign<0?l:r
+   if(sign===side||side===1)quad([end,top,-6.32],[end,top,6.32],[end,y,.02],[end,y,-.02],0xc5b9aa)
+  }
+  if(far)continue
+  box(x,top-.25,6.42,r-l,.34,.42,trim)
+  for(const [offset,w] of [[-4.9,2.36],[0,5.31],[4.53,2.95]]){
+   const u=x+side*offset
+   if(!near){
+    box(u,top/2,6.4,w,top-.9,.26,0x88a8af,true)
+    continue
+   }
+   for(let i=0;i<n;i++){
+    const y=pitch*i
+    box(u,y+1.48,6.42,w,1.96,.39,(i+side)%4?0x87a8ad:0x71949c,true)
+    box(u,y+.44,6.5,w+.11,.18,.71,0xc3c7c4)
+    box(u,y+1.29,6.82,w,.065,.075,metal)
+    for(let j=1;j<(w>4?4:2);j++)box(u-w/2+j*w/(w>4?4:2),y+1.5,6.65,.065,1.95,.08,trim)
+    if(!fine)continue
+    for(let v=-w/2;v<=w/2;v+=.32)box(u+v,y+.89,6.82,.032,.76,.038,metal)
+    if(offset===0&&i%3!==1)box(u+1.96,y+.81,6.96,.86,.57,.49,stone)
+   }
+  }
+  if(!near)continue
+  for(let i=0;i<n;i++){
+   const y=pitch*i+1.54
+   for(const u of [x-3.4,x+.32,x+3.52])box(u,y,-6.22,2.06,1.28,.34,0x607c89,true)
+   box(x+side*6.6,y,-1.95,.28,1.16,1.58,0x59737d,true)
+  }
+ }
+ if(near){
+  // The entrance sits inside the 2.78 m recess, behind both wings.
+  box(-.09,1.47,-5,2.12,2.4,.25,0x43616b,true)
+  box(-.09,1.47,-5.16,.08,2.4,.12,metal)
+  box(-.09,2.74,-5.7,2.6,.18,1.66,stone)
+  box(-.09,-.26,-5.81,2.52,1.1,1.86,stone)
+ }
+}
+
+const localProfiles={daelim103,daelimShops,alleyHouse,ipark:courtyardHomes,hapjeongHome:courtyardHomes,mediaSchool:school,seongsan:school,donggyo:school,pavilion,riverHome,
  prugio:towers,seah:towers,hapjeong:towers,gym:hallsAndShops,depot:hallsAndShops,
  assembly:hallsAndShops,carPort:hallsAndShops,poeun:hallsAndShops,community:hallsAndShops,
  royal:hallsAndShops,inspection:hallsAndShops,arcade:hallsAndShops}
