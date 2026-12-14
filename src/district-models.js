@@ -112,7 +112,7 @@ export function districtModel(kit,s){
     for(let i=-5;i<=5;i++){
      const x=i*48
      box(x,8,26,6,4,24,steel)
-     box(x+5,8,41,17,4,5,sky,false,.32)
+     box(x+5,8.12,41,17,4,5,sky,false,.32)
      if(near){box(x,8.2,29,6.2,1.8,16,glass,true);box(x,3.5,37,2.4,7,2.4,steel)}
     }
     if(near)for(let x=-240;x<=240;x+=32)box(x,19,7,22,1.2,8,sky)
@@ -187,7 +187,7 @@ export function districtModel(kit,s){
    base(-79,19,112,120,36,0xbd9070);base(48,-16,169,61,30,0x998c79,-.46)
    block(-99,40,60,29,36,87,stone,0,14)
    block(-55,-10,38,33,36,69,steel,0,8)
-   oval(101,9,-54,65,42,58,glass,1,true)
+   oval(101,8.83,-54,65,42,58,glass,1,true)
    if(!far){
     vault(-43,36,40,40,49,8,sky)
     for(const y of [10,21,30])oval(101,y,-54,66,1.7,59,stone)
@@ -209,7 +209,7 @@ export function districtModel(kit,s){
    break
   case 'stream':
    base(0,-2,41,32,48,0x878280)
-   oval(-4,23,4,39,50,32,glass,1,true)
+   oval(-4,22.84,4,39,50,32,glass,1,true)
    box(3,52,-5,26,12,24,steel)
    if(!far){
     for(let y=6;y<=48;y+=6)oval(-4,y,4,40,1.3,33,white)

@@ -90,7 +90,8 @@ function tower(k,t,base,multi){
  const half=Math.min(9,r*.59)
  // Plant rooms stay inside the largest inscribed circle of their own roof.
  const ht=h-ledge
- box(x,ledge+ht/2,z,half*2,ht,half*1.5,style==='fins'?glass:wall,false)
+ const room=ht-(fine?Math.min(.21,ht*.2):0)
+ box(x,ledge+room/2,z,half*2,room,half*1.5,style==='fins'?glass:wall,false)
  if(!near)return
  join(p,p,ledge,ledge+Math.min(.56,ht*.48),wall)
  if(fine){

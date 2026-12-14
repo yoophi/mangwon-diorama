@@ -70,7 +70,7 @@ function wideRoof(k){
  }
  if(vault){
   const span=r*.73,depth=r*.59
-  const curve=(u,t)=>[u,top+rise*Math.sin(Math.PI*t),z+depth*(2*t-1)]
+  const curve=(u,t)=>[u,top+(rise-(far?0:.11))*Math.sin(Math.PI*t),z+depth*(2*t-1)]
   const steps=far?4:near?16:8
   const row=u=>Array.from({length:steps+1},(_,i)=>curve(u,i/steps))
   const a=row(x-span),b=row(x+span)
@@ -80,15 +80,16 @@ function wideRoof(k){
   const bays=near?12:5
   for(let i=0;i<bays;i++){
    const u=x-span+i*2*span/bays
-   const rib=v=>row(v).map(([x,y,z])=>[x,Math.min(h,y+.11),z])
+   const rib=v=>row(v).map(([x,y,z])=>[x,y+.11,z])
    skin([rib(u),rib(u+Math.min(.49,span*.07))],trim,false)
   }
   if(fine)for(let i=3;i<steps-3;i+=4){
-   const row=t=>[x-span,x+span].map(u=>{const [a,b,c]=curve(u,t);return [a,Math.min(h,b+.06),c]})
+   const row=t=>[x-span,x+span].map(u=>{const [a,b,c]=curve(u,t);return [a,b+.06,c]})
    skin([row(i/steps),row((i+1)/steps)],glass,false,true)
   }
  }else{
-  box(x,top+rise/2,z,r*1.08,rise,r*.76,wall)
+  const shellHeight=rise*(far?1:.89)
+  box(x,top+shellHeight/2,z,r*1.08,shellHeight,r*.76,wall)
   if(far)return
   for(let j=-2;j<=2;j++)box(x+r*j*.19,h-rise*.12,z,r*.14,rise*.24,r*.82,glass,true)
   if(near)for(const sign of [-1,1])for(let i=-3;i<=3;i++){

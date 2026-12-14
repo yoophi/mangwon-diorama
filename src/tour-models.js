@@ -16,18 +16,18 @@ function vault(k){
   skin([arc,arc.map(([x,,z])=>[x,base-.1,z])],glass,false,true)
  }
  if(tube){
-  box(-w*.16,h*.804,-d*.17,w*.44,h*.392,d*.43,wall)
+  box(-w*.16,h*(far?.804:.79),-d*.17,w*.44,h*(far?.392:.364),d*.43,wall)
   if(!far)box(-w*.16,h*.93,-d*.17,w*.39,h*.14,d*.38,roof)
  }
  if(park){
   // The hotel adjoins the indoor park on the same municipal footprint.
-  curtain(rect(.19*w,-.358*d,.24*w,.14*d),base,s.hotelHeight,27,'hotel')
+  curtain(rect(.19*w,-.358*d,.24*w,.14*d),base,s.hotelHeight-.84,27,'hotel')
   box(w*.19,s.hotelHeight-.5,-.358*d,w*.25,1,d*.15,trim)
  }
  if(!near)return
  for(let j=1;j<n;j++){
   const [x,y,z]=at(0,j/n)
-  box(x,y-.06,z,w*.77,.5,.54,trim)
+  box(x,y-.06,z,w*.77,tube?.28:.5,.54,trim)
  }
  for(let i=0;i<=10;i++)for(let j=0;j<n;j++){
   const v=t=>{const a=at((i-5)*.076,t/n);a[1]-=.047;return a}

@@ -260,7 +260,7 @@ export function addDiningDetail(k,s){
   seats(k,-4,7.28,z+4.8,9,3.6,c,!buffet)
   if(near)rails(k,-4,7.28,z+3.2,34)
  }else if(s.id==='waveArt'){
-  gangway(k,12.6,2.5,52,1.45)
+  gangway(k,12.6,2.58,52,1.45)
   if(!near)return
   seats(k,0,2.5,-11.8,11,3.76,green)
   rails(k,0,2.5,-12.85,47)

@@ -23,8 +23,8 @@ function office({box,near,fine,level},s){
   const pitch=(h-base)/(floors?floors-2:3)
   for(let a=y+pitch;a<t-1;a+=pitch)box(x,a,z,b+.32,.32,depth+.32,hotel?pearl:0x7f9ca8)
   for(const side of [-1,1]){
-   for(let a=-b/2+2;a<b/2;a+=fine?2.1:5.2)box(x+a,(y+t)/2,z+side*depth/2,.2,t-y,.34,aluminium)
-   for(let a=-depth/2+2;a<depth/2;a+=fine?2.2:5.4)box(x+side*b/2,(y+t)/2,z+a,.38,t-y,.24,aluminium)
+   for(let a=-b/2+2;a<b/2;a+=fine?2.1:5.2)box(x+a,(y+t-.12)/2,z+side*depth/2,.2,t-y-.12,.34,aluminium)
+   for(let a=-depth/2+2;a<depth/2;a+=fine?2.2:5.4)box(x+side*b/2,(y+t-.12)/2,z+a,.38,t-y-.12,.24,aluminium)
   }
  }
  if(tower){
@@ -148,7 +148,7 @@ function arts({box,oval,skin,beam,near,level},s){
  if(s.kind==='olympic'){
   box(0,-3,0,w,17,d,0xb5ae9d)
   oval(0,9,-45,w,14,69,aluminium)
-  box(0,36,16,57,68,33,glass,true)
+  box(0,34.25,16,57,64.5,33,glass,true)
   box(0,68,16,60,4,36,pearl)
   box(0,10,55,69,13,46,0xdac9b4)
   if(near)for(let x=-27;x<=27;x+=3)box(x,36,33,.9,63,1.2,pearl)

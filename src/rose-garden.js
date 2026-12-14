@@ -91,7 +91,7 @@ export function roseGarden(k,site){
  }
  for(const sign of [-1,1]){
   for(const x of [-3.3,3.3])box(x,12,sign*9.25,.36,24,.39,cream)
-  if(!far)box(0,23.82,sign*9.25,6.6,.36,.39,stone)
+  if(!far)box(0,23.82,sign*9.25,6.24,.36,.39,stone)
  }
  if(!far){
   for(const sign of [-1,1]){

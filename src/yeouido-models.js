@@ -49,7 +49,7 @@ function special(k,p,b,h,n){
    curtain(p,b,t,n,'fins',wall)
    const rim=inset(p,.965)
    solid(rim,t,h-1.4,0x85b5c2,roof,true)
-   solid(p,h-1.4,h,trim)
+   solid(p,h-1.4,h-.14,trim)
    for(const [u,v] of p)box(u,(h+b)/2,v,2.1,h-b,2.1,trim)
    for(const side of [-1,1]){
     if(!far)box(x,(h+b)/2,z+side*d/2,w*.18,h-b,1.8,0x344f64)
@@ -69,7 +69,7 @@ function special(k,p,b,h,n){
    // Stepped lantern, with projecting bronze sides.
    solid(inset(p,.91),t,h-7,glass,roof,true)
    solid(inset(p,.74),h-7,h,wall)
-   if(!far)for(const [u,v] of p)box(u,(t+b)/2,v,1.7,t-b,1.7,trim)
+   if(!far)for(const [u,v] of p)box(u,(t+b-.12)/2,v,1.7,t-b-.12,1.7,trim)
    break
   }
   default:return false
@@ -106,7 +106,8 @@ function tower(k,t,b){
  const [u,v,radius]=t.plant,centre=bounds(p)
  const x=u*scaleTop+centre.x*(1-scaleTop),z=v*scaleTop+centre.z*(1-scaleTop)
  const r=Math.min(10,radius*scaleTop)
- k.box(x,(roofY+h)/2,z,1.5*r,h-roofY,.92*r,trim)
+ const deck=fine?h-.18:h
+ k.box(x,(roofY+deck)/2,z,1.5*r,deck-roofY,.92*r,trim)
  if(fine){
   for(const side of [-1,1])k.box(x+side*.39*r,h-.32,z,.48*r,.64,.94*r,wall)
   join(c,c,roofY,roofY+.4,trim)
@@ -119,7 +120,7 @@ function tower(k,t,b){
    const a=Math.atan2(v-z,u-x),bays=Math.ceil(l/(slab?13:10))
    for(let j=0;j<bays;j++){
     const f=(j+.5)/bays
-    k.box(x+(u-x)*f,(top+b)/2,z+(v-z)*f,slab?1.9:1,top-b,slab?1.7:1.1,
+    k.box(x+(u-x)*f,(top+b-.14)/2,z+(v-z)*f,slab?1.9:1,top-b-.14,slab?1.7:1.1,
      style==='xi'?0x587580:bright?0xb59263:trim,false,a)
    }
    if(fine&&l>9)for(let j=1;j<n;j+=bright?4:1){

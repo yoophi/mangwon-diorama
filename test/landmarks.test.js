@@ -96,3 +96,10 @@ test('투어 100곳은 각 단계에서 등록 높이와 일치하며 동일 위
   assert(group.children.length<=2)
  }
 })
+
+test('검사소와 주요 지붕은 네 단계에서 마감재가 같은 깊이를 차지하지 않는다',async()=>{
+ const {execFileSync}=await import('node:child_process')
+ const ids=['local-33881766','parc','parc2','gimpo','times','hall-jongno','large-33920499','yd-33975410']
+ const conflicts=execFileSync(process.execPath,['scripts/check-roofs.mjs',...ids],{encoding:'utf8'})
+ assert.equal(conflicts,'')
+})

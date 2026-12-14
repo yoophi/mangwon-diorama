@@ -171,7 +171,7 @@ export function arena({oval,dome,near,beam,level},s){
 
 export function parc({box,near,fine,beam},s){
  const h=s.height,red=0xb93627
- box(0,h*.5-5,0,44,h+10,48,0x477084)
+ box(0,h*.5-5.18,0,44,h+9.64,48,0x477084)
  for(const sign of [-1,1]){
   for(const u of [-1,1]){
    box(22*sign,h/2,24*u,3.4,h,3.4,red)
@@ -182,8 +182,8 @@ export function parc({box,near,fine,beam},s){
    }
   }
   if(near)for(let i=-3;i<=3;i++){
-   box(i*5.2,h/2,24.03*sign,.3,h,.42,silver)
-   box(22.03*sign,h/2,i*5.7,.42,h,.3,silver)
+   box(i*5.2,h/2-.07,24.03*sign,.3,h-.14,.42,silver)
+   box(22.03*sign,h/2-.07,i*5.7,.42,h-.14,.3,silver)
   }
  }
  for(let i=1;i<=5;i++)box(0,h*i/5-1.25,0,46,2.35,50,red)

@@ -94,7 +94,7 @@ function marina(k){
   oval(-i*4,8+i*6,0,79-i*9,.8,33-i*4,ivory)
  }
  box(0,2,-30,122,1,3,wood)
- box(0,2,-23,4,1,16,wood)
+ box(0,1.9,-23,4,1,16,wood)
  for(const x of [-58,-29,0,29,58])box(x,2,-49,2,1,39,wood)
  if(level===1)return
  for(let i=0;i<8;i++){

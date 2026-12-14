@@ -41,7 +41,7 @@ function elevation(m,b,t,n){
  const {length:w,block,point}=frontage(m,s.face)
  const h=t-b,y=(t+b)/2,step=h/n
  function bars(count,thick,depth,color){
-  for(let i=0;i<=count;i++)block(w*(i/count-.5),y,.21,w*thick/count,h,depth,color)
+  for(let i=0;i<=count;i++)block(w*(i/count-.5),y-.065,.21,w*thick/count,h-.13,depth,color)
  }
  function frame(color,depth=1){
   for(const sign of [-1,1])block(sign*(w/2-.55),y,.3,1.1,h,depth,color)
@@ -80,10 +80,10 @@ function elevation(m,b,t,n){
     beam(point(side*(w*.5-6),b,.66),point(side*(w*.5+2),t,.66),1.6,trim)
     if(near)for(let i=1;i<5;i++)beam(point(side*(w*.5-6-i*1.2),b,.6),point(side*(w*.5+2-i*1.2),t,.6),.24,trim)
    }
-   block(0,t-.48,.4,w+8,.96,7.4,0x395363)
+   block(0,t-.56,.4,w+8,.96,7.4,0x395363)
    break
   case 'twin':
-   block(-w*.22,y,.2,5,h,.62,0x3c5363)
+   block(-w*.22,y-.11,.2,5,h-.22,.62,0x3c5363)
    for(const a of [-1,1])block(-w*.22+a*2.2,y,.56,.46,h,.38,trim)
    if(near)bars(24,.09,.56,trim)
    break
@@ -106,7 +106,7 @@ function elevation(m,b,t,n){
   case 'spine':
    if(s.key==='seocho')bars(near?10:6,.49,1.33,wall)
    else{
-    block(0,y,.47,w*.13,h,.75,0x6da3bd,true)
+    block(0,y-.11,.47,w*.13,h-.22,.75,0x6da3bd,true)
     for(const a of [-1,1])block(a*w*.074,y,.52,1.2,h,.97,trim)
     if(near)bands(0xa3afa9,.14)
    }
@@ -133,7 +133,7 @@ function elevation(m,b,t,n){
    break
   case 'bands':
    if(s.key==='gangnam'){
-    block(0,y,.16,w,h,.32,0x478a82,true)
+    block(0,y-.11,.16,w,h-.22,.32,0x478a82,true)
     bars(12,.15,.94,0xd1c685)
    }
    bands(wall,.31)
@@ -202,7 +202,7 @@ export function boroughModel(kit,s){
    box(x,cap,z,w+.46,.23,d+.46,wall)
    for(let i=-1;i<=1;i++){
     const a=x+i*w*.29
-    box(a,height-.24,z,d*.39,.48,d*.51,0x536670)
+    box(a,height-(m.fine?.27:.24),z,d*.39,m.fine?.42:.48,d*.51,0x536670)
     if(m.fine)for(let j=-2;j<=2;j++)box(a,height-.04,z+j*d*.1,d*.39,.08,.13,trim)
    }
   }
@@ -223,7 +223,7 @@ export function boroughModel(kit,s){
     }
    }
   }
-  elevation(m,podium?b:.4,t,floors-podium)
+  elevation(m,podium?b:.4,t-.12,floors-podium)
   entrance(m,step)
  }
  m.flush()
