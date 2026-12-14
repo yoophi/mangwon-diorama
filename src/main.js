@@ -1,3 +1,4 @@
+import {waterfront,clearWaterfront} from './waterfront-sites.js'
 import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {entrances} from './station-exits.js'
 import {citySites} from './city-sites.js'
@@ -26,6 +27,7 @@ const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
 prepareDistricts({x:0,z:0},D)
+clearWaterfront({x:0,z:0,id:'c'},D)
 const h=(x,z)=>elevation(D.terrain,x,z)
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
 const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true})
@@ -50,7 +52,7 @@ const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
 const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
-for(const site of [...districts,...citySites])if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
+for(const site of [...districts,...citySites,...waterfront])if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
 for(const s of riverSites){
  const bridge=tileCrossing(s,{id:'c',x:0,z:0})
  if(bridge)groups.roads.add(bridge)

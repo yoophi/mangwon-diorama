@@ -1,3 +1,4 @@
+import {clearWaterfront} from './waterfront-sites.js'
 import {prepareTourSites} from './tour-sites.js'
 import {exitModel} from './station-exits.js'
 import {clearVenueTrees} from './city-sites.js'
@@ -35,6 +36,7 @@ export async function tile(region){
  D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
+ clearWaterfront(region,D)
  prepareTourSites(region,D)
  clearVenueTrees(region,D)
  if(sites.some(s=>s.royal&&s.tile===id)){
@@ -80,7 +82,7 @@ export async function tile(region){
   groups[s.layer].add(obj)
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
-  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(s.tour){
    pin[4]=s.address
    pin[5]=(s.tour==='cathedral'?'국가유산청 · 본당 23 m, 종탑 45 m':'건축물대장 '+s.floors+'층 · '+s.height+' m')+' · '+s.feature+' · 외관 재구성'
