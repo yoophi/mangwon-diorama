@@ -1,3 +1,4 @@
+import {parishSites} from "./parish-sites.js"
 import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
@@ -62,7 +63,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,...commercial,...yeoksam,...localSites,...largeSites)
+sites.push(kukkiwon,...commercial,...yeoksam,...localSites,...parishSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

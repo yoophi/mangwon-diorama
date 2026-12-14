@@ -3,7 +3,7 @@ import * as T from 'three'
 
 // Default ground.webp contains roads and baked shadows. Load clean layers
 // only for the layer panel, keeping normal startup and the original view intact.
-export function layerSurfaces(terrain,paint,split=false,dynamic=false,fields){
+export function layerSurfaces(terrain,paint,split=false,dynamic=false,fields,cover){
  const original=terrain.material,clean=original.clone()
  clean.map=null
  const flat=new T.Scene()
@@ -34,7 +34,7 @@ export function layerSurfaces(terrain,paint,split=false,dynamic=false,fields){
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
    return tex
   })).then(([earth,network])=>{
-   paintSchoolTexture(earth,fields)
+   paintSchoolTexture(earth,fields,cover)
    clean.map=earth;roads.value=paper.map=network
   }).catch(error=>{loading=null;throw error})
   return loading

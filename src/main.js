@@ -1,3 +1,4 @@
+import {parishSites} from "./parish-sites.js"
 import {paintSchoolTexture} from './school-ground.js'
 import {largeSites} from './large-sites.js'
 import {prepareApartments} from './apartment-models.js'
@@ -30,7 +31,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=stores4').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=parishes1').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -56,7 +57,7 @@ const ground=new T.PlaneGeometry(2000,2000,256,256).rotateX(-PI/2),gp=ground.att
 for(let i=0;i<gp.count;i++)gp.setY(i,h(gp.getX(i),gp.getZ(i)))
 ground.computeVertexNormals()
 const [tex,rim]=await Promise.all(['ground','rim'].map(name=>new T.TextureLoader().loadAsync(name+'.webp')))
-paintSchoolTexture(tex,D.schoolFields)
+paintSchoolTexture(tex,D.schoolFields,D.parishCover)
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
@@ -64,7 +65,7 @@ const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 const localTowers=commercial.filter(s=>s.rows.c).map(s=>makeLandmark(s,3))
 groups.business.add(...localTowers)
-for(const s of [...localSites,...largeSites])if(s.rows.c){
+for(const s of [...localSites,...parishSites,...largeSites])if(s.rows.c){
  const obj=makeLandmark(s,3)
  groups[s.layer].add(obj)
  localTowers.push(obj)

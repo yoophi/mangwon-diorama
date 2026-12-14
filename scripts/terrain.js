@@ -1,3 +1,4 @@
+import parishes from './parish-planting.json' with {type:'json'}
 import signs from './store-signs.json' with {type:'json'}
 import {applySchools,applySchoolGround} from './school-models.js'
 import {gradeMangwonjeong,plantMangwonjeong} from './mangwonjeong.js'
@@ -156,6 +157,14 @@ function prepareTerrain(){
   })
   if(q.id==='x8z1')prepareIlgam(d)
   applySchoolGround(q,d)
+  const parish=parishes[q.id]
+  if(parish){
+   const {cover,trees,clear}=parish
+   d.parishCover=cover
+   if(clear.length)d.trees=d.trees.filter(p=>p.length>2||!clear.some(([ring,...holes])=>
+    inside(p,ring)&&!holes.some(h=>inside(p,h))))
+   d.trees.push(...trees)
+  }
   prepareParks(q,d)
   if(q.id==='c'){
    plantMangwonjeong(d,inside)

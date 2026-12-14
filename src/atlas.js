@@ -461,7 +461,7 @@ function find(group){
    for(const p of t.D.guide){
     if(group&&p[0]!==group)continue
     const site=t.monuments.get(p)?.s
-    const alias=site?.park==='roses'?site.alias:''
+    const alias=site?.park==='roses'||site?.parish?site.alias:''
     if(!(t.name+p[0]+p[1]+p[4]+alias).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)
@@ -469,7 +469,7 @@ function find(group){
     seen.add(id)
     if(url)seen.add(url)
     const b=add(list,'button','',()=>place(t,p));add(b,'small',p[0]);add(b,'span',p[1])
-    const match=alias&&roseMatch(term)
+    const match=site?.park==='roses'&&roseMatch(term)
     if(match)add(b,'small',match)
    }
   }

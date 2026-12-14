@@ -107,6 +107,7 @@ export function chunks(q,d){
  }
  if(q.id==='x4z0')for(const p of parts)p.namsan=true
  const areas=q.id==='c'?mangwonAreas(d):d.areas
+ for(const r of d.parishCover||[])distribute(r,'parishCover',r[1])
  for(const r of d.schoolFields||[])distribute(r,'schoolFields',r[0])
  for(const r of d.campusCover||[])distribute(r,'campusCover',r[0])
  for(const r of areas)distribute(r,'areas',r[0])

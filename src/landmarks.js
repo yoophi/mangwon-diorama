@@ -1,3 +1,4 @@
+import {parishModel} from "./parish-models.js"
 import {roseGarden} from './rose-garden.js'
 import {largeModel} from './large-models.js'
 import {daelimPaint} from './daelim.js'
@@ -54,6 +55,7 @@ export function makeLandmark(s,level){
   return group
  }
  if(s.large)largeModel(kit,s)
+ else if(s.parish)parishModel(kit,s)
  else if(s.localSite)localModel(kit,s)
  else if(s.commercial)commercialModel(kit,s)
  else if(s.hall)boroughModel(kit,s)

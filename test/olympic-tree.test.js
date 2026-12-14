@@ -1,3 +1,4 @@
+import parishPlanting from '../scripts/parish-planting.json' with {type:'json'}
 import schoolSites from '../scripts/school-sites.json' with {type:'json'}
 import {gunzipSync} from 'node:zlib'
 import {chunkHeight} from '../src/metro-grid.js'
@@ -50,7 +51,9 @@ test('올림픽공원 두 조각의 군락은 경계 안에서 한 번만 배치
   const outside=data=>data.trees.filter(p=>!inside(p,d.areas[area][0]))
   const {fields,trees}=schoolSites[id]
   assert(trees.every(p=>!inside(p,d.areas[area][0])))
-  assert.deepEqual(outside(d),[...outside(source).filter(p=>!fields.some(([ring])=>inside(p,ring))),...trees])
+  const parishTrees=parishPlanting[id]?.trees||[]
+  assert(parishTrees.every(p=>!inside(p,d.areas[area][0])))
+  assert.deepEqual(outside(d),[...outside(source).filter(p=>!fields.some(([ring])=>inside(p,ring))),...trees,...parishTrees])
   const saved=d.trees
   prepareParks({id,x,z:4000},d)
   assert.deepEqual(d.trees,saved)

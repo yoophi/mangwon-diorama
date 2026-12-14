@@ -1,3 +1,4 @@
+import {parishGround} from './parish-ground.js'
 import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {prepareApartments} from './apartment-models.js'
@@ -27,7 +28,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version='stores4'
+ const version='parishes1'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -51,7 +52,7 @@ export async function tile(region){
  if(D.campusTrees)D.trees.push(...D.campusTrees)
  if(D.campusPlanting)D.trees.push(...D.campusPlanting)
  clearVenueTrees(region,D)
- if(id==='c'||D.schoolFields?.length||campus||sites.some(s=>s.royal&&s.tile===id)){
+ if(id==='c'||D.parishCover?.length||D.schoolFields?.length||campus||sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width
   const ctx=canvas.getContext('2d')
@@ -59,6 +60,7 @@ export async function tile(region){
   ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(canvas.width/2000,canvas.height/2000)
   neighbourhoodGround(ctx,region)
   if(campus)campusGround(ctx,region,D.areas,2000,-1000,-1000,null,D.campusCover)
+  parishGround(ctx,D.parishCover)
   schoolGround(ctx,D.schoolFields)
   palaceGround(ctx,region)
   tex.image=canvas;tex.needsUpdate=true
@@ -102,7 +104,12 @@ export async function tile(region){
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.waterfront?'HANGANG.md':s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
-  if(s.localSite){
+  if(s.parish){
+   pin[4]=s.address
+   const basis={map:'지도 대장',register:'건축물대장',estimate:'추정',reference:'공개 건축자료 참고'}
+   pin[5]=basis[s.source]+' 높이 '+s.height+' m · 입면 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/PARISHES.md'
+  }else if(s.localSite){
    pin[4]=s.address
    pin[5]=s.profile==='hanseo'?'대장 3층 · 본당 용마루 약 12.6 m · 탑 십자가 포함 '+s.height+' m 추정':
     s.profile==='brickRow'?'지상 2층 · 지하 1층 · 옥상 포함 높이 '+s.height+' m 추정 · 외관 재구성':

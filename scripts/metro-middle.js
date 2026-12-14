@@ -95,7 +95,7 @@ export function middlePacks(parts,buildings,blocks,q){
    terrainHeight(p.x+k*31.25,p.z+j*31.25,h)))
   const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
-  return {i,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
+  return {i,parishCover:p.parishCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }
