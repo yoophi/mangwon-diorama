@@ -36,6 +36,8 @@
 
 [자치구 25곳 선정과 적용](docs/DISTRICTS.md) · [5대 궁궐 조사와 적용](docs/PALACES.md) · [고궁·랜드마크·건물 56장면 전후 비교](https://yoophi.github.io/seoul-tour/studies/landmarks/) · [FluffyDAG 작업 기록](docs/landmarks.dag.json) · [자료 범위](COVERAGE.md) · [건물 높이 대조](docs/BUILDINGS-ALL.md) · [건물 렌더링 개선 전략](docs/BUILDING-RENDERING.md) · [랜드마크 전용 모델 계획](docs/LANDMARKS.md) · [화면 비교](https://yoophi.github.io/seoul-tour/studies/buildings/) · [장소·교통량 기준](docs/REGIONAL.md) · [추가 255칸 교차 검증](docs/REGIONAL_CHECK.md) · [단계별 작업 기록](EXPANSION.md)
 
+[서울 가상 투어 작업 이력과 여의도 전후 비교](research/SEOUL-TOUR-HISTORY.md) · [개발 인사이트와 주의사항](docs/SEOUL-TOUR-LESSONS.md)
+
 [개발 이력과 연구 자료](research/README.md) · [FluffyDAG 계획과 검토 순서](research/fluffy-dag/README.md) · [구현·배포 커밋 대조표](research/COMMITS.md)
 
 서울 전체 지도에서 **검색 → 랜드마크**를 누르면 219개 지점을 선택할 수 있다. [올림픽공원·사옥·출입구·교량 모형과 치수 근거](docs/CITY-MODELS.md)를 참고한다. **검색 → 자치구 25**에서는 구 이름순으로 대표 명소를 고른다. **검색 → 고궁**으로 다섯 궁궐의 정전에 바로 이동할 수 있다. 각 장소에서 방향과 높이를 맞춰 이동한다. 건물과 그림자는 지형과 해당 용도 레이어를 켜야 보인다.
