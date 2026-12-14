@@ -275,6 +275,63 @@ body:is(.editingWalk,.onFoot,.onTrain) #campusReview,body:has(#selection:not([hi
  body:has(:is(#lineKey,#timeline):not([hidden])) #treeInfo{display:none}
 }
 body:has(#treeInfo:not([hidden])) #campusReview{display:none}
+
+#mapControls{display:flex;align-items:center;gap:10px}
+#walkQuick{display:flex;align-items:center;padding:5px;background:#fffefaef;border-radius:18px}
+#walkQuick #courseNow{gap:11px;text-align:left;padding:0 11px;min-height:50px}
+#courseNow span{display:grid;gap:1px}
+#courseNow small{color:#477166;font-size:11px}
+#courseNow strong{font-size:15px;letter-spacing:-.04em}
+#courseNow i,#courseList i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--active);flex:none}
+#courseNow i:before,#courseList i:before{content:"";border:5px solid transparent;border-right:none;border-left:8px solid white;margin-left:2px}
+#walkQuick #courseChoose{flex-direction:column;gap:2px;padding:0;border-left:1px solid #214c4126;border-radius:0 12px 12px 0}
+#courseChoose small{font-size:10px;color:#356659}
+#routeEditor #courseBrowse{background:#dff1e6;color:#135c48;font-size:13px;padding:0 10px}
+#walkCatalog h2{margin-bottom:4px}
+#walkCatalog p{font-size:13px;margin:0 0 15px;color:#47645e;word-break:keep-all}
+#courseFilters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+#courseFilters button{padding:0 13px;min-height:36px;font-size:13px;background:#f1f4ef}
+#courseFilters button[aria-pressed=true]{background:var(--active);color:#fff}
+#courseList{max-height:min(56dvh,510px);overflow-y:auto;overscroll-behavior:contain}
+#courseList button{display:grid;grid-template-columns:64px 1fr auto 28px;width:100%;gap:12px;text-align:left;border-radius:12px;padding:11px 7px;white-space:normal;word-break:keep-all;line-height:1.35}
+#courseList button:hover,#courseList button:focus-visible{background:#eaf2ec}
+#courseList button:focus-visible{outline-offset:-2px}
+#courseList span{display:grid;gap:4px}
+#courseList span:last-of-type{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#courseList strong{font-size:15px}
+#courseList small,#walkCatalog>small{font-size:12px;color:#516861}
+#courseList svg{width:100%;border-radius:10px;color:#236756;background:#e3f1e6}
+#courseList [data-kind="물길"] svg{background:#e3f2fa;color:#207196}
+#courseList [data-kind="도심·역사"] svg{background:#f7ebdb;color:#995c32}
+#walkCatalog>small{display:block;margin-top:12px;word-break:keep-all}
+#walkCatalog a{color:#126856;padding:0;min-height:24px;text-decoration:underline}
+#walkNext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#walkMeters{flex:none}
+@media(max-width:480px){
+ #mapControls{gap:6px}
+ #walkQuick #courseNow{padding:0 6px;gap:6px}
+ #courseNow strong{font-size:13px}
+ #courseNow i{width:24px;height:24px}
+ dialog:has(#walkCatalog:not([hidden])){width:95vw;max-width:95vw;padding:14px}
+ #courseFilters button{padding:0 9px;font-size:12px}
+ #courseList button{gap:8px;padding:10px 3px;grid-template-columns:46px 1fr auto 24px}
+ #courseList i{width:24px;height:24px}
+ #courseList strong{font-size:14px}
+ #courseList small{font-size:11px}
+ #routeEditor .walkerSize{flex-wrap:wrap}
+}
+@media(max-width:410px){
+ #mapControls:has(#walkQuick:not([hidden])) #menuToggle{gap:6px;padding:0 5px}
+ #mapControls:has(#walkQuick:not([hidden])) #caption{gap:2px}
+ #menuToggle small{letter-spacing:.06em;font-size:8px}
+}
+@media(max-width:355px){
+ #courseNow i{display:none}
+ #walkQuick #courseNow{padding:0 4px}
+ #mapControls:has(#walkQuick:not([hidden])) #menuToggle small{display:none}
+ #routeEditor .walkerSize{font-size:12px}
+ #routeEditor .walkerSize select{max-width:90px}
+}
 </style></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><canvas id="tracks" hidden aria-hidden="true"></canvas><div id="labels"></div>
 <div id="rail"><button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button></div>
@@ -287,6 +344,10 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  <div id="caption" class="glass">
   <h1><button id="menuToggle" aria-expanded="false" aria-controls="mapMenu" title="지도 메뉴"><span><small aria-hidden="true">SEOUL　/　3D</small><strong id="areaName">서울</strong></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><span class="srOnly">지도 메뉴</span></button></h1>
   <button id="search" aria-label="장소 검색" title="장소 검색 (/)" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5"/></svg></button>
+ </div>
+ <div id="walkQuick" class="glass" hidden>
+  <button id="courseNow"><i aria-hidden="true"></i><span><small>바로 걷기</small><strong></strong></span></button>
+  <button id="courseChoose" aria-label="추천 산책 코스 보기" title="추천 산책 코스 보기" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.3M4 12h.3M4 18h.3"/></svg><small></small></button>
  </div>
  <nav id="mapMenu" class="glass" aria-label="지도 메뉴" hidden>
   <div class="menuTitle"><b>지도 메뉴</b><button id="menuClose" aria-label="메뉴 닫기">×</button></div>
@@ -327,7 +388,7 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
 <div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
- <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span></div>
+ <div class="walkerSize"><button id="courseBrowse" aria-haspopup="dialog">추천 산책</button><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span></div>
  <small id="walkNote">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
  <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>걷기 시작</button></div>
 </section>
@@ -391,6 +452,13 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
 <dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 304개 구역</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">자치구 25</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findCampuses" type="button" aria-pressed="false">대학교</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis"><strong></strong><a id="plane">평면</a><a id="land">용지</a><a id="roads">도로망</a></div>
 <input id="query" placeholder="구역·명소·역명·호선·보호수 검색" aria-label="구역·명소·역명·호선·보호수 검색"><div id="results"></div>
 <small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></section>
+<section id="walkCatalog" aria-labelledby="courseHeading" hidden>
+ <h2 id="courseHeading">서울 추천 산책</h2>
+ <p>코스를 누르면 바로 출발합니다. 시간은 사람 1배속 기준입니다.</p>
+ <div id="courseFilters" role="group" aria-label="산책 테마"></div>
+ <div id="courseList"></div>
+ <small>서울시 코스 중 일부를 재구성한 가상 산책입니다. <a href="https://github.com/yoophi/seoul-tour/blob/main/docs/SEOUL-WALKS.md" target="_blank" rel="noopener">코스 출처 ↗</a></small>
+</section>
 <section id="trainPlan" hidden>
  <h2>지하철 이동</h2>
  <div id="trainFields">
@@ -421,4 +489,4 @@ body:has(#treeInfo:not([hidden])) #campusReview{display:none}
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
-<script type="module" src="metro.js?v=42"></script></body></html>
+<script type="module" src="metro.js?v=44"></script></body></html>
