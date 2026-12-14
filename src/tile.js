@@ -1,11 +1,11 @@
+import {prepareTourSites} from './tour-sites.js'
 import {exitModel} from './station-exits.js'
-import {gangnamSites,clearVenueTrees} from './city-sites.js'
-import {outsideTowerBase} from './landmark-sites.js'
+import {clearVenueTrees} from './city-sites.js'
 import {riverMaterial} from './han-water.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
 import {makeLandmark,tileCrossing} from './landmarks.js'
-import {sites,replacements,outsidePlaza} from './landmark-sites.js'
+import {sites,replacements,outsidePlaza,outsideTowerBase,gangnamLandmarks} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside,mangwonAreas} from './geography.js'
 import {site63,sixtyThree} from './tower.js'
@@ -35,6 +35,7 @@ export async function tile(region){
  D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
+ prepareTourSites(region,D)
  clearVenueTrees(region,D)
  if(sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
@@ -71,7 +72,7 @@ export async function tile(region){
  const exits=exitModel(region,h)
  if(exits)groups.roads.add(exits)
  const monuments=new Map()
- for(const s of id==='gangnam'?gangnamSites:sites){
+ for(const s of id==='gangnam'?gangnamLandmarks:sites){
   if(!s.structure&&s.tile!==id&&!s.rows[id])continue
   const obj=s.structure?tileCrossing(s,region):makeLandmark(s,3)
   if(!obj)continue
@@ -80,6 +81,11 @@ export async function tile(region){
   if(s.structure&&s.tile!==id)continue
   const old=D.guide.find(p=>p[1]===s.name)
   const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.structure||s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  if(s.tour){
+   pin[4]=s.address
+   pin[5]=(s.tour==='cathedral'?'국가유산청 · 본당 23 m, 종탑 45 m':'건축물대장 '+s.floors+'층 · '+s.height+' m')+' · '+s.feature+' · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/TOUR100.md#'+s.id
+  }
   if(old)D.guide.splice(D.guide.indexOf(old),1)
   D.guide.unshift(pin)
   monuments.set(pin,{s,obj})

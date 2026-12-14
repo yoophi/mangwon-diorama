@@ -1,3 +1,4 @@
+import {tourSites,gangnamTour} from '../src/tour-sites.js'
 import {riverSites} from '../src/han-crossings.js'
 import {citySites,gangnamSites} from '../src/city-sites.js'
 import {test} from 'node:test'
@@ -10,7 +11,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,59+citySites.length+riverSites.length)
+ assert.equal(sites.length,59+citySites.length+riverSites.length+tourSites.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)
@@ -51,7 +52,13 @@ test('서초사옥 세 동의 대장 높이 및 강남 별도 구역과의 중�
  const d=JSON.parse(readFileSync('public/tiles/gangnam.json'))
  assert.deepEqual(gangnamSites.map(s=>s.height),[149.82,150,199.28])
  const removed=replacements('gangnam',d.buildings)
- assert.equal(removed.size,3)
+ assert.equal(removed.size,6)
+ for(const s of gangnamTour){
+  const row=d.buildings[s.rows.gangnam[0]]
+  assert(removed.has(row))
+  assert.equal(row[3],s.height)
+  assert.equal(row[1],s.floors)
+ }
  for(const s of gangnamSites){
   const b=d.buildings[s.rows.gangnam[0]]
   assert.equal(b[3],s.height)
@@ -60,5 +67,19 @@ test('서초사옥 세 동의 대장 높이 및 강남 별도 구역과의 중�
    const bounds=new Box3().setFromObject(makeLandmark(s,level))
    assert.ok(Math.abs(bounds.max.y-s.ground-s.height)<.05)
   }
+ }
+})
+test('투어 100곳은 각 단계에서 등록 높이와 일치하며 동일 위치에 다른 모형이 없다',()=>{
+ const seen=new Set()
+ for(const s of sites)for(const [tile,indices] of Object.entries(s.rows))for(const i of indices){
+  const k=tile+':'+i
+  assert(!seen.has(k),k)
+  seen.add(k)
+ }
+ for(const s of tourSites)for(const level of [1,1.5,2,3]){
+  const group=makeLandmark(s,level),bounds=new Box3().setFromObject(group)
+  assert(Math.abs(bounds.max.y-s.ground-(s.hotelHeight||s.height))<.06,s.name)
+  assert(bounds.min.y<s.ground,s.name)
+  assert(group.children.length<=2)
  }
 })

@@ -1,3 +1,4 @@
+import {tourModel} from './tour-models.js'
 import {crossing} from './bridge-models.js'
 import {cityModel} from './city-models.js'
 import {districtModel} from './district-models.js'
@@ -36,7 +37,8 @@ function assembly({box,oval,dome,near,fine,beam,level}){
 const builders={assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
- if(s.structure)crossing(kit,s)
+ if(s.tour)tourModel(kit,s)
+ else if(s.structure)crossing(kit,s)
  else if(s.kind&&s.w)cityModel(kit,s)
  else if(s.district)districtModel(kit,s)
  else if(s.royal)palaceModel(kit,s)
@@ -50,7 +52,7 @@ export function lightLandmark(group,dark){
  const m=group.userData.lamp
  if(m){m.emissive.set(0xffcf92);m.emissiveIntensity=dark*.42}
 }
-export const sitePlace=s=>({name:s.name,alias:s.alias,x:s.x,z:s.z,y:s.ground+s.height,poi:true,site:s,region:'랜드마크'})
+export const sitePlace=s=>({name:s.name,alias:s.alias,x:s.x,z:s.z,y:s.ground+(s.hotelHeight||s.height),poi:true,site:s,region:'랜드마크'})
 export const siteNames=new Set(sites.map(s=>s.name))
 
 // One owner per site, even while neighbouring chunks or LODs overlap.
@@ -58,7 +60,7 @@ export function landmarkScene(scene){
  const live=new Map(),matrix=new T.Matrix4(),frustum=new T.Frustum()
  const bounds=sites.map(s=>new T.Box3(
   new T.Vector3(s.x-s.width/2,s.ground-40,s.z-s.width/2),
-  new T.Vector3(s.x+s.width/2,s.ground+s.height,s.z+s.width/2)))
+  new T.Vector3(s.x+s.width/2,s.ground+(s.hotelHeight||s.height),s.z+s.width/2)))
  function sync(camera,view,layers,level,dark){
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   sites.forEach((s,i)=>{

@@ -1,10 +1,12 @@
 // World metres east/south of Mangwon. Ground is estimated from local terrain,
 // independent of the streaming LOD. Heights without official data are illustrative.
+import {tourSites,gangnamTour} from './tour-sites.js'
 import {riverSites} from './han-crossings.js'
 import {citySites,gangnamSites} from './city-sites.js'
 import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
 export const sites=[]
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
  sites.push({id,name,tile,x,z,ground,height,width,angle,rows,alias,layer})
 }
@@ -14,7 +16,7 @@ site('assembly','국회의사당','s',937,2589,45,65,255,-27,{s:[787],se:[649]},
 // arrays and picking offsets in atlas. Exclude these rows before metro sampling.
 export function replacements(id,buildings){
  const set=new Set()
- for(const s of id==='gangnam'?gangnamSites:sites)for(const i of s.rows[id]||[]){
+ for(const s of id==='gangnam'?gangnamLandmarks:sites)for(const i of s.rows[id]||[]){
   if(!buildings[i])throw Error('Missing landmark footprint '+id+':'+i)
   set.add(buildings[i])
  }
@@ -38,7 +40,7 @@ site('station','문화역서울284','x3z0',6023,-88,32,27,157,-90,{x3z0:[647]},'
 site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'세빛둥둥섬 반포')
 sites.push(...riverSites)
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
-sites.push(...districts,...citySites)
+sites.push(...districts,...citySites,...tourSites)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
 // Only synthetic scatter trees are removed, never surveyed street trees.

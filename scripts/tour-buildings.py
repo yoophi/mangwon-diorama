@@ -19,9 +19,12 @@ tiles = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
 
 
 def verify_ledger(path):
-    required = {(r['address'], int(r['floors']), float(r['height']))
+    required = {(r['register'], r['address'], int(r['floors']), float(r['height']))
                 for r in records if r['key'] != 'cathedral'}
     assert len(required) == 99
+    # Secondary volumes sharing the main site polygon.
+    required.update([('10251100190602', '올림픽로 240', 33, 128.65),
+                     ('100312042', '을지로 30', 35, 146.8)])
     with open(path, encoding='cp949', errors='replace') as f:
         for row in csv.reader(f):
             if len(row) < 60 or row[18] != '주건축물' or not row[12]:
@@ -29,10 +32,10 @@ def verify_ledger(path):
             address = row[9] + ' ' + row[12]
             if row[13] not in ('', '0'):
                 address += '-' + row[13]
-            required.discard((address, int(row[34] or 0), float(row[36] or 0)))
+            required.discard((row[14], address, int(row[34] or 0), float(row[36] or 0)))
     if required:
         raise ValueError(f'Check building register for {sorted(required)}')
-    print('Matched 99 address/floor/height triples in OA-22424')
+    print('Matched 99 primary and 2 secondary register IDs + address/floors/height in OA-22424')
 
 
 @cache

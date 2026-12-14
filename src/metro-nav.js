@@ -1,3 +1,4 @@
+import {tourPose} from './tour-sites.js'
 import {flyovers} from './elevated.js'
 import {exitPlaces} from './station-exits.js'
 import {locationControl} from './metro-location.js'
@@ -97,7 +98,8 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    const a=q.angle*Math.PI/180
    Object.assign(goal,{a:Math.PI/2-a+.48,e:.76,span:Math.max(42,32*innerWidth/innerHeight),y:goal.y+3})
   }
-  if(q.site){
+  if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
+  else if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
    const bearing={seochoA:1,seochoB:1,seochoC:1,jyp:.44,yg:.31,station:1.57,ddp:.89,lotte:1.08,peace:1.96,parc:.35,parc2:.35}
@@ -203,6 +205,10 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   const term=field.value.replace(/\s/g,'').toLowerCase()
   list.replaceChildren()
   const byDistrict=term==='자치구25'||term==='자치구'
+  const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
+  $('#findPlaces h2').textContent=tourOnly?'서울 건축 투어':'서울 '+regions.length+'개 구역'
+  $('#findTour').setAttribute('aria-pressed',String(tourOnly))
+  list.classList.toggle('tourList',tourOnly)
   list.classList.toggle('districts',byDistrict)
   $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
@@ -212,15 +218,16 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
   if(byDistrict)items=places().filter(q=>q.site?.district).sort((a,b)=>a.site.district.localeCompare(b.site.district,'ko'))
+  else if(tourOnly)items=places().filter(q=>q.site?.tour)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site)
   else if(treesOnly)items=treePlaces
   else if(term)items=[...regions,...places(),...treePlaces]
-  if(term&&!byDistrict&&!palaces&&!sitesOnly&&!treesOnly)items=items.concat(flyovers)
+  if(term&&!tourOnly&&!byDistrict&&!palaces&&!sitesOnly&&!treesOnly)items=items.concat(flyovers)
   if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
+   if(!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!palaces&&!searchText.includes(term))continue
    const b=document.createElement('button')
    if(q.lines)stationLabel(b,q)
    else if(q.tree){
@@ -233,6 +240,16 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
    else if(q.site){
     b.className='site'
     b.textContent=q.name
+    if(tourOnly){
+     const meta=document.createElement('small')
+     meta.textContent=q.site.area+' · '+q.site.height+' m'
+     b.setAttribute('aria-label',q.name+' · '+meta.textContent)
+     const feature=document.createElement('span')
+     feature.textContent=q.site.feature
+     b.setAttribute('aria-description',q.site.feature)
+     b.prepend(meta)
+     b.append(feature)
+    }
     if(byDistrict){
      const district=document.createElement('b')
      district.textContent=q.site.district
@@ -246,7 +263,7 @@ export function navigation(view,{update,pick,height,ground,project,places,treesV
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  $('#search').onclick=()=>{dialog.showModal();field.value='';search();field.focus()}
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findTrees','보호수']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findTrees','보호수']])$(id).onclick=()=>{
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search();list.scrollTop=0
  }

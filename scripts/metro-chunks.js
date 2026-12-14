@@ -1,3 +1,4 @@
+import {prepareTourSites} from '../src/tour-sites.js'
 import {clearVenueTrees} from '../src/city-sites.js'
 import {prepareDistricts} from '../src/district-sites.js'
 import {preparePalaces} from '../src/palace-grounds.js'
@@ -15,6 +16,7 @@ const read=name=>JSON.parse(fs.readFileSync('public/'+name+'.json'))
 export function chunks(q,d){
  preparePalaces(q,d)
  prepareDistricts(q,d)
+ prepareTourSites(q,d)
  clearVenueTrees(q,d)
  if(q.id==='c')Object.assign(d,{street:read('trees'),canopy:read('canopy'),walks:read('walks'),flow:read('flow'),guide:[['주요 명소','망원역',585,-86],['주요 명소','망원시장',229,-128],['주요 명소','망리단길',147,48],...read('guide')]})
  const h=(x,z)=>elevation(d.terrain,x,z)
