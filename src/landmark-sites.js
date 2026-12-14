@@ -1,3 +1,4 @@
+import {danginOpen,danginSites} from './dangin-sites.js'
 import {parishSites} from "./parish-sites.js"
 import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
@@ -36,6 +37,7 @@ site('assembly','국회의사당','s',937,2589,45,65,255,-27,{s:[787],se:[649]},
 // arrays and picking offsets in atlas. Exclude these rows before metro sampling.
 export function replacements(id,buildings){
  const set=new Set()
+ if(id==='se')for(const i of danginOpen)set.add(buildings[i])
  for(const s of id==='gangnam'?gangnamLandmarks:sites)for(const i of s.rows[id]||[]){
   if(!buildings[i])throw Error('Missing landmark footprint '+id+':'+i)
   set.add(buildings[i])
@@ -63,7 +65,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,...commercial,...yeoksam,...localSites,...parishSites,...largeSites)
+sites.push(kukkiwon,...commercial,...yeoksam,...localSites,...parishSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

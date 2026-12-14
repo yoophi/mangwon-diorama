@@ -31,7 +31,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=parishes1-stores5').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=dangin1').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -57,7 +57,7 @@ const ground=new T.PlaneGeometry(2000,2000,256,256).rotateX(-PI/2),gp=ground.att
 for(let i=0;i<gp.count;i++)gp.setY(i,h(gp.getX(i),gp.getZ(i)))
 ground.computeVertexNormals()
 const [tex,rim]=await Promise.all(['ground','rim'].map(name=>new T.TextureLoader().loadAsync(name+'.webp')))
-paintSchoolTexture(tex,D.schoolFields,D.parishCover)
+paintSchoolTexture(tex,D.schoolFields,D.siteCover)
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))

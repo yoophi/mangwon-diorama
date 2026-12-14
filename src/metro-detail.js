@@ -1,4 +1,4 @@
-import {parishGround} from './parish-ground.js'
+import {siteGround} from './site-ground.js'
 import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {olympicGround} from './olympic-ground.js'
@@ -128,7 +128,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
  if(l.ground)neighbourhoodGround(ctx,q)
  if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus,d.campusCover)
- if(l.ground)parishGround(ctx,d.parishCover)
+ if(l.ground)siteGround(ctx,d.siteCover)
  if(l.ground)schoolGround(ctx,d.schoolFields)
  if(l.ground)villageGround(ctx,q)
  if(l.ground)palaceGround(ctx,q,d)

@@ -1,3 +1,5 @@
+import {danginOpen} from '../src/dangin-sites.js'
+import dangin from './dangin-ground.json' with {type:'json'}
 import {daelimBlocks,daelimNumbers} from '../src/daelim.js'
 import {prepareApartments} from '../src/apartment-models.js'
 import {prepareCampuses} from '../src/campuses.js'
@@ -107,7 +109,7 @@ export function chunks(q,d){
  }
  if(q.id==='x4z0')for(const p of parts)p.namsan=true
  const areas=q.id==='c'?mangwonAreas(d):d.areas
- for(const r of d.parishCover||[])distribute(r,'parishCover',r[1])
+ for(const r of d.siteCover||[])distribute(r,'siteCover',r[1])
  for(const r of d.schoolFields||[])distribute(r,'schoolFields',r[0])
  for(const r of d.campusCover||[])distribute(r,'campusCover',r[0])
  for(const r of areas)distribute(r,'areas',r[0])
@@ -125,7 +127,8 @@ export function chunks(q,d){
 export function bake(q,d){
  // Carry the surveyed ground outlines even when a custom mesh replaces
  // a row in the rendering chunks. Walking loads only tiles along its route.
- write(q.id+'-walk',d.buildings.map(row=>row[0]))
+ const footprints=d.buildings.map(row=>row[0])
+ write(q.id+'-walk',q.id==='se'?footprints.filter((_,i)=>!danginOpen.has(i)).concat(dangin.walk):footprints)
  const {parts,blocks}=chunks(q,d)
  function write(id,data){
   const file=gzipSync(JSON.stringify(data),{level:3})

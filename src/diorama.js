@@ -60,7 +60,7 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
   const [earth,network]=tilePaint(lowerData,lowerLines,region)
   const flat=roadTexture(D.roads,markings)
   return [earth,network,flat]
- }:paint,split,olympicTile(region.id),D.schoolFields,D.parishCover)
+ }:paint,split,olympicTile(region.id),D.schoolFields,D.siteCover)
  const streets={}
  function update(selection,x,z,span,quarter){
   const plane=!selection.ground

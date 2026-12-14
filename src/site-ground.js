@@ -1,6 +1,6 @@
 // Rings are tile-local, even on a clipped 500 m streaming canvas.
 // Clearings, buildings and mapped roads are holes in the surveyed cover.
-export function parishGround(ctx,cover){
+export function siteGround(ctx,cover){
  if(!cover?.length)return
  ctx.save()
  for(const [tint,...rings] of cover){

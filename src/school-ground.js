@@ -1,4 +1,4 @@
-import {parishGround} from './parish-ground.js'
+import {siteGround} from './site-ground.js'
 // Paint in local metres before roads. Each streaming canvas clips the
 // same ring, including when the camera crosses a 500 m chunk boundary.
 function pitchLines(ctx,ring){
@@ -51,7 +51,7 @@ export function paintSchoolTexture(tex,fields,cover){
  ctx.drawImage(tex.image,0,0)
  ctx.translate(canvas.width/2,canvas.height/2)
  ctx.scale(canvas.width/2000,canvas.height/2000)
- parishGround(ctx,cover)
+ siteGround(ctx,cover)
  schoolGround(ctx,fields)
  tex.image=canvas;tex.needsUpdate=true
 }

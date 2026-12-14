@@ -1,3 +1,4 @@
+import {danginModel} from './dangin-models.js'
 import {parishModel} from "./parish-models.js"
 import {roseGarden} from './rose-garden.js'
 import {largeModel} from './large-models.js'
@@ -55,6 +56,7 @@ export function makeLandmark(s,level){
   return group
  }
  if(s.large)largeModel(kit,s)
+ else if(s.dangin)danginModel(kit,s)
  else if(s.parish)parishModel(kit,s)
  else if(s.localSite)localModel(kit,s)
  else if(s.commercial)commercialModel(kit,s)
@@ -121,7 +123,7 @@ export function landmarkScene(scene,models=sites){
   })
   document.body.dataset.landmarks=[...live.keys()].map(s=>s.id).join(',')
  }
- return {sync,labels:()=>[...live.keys()].map(sitePlace),walls:()=>[...live.values()].flatMap(v=>v.group.children)}
+ return {sync,labels:()=>[...live.keys()].filter(s=>!s.unlisted).map(sitePlace),walls:()=>[...live.values()].flatMap(v=>v.group.children)}
 }
 
 // Atlas tiles are independently loaded. Clip a crossing to each tile it

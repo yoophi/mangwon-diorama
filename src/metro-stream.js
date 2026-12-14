@@ -141,7 +141,7 @@ export async function streaming(scene,ground,height,update,renderer){
  const models=sites.map(s=>grounded(s,anchors))
  const custom=landmarkScene(scene,models)
  const named=new Set([...siteNames,...campuses.map(c=>c.name)])
- const places=models.map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
+ const places=models.filter(s=>!s.unlisted).map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
  const cache=new Map(),replace=replaceCells(ground)

@@ -34,12 +34,12 @@ test('성당과 양화진 기념관은 원본 행의 레이어를 따르고 높�
 test('양화진 경계 양쪽과 성산동의 중간·상세 지면이 일치하고 수목은 한 번만 배치된다',()=>{
  for(const id of ['c','s']){
   const {trees,cover,clear}=planting[id],d=data(id)
-  assert.deepEqual(d.parishCover,cover)
+  assert.deepEqual(d.siteCover,cover)
   const middle=[0,1,2,3].flatMap(n=>chunk(id+'-m'+n))
   const streamed=[]
-  for(const {i,parishCover} of middle){
+  for(const {i,siteCover} of middle){
    const cell=chunk(id+'-'+i)
-   assert.deepEqual(cell.parishCover,parishCover)
+   assert.deepEqual(cell.siteCover,siteCover)
    streamed.push(...cell.trees)
   }
   for(const p of trees){
@@ -51,7 +51,7 @@ test('양화진 경계 양쪽과 성산동의 중간·상세 지면이 일치하
   }
   for(const patch of cover){
    assert.match(patch[0],/^#[0-9a-f]{6}$/)
-   assert(middle.some(cell=>cell.parishCover?.some(r=>JSON.stringify(r)===JSON.stringify(patch))))
+   assert(middle.some(cell=>cell.siteCover?.some(r=>JSON.stringify(r)===JSON.stringify(patch))))
   }
  }
 })
