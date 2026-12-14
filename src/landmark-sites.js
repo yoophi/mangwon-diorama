@@ -1,5 +1,6 @@
 // World metres east/south of Mangwon. Ground is estimated from local terrain,
 // independent of the streaming LOD. Heights without official data are illustrative.
+import {citySites,gangnamSites} from './city-sites.js'
 import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
 export const sites=[]
@@ -12,7 +13,7 @@ site('assembly','국회의사당','s',937,2589,45,65,255,-27,{s:[787],se:[649]},
 // arrays and picking offsets in atlas. Exclude these rows before metro sampling.
 export function replacements(id,buildings){
  const set=new Set()
- for(const s of sites)for(const i of s.rows[id]||[]){
+ for(const s of id==='gangnam'?gangnamSites:sites)for(const i of s.rows[id]||[]){
   if(!buildings[i])throw Error('Missing landmark footprint '+id+':'+i)
   set.add(buildings[i])
  }
@@ -23,7 +24,7 @@ site('namsan','남산서울타워','x4z0',7492.56,436.32,262,236.7,60,0,{},'남�
 site('sung','숭례문','x3z0',6350,-525,53,22,51,44,{x3z0:[1303]},'남대문')
 site('ddp','동대문디자인플라자','x5z-1',9380,-1318,33,36,310,0,{'x5z-1':[5610]},'DDP 동대문DDP')
 site('peace','세계평화의문','x9z2',18718,4100,19,24,95,42,{},'올림픽공원 평화의광장')
-site('kspo','올림픽체조경기장','x10z2',19781,3991,31,33,173,0,{x10z2:[1278]},'KSPO DOME 올림픽공원')
+site('kspo','올림픽체조경기장','x10z2',19790,3992,31,33,160,0,{x10z2:[1278]},'KSPO DOME 올림픽공원')
 site('palace','광화문','x3z-1',6480,-2298,38,24,49,1,{'x3z-1':[5276]},'경복궁 정문')
 sites.push(...precincts)
 site('parc','파크원 타워1','x1z2',2093,3171,21,317.7,92,-38,{x1z2:[2467]},'여의도 Parc1','business')
@@ -36,7 +37,7 @@ site('station','문화역서울284','x3z0',6023,-88,32,27,157,-90,{x3z0:[647]},'
 site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'세빛둥둥섬 반포')
 site('bridge','반포대교 달빛무지개분수','x4z2',8182,4423,5,15,1390,0,{},'잠수교')
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
-sites.push(...districts)
+sites.push(...districts,...citySites)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
 // Only synthetic scatter trees are removed, never surveyed street trees.

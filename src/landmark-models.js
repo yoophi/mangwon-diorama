@@ -152,7 +152,7 @@ export function peace({box,skin,near}){
  }
 }
 export function arena({oval,dome,near,beam,level},s){
- const ball=s.id==='dome',w=ball?148:146,d=ball?211:146,y=ball?27:17
+ const ball=s.id==='dome',w=ball?148:134,d=ball?211:134,y=ball?27:17
  oval(0,y/2-4,0,w*.85,y+8,d*.85,glass,1.15,true)
  oval(0,y,0,w,3,d,silver)
  dome(0,y+1,0,w,ball?38:14,d,ball?0xe6e8e4:0xabbec2)

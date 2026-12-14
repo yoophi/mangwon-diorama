@@ -1,3 +1,4 @@
+import {replacements} from '../src/landmark-sites.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -60,7 +61,9 @@ test('망원과 홍대입구 32조각의 표고, 건물 소유권, 나무 수를
   const parts=q.parts.map(read)
   const source=JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/e')+'.json'))
   assert.equal(parts.length,16)
-  for(const key of ['trees','buildings'])assert.equal(parts.reduce((n,p)=>n+p[key].length,0),source[key].length)
+  assert.equal(parts.reduce((n,p)=>n+p.trees.length,0),source.trees.length)
+  const removed=replacements(id,source.buildings)
+  assert.equal(parts.reduce((n,p)=>n+p.buildings.length,0)+removed.size,source.buildings.length)
   for(const [i,p] of parts.entries()){
    if(i%4<3)assert.deepEqual(p.terrain.map(r=>r[32]),parts[i+1].terrain.map(r=>r[0]))
    if(i<12)assert.deepEqual(p.terrain[32],parts[i+4].terrain[0])

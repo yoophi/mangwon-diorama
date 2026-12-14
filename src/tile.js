@@ -1,3 +1,4 @@
+import {gangnamSites,clearVenueTrees} from './city-sites.js'
 import {outsideTowerBase} from './landmark-sites.js'
 import {riverMaterial} from './han-water.js'
 import {prepareDistricts} from './district-sites.js'
@@ -33,6 +34,7 @@ export async function tile(region){
  D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
+ clearVenueTrees(region,D)
  if(sites.some(s=>s.royal&&s.tile===id)){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=tex.image.width
@@ -66,13 +68,13 @@ export async function tile(region){
  group.add(model.surfaces.flat)
  const {groups}=model
  const monuments=new Map()
- for(const s of sites){
+ for(const s of id==='gangnam'?gangnamSites:sites){
   if(s.tile!==id&&!s.rows[id])continue
   const obj=makeLandmark(s,3)
   obj.position.x-=region.x;obj.position.z-=region.z
   groups[s.layer].add(obj)
   const old=D.guide.find(p=>p[1]===s.name)
-  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
+  const pin=['주요 명소',s.name,obj.position.x,obj.position.z,old?.[4]||'','전용 모형 · 외관과 세부 치수는 추정',old?.[6]||'https://github.com/yoophi/seoul-tour/blob/main/docs/'+(s.w&&s.kind?'CITY-MODELS.md':s.district?'DISTRICTS.md':s.royal?'PALACES.md':'LANDMARKS.md#'+s.id)]
   if(old)D.guide.splice(D.guide.indexOf(old),1)
   D.guide.unshift(pin)
   monuments.set(pin,{s,obj})

@@ -1,4 +1,6 @@
 import {riverMaterial,riverCopy,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
+import {citySites} from './city-sites.js'
+import {replacements} from './landmark-sites.js'
 import {districts,prepareDistricts} from './district-sites.js'
 import {makeLandmark} from './landmarks.js'
 import {seasons,mapScale,showPlayback,nextDayDuration,updateTime,seasonButtons,saveScene} from './map-ui.js'
@@ -43,9 +45,9 @@ const [tex,rim]=await Promise.all(['ground','rim'].map(name=>new T.TextureLoader
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
-const model=diorama({root:scene,terrain,D:{...D,street,canopy},h,rand,pick,markings,rim})
+const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
-for(const site of districts)if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
+for(const site of [...districts,...citySites])if(site.tile==='c')groups[site.layer].add(makeLandmark(site,3))
 await riverReady
 for(const m of surfaces.materials)riverMaterial(m,true)
 const selection3D=layerSelection()
