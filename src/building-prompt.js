@@ -34,7 +34,8 @@ export function rowTarget(q,i,row){
 }
 function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s
- return {tile,id,name,x,z,refs:Object.entries(rows),info:'src/landmark-sites.js · '+layerNames[layer]+' · 모형 높이 '+height+' m'}
+ const source=s.hall?'scripts/borough-halls.tsv · src/borough-models.js':'src/landmark-sites.js'
+ return {tile,id,name,x,z,refs:Object.entries(rows),info:source+' · '+layerNames[layer]+' · 모형 높이 '+height+' m'}
 }
 
 // Raycast the currently displayed geometry, including the repacked index

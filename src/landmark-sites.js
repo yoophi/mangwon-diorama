@@ -1,3 +1,4 @@
+import {boroughHalls} from './borough-sites.js'
 import {yeouido} from './yeouido-sites.js'
 import {waterfront} from './waterfront-sites.js'
 // World metres east/south of Mangwon. Ground is estimated from local terrain,
@@ -9,7 +10,11 @@ import {precincts} from './palace-sites.js'
 import {districts} from './district-sites.js'
 import {parkSites} from './park-sites.js'
 export const sites=[]
-export const grounded=(s,anchors)=>anchors?.[s.id]!=null?{...s,ground:anchors[s.id]}:s
+export function grounded(s,anchors){
+ const ground=anchors?.[s.id]??s.ground
+ if(s.hall)return {...s,ground,entry:anchors?.[s.id+':entry']??ground}
+ return ground===s.ground?s:{...s,ground}
+}
 export const gangnamLandmarks=[...gangnamSites,...gangnamTour]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
  sites.push({id,name,tile,x,z,ground,height,width,angle,rows,alias,layer})
@@ -44,7 +49,7 @@ site('station','문화역서울284','x3z0',6023,-88,32,27,157,-90,{x3z0:[647]},'
 site('islands','세빛섬','x4z2',8105,4778,5,24,248,0,{x4z2:[2010,626,1458]},'세빛둥둥섬 반포')
 sites.push(...riverSites,...waterfront)
 site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,2453,3198]},'상암 매봉산')
-sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites)
+sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
