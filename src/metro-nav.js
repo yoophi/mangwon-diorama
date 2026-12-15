@@ -167,6 +167,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
   else if(q.site?.park)Object.assign(goal,parkPose(q.site,innerWidth/innerHeight))
+  else if(q.site?.id==='lion-factory')Object.assign(goal,{a:2.35,e:.77,y:q.site.ground+4,span:Math.max(94,66*innerWidth/innerHeight)})
   else if(q.site?.id==='leaders-one')Object.assign(goal,{a:-2.1,e:.58,y:q.site.ground+13,span:Math.max(110,77*innerWidth/innerHeight)})
   else if(q.site?.id==='rainbow-seocho')Object.assign(goal,{a:.69,e:.68,y:q.site.ground+10,span:Math.max(98,68*innerWidth/innerHeight)})
   else if(q.site?.id==='sporex-seocho')Object.assign(goal,{a:2.52,e:.61,y:q.site.ground+14,span:Math.max(128,90*innerWidth/innerHeight)})

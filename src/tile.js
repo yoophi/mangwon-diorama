@@ -129,6 +129,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
   }
+  if(s.id==='lion-factory'){
+   pin[4]=s.address
+   pin[5]='1972년 공장 · 대장 지상 2층 · 지하 1층 · 높이 약 '+s.height+' m 추정 · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/LION-FACTORY.md'
+  }
   if(s.id==='leaders-one'){
    pin[4]=s.address
    pin[5]='상가동 · 대장 지상 5층 · 지하 3층 · 높이 '+s.height+' m · 외관 재구성'
