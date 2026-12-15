@@ -9,6 +9,7 @@ import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
 import gallery from './seocho-gallery.json' with {type:'json'}
 import annex from './kcc-annex.json' with {type:'json'}
 import works from './samseong-167.json' with {type:'json'}
+import meridien from './meridien-seoul.json' with {type:'json'}
 import lion from './lion-factory.json' with {type:'json'}
 import leaders from './leaders-one.json' with {type:'json'}
 import rainbow from './rainbow.json' with {type:'json'}
@@ -44,6 +45,9 @@ const kccAnnex={...annex,id:'kcc-annex',name:'KCC 서초사옥 별관동',addres
 const gbcWorks={...works,id:'samseong-167',name:'삼성동 GBC 공사장 동남측',address:'강남구 영동대로 512',
  alias:'삼성동 167 현대자동차 GBC 영동대로 512 옛 한전 부지 공사장 가설시설',source:'estimate',
  width:108,layer:'other',palette:'graphite'}
+const meridienSeoul={...meridien,id:'meridien-seoul',name:'옛 르메르디앙 서울 부지 공사장',address:'강남구 봉은사로 120',
+ alias:'르메르디앙서울호텔 리츠칼튼 서울 역삼동 602 봉은사로 120 Le Méridien Seoul Ritz Carlton',source:'estimate',
+ width:177,layer:'other',palette:'sand'}
 const lionFactory={...lion,id:'lion-factory',name:'라이온미싱 부지 공장동',address:'서초구 서초대로70길 6',
  alias:'라이온미싱주식회사 서초동 1323-1 서초대로70길 6 공장',source:'estimate',
  width:Math.ceil(Math.hypot(lion.w,lion.d))+10,layer:'other',palette:'cream'}
@@ -62,7 +66,7 @@ const seounMain={...seoun,id:'seoun-main',schoolId:'B000008347',name:'서운중�
 const gardenSuite={...suite,id:'garden-suite',name:'삼성서초가든스위트',address:'서초구 서운로 122',
  alias:'서초삼성가든스위트 서초동 1326 서초구 서운로 122 Seocho Garden Suite',
  width:Math.ceil(Math.hypot(suite.w,suite.d))+10,frame:170,layer:'homes',palette:'cream'}
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,{...seochoGallery,slope:0},{...kccAnnex,rise:annex.gangnamRise},lionFactory,leadersOne,rainbowSeocho,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,{...seochoGallery,slope:0},{...kccAnnex,rise:annex.gangnamRise},{...meridienSeoul,grade:meridien.gangnamGrade,height:meridien.gangnamHeight},lionFactory,leadersOne,rainbowSeocho,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
  tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
  x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -102,7 +106,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

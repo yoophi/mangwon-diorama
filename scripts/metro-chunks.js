@@ -1,3 +1,4 @@
+import meridien from '../src/meridien-seoul.json' with {type:'json'}
 import gallery from '../src/seocho-gallery.json' with {type:'json'}
 import {danginOpen} from '../src/dangin-sites.js'
 import dangin from './dangin-ground.json' with {type:'json'}
@@ -132,6 +133,8 @@ export function bake(q,d){
  // The former roadside building is open parking. The two smaller rows
  // already lie inside the hall. Preserve the collision array's row indices.
  if(q.id===gallery.tile)footprints[gallery.rows[q.id][0]]=gallery.walk
+ // The hotel is gone. Keep walkers outside the construction hoarding.
+ if(meridien.walk[q.id])footprints[meridien.rows[q.id][0]]=meridien.walk[q.id]
  write(q.id+'-walk',q.id==='se'?footprints.filter((_,i)=>!danginOpen.has(i)).concat(dangin.walk):footprints)
  const {parts,blocks}=chunks(q,d)
  function write(id,data){

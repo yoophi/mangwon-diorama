@@ -13,7 +13,7 @@ import {riverMaterial} from './han-water.js'
 import {prepareCampuses,campusGround} from './campuses.js'
 import {prepareDistricts} from './district-sites.js'
 import {preparePalaces,palaceGround} from './palace-grounds.js'
-import {makeLandmark,tileCrossing} from './landmarks.js'
+import {makeLandmark,tileCrossing,clipToTile} from './landmarks.js'
 import {grounded,sites,replacements,outsidePlaza,outsideTowerBase,gangnamLandmarks} from './landmark-sites.js'
 import {actorModel} from './actors.js'
 import {inside,mangwonAreas} from './geography.js'
@@ -143,6 +143,14 @@ export async function tile(region){
    pin[4]=s.address
    pin[5]='삼성동 167 · 공사장 일부 재구성 · 가설동 높이 약 '+s.height+' m 추정 · 층수 미상'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SAMSEONG-167.md'
+  }
+  if(s.id==='meridien-seoul'){
+   if(id!=='gangnam')clipToTile(obj,region)
+   // The eastern fragment is in a separately opened atlas cell.
+   if(id==='x6z3'){pin[2]=-988;pin[3]=-420}
+   pin[4]=s.address
+   pin[5]='호텔 철거 부지 · 가림막 약 4.5 m 추정 · 항공사진 기반 현장 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/MERIDIEN-SEOUL.md'
   }
   if(s.id==='lion-factory'){
    pin[4]=s.address

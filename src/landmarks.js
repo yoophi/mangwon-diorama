@@ -10,6 +10,7 @@ import {commercialModel} from './commercial-models.js'
 import {seochoGallery} from './seocho-gallery.js'
 import {kccAnnex} from './kcc-annex.js'
 import {samseong167} from './samseong-167.js'
+import {meridienSeoul} from './meridien-seoul.js'
 import {lionFactory} from './lion-factory.js'
 import {leadersOne} from './leaders-one.js'
 import {rainbow} from './rainbow.js'
@@ -58,7 +59,7 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+const builders={'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.park==='roses'){
@@ -151,10 +152,13 @@ export function tileCrossing(s,q){
   const [a,b]=s.points[i-1]
   return bounds.intersectsBox(new T.Box3(new T.Vector3(Math.min(a,u)-pad,0,Math.min(b,v)-pad),new T.Vector3(Math.max(a,u)+pad,1,Math.max(b,v)+pad)))
  }))return
+ return clipToTile(makeLandmark(s,3),q)
+}
+
+export function clipToTile(model,{x,z}){
  const planes=[
   new T.Plane(new T.Vector3(1,0,0),1000-x),new T.Plane(new T.Vector3(-1,0,0),1000+x),
   new T.Plane(new T.Vector3(0,0,1),1000-z),new T.Plane(new T.Vector3(0,0,-1),1000+z)]
- const model=makeLandmark(s,3)
  for(const m of model.children){
   m.material.clippingPlanes=planes
   m.material.clipShadows=true
