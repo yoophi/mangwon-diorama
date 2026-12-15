@@ -2,6 +2,8 @@
 
 [서울 전체 3D](https://yoophi.github.io/seoul-tour/) · [망원 상세](https://yoophi.github.io/seoul-tour/mangwon.html) · [2D 구역표](https://yoophi.github.io/seoul-tour/seoul.html) · [망원 구역 3D](https://yoophi.github.io/seoul-tour/atlas.html) · [남산](https://yoophi.github.io/seoul-tour/atlas.html#x4z0) · [잠실](https://yoophi.github.io/seoul-tour/atlas.html#x9z2) · [강남대로 374 독립 지도](https://yoophi.github.io/seoul-tour/atlas.html?gangnam)
 
+개발: `npm ci` 뒤 `npm test`를 실행하면 빌드와 테스트가 이어서 돈다. 자세한 순서는 [실행과 배포](#실행과-배포)에 있다.
+
 **서울 전체**는 304개 구역을 한 화면에서 연속으로 탐색하는 정사영 지도다. 드래그를 시작할 때 화면 중앙에 보이는 지형 지점을 축으로 시점이 회전한다. 북쪽 정렬과 위에서 보기도 같은 기준을 사용한다. **스페이스를 누른 채 드래그**하거나 **트랙패드 두 손가락 클릭 후 드래그**하면 방향과 배율을 유지한 채 이동한다. 더블클릭이나 더블탭으로 해당 지점을 화면 중앙에 놓는다. 동작 줄이기를 사용하면 애니메이션을 생략한다.
 
 - **장소 검색**에서 하나를 선택하면 상단의 작은 탐색 막대로 같은 검색 결과를 둘러볼 수 있다. 이전·다음은 목록의 양 끝을 이어서 이동하고, 무작위는 현재 항목을 제외한다. 돋보기를 누르면 검색어와 필터가 유지된 목록에서 마지막으로 본 항목으로 돌아간다. ×를 누르면 현재 지도 위치에서 탐색을 끝낸다.
@@ -119,16 +121,17 @@ Node.js 24와 npm을 기준으로 한다.
 
 ```sh
 npm ci
-npm run build
 npm test
 python3 -m http.server 8080 --directory dist
 ```
+
+빌드만 하려면 `npm run build`, 이미 빌드한 결과로 테스트만 하려면 `node --test`를 실행한다. 서울 전체·구역·망원 지도는 공통 코드를 공유하고, 빌드 시 각 진입점의 내용에 따라 HTML의 스크립트 버전이 자동으로 바뀐다.
 
 서울 전체 지도는 304개 구역의 표고 격자, 수면, 녹지와 주요 도로를 합쳐 만든다. [시도 경계](https://github.com/KnellBalm/kr-admin-geojson/blob/main/ctprvn.geojson) 자료의 서울 외곽선을 [망원 기준 좌표](docs/REGIONAL.md)로 변환해 미터 단위로 반올림한 값이 `scripts/seoul-ring.json`이다. 원본 지도를 바꾸면 NumPy와 Pillow가 설치된 환경에서 `python3 scripts/seoul.py`로 `public/seoul.webp`, 건물·나무·도로 마스크와 `public/seoul-trips.json`을 다시 생성한다. 구역별 3D 데이터는 구역을 선택할 때 불러온다.
 
 망원의 지표와 도로 분리 이미지는 저장소에 포함된다. 원본 지도가 바뀌면 NumPy와 Pillow가 설치된 환경에서 `python3 scripts/paint.py --layers`로 `public/earth.webp`와 `public/network.webp`를 다시 만든 뒤 빌드한다.
 
-main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성공한 동일 산출물을 gh-pages 브랜치에 보관한 뒤 GitHub Pages에 배포한다. PR은 빌드와 테스트까지만 수행한다. 운영 환경에서 별도 지도 API 키가 필요하지 않다.
+main에 푸시하면 GitHub Actions가 빌드와 테스트를 실행한다. 성공한 동일 산출물의 최신본만 gh-pages 브랜치에 덮어쓴 뒤 GitHub Pages에 배포한다. 이전 배포본은 브랜치에 남지 않는다. PR은 빌드와 테스트까지만 수행한다. 운영 환경에서 별도 지도 API 키가 필요하지 않다.
 
 ## 정확도
 

@@ -21,7 +21,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
       - run: npm test
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
@@ -55,15 +54,11 @@ jobs:
           touch published/.nojekyll
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          parent=()
-          if git ls-remote --exit-code --heads origin gh-pages; then
-            git fetch origin gh-pages
-            parent=(-p "$(git rev-parse FETCH_HEAD)")
-          fi
           git add -f published
           tree=$(git write-tree --prefix=published/)
-          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Publish $GITHUB_SHA")
-          git push origin "$commit:refs/heads/gh-pages"
+          # No parent: gh-pages keeps only the latest site so the repository stops growing.
+          commit=$(git commit-tree "$tree" -m "Publish $GITHUB_SHA")
+          git push --force origin "$commit:refs/heads/gh-pages"
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

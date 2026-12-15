@@ -1,0 +1,25 @@
+<script>
+{
+ // A cached entry may still refer to a chunk removed by the latest deployment.
+ const url=new URL(location.href)
+ let retried=url.searchParams.has('_mapRetry')
+ if(retried){
+  url.searchParams.delete('_mapRetry')
+  history.replaceState(history.state,'',url)
+ }
+ window.retryMapLoad=()=>{
+  if(retried){
+   const status=document.querySelector('#loading, #status')
+   status.textContent='지도를 불러오지 못했습니다 · 다시 시도'
+   status.onclick=()=>location.reload()
+   return false
+  }
+  retried=true
+  const next=new URL(location.href)
+  next.searchParams.set('_mapRetry',Date.now())
+  location.replace(next)
+  return true
+ }
+}
+</script>
+<script type="module" src="__ENTRY__" onerror="retryMapLoad()"></script>
