@@ -1,3 +1,4 @@
+import gallery from '../src/seocho-gallery.json' with {type:'json'}
 import {danginOpen} from '../src/dangin-sites.js'
 import dangin from './dangin-ground.json' with {type:'json'}
 import {daelimBlocks,daelimNumbers} from '../src/daelim.js'
@@ -128,6 +129,9 @@ export function bake(q,d){
  // Carry the surveyed ground outlines even when a custom mesh replaces
  // a row in the rendering chunks. Walking loads only tiles along its route.
  const footprints=d.buildings.map(row=>row[0])
+ // The former roadside building is open parking. The two smaller rows
+ // already lie inside the hall. Preserve the collision array's row indices.
+ if(q.id===gallery.tile)footprints[gallery.rows[q.id][0]]=gallery.walk
  write(q.id+'-walk',q.id==='se'?footprints.filter((_,i)=>!danginOpen.has(i)).concat(dangin.walk):footprints)
  const {parts,blocks}=chunks(q,d)
  function write(id,data){

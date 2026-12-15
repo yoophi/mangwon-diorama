@@ -6,6 +6,7 @@ import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
 import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
+import gallery from './seocho-gallery.json' with {type:'json'}
 import lion from './lion-factory.json' with {type:'json'}
 import leaders from './leaders-one.json' with {type:'json'}
 import rainbow from './rainbow.json' with {type:'json'}
@@ -33,6 +34,8 @@ export function grounded(s,anchors){
 const kukkiwon={...hall,id:'kukkiwon',name:'국기원',address:'강남구 테헤란로7길 32',
  alias:'세계태권도본부 태권도장 역삼동 635 역삼공원 강남구 테헤란로7길 32 Kukkiwon',
  width:92,frame:75,layer:'business',palette:'cream'}
+const seochoGallery={...gallery,id:'seocho-gallery',name:'서초대로 392 견본주택',address:'서초구 서초대로 392',
+ alias:'서초동 1322-4 갤러리L 르엘 갤러리 서초대로 392',source:'estimate',width:142,layer:'other',palette:'graphite'}
 const lionFactory={...lion,id:'lion-factory',name:'라이온미싱 부지 공장동',address:'서초구 서초대로70길 6',
  alias:'라이온미싱주식회사 서초동 1323-1 서초대로70길 6 공장',source:'estimate',
  width:Math.ceil(Math.hypot(lion.w,lion.d))+10,layer:'other',palette:'cream'}
@@ -51,7 +54,7 @@ const seounMain={...seoun,id:'seoun-main',schoolId:'B000008347',name:'서운중�
 const gardenSuite={...suite,id:'garden-suite',name:'삼성서초가든스위트',address:'서초구 서운로 122',
  alias:'서초삼성가든스위트 서초동 1326 서초구 서운로 122 Seocho Garden Suite',
  width:Math.ceil(Math.hypot(suite.w,suite.d))+10,frame:170,layer:'homes',palette:'cream'}
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,{...seochoGallery,slope:0},lionFactory,leadersOne,rainbowSeocho,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
  tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
  x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -91,7 +94,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){
