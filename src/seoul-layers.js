@@ -54,7 +54,7 @@ export function seoulLayers($,map,cols,rows){
   $('#boundary').hidden=!layers.ground
   motion()
  }
- layerPanel($,layers,apply)
+ layerPanel($,layers,apply,undefined,null,false)
  $('#modelNote').insertAdjacentHTML('afterend','<p class="detailNote">건물·나무는 분포로, 차량·보행자는 확대 시 대표 경로의 점으로 표시합니다. 선택한 레이어는 3D 지도에도 적용됩니다.</p>')
  document.addEventListener('visibilitychange',motion)
  apply()

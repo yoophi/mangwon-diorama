@@ -161,7 +161,7 @@ export function roadTexture(roads,markings){
   function stroke(p,width,color){
    ctx.lineWidth=width;ctx.strokeStyle=color;path(p);ctx.stroke()
   }
-  const sorted=[...roads].sort((a,b)=>a[1]-b[1])
+  const sorted=[...roads].sort((a,b)=>(a[8]||0)-(b[8]||0)||a[1]-b[1])
   for(const [p,w] of sorted)stroke(p,w+(w>6?6:1),w>6?'#e2d9cc':'#b3aa9d')
   for(const [p,w,,,k] of sorted)stroke(p,w,w>=6?'#626971':w>3?'#888886':k==='cycleway'?'#c89073':'#e8d7be')
   const colors={center:'#fac05f',edge:'#eee1ba',dash:'#eee7de',curb:'#bfbdb3'}

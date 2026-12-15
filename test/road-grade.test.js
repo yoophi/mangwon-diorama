@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib'
 import {at} from '../src/metro-grid.js'
 import {pavementHeight} from '../src/metro-markings.js'
 import {riverSites} from '../src/han-crossings.js'
+import {applySections} from '../scripts/road-sections.js'
 import {gradeRoads,roadSegments} from '../scripts/road-grade.js'
 
 const cols=25,step=15.625,center=12
@@ -53,7 +54,9 @@ test('교차로와 구역 경계는 도로 순서와 분할에 관계없이 이�
 test('올림픽대로와 동부간선로 급경사 구간에서 구역과 서울 상세 차도의 높이가 일치한다',()=>{
  for(const [x,z,a,w] of [[3850,4202,1.276,13.4],[15327,-1260,2.718,10.2]]){
   const q=at(x,z),{terrain,roads}=JSON.parse(readFileSync('dist/tiles/'+q.id+'.json'))
-  assert.deepEqual(roads,JSON.parse(readFileSync('public/tiles/'+q.id+'.json')).roads)
+  const source=JSON.parse(readFileSync('public/tiles/'+q.id+'.json'))
+  applySections(q.id,{roads:source.roads,roadInfo:{}})
+  assert.deepEqual(roads,source.roads)
   const chunks=new Map()
   function h(t,side=0){
    const u=x-q.x+t*Math.sin(a)+side*Math.cos(a),v=z-q.z+t*Math.cos(a)-side*Math.sin(a)

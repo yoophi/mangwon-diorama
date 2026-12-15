@@ -1,6 +1,8 @@
 // Info slots: total lanes, lanes following the path, forward/reverse TOPIS IDs.
 // In x/z coordinates a positive lateral offset is on the driver's right.
 export function attachLanes(d){
+ for(const [i,level] of Object.entries(d.roadLevels||{}))d.roads[i][8]=level
+ for(const i of d.joined||[])d.roads[i][9]=true
  for(const [i,info] of Object.entries(d.roadInfo||{}))d.roads[i][7]=info
 }
 export function laneOffset(info,width,dir,fallback,position=.5){

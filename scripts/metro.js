@@ -16,8 +16,8 @@ const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('dist/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
  // Debug only. Capture the rendered paths before campus and landmark preparation.
- const roads=d.roads.map((r,i)=>[...r,roadIds[q.id][i],d.roadInfo[i]])
- fs.writeFileSync('dist/metro-data/'+q.id+'-roads.bin',gzipSync(JSON.stringify(roads),{level:3}))
+ const roads=d.roads.map((r,i)=>[...r,roadIds[q.id][i],d.roadInfo[i],d.roadLevels[i]])
+ fs.writeFileSync('dist/metro-data/'+q.id+'-roads.bin',gzipSync(JSON.stringify({roads,tunnels:d.tunnels,passages:d.passages}),{level:3}))
  for(const a of Object.values(d.apartments||{}))if(!a.fragment)
   residences.push([a.label,q.x+a.x,q.z+a.z,a.y,a.h,a.f,a.id,q.name,a.source])
  const areas=q.id==='c'?mangwonAreas(d):d.areas

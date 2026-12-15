@@ -93,9 +93,13 @@ export function middlePacks(parts,buildings,blocks,q){
   }
   const terrain=p.terrain.filter((_,j)=>j%2===0).map((row,j)=>row.filter((_,k)=>k%2===0).map((h,k)=>
    terrainHeight(p.x+k*31.25,p.z+j*31.25,h)))
-  const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
+  const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path,,level])=>{
+   const road=path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one]
+   if(level!=null)road[8]=level
+   return road
+  })
   const areas=p.areas.map(([path,k])=>[coords(path),k])
-  return {i,joins:p.joins,siteCover:p.siteCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>p.joins?.[id]?.finish??finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
+  return {i,tunnels:p.tunnels,passages:p.passages,joins:p.joins,siteCover:p.siteCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>p.joins?.[id]?.finish??finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }

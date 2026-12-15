@@ -21,9 +21,9 @@ export function nearbyTiles({x,z}){
 }
 
 const paths=new Set(['footway','pedestrian','steps','cycleway','path'])
-export function roadCandidates(q,rows,point,tolerance){
+export function roadCandidates(q,rows,point,tolerance,source='roads'){
  const out=[]
- for(const [i,[path,width,name,one,kind,osm,info]] of rows.entries()){
+ for(const [i,[path,width,name,one,kind,osm,info,level]] of rows.entries()){
   let near
   for(let j=1;j<path.length;j++){
    const [a,b]=path[j-1],dx=path[j][0]-a,dz=path[j][1]-b
@@ -38,12 +38,14 @@ export function roadCandidates(q,rows,point,tolerance){
   const [lanes,forward,along,back]=info||[]
   const label=nameOf(kind,name)
   const details=[kind,'모델 폭 '+width+' m',one?'일방통행':'일방통행 표시 없음']
+  const structure=source==='tunnels'?'지하 통로':source==='passages'?'건물 관통로':level>0?'교량·고가 L'+level:level===0?'하부 지상도로':''
+  if(structure)details.push(structure)
   if(info?.[4]==='divided')details.push('분리차도 추정 단면')
   if(lanes)details.push(lanes+'차로'+(one?'':' (정방향 '+forward+' · 역방향 '+(lanes-forward)+')'))
   // A mapped pedestrian crossing often passes over the exact centre of a carriageway.
   const priority=near.distance>width/2?2:paths.has(kind)?1:0
-  out.push({...near,priority,tile:q.id,i,label,osm,along,back,details:details.join(' · '),
-   option:label+' · '+q.id+' #'+i+' · '+near.distance.toFixed(1)+' m'})
+  out.push({...near,source,priority,tile:q.id,i,label,osm,along,back,details:details.join(' · '),
+   option:label+(structure?' · '+structure:'')+' · '+q.id+' #'+i+' · '+near.distance.toFixed(1)+' m'})
  }
  return out
 }
@@ -54,7 +56,8 @@ export async function findRoads(point,metresPerPixel,signal){
   const r=await fetch('metro-data/'+q.id+'-roads.bin'+dataVersion,{signal})
   if(!r.ok)throw Error('도로 자료 요청 실패')
   const rows=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
-  return roadCandidates(q,rows,point,tolerance)
+  if(Array.isArray(rows))return roadCandidates(q,rows,point,tolerance)
+  return ['roads','tunnels','passages'].flatMap(key=>roadCandidates(q,rows[key],point,tolerance,key))
  }))
  const candidates=groups.flatMap(g=>g.value||[]).sort((a,b)=>a.priority-b.priority||a.distance-b.distance)
  return {candidates,incomplete:groups.some(g=>g.status==='rejected')}
@@ -72,6 +75,7 @@ export function roadPrompt(target,issue,request){
  if(road){
   const {tile,i,j,osm,along,back}=road
   lines.push('선택 도로 · '+road.label+' · '+road.details,
+   road.source&&road.source!=='roads'?'scripts/road-structures.json · '+tile+' · '+road.source+'['+i+']':
    '원본 '+(tile==='c'?'public/map.json':'public/tiles/'+tile+'.json')+' · roads['+i+']',
    '표시 선형 · 정점 ['+(j-1)+'] → ['+j+'] · 중심선 최근접점 '+coords(road)+' · 거리 '+metres(road.distance))
   if(osm)lines.push('OSM way '+osm)

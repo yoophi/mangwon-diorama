@@ -1,3 +1,4 @@
+import {travelRoads,vehiclePose} from './road-travel.js'
 import {trafficSpeed} from './traffic.js'
 import {attachLanes,laneOffset} from './road-lanes.js'
 import {siteGround} from './site-ground.js'
@@ -30,7 +31,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version='roads3'
+ const version='roads4'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -252,12 +253,12 @@ export async function tile(region){
   model.select(layers)
  }
  const cars=[],walkers=[]
- for(const [points,w,n,one,,,,info] of D.roads){
+ for(const [points,w,n,one,,,,info,level,portals] of travelRoads(D)){
   if(w<6)continue
   const line=path(points),station=D.flow.roadSensors?.[n]??D.flow.fallback??sensor(n)
   for(let t=10+rand()*45;t<line.length-7;t+=38+rand()*48){
    const dir=one||rand()>.5?1:-1
-   cars.push({line,t,dir,link:info?.[dir>0?2:3],v:(w>=11?12:6)*dir,lane:laneOffset(info,w,dir,one?0:w*.24*dir,(t*.61803398875)%1),c:pick([0xf8f8ed,0x38454c,0xef9436,0xb6402b,0x8393a7]),station,rank:rand()})
+   cars.push({line,t,dir,level,portals,fraction:(t*.61803398875)%1,link:info?.[dir>0?2:3],v:(w>=11?12:6)*dir,lane:laneOffset(info,w,dir,one?0:w*.24*dir,(t*.61803398875)%1),c:pick([0xf8f8ed,0x38454c,0xef9436,0xb6402b,0x8393a7]),station,rank:rand()})
   }
  }
  for(const [,coords] of D.walks){
@@ -274,8 +275,10 @@ export async function tile(region){
   for(const car of cars){
    if(car.rank>=rates[car.station])continue
    const {line,v,c,lane}=car;car.t=(line.length+car.t+trafficSpeed(car.link,v)*dt)%line.length
-   const [x,z,a]=line.at(car.t,lane)
-   motion.vehicle(x,z,v<0?a+PI:a,c,null,span*.85)
+   const pose=vehiclePose(car,car.t)
+   if(!pose)continue
+   const [x,z,a]=pose
+   motion.vehicle(x,z,v<0?a+PI:a,c,null,span*.85,car.level)
    count++
   }
   for(const ped of walkers){

@@ -3,6 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {regions} from '../src/regions.js'
+import {attachLanes} from '../src/road-lanes.js'
 import {groundRoads} from '../src/elevated.js'
 import {pavementHeight} from '../src/metro-markings.js'
 
@@ -18,6 +19,7 @@ function measure(group,metric,value,threshold,name,x,z){
 
 for(const q of regions){
  const d=JSON.parse(readFileSync('dist/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
+ attachLanes(d)
  const parts=Array.from({length:16},(_,i)=>{
   const {x,z,terrain}=JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+q.id+'-'+i+'.bin')))
   return {x,z,terrain}

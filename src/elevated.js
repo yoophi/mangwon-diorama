@@ -64,11 +64,13 @@ for(const s of riverSites){
 
 // Match heading as well as distance, so traffic passing beneath a flyover
 // stays at grade. Return the elevation and grade along the vehicle direction.
-export function deckAt(x,z,c,s,margin=0){
+export function deckAt(x,z,c,s,margin=0,level){
+ if(level===0)return
  const list=bins.get(key(Math.floor(x/tile),Math.floor(z/tile)))
  if(!list)return
  let nearest,score=Infinity
  for(const r of list){
+  if(level>0&&!r.river&&level!==r.layer)continue
   const {dx,dz,len,width}=r,dot=(dx*c+dz*s)/len
   if(Math.abs(dot)<.92)continue
   const u=x-r.x,v=z-r.z,t=Math.max(0,Math.min(1,(dx*u+dz*v)/(len*len)))
@@ -85,6 +87,7 @@ export function groundRoads(q,roads){
  const [x,z]=origin(q),out=[]
  let changed=false
  for(const row of roads){
+  if(row[8]===0){out.push(row);continue}
   const [p,...tags]=row
   let run=[],split=false
   const parts=[]
@@ -94,7 +97,7 @@ export function groundRoads(q,roads){
    const n=Math.ceil(len/12)
    for(let j=0;j<n;j++){
     const t=(j+.5)/n
-    const hit=deckAt(x+u+t*dx,z+v+t*dz,dx/len,dz/len,row[1]<=3.5?15:6)
+    const hit=deckAt(x+u+t*dx,z+v+t*dz,dx/len,dz/len,row[1]<=3.5?15:6,row[8])
     if(hit&&(hit.river||row[1]>=4)){
      if(run.length)parts.push([run,...tags])
      run=[];split=true

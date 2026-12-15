@@ -1,3 +1,4 @@
+import {tunnelOverlay} from './underground.js'
 import {streetFurniture} from './road-furniture.js'
 import {olympicTile} from './olympic-ground.js'
 import * as T from 'three'
@@ -61,14 +62,16 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
   const replace=([i,k])=>D.roadInfo[i]?.[0]&&(k==='center'||k==='dash')
   markings={...markings,paths:markings.paths.filter(r=>!replace(r)).concat(tileMarkings(D.roads).paths.filter(replace))}
  }
- const lower=groundRoads(region,D.roads),split=lower!==D.roads
+ const visible=D.passages?.length?[...D.roads,...D.passages]:D.roads
+ const lower=groundRoads(region,visible),split=lower!==D.roads
  const lowerData=split?{...D,roads:lower,areas:region.id==='c'&&!paint?mangwonAreas(D):D.areas}:D
  const lowerLines=split?tileMarkings(lower):markings
  const surfaces=layerSurfaces(terrain,split?()=>{
   const [earth,network]=tilePaint(lowerData,lowerLines,region)
-  const flat=roadTexture(D.roads,markings)
+  const flat=roadTexture(visible,markings)
   return [earth,network,flat]
  }:paint,split,olympicTile(region.id),D.schoolFields,D.siteCover)
+ const tunnels=tunnelOverlay(surfaces.flat,D)
  const streets={}
  function update(selection,x,z,span,quarter){
   if(fixtures)fixtures.visible=selection.ground&&span<750
@@ -92,6 +95,7 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
   for(const key of keys)groups[key].visible=selection[key]
   buildings.apply(selection)
   surfaces.select(selection)
+  tunnels?.(selection)
  }
  return {...model,groups,boxes,finish,unit,put,inst,tree:forest.tree,buildingTypes,buildings,
   surfaces,select,season,update,rim}

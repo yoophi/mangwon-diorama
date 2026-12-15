@@ -134,7 +134,7 @@ function entranceGrade(s,ground){
 }
 
 function collectSurface(q,d,{water,wood,buildings,roads,shops,offset}){
- roads.push(roadSegments(q,d.roads))
+ roads.push(roadSegments(q,d.roads,d.roadLevels))
  for(const b of d.buildings)raster(q,b[0],buildings,meters(b),offset)
  for(const [p,k] of q.id==='c'?mangwonAreas(d):d.areas){
   if(k==='wood'||k==='forest')raster(q,p,wood,1,offset)

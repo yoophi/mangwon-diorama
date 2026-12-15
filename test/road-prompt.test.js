@@ -60,7 +60,7 @@ test('do not invent a road reference for missing roads or a failed download',asy
 test('debug index keeps original road rows and the displayed geometry after sparse changes',()=>{
  for(const id of ['c','x4z2','x1z4']){
   const data=JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/'+id)+'.json'))
-  const rows=JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+id+'-roads.bin')))
+  const {roads:rows}=JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+id+'-roads.bin')))
   assert.equal(rows.length,data.roads.length)
   for(const [i,row] of rows.entries()){
    assert.deepEqual(row.slice(0,5),data.roads[i])

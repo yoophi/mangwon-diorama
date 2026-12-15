@@ -616,6 +616,86 @@ def align(folder):
     print(stats, Counter((a[2], a[-1]) for a in review))
 
 
+
+def structures(folder):
+    """Keep tunnel ways separate from original surface row indices."""
+    ids = json.loads(Path("scripts/road-ids.json").read_text())
+    endpoints, levels, buried = {}, {}, {}
+    reader = (osmium.FileProcessor(folder / "synced.osm.pbf", osmium.osm.NODE | osmium.osm.WAY)
+              .with_locations("flex_mem")
+              .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+              .with_filter(osmium.filter.KeyFilter("highway")))
+    for way in reader:
+        t = way.tags
+        kind = t["highway"]
+        if kind not in WIDTH and not kind.endswith("_link") or t.get("area") == "yes":
+            continue
+        refs = [n for n in way.nodes if n.location.valid()]
+        if len(refs) < 2:
+            continue
+        if t.get("oneway") == "-1":
+            refs.reverse()
+        one = t.get("oneway") in ("1", "yes", "true", "-1")
+        bridge = t.get("bridge", "no") != "no"
+        layer = t.get("layer", "0")
+        if t.get("tunnel", "no") == "no":
+            if bridge or layer != "0":
+                levels[way.id] = int(layer) if bridge and layer.isdigit() and int(layer) else None
+            if one and not bridge and layer == "0":
+                endpoints[way.id] = (refs[0].ref, refs[-1].ref)
+            continue
+        if t["tunnel"] not in ("yes", "building_passage") or bridge:
+            continue
+        path = [xy(n) for n in refs]
+        if not any(-13100 < x < 25100 and -17100 < z < 15100 for x, z in path):
+            continue
+        n = t.get("lanes", "")
+        width = round(3.2 * int(n) + .6, 1) if n.isdigit() and 1 <= int(n) <= 10 else WIDTH.get(kind, 5)
+        buried[way.id] = (path, width, t.get("name", ""), one, kind,
+                          t["tunnel"], refs[0].ref, refs[-1].ref)
+
+    out = {}
+    keys = list(buried)
+    tree = sh.STRtree([sh.LineString(buried[i][0]) for i in keys])
+    for q in regions():
+        tile, x, z = q["id"], q["x"], q["z"]
+        roads = rows(tile)
+        # Missing bridge layers and unmatched rows stay unclassified.
+        elevated, starts, ends = {}, defaultdict(list), defaultdict(list)
+        for j, osm in enumerate(ids[tile]):
+            path, width, _, one, kind = roads[j]
+            if not osm or width < 4:
+                continue
+            if osm in levels:
+                elevated[j] = levels[osm]
+            if osm in endpoints and one and width >= 6:
+                a, b = endpoints[osm]
+                starts[a, *path[0]].append(j)
+                ends[b, *path[-1]].append(j)
+        tunnels, passages, joins = [], [], []
+        for k in sorted(tree.query(sh.box(x-1000, z-1000, x+1000, z+1000))):
+            osm = keys[k]
+            path, w, name, one, kind, tunnel, a, b = buried[osm]
+            for p in parts(path, x, z):
+                if tunnel == "building_passage":
+                    passages.append([p, min(w, 6), name, one, kind, osm])
+                    continue
+                tunnels.append([p, w, name, one, kind, osm])
+                if not one or kind not in ("primary", "secondary", "tertiary", "trunk", "motorway"):
+                    continue
+                before, after = ends[a, *p[0]], starts[b, *p[-1]]
+                if len(before) == len(after) == 1 and before != after:
+                    i, j = before[0], after[0]
+                    if roads[i][4] == roads[j][4] == kind:
+                        joins.append([i, j, len(tunnels)-1])
+        counts = Counter(i for a, b, _ in joins for i in (a, b))
+        unique = [e for e in joins if counts[e[0]] == counts[e[1]] == 1]
+        out[tile] = [elevated, tunnels, passages, unique]
+    dump("scripts/road-structures.json", out)
+    print("Tunnels, passages and unambiguous one-way continuations",
+          [sum(len(r[i]) for r in out.values()) for i in (1, 2, 3)])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -624,7 +704,7 @@ if __name__ == "__main__":
         command.add_argument("src")
         command.add_argument("dst")
         command.set_defaults(run=fn)
-    for fn in (index, pilot, align):
+    for fn in (index, pilot, align, structures):
         command = commands.add_parser(fn.__name__)
         command.add_argument("folder", type=Path)
         command.set_defaults(run=fn)

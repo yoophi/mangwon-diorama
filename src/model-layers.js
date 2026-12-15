@@ -56,12 +56,13 @@ export function layerSelection(){
   const saved=JSON.parse(sessionStorage.getItem(storageKey))
   if(saved&&keys.every(k=>typeof saved[k]==='boolean'&&(!saved[k]||allowed(saved,k)))){
    for(const k of keys)state[k]=saved[k]
+   if(saved.underground)state.underground=true
   }
  }catch{}
  return state
 }
 
-export function layerPanel($,selection,apply,prepare=()=>{},waves){
+export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=true){
  document.body.insertAdjacentHTML('beforeend',`<section id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
  <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
  <fieldset id="modelFields" disabled>
@@ -85,6 +86,12 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
   return [key,input]
  })
  let water
+ const underground=document.createElement('input')
+ underground.id='show-underground';underground.type='checkbox'
+ underground.onchange=()=>change({...selection,underground:underground.checked})
+ const option=document.createElement('label')
+ option.append('지하도·터널 점선',underground)
+ if(hasTunnels)list.append(option)
  if(waves){
   const row=document.createElement('label')
   water=document.createElement('input');water.id='show-waves';water.type='checkbox'
@@ -92,6 +99,8 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
   row.append('한강 물결 효과',water);list.append(row)
  }
  function reflect(){
+  option.hidden=selection.ground||!selection.roads
+  underground.checked=!!selection.underground
   if(water){
    water.disabled=!selection.ground||!waves.available()
    water.checked=!water.disabled&&waves.enabled
@@ -105,10 +114,11 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
   const count=keys.filter(key=>selection[key]).length
   label.textContent=count===keys.length?'레이어':'레이어 '+count
   $('#modelNote').textContent=!selection.ground
-   ? (selection.roads?'도로를 높이 0 m 평면에 표시합니다.':'표시 중인 레이어가 없습니다.')+' 건물과 나무를 보려면 지형을 켜세요.'
+   ? (selection.roads?(hasTunnels&&selection.underground?'보라색은 차량 통로, 청록색은 보행·자전거 통로입니다.':'도로를 높이 0 m 평면에 표시합니다.'):'표시 중인 레이어가 없습니다.')+' 건물과 나무를 보려면 지형을 켜세요.'
    : !selection.roads?'차량과 보행자를 보려면 도로를 켜세요.':'지형을 끄면 건물과 나무도 꺼집니다.'
  }
  function change(next){
+  selection.underground=!!next.underground
   Object.assign(selection,next)
   try{sessionStorage.setItem(storageKey,JSON.stringify(selection))}catch{}
   reflect()
@@ -139,8 +149,9 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves){
  window.addEventListener('pageshow',async event=>{
   if(!event.persisted)return
   const next=layerSelection()
-  if(keys.every(k=>next[k]===selection[k]))return
+  if(keys.every(k=>next[k]===selection[k])&&!!selection.underground===!!next.underground)return
   try{await prepare()}catch{return}
+  selection.underground=!!next.underground
   Object.assign(selection,next)
   reflect()
   apply()

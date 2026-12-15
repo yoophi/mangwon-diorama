@@ -17,9 +17,9 @@ export function actorModel(parent,{unit,inst,put,night},h,cars,walkers,q={x:0,z:
   const ground=(deck?.y??h(x,z))+.24
   return (u,v,y,w,b,d,c,angle=0)=>put(o,x+u*cos(a)-v*sin(a),ground+y+rise*u,z+u*sin(a)+v*cos(a),w,b,d,c,a+angle)
  }
- function vehicle(x,z,a,c,key,range){
+ function vehicle(x,z,a,c,key,range,level){
   const bus=key===5,l=bus?10.8:4.28,w=bus?2.45:1.87
-  const deck=deckAt(x+ox,z+oz,cos(a),sin(a))
+  const deck=deckAt(x+ox,z+oz,cos(a),sin(a),0,level)
   const add=part(movers,x,z,a,deck)
   add(0,0,.66,l,.84,w,c)
   add(-.15,0,bus?1.92:1.32,bus?l-.36:2.57,bus?1.62:.68,w-.12,0x223746)

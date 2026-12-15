@@ -17,6 +17,7 @@ import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
 import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
+import {tunnelOverlay} from './underground.js'
 import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
@@ -138,10 +139,11 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  if(l.roads){
   // Draw footways first. A minor approach must not overpaint the main road.
   const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
-  const roads=[...(l.ground?(roadOverride||groundRoads(q,d.roads)):d.roads)].sort((a,b)=>rank(a)-rank(b)||a[1]-b[1])
+  const roads=[...(l.ground?(roadOverride||groundRoads(q,d.roads)):d.roads),...d.passages||[]].sort((a,b)=>(a[8]||0)-(b[8]||0)||rank(a)-rank(b)||a[1]-b[1])
   for(const [p,w,,,kind] of roads)stroke(p,w+(w>=6&&kind!=='trunk'?4:1),w>=6?'#ded2c1':'#b7ad9d')
   for(const row of roads){
    const [p,w,,,kind]=row,r=rank(row)
+   if(!l.ground&&row[8]>0)stroke(p,w+1.8,'#fff6e4')
    stroke(p,w,r>=4?'#545e69':r===3?'#626b73':r===2?'#777d80':r===1?'#898a86':kind==='cycleway'?'#ca876a':'#f1dfbe')
   }
   if(middle)for(const [p,w,,one] of roads)if(w>=6&&!one)stroke(p,.36,'#d9ab58')
@@ -195,6 +197,7 @@ export function middle(tile,data){
   const {floor,map,ctx}=surfaceMesh(group,d,256)
   const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
   const special=landmark(group,d,h)
+  const tunnels=tunnelOverlay(group,d)
   const raised=elevatedModel(tile.q,d,true)
   if(raised)group.add(raised)
   const heritage=protectedStand(group,tile.q,h,d,false)
@@ -203,6 +206,7 @@ export function middle(tile,data){
   let last
   function apply(l,view,grid,level,{quarter,campus}){
    special.visible=d.lotte||d.golden?l.business:l.other
+   tunnels?.(l)
    if(raised)raised.visible=l.ground&&l.roads
    heritage.update(quarter,l.trees)
    trees.visible=l.trees
@@ -244,6 +248,7 @@ export function detail(q,d){
  for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
  const exits=exitModel(q,h,d)
  if(exits)root.add(exits)
+ const tunnels=tunnelOverlay(root,d)
  const raised=elevatedModel(q,d)
  if(raised)root.add(raised)
  const fixtures=streetFurniture(d,h)
@@ -260,6 +265,7 @@ export function detail(q,d){
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
+  tunnels?.(l)
   if(raised)raised.visible=l.ground&&l.roads
   if(exits)exits.visible=l.ground&&l.roads&&level>=2
   if(fixtures)fixtures.visible=l.ground&&l.roads&&level>=2&&view.span<750

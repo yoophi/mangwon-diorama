@@ -109,9 +109,15 @@ export function chunks(q,d){
   const road=[...r.slice(0,5),station]
   if(d.campusPaths?.has(r))road.push(true)
   if(d.roadInfo?.[i])road[7]=d.roadInfo[i]
+  if(d.roadLevels?.[i]!=null)road[8]=d.roadLevels[i]
+  if(d.joined?.includes(i))road[9]=true
   distribute(road,'roads',r[0],r[1]/2+3)
  }
- for(const part of parts)for(const [,,,,,station] of part.roads){
+ for(const key of ['tunnels','passages','through'])for(const r of d[key]||[]){
+  if(key==='through')r[5]=d.flow.roadSensors?.[r[2]]??d.flow.fallback??sensor(r[2])
+  distribute(r,key,r[0],key==='through'?Math.max(r[1],r[9][2])/2+3:r[1]/2)
+ }
+ for(const part of parts)for(const [,,,,,station] of [...part.roads,...part.through||[]]){
   if(!part.rates[station])part.rates[station]=d.flow.stations[station]?.rate
  }
  if(q.id==='x4z0')for(const p of parts)p.namsan=true

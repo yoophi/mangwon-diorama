@@ -4,7 +4,8 @@ const excluded=new Set(['footway','cycleway','steps','path','pedestrian','bridle
 
 // Retain only the at-grade segments while the terrain builder reads each tile.
 // Do not join endpoints across layers or turn the centreline into a new mesh.
-export function roadSegments(q,roads){
+export function roadSegments(q,roads,levels){
+ if(levels)roads=roads.map((r,i)=>levels[i]==null?r:[...r,null,null,null,levels[i]])
  const segments=[]
  for(const [p,w,,,kind] of groundRoads(q,roads)){
   if(w<4||excluded.has(kind))continue

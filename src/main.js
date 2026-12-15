@@ -1,3 +1,4 @@
+import {travelRoads,vehiclePose} from './road-travel.js'
 import {trafficSpeed} from './traffic.js'
 import {attachLanes,laneOffset} from './road-lanes.js'
 import {parishSites} from "./parish-sites.js"
@@ -33,7 +34,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=roads3').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=roads4').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -546,8 +547,8 @@ $('#volume').onclick=()=>{
  })
  dlg.showModal()
 }
-function vehicle(line,t,v,lane,key=0,name='월드컵로',link){
- traffic.push({line,t,v,lane,key,link,station:sensor(name),rank:(traffic.length*.61803398875+.31)%1,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
+function vehicle(line,t,v,lane,key=0,name='월드컵로',link,level,portals){
+ traffic.push({line,t,v,lane,key,link,level,portals,fraction:(t*.61803398875)%1,station:sensor(name),rank:(traffic.length*.61803398875+.31)%1,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
 }
 const stationD=hypot(426.1-386.8,317.5-372.1)+hypot(592.54-426.1,83.99-317.5)
 for(let k=0;k<4;k++){
@@ -555,12 +556,12 @@ for(let k=0;k<4;k++){
  for(let j=0;j<14;j++)vehicle(center,(stationD+[0,-17,6,21][k]+j*center.length/14)%center.length,dir*(7+k%2*2),dir*(k%2?1.6:4.72),!j&&k===0?5:!j&&k===2?6:0)
 }
 const stationCars=traffic.slice()
-for(const [p,w,n,one,,,,info] of D.roads){
+for(const [p,w,n,one,,,,info,level,portals] of travelRoads(D)){
  if(w<7||isStationSegment(p,n))continue
  const road=path(p);if(road.length<46)continue
  for(let j=15;j<road.length-9;j+=34+rand()*38){
   let dir=one||rand()>.5?1:-1
-  vehicle(road,j,(w>=11?13:6)*dir,laneOffset(info,w,dir,one?(rand()-.5)*w*.6:dir*w*.25,(j*.61803398875)%1),0,n,info?.[dir>0?2:3])
+  vehicle(road,j,(w>=11?13:6)*dir,laneOffset(info,w,dir,one?(rand()-.5)*w*.6:dir*w*.25,(j*.61803398875)%1),0,n,info?.[dir>0?2:3],level,portals)
  }
 }
 function person(line,t,lane){walkers.push({line,t,v:rand()>.5?1.12:-1.27,lane,c:pick(coats)})}
@@ -596,11 +597,13 @@ animate=dt=>{
    $('#tip span').textContent='구간 끝 · '+views[id][0]
   }
   car.t=(car.t+step+line.length)%line.length
-  let [x,z,a]=line.at(car.t,lane);if(key)targets[key]=[x,z]
+  const pose=vehiclePose(car,car.t)
+  if(!pose)continue
+  let [x,z,a]=pose;if(key)targets[key]=[x,z]
   if(dir<0)a+=PI
   if(hypot(x-view[0],z-view[2])>range+60&&range>250&&innerWidth>=innerHeight)continue
   if(span()<300&&hypot(x-view[0],z-view[2])>max(200,span()*2))continue
-  motion.vehicle(x,z,a,c,key,range)
+  motion.vehicle(x,z,a,c,key,range,car.level)
  }
  for(const ped of walkers){
   advanceWalker(ped,dt)
