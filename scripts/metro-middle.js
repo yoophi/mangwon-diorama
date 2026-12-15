@@ -69,7 +69,7 @@ export function middlePacks(parts,buildings,blocks,q){
    const key=coord(0)+','+coord(1)
    const hanok=p.namsan&&hanokKey(row)
    if(hanok)hanoks[id]=hanok
-   if(row[7]||row[6]||hanok||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
+   if(p.joins?.[id]||row[7]||row[6]||hanok||anchors.has(id)||meters(row)>=60){fixed.push(row);buckets.set(key,null);continue}
    const old=buckets.get(key)
    if(!old||meters(row)>meters(old)){
     if(old!==null)buckets.set(key,row)
@@ -77,7 +77,7 @@ export function middlePacks(parts,buildings,blocks,q){
   }
   const houses=fixed.concat([...buckets.values()].filter(Boolean)).map(row=>{
    const id=ids.get(row),house=footprint(row,id)
-   if(compact.has(id))house[8]=row[0]
+   if(compact.has(id)||p.joins?.[id])house[8]=p.joins?.[id]?.outline??row[0]
    return house
   })
   const trees=new Map()
@@ -95,7 +95,7 @@ export function middlePacks(parts,buildings,blocks,q){
    terrainHeight(p.x+k*31.25,p.z+j*31.25,h)))
   const roads=p.roads.filter(r=>r[1]>=4||r[6]).map(([line,w,,one,kind,,path])=>path?[coords(line),w,0,!!one,kind]:[coords(line),round(w),0,!!one])
   const areas=p.areas.map(([path,k])=>[coords(path),k])
-  return {i,siteCover:p.siteCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
+  return {i,joins:p.joins,siteCover:p.siteCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>p.joins?.[id]?.finish??finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
    tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }

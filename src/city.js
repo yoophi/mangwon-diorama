@@ -40,7 +40,9 @@ const ends=[],firstFace=idx.length/3
 for(const [id,house] of D.buildings.entries()){
  if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
  const box=boxFor(house)
- const [p,floors,k,height]=house,f=floors||house[6]?.assumed||2
+ const join=D.joins?.[D.buildingRows?.[id]??id]
+ const p=join?.outline??house[0]
+ const [,floors,k,height]=house,f=floors||house[6]?.assumed||2
  let x=0,z=0,l=0,a=0,y=0
  for(let j=0;j<p.length;j++){
   const [u,v]=p[j],[X,Z]=p[(j+1)%p.length];x+=u;z+=v;y+=h(u,v)
@@ -59,10 +61,11 @@ for(const [id,house] of D.buildings.entries()){
   ends.push(idx.length/3)
   continue
  }
- const finish=finishCode(house)
+ if(join){y=join.y;a=join.angle}
+ const finish=join?.finish??finishCode(house)
  const campus=house[6]
  const family=campus?(campus.facade??3):facadeStyle(house[4],k)
- const style=((finish*83+Math.round(x*39+z*71))&255)*.00375
+ const style=((finish*83+(join?0:Math.round(x*39+z*71)))&255)*.00375
  surface=family+style
  const gym=house[5]==='망원나들목체육관'
  const tall=f>7,b=y+meters(house)-.32,c=wallColor(finish),roof=roofColor(finish)
@@ -87,6 +90,11 @@ for(const [id,house] of D.buildings.entries()){
  }
  for(let j=0;j<p.length;j++){
   const u=p[j],v=p[(j+1)%p.length]
+  if(join?.edges.includes(j)){
+   // Standalone district views still need an opaque section at the cut.
+   if(!D.buildingRows)wall(u,v,foundation,b,c)
+   continue
+  }
   const signs=panels?.filter(s=>s.floor===1&&(s.edge===j||s.edges?.includes(j)))
   const shop=family===4&&(signs?.length||facing(u,v))
   surface=(family===4&&!shop?7:family)+style
@@ -132,6 +140,7 @@ for(const [id,house] of D.buildings.entries()){
   idx.push(i,i+1,i+2,i,i+2,i+3)
  }
  ends.push(idx.length/3)
+ if(join&&!join.primary)continue
  // Group small services on large flat roofs. Keep them inside the footprint
  // and below the parapet, away from the central stair enclosure.
  if(!gym&&l>18&&style>.18){

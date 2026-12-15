@@ -28,7 +28,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version='dangin1'
+ const version='seams1'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -97,7 +97,8 @@ export async function tile(region){
  const monuments=new Map()
  for(const s of id==='gangnam'?gangnamLandmarks:sites){
   if(!s.structure&&s.tile!==id&&!s.rows[id])continue
-  const placed=grounded(s,D.anchors)
+  let placed=grounded(s,D.anchors)
+  if(s.id==='baekwoo')placed={...placed,districtBase:-30-placed.ground}
   const obj=s.structure?tileCrossing(s,region):makeLandmark(s.aprons?.[id]?{...placed,apron:s.aprons[id]}:placed,3)
   if(!obj)continue
   obj.position.x-=region.x;obj.position.z-=region.z
@@ -143,6 +144,12 @@ export async function tile(region){
    pin[4]=s.address
    pin[5]='삼성동 167 · 공사장 일부 재구성 · 가설동 높이 약 '+s.height+' m 추정 · 층수 미상'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SAMSEONG-167.md'
+  }
+  if(s.id==='baekwoo'){
+   if(id==='x6z2'){pin[2]=997;pin[3]=797}
+   pin[4]=s.address
+   pin[5]='지상 5층 · 높이 약 '+s.height+' m 추정 · 두 구역의 원본 윤곽 통합'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/BAEKWOO.md'
   }
   if(s.id==='samjung-hotel'){
    pin[4]=s.address

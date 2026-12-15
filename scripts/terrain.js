@@ -1,3 +1,5 @@
+import {buildingSeams} from './building-seams.js'
+import schoolSites from './school-sites.json' with {type:'json'}
 import dangin from './dangin-ground.json' with {type:'json'}
 import parishes from './parish-planting.json' with {type:'json'}
 import signs from './store-signs.json' with {type:'json'}
@@ -129,9 +131,16 @@ function entranceGrade(s,ground){
 }
 
 function prepareTerrain(){
+ const seams=buildingSeams()
  const raw=field(),buildings=field(),wood=field(),water=field()
  for(const q of regions){
   const d=source(q)
+  apartments(q.id,d)
+  const skip=new Set(Object.keys(d.apartments||{}).map(Number))
+  for(const s of sites)for(const i of s.rows[q.id]||[])skip.add(i)
+  for(const c of campuses)for(const [i] of c.rows[q.id]||[])skip.add(i)
+  for(const {i} of schoolSites[q.id]?.rows||[])skip.add(i)
+  seams.collect(q,d.buildings,skip)
   d.terrain.forEach((row,j)=>raw.set(row,index(q.x-1000,q.z-1000+j*step)))
   for(const b of d.buildings)raster(q,b[0],buildings,meters(b))
   for(const [p,k] of q.id==='c'?mangwonAreas(d):d.areas){
@@ -144,6 +153,7 @@ function prepareTerrain(){
  gradeMangwonjeong(ground,index,step)
  // Models shared by two tiles must move as a single unit. Preserve custom
  // water levels, bridge decks and separately graded historic precincts.
+ const joins=seams.resolve((x,z)=>sample(ground,x,z))
  const anchors={}
  for(const s of sites){
   if(s.large||s.localSite||s.yeoksam||s.commercial||s.park||s.structure||s.waterfront||s.royal||s.district)continue
@@ -152,6 +162,7 @@ function prepareTerrain(){
   if(Math.abs(y-before)>.1&&(s.yeouido||s.ground>y))anchors[s.id]=+y.toFixed(2)
  }
  return (q,d)=>{
+  if(joins.has(q.id))d.joins=joins.get(q.id)
   d.terrain.forEach((row,j)=>{
    const k=index(q.x-1000,q.z-1000+j*step)
    for(let i=0;i<row.length;i++)row[i]=Math.round(ground[k+i]*10)/10

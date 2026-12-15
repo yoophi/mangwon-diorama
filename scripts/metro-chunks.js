@@ -42,7 +42,8 @@ export function chunks(q,d){
  for(const [id,row] of d.buildings.entries()){
   if(row[7]?.fragment)continue
   if(custom.has(row)&&row[5]!=='롯데월드타워')continue
-  const p=row[0]
+  const join=d.joins?.[id]
+  const p=join?.outline??row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds
   if(q.id==='x9z2'&&row[1]===123&&row[3]===555)part.lotte=row
@@ -54,6 +55,7 @@ export function chunks(q,d){
     part.storeSigns??={}
     part.storeSigns[part.buildings.length]=d.storeSigns[id]
    }
+   if(join)(part.joins??={})[id]=join
    part.buildings.push(row)
    ;(part.buildingRows??=[]).push(id)
    // Share only segments which can reach another ground texture.
@@ -71,7 +73,7 @@ export function chunks(q,d){
    b[0]=Math.min(b[0],u);b[1]=Math.min(b[1],v);b[2]=Math.max(b[2],u);b[3]=Math.max(b[3],v)
    b[4]=Math.max(b[4],Math.ceil(h(u,v)+meters(row)+5))
   }
-  if(part.lotte===row)continue
+  if(part.lotte===row||join&&!join.primary)continue
   if(row[7]){
    const {angle,y,base}=row[7],c=Math.cos(angle),s=Math.sin(angle)
    const a=p.map(([x,z])=>x*c+z*s),b=p.map(([x,z])=>z*c-x*s)

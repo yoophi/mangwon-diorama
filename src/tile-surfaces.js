@@ -124,7 +124,15 @@ export function roofTexture(D){
  return texture(2048,(ctx,path)=>{
   ctx.fillStyle='white';ctx.fillRect(-1000,-1000,2000,2000)
   ctx.strokeStyle='#797979';ctx.lineWidth=1.3
-  for(const [p] of D.buildings){path(p);ctx.closePath();ctx.stroke()}
+  for(const [id,[ring]] of D.buildings.entries()){
+   const join=D.joins?.[id],p=join?.outline??ring
+   if(!join){path(p);ctx.closePath();ctx.stroke();continue}
+   ctx.beginPath()
+   for(let j=0;j<p.length;j++)if(!join.edges.includes(j)){
+    ctx.moveTo(...p[j]);ctx.lineTo(...p[(j+1)%p.length])
+   }
+   ctx.stroke()
+  }
  })
 }
 export function tilePaint(D,markings,region){

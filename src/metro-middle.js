@@ -39,7 +39,8 @@ export function middleGeometry(d){
    continue
   }
   const p=outline||[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+(u*w*c-v*depth*s)/2,z+(u*w*s+v*depth*c)/2])
-  const y=chunkHeight(d,x,z)+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
+  const join=d.joins?.[id]
+  const y=(join?.y??chunkHeight(d,x,z))+h,base=Math.min(...p.map(([u,v])=>chunkHeight(d,u,v)))-2
   if(d.hanoks?.[id]){
    hanokModel(d.hanoks[id],y-h,base,tri,false)
    ends.push(vertices.length/9)
@@ -53,6 +54,7 @@ export function middleGeometry(d){
   const low=p.map(([u,v])=>[u,base,v])
   for(let i=0;i<p.length;i++){
    const j=(i+1)%p.length
+   if(join?.edges.includes(i))continue
    tri(low[i],top[i],top[j],wall);tri(low[i],top[j],low[j],wall)
   }
   ends.push(vertices.length/9)

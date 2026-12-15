@@ -9,6 +9,7 @@ import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
 import gallery from './seocho-gallery.json' with {type:'json'}
 import annex from './kcc-annex.json' with {type:'json'}
 import works from './samseong-167.json' with {type:'json'}
+import baekwoo from './baekwoo.json' with {type:'json'}
 import samjung from './samjung-hotel.json' with {type:'json'}
 import meridien from './meridien-seoul.json' with {type:'json'}
 import lion from './lion-factory.json' with {type:'json'}
@@ -46,6 +47,8 @@ const kccAnnex={...annex,id:'kcc-annex',name:'KCC 서초사옥 별관동',addres
 const gbcWorks={...works,id:'samseong-167',name:'삼성동 GBC 공사장 동남측',address:'강남구 영동대로 512',
  alias:'삼성동 167 현대자동차 GBC 영동대로 512 옛 한전 부지 공사장 가설시설',source:'estimate',
  width:108,layer:'other',palette:'graphite'}
+const baekwooBuilding={...baekwoo,id:'baekwoo',name:'백우빌딩',address:'강남구 봉은사로 466',
+ alias:'삼성동 116 봉은사로 466 백우빌딩 Baekwoo',source:'estimate',width:40,layer:'business',palette:'brick'}
 const samjungHotel={...samjung,id:'samjung-hotel',name:'삼정호텔',address:'강남구 봉은사로 150',
  alias:'호텔삼정 삼정관광호텔 역삼동 604-11 역삼동 604-7 봉은사로 150 Hotel Samjung',source:'register',
  width:106,layer:'other',palette:'clay'}
@@ -110,7 +113,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,baekwooBuilding,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

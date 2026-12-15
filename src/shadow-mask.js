@@ -11,8 +11,8 @@ export function maskEdges(d){
  const c=new OffscreenCanvas(512,512).getContext('2d')
  c.fillStyle='white';c.fillRect(0,0,512,512)
  c.scale(512/span,512/span);c.translate(2-x,2-z);c.beginPath()
- for(const row of d.buildings){
-  const path=paths[buildingLayer(row)],p=row[0],gate=row[6]?.kind==='gate'
+ for(const [id,row] of d.buildings.entries()){
+  const path=paths[buildingLayer(row)],p=d.joins?.[d.buildingRows[id]]?.outline??row[0],gate=row[6]?.kind==='gate'
   // Keep the whole roof rim, but ground contact only at the two piers.
   if(gate)for(const wing of gateSupports(p))for(let j=0;j<wing.length;j++)
    path.push(...wing[j],...wing[(j+1)%wing.length])

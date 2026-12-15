@@ -10,6 +10,7 @@ import {commercialModel} from './commercial-models.js'
 import {seochoGallery} from './seocho-gallery.js'
 import {kccAnnex} from './kcc-annex.js'
 import {samseong167} from './samseong-167.js'
+import {baekwoo} from './baekwoo.js'
 import {samjungHotel} from './samjung-hotel.js'
 import {meridienSeoul} from './meridien-seoul.js'
 import {lionFactory} from './lion-factory.js'
@@ -60,7 +61,7 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={'samjung-hotel':samjungHotel,'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+const builders={baekwoo,'samjung-hotel':samjungHotel,'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.park==='roses'){
