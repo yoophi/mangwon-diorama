@@ -1,4 +1,4 @@
-import {applySections} from './road-sections.js'
+import {applySections,fitCrossing} from './road-sections.js'
 import structures from './road-structures.json' with {type:'json'}
 import ids from './road-ids.json' with {type:'json'}
 import {joinRoads} from '../src/road-travel.js'
@@ -51,6 +51,7 @@ export function refreshRoads(q,d){
  const row=i=>[...d.roads[i],null,null,d.roadInfo[i]]
  d.through=joins.map(([a,b,k])=>joinRoads(row(a),tunnels[k],row(b)))
  d.crossings=fixtures.filter(([u,v,c,s])=>!deckAt(x+u,z+v,c,s))
+ d.crossings=d.crossings.map(r=>fitCrossing(id,d,r))
  d.poles=d.crossings.filter(r=>r[5]).map(pole)
  d.rails=rails.filter(([u,v,c,s])=>!deckAt(x+u,z+v,c,s))
  return d

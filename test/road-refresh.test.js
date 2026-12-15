@@ -118,3 +118,14 @@ test('Hyeonchung-ro keeps junctions and separates opposing carriageways across t
   }
  }
 })
+
+test('Dongil-ro uses the directional tags and moves signal poles to the narrower kerb',()=>{
+ const data=id=>JSON.parse(readFileSync('public/tiles/'+id+'.json'))
+ const d=refreshRoads({id:'x7z1',x:14000,z:2000},data('x7z1'))
+ assert.deepEqual([d.roadInfo[4][0],d.roadInfo[438][0]],[3,4])
+ assert.deepEqual([d.roads[4][1],d.roads[438][1]],[9,12])
+ const north=refreshRoads({id:'x7z-6',x:14000,z:-12000},data('x7z-6'))
+ const signals=north.crossings.filter(r=>r[4]===9.8&&r[5])
+ assert.ok(signals.length>0)
+ for(const signal of signals)assert.ok(north.poles.some(p=>String(p)===String(pole(signal))))
+})
