@@ -250,8 +250,18 @@ def pilot(folder):
 
     z = zipfile.ZipFile(folder / "its.zip")
 
-    def get(n):
-        return io.BytesIO(z.read("MOCT_LINK." + n))
+    def get(n, table="MOCT_LINK"):
+        return io.BytesIO(z.read(table + "." + n))
+
+    nodes = shapefile.Reader(
+        **{n: get(n, "MOCT_NODE") for n in ("shp", "shx", "dbf")},
+        encoding="cp949", encodingErrors="replace",
+    )
+    bounds = (178000, 535000, 220000, 568000)
+    coords = {
+        r.record.NODE_ID: r.shape.points[0]
+        for r in nodes.iterShapeRecords(bbox=bounds, fields=["NODE_ID"])
+    }
 
     rd = shapefile.Reader(
         shp=get("shp"),
@@ -263,7 +273,8 @@ def pilot(folder):
     project = transform(pyproj.CRS.from_wkt(z.read("MOCT_LINK.prj").decode()))
     links = []
     for r in rd.iterShapeRecords(
-        bbox=(178000, 535000, 220000, 568000), fields=["ROAD_NAME", "LANES", "LINK_ID"]
+        bbox=bounds, fields=["ROAD_NAME", "LANES", "LINK_ID", "ROAD_USE",
+                             "ROAD_TYPE", "F_NODE", "T_NODE"]
     ):
         if r.record.ROAD_NAME in (
             "영동대로",
@@ -275,12 +286,25 @@ def pilot(folder):
             "동부간선로",
             "동부간선도로",
         ):
+            v = r.record
+            if v.ROAD_USE != "0" or not v.LANES or len(r.shape.parts) != 1:
+                continue
+            start, end = coords.get(v.F_NODE), coords.get(v.T_NODE)
+            if not start or not end or start == end:
+                continue
+            path = r.shape.points
+            # Directional offsets are intentional. Check against both endpoints.
+            if math.dist(start, path[0]) >= math.dist(end, path[0]) or (
+                math.dist(end, path[-1]) >= math.dist(start, path[-1])
+            ):
+                continue
             links.append(
                 [
                     r.record.ROAD_NAME.replace("동부간선도로", "동부간선로"),
                     int(r.record.LANES),
                     r.record.LINK_ID,
-                    [project(x, y) for x, y in r.shape.points],
+                    [project(x, y) for x, y in path],
+                    v.ROAD_TYPE,
                 ]
             )
     dump(folder / "pilot.json", links)
@@ -413,7 +437,13 @@ def align(folder):
     changes = json.loads(Path("scripts/road-changes.json").read_text())
     checks = json.loads((folder / "pilot.json").read_text())
     pilotNames = {r[0] for r in checks}
-    its = lookup(checks)
+    types = {i: kind for _, _, i, _, kind in checks}
+    its = lookup([r[:4] for r in checks])
+    # Only retain previously reviewed supplements. New national data matches
+    # stay local until the publication rights and cross-section are verified.
+    approved = {tuple(row) for row in json.loads(
+        Path("scripts/road-lane-approvals.json").read_text()
+    )}
     topis = lookup(vertices(folder))
     width = crossing_widths(folder)
     stats = Counter()
@@ -462,7 +492,15 @@ def align(folder):
                 pair = [its(line, name, d) for d in ([1] if one else [1, -1])]
                 if all(pair):
                     total = sum(s[0] for s in pair)
-                    ok = 2.3 <= w / total <= 5.5 and (not a[3] or a[3] == total)
+                    structures = {types[i] for _, i in pair}
+                    if a[6] not in ("", "no"):
+                        compatible = structures in ({"001"}, {"003"})
+                    else:
+                        compatible = structures == {"000"} and a[5] in ("", "0")
+                    ok = (compatible and 2.3 <= w / total <= 5.5
+                          and (a[3] == total or (not a[3] and (id, r, osm, total, pair[0][0]) in approved)))
+                    if not compatible:
+                        stats["structure_review"] += 1
                     review.append([id, r, name, osm, pair, a[3], w, ok])
                     stats["accepted" if ok else "conflict"] += 1
                     if ok:

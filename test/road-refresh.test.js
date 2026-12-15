@@ -79,3 +79,18 @@ test('traffic changes and switching to manual time preserve the shared vehicle p
  assert.equal(trafficDistance(id,-10,102),-1010)
  assert.equal(trafficDistance(id,-10,103),-1020)
 })
+
+test('only reviewed directional supplements survive the structural check',()=>{
+ const read=name=>JSON.parse(readFileSync('scripts/road-'+name+'.json'))
+ const checked=read('lane-checks'),details=read('details'),ids=read('ids')
+ const approved=read('lane-approvals')
+ for(const [q,i,state] of checked)if(state==='missing'){
+  const row=[q,i,ids[q][i],...details[q][0][i].slice(0,2)]
+  assert.ok(approved.some(r=>r.every((v,j)=>v===row[j])))
+ }
+ for(const [q,i] of [['x7z3',453],['x8z1',26],['x9z3',359]]){
+  const [n,f,link]=details[q][0][i]
+  assert.deepEqual([n,f],[0,0])
+  assert.ok(link)
+ }
+})
