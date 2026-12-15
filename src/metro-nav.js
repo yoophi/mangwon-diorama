@@ -167,6 +167,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
   else if(q.site?.park)Object.assign(goal,parkPose(q.site,innerWidth/innerHeight))
+  else if(q.site?.id==='sporex-seocho')Object.assign(goal,{a:2.52,e:.61,y:q.site.ground+14,span:Math.max(128,90*innerWidth/innerHeight)})
   else if(q.id==='B000008347'||q.site?.id==='seoun-main')Object.assign(goal,{a:.367,e:.95,y:29,span:Math.max(205,140*innerWidth/innerHeight)})
   else if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site

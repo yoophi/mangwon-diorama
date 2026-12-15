@@ -128,6 +128,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
   }
+  if(s.id==='sporex-seocho'){
+   pin[4]=s.address
+   pin[5]='신관 지상 5층 · 지하 1층 · 아치 지붕 포함 약 '+s.height+' m 추정'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SPOREX.md'
+  }
   if(s.id==='seoun-main'){
    pin[4]=s.address
    pin[5]='본관 4층 14.85 m · 건축물대장 · 외관 재구성'
