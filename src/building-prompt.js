@@ -29,7 +29,7 @@ export function promptText(target,custom,request){
 
 export function tileTarget(q,i,data){
  // A row hit from an older chunk must resolve like a hit on its replacement.
- const owner=sites.find(s=>s.localSite&&s.rows[q.id]?.includes(i))
+ const owner=sites.find(s=>(s.localSite||s.jamsil)&&s.rows[q.id]?.includes(i))
  if(owner)return siteTarget(owner)
  const originalCount=data.buildings.length
  prepareCampusBuildings(q,data)
@@ -50,7 +50,11 @@ export function rowTarget(q,i,row){
 }
 function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s
- const source=s.large?'scripts/large-buildings.tsv · '+(s.profile==='station'?'src/yeongdeungpo.js':'src/large-models.js'):
+ const source=s.jamsil==='annex'?'scripts/jamsil.py · src/jamsil-halls.js':
+  s.id==='tour-jamsilmain'?'src/tour-sites.js · src/jamsil-stadium.js':
+  s.profile==='stands'?'scripts/large-buildings.tsv · src/jamsil-ballpark.js':
+  s.jamsil&&s.large?'scripts/large-buildings.tsv · src/jamsil-halls.js':
+  s.large?'scripts/large-buildings.tsv · '+(s.profile==='station'?'src/yeongdeungpo.js':'src/large-models.js'):
   s.civic?'scripts/civic.tsv · src/civic-models.js':s.fire?'scripts/fire-stations.tsv · src/fire-models.js':s.dangin?'scripts/dangin.py · src/dangin-models.js':s.parish?'scripts/parishes.tsv · src/parish-models.js':s.localSite?'scripts/local-sites.tsv · src/local-models.js':s.yeoksam?'scripts/yeoksam.py · src/yeoksam.js':s.commercial?'scripts/commercial.tsv · src/commercial-models.js · '+s.floors+'층 · '+({register:'대장',osm:'OSM',estimate:'추정'})[s.source]:s.id==='seocho-gallery'?'scripts/seocho_gallery.py · src/seocho-gallery.js · 앞마당과 전시관 · 높이 추정':s.id==='kcc-annex'?'scripts/kcc_annex.py · src/kcc-annex.js · 대장 2층 · 대장 높이':s.id==='samseong-167'?'scripts/samseong_167.py · src/samseong-167.js · 가설시설 · 높이 추정':s.id==='baekwoo'?'scripts/baekwoo.py · src/baekwoo.js · 대장 5층 · 높이 추정':s.id==='samjung-hotel'?'scripts/samjung_hotel.py · src/samjung-hotel.js · 대장 11층 · 대장 높이':s.id==='meridien-seoul'?'scripts/meridien_seoul.py · src/meridien-seoul.js · 철거 부지 · 가림막 높이 추정':s.id==='lion-factory'?'scripts/lion_factory.py · src/lion-factory.js · 대장 2층 · 높이 추정':s.id==='leaders-one'?'scripts/leaders_one.py · src/leaders-one.js · 대장 5층 · 대장 높이':s.id==='rainbow-seocho'?'scripts/rainbow.py · src/rainbow.js · 대장 6층 · 높이 추정':s.id==='sporex-seocho'?'scripts/sporex.py · src/sporex.js · 대장 5층 · 높이 추정':s.id==='seoun-main'?'scripts/seoun.py · src/seoun.js · 본관 대장 4층':s.id==='garden-suite'?'scripts/garden_suite.py · src/garden-suite.js · 대장 23층 2개 동과 4층 중앙동':s.id==='kukkiwon'?'src/kukkiwon.js · 높이 추정':s.floating?'src/river-dining.js · src/dining-models.js':s.hall?'scripts/borough-halls.tsv · src/borough-models.js':'src/landmark-sites.js'
  return {tile,id,name,x,z,refs:Object.entries(rows),info:source+' · '+layerNames[layer]+' · 모형 높이 '+height+' m'+(s.localSite&&s.source==='estimate'?' 추정':'')}
 }

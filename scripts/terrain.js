@@ -150,6 +150,15 @@ function prepareTerrain(){
  }
  const ground=corrected(raw,buildings,wood,water)
  clearDecks(ground)
+ // Roof returns in the baseball field and first pool. Clip peaks only,
+ // fading into the shared elevation grid across the x=15000 boundary.
+ for(const [x,z,r,y] of [[14877,4776,103,23.15],[15249,4523,70,24.75]]){
+  for(let u=-9;u<=9;u++)for(let v=-9;v<=9;v++){
+   const a=(Math.round(x/step)+u)*step,b=(Math.round(z/step)+v)*step
+   const k=index(a,b),fade=clamp((Math.hypot(a-x,b-z)-r)/step,0,1)
+   if(ground[k]>y)ground[k]=y+(ground[k]-y)*fade
+  }
+ }
  gradeMangwonjeong(ground,index,step)
  // Models shared by two tiles must move as a single unit. Preserve custom
  // water levels, bridge decks and separately graded historic precincts.

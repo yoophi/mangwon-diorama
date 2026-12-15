@@ -1,3 +1,4 @@
+import jamsil from './jamsil-sites.json' with {type:'json'}
 import {civicSites} from './civic-sites.js'
 import {fireSites} from './fire-sites.js'
 import {danginOpen,danginSites} from './dangin-sites.js'
@@ -113,7 +114,13 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,baekwooBuilding,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,baekwooBuilding,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites,...jamsil)
+
+// Add metadata to the existing owners, never a second model at the same address.
+const complex=new Set(['large-34161470','large-34058480','large-34058481','large-34058482',
+ 'tour-jamsilmain','fire-1120105'])
+for(const s of sites)if(complex.has(s.id))s.jamsil='existing'
+for(const s of jamsil)s.jamsil='annex'
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

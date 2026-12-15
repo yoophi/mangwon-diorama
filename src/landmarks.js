@@ -69,7 +69,7 @@ export function makeLandmark(s,level){
   group.position.set(s.x,s.ground,s.z);group.name=s.id
   return group
  }
- if(s.large)largeModel(kit,s)
+ if(s.large||s.jamsil==='annex')largeModel(kit,s)
  else if(s.civic)civicModel(kit,s)
  else if(s.fire)fireModel(kit,s)
  else if(s.dangin)danginModel(kit,s)
@@ -89,6 +89,9 @@ export function makeLandmark(s,level){
  const group=kit.finish()
  group.position.set(s.x,s.ground,s.z)
  group.name=s.id
+ // Keep both playing surfaces legible under the night sky without a
+ // per-pitch light, additional draw call or wider scene exposure change.
+ if(s.id==='tour-jamsilmain'||s.id==='large-34161470')group.userData.floodlit=group.children[0].material
  if(s.profile==='daelim103'){
   // The other three buildings use the city shader's winter roof tint.
   const colors=group.children[0].geometry.attributes.color
@@ -107,6 +110,7 @@ export function makeLandmark(s,level){
 }
 export function lightLandmark(group,dark,quarter=0){
  group.userData.season?.(quarter)
+ group.userData.floodlit?.color.setScalar(1+dark*3.5)
  const m=group.userData.lamp
  if(m){m.emissive.set(0xffcf92);m.emissiveIntensity=dark*.42}
 }

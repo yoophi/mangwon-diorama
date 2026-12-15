@@ -11,6 +11,9 @@ for(const [x,z,angle,ref,width,roof,id,line] of data){
  const station=stationById.get(id)
  const color=(station?.lines.find(l=>l.badge===line)||station?.lines[0])?.color||'#506671'
  const p={x,z,angle,ref,width,roof,color,exit:true}
+ // The standard 10 m cover would penetrate the surveyed 34058478
+ // footprint. Keep the measured width, direction and street threshold.
+ if(id===218&&ref==='5')p.coverLength=8
  const key=Math.floor(x/500)+','+Math.floor(z/500)
  if(!groups.has(key))groups.set(key,[])
  groups.get(key).push(p)
@@ -42,7 +45,7 @@ function entrance({box,skin},p,y){
   add(0,0,4.4,3,.28,2.7,steel)
   return
  }
- const w=p.width||3.2,len=9.6
+ const w=p.width||3.2,coverLength=p.coverLength??10,len=coverLength-.4
  add(-len/2,0,-.53,len,1.36,w,0x394849)
  for(let i=0;i<10;i++)add(-.18-i*.34,0,.39-i*.024,.31,.09,w-.15,0x98a2a1)
  add(.36,0,.23,.5,.075,w,0xeabc45)
@@ -51,16 +54,16 @@ function entrance({box,skin},p,y){
   const z=sign*(w/2+.09)
   add(-len/2,z,.12,len,1.66,.2,stone)
   add(-len/2,z,1.04,len,.11,.22,steel)
-  if(cover)for(let j=0;j<4;j++)add(-j*3-.16,z,2.04,.14,2.8,.14,steel)
+  if(cover)for(let j=0;j<4;j++)add(-j*(coverLength-1)/3-.16,z,2.04,.14,2.8,.14,steel)
  }
  if(cover){
   const arc=['기타','구형','표준형'].includes(p.roof)
   const rise=p.roof==='구형'?.84:p.roof==='표준형'?.46:.68
-  const rows=[0,-10].map(u=>Array.from({length:9},(_,i)=>at(u,(i-4)*(w+.7)/8,3.39+(arc?rise*(1-((i-4)/4)**2):p.roof==='도시형'?i*.064:.12))))
+  const rows=[0,-coverLength].map(u=>Array.from({length:9},(_,i)=>at(u,(i-4)*(w+.7)/8,3.39+(arc?rise*(1-((i-4)/4)**2):p.roof==='도시형'?i*.064:.12))))
   skin(rows,p.roof==='경량형'?0xbccbd0:arc?0x719ca7:0x617682,false)
   add(-.15,0,3.15,.33,.59,w+.52,steel)
   add(.025,0,2.9,.035,.12,w+.5,p.color,true)
-  for(const sign of [-1,1])add(-4.85,sign*(w/2+.18),3.28,9.75,.26,.17,steel)
+  for(const sign of [-1,1])add(.15-coverLength/2,sign*(w/2+.18),3.28,coverLength-.25,.26,.17,steel)
  }
  const edge=w/2+.45
  add(.27,edge,1.9,.19,4.65,.19,steel)

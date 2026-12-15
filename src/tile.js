@@ -28,7 +28,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version='seams1'
+ const version='jamsil1'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -98,7 +98,7 @@ export async function tile(region){
  for(const s of id==='gangnam'?gangnamLandmarks:sites){
   if(!s.structure&&s.tile!==id&&!s.rows[id])continue
   let placed=grounded(s,D.anchors)
-  if(s.id==='baekwoo')placed={...placed,districtBase:-30-placed.ground}
+  if(s.id==='baekwoo'||s.id==='tour-jamsilmain')placed={...placed,districtBase:-30-placed.ground}
   const obj=s.structure?tileCrossing(s,region):makeLandmark(s.aprons?.[id]?{...placed,apron:s.aprons[id]}:placed,3)
   if(!obj)continue
   obj.position.x-=region.x;obj.position.z-=region.z
@@ -225,6 +225,12 @@ export async function tile(region){
    pin[4]=s.address
    pin[5]=(s.tour==='cathedral'?'국가유산청 · 본당 23 m, 종탑 45 m':'건축물대장 '+s.floors+'층 · '+s.height+' m')+' · '+s.feature+' · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/TOUR100.md#'+s.id
+  }
+  if(s.jamsil){
+   if(s.id==='tour-jamsilmain'&&id==='x8z2')pin[2]=-970
+   pin[4]=s.address
+   pin[5]=(s.source==='register'||s.id==='tour-jamsilmain'?'대장 높이 ':'추정 높이 ')+s.height+' m · 기존 경기장 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/JAMSIL.md'
   }
   if(old)D.guide.splice(D.guide.indexOf(old),1)
   if(s.large||s.commercial)D.guide.push(pin)

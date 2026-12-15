@@ -1,3 +1,5 @@
+import {ballpark} from './jamsil-ballpark.js'
+import {jamsilHalls} from './jamsil-halls.js'
 import {shell,reduce} from './tour-shell.js'
 import {commercialModel} from './commercial-models.js'
 import {stationHall} from './yeongdeungpo.js'
@@ -119,9 +121,8 @@ export function largeModel(kit,s){
  const k=shell(kit,s)
  if(s.profile==='station')stationHall(k)
  else if(s.profile==='track'||s.profile==='ball')stadium(k)
- else if(s.profile==='stands'){
-  k.solid(k.outline,-s.depth,s.height,k.glass,k.wall,true)
-  if(k.near)for(let j=1;j<6;j++)k.join(k.outline,k.outline,j*2,j*2+.5,k.trim)
- }else wideRoof(k)
+ else if(s.profile==='stands')ballpark(k)
+ else if(jamsilHalls[s.id])jamsilHalls[s.id](k)
+ else wideRoof(k)
  k.flush()
 }

@@ -1,3 +1,4 @@
+import {olympicStadium} from './jamsil-stadium.js'
 import {rect,scale} from './tour-shell.js'
 
 function cathedral(k){
@@ -107,7 +108,7 @@ function traditional(k){
 function arena(k){
  const {s,far,near,fine,solid,join,cap,skin,beam,ring,glass,roof,trim,wall}=k
  const {w,d,height:h}=s
- const closed=s.tour==='dome',m=far?12:near?56:22
+ const m=far?12:near?56:22
  const at=(a,r,y)=>[w*Math.cos(a)*r/2,y,d*Math.sin(a)*r/2]
  const ellipse=r=>ring(a=>[w*Math.cos(a)*r/2,d*Math.sin(a)*r/2],m)
  const row=(r,y,amplitude=0)=>ring(a=>at(a,r,h*(y+amplitude*Math.cos(a*2))),m)
@@ -120,38 +121,11 @@ function arena(k){
    beam(at(a,.9,0),at(a,.97,h*.58),near?.91:1.4,trim)
   }
  }
- if(closed){
-  skin([row(.99,.54),row(.92,.76),row(.62,.91),row(.16,1)],roof)
-  cap(ellipse(.16),h,glass)
-  if(near)for(let i=0;i<m;i+=2){
-   const a=i*Math.PI*2/m
-   beam(at(a,.92,h*.76),at(a,.62,h*.915),.35,trim)
-  }
-  return
- }
- skin([row(.96,.56),row(1,.87,.13),row(.89,.85,.12),row(.75,.7,.11)],trim)
- skin([row(.95,.56),row(.64,.1)],0x537e89)
- solid(ellipse(.648),-s.depth,h*.102,0xa36148,0xb06854)
- cap(ellipse(.515),h*.108,0x6b9956)
- if(near){
-  for(let i=0;i<9;i++)skin([row(.65+i*.033,.12+i*.049),row(.654+i*.033,.123+i*.049)],i%3?0x89a4ab:0xc4c4ad)
-  const pitch=rect(0,0,105,68)
-  cap(pitch,h*.116,0x5a9949)
-  function line(x1,z1,x2,z2){
-   beam([x1,h*.12,z1],[x2,h*.12,z2],.29,trim)
-  }
-  for(let i=0;i<4;i++)line(...pitch[i],...pitch[(i+1)%4])
-  line(0,-34,0,34)
-  for(const f of [-1,1]){
-   line(f*36,-20.16,f*36,20.16)
-   for(const z of [-20.16,20.16])line(f*36,z,f*52.5,z)
-  }
-  const circle=r=>ring(a=>[r*Math.cos(a),h*.12,r*Math.sin(a)],24)
-  skin([circle(9),circle(9.3)],trim)
-  if(fine)for(let i=0;i<m;i++){
-   const a=2*Math.PI*i/m,c=Math.cos(a*2)
-   beam(at(a,.75,h*(.7+.11*c)),at(a,1,h*(.86+.13*c)),.44,0x939a9e)
-  }
+ skin([row(.99,.54),row(.92,.76),row(.62,.91),row(.16,1)],roof)
+ cap(ellipse(.16),h,glass)
+ if(near)for(let i=0;i<m;i+=2){
+  const a=i*Math.PI*2/m
+  beam(at(a,.92,h*.76),at(a,.62,h*.915),.35,trim)
  }
 }
 
@@ -224,5 +198,5 @@ function civic(k){
  if(near)for(let j=0;j<10;j++)box(0,h*(.158-.008*j),front+d*(.125+.012*j),w*.58,h*.019,d*.015,j%2?trim:wall)
 }
 
-export const halls={cathedral,pagoda:traditional,gate:traditional,temple:traditional,dome:arena,stadium:arena,
+export const halls={cathedral,pagoda:traditional,gate:traditional,temple:traditional,dome:arena,stadium:olympicStadium,
  wave:civic,church:civic,colonnade:civic,memorial:civic}

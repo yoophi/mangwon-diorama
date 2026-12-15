@@ -8,11 +8,23 @@ export function fireModel(kit,s){
  const [x,z,r]=s.roof
  const top=h-Math.min(1.65,h*.088,r*.6)
  const door=Math.min(5.6,top/(1+(floors-1)*.59))
- solid(p,-s.depth,door,graphite,roof)
+ const jamsil=s.id==='fire-1120105'
+ solid(p,-s.depth,jamsil?top:door,graphite,roof)
  if(floors>1)solid(p,door,top,wall,roof)
  // The plant enclosure stays inside the roof even on L-shaped buildings.
  const w=Math.min(r*1.32,9),d=Math.min(r,5)
  solid(rect(x,z,w,d),top,h,wall,0xc3c4bb)
+ if(jamsil&&near){
+  // The Olympic complex has a single-storey rectangular apparatus hall.
+  // Continue its garage canopy around the corner and split the roof vents.
+  kit.box(0,door*.85,-13.75,43,.32,1.7,white)
+  kit.box(0,door*.85,-14.62,43,.21,.1,red)
+  for(let i=0;i<4;i++){
+   const u=2+i*5
+   solid(rect(u,0,3,7),top,h-.18,wall,graphite)
+   if(fine)for(let j=-3;j<=3;j++)kit.box(u,h-.14,j,3,.08,.19,white)
+  }
+ }
  if(near)for(let i=-1;i<=1;i++)kit.box(x+i*w*.24,top+(h-top)*.5,z+d*.5,w*.18,(h-top)*.54,.09,graphite)
 
  for(let i=0;i<p.length;i++){
