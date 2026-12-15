@@ -1,3 +1,4 @@
+import {civicModel} from './civic-models.js'
 import {fireModel} from './fire-models.js'
 import {danginModel} from './dangin-models.js'
 import {parishModel} from "./parish-models.js"
@@ -57,6 +58,7 @@ export function makeLandmark(s,level){
   return group
  }
  if(s.large)largeModel(kit,s)
+ else if(s.civic)civicModel(kit,s)
  else if(s.fire)fireModel(kit,s)
  else if(s.dangin)danginModel(kit,s)
  else if(s.parish)parishModel(kit,s)

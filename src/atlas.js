@@ -1,4 +1,4 @@
-import {firePose} from './fire-sites.js'
+import {streetPose} from './street-facing.js'
 import {roseMatch} from './rose-site.js'
 import {bikeControl} from './bike-roads.js'
 import {railSurface} from './rail-surface.js'
@@ -164,8 +164,8 @@ function place(tile,p){
  if(monument){
   const {s,obj}=monument
   if(!layers.ground||onlyTerrain()||!layers[s.layer]){reset();return}
-  if(s.fire){
-   const pose=firePose(s,innerWidth/innerHeight)
+  if(s.fire||s.civic){
+   const pose=streetPose(s,innerWidth/innerHeight)
    move(s.x,s.z,pose.span,pose.y,pose.a,Math.PI/2-pose.e)
   }
   else if(s.id==='kukkiwon')move(s.x,s.z,max(112,68*innerWidth/innerHeight),obj.position.y+s.height*.43,-.06,1.12)
@@ -466,7 +466,7 @@ function find(group){
    for(const p of t.D.guide){
     if(group&&p[0]!==group)continue
     const site=t.monuments.get(p)?.s
-    const alias=site?.park==='roses'||site?.fire||site?.parish||site?.dangin?site.alias:''
+    const alias=site?.park==='roses'||site?.civic||site?.fire||site?.parish||site?.dangin?site.alias:''
     if(!(t.name+p[0]+p[1]+p[4]+alias).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)

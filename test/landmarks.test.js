@@ -1,3 +1,4 @@
+import {civicSites} from '../src/civic-sites.js'
 import {fireSites} from '../src/fire-sites.js'
 import {danginSites} from '../src/dangin-sites.js'
 import {parishSites} from "../src/parish-sites.js"
@@ -21,7 +22,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,62+fireSites.length+danginSites.length+parishSites.length+largeSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
+ assert.equal(sites.length,62+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)
@@ -68,7 +69,7 @@ test('서초사옥 세 동의 대장 높이 및 강남 별도 구역과의 중�
  const d=JSON.parse(readFileSync('public/tiles/gangnam.json'))
  assert.deepEqual(gangnamSites.map(s=>s.height),[149.82,150,199.28])
  const removed=replacements('gangnam',d.buildings)
- assert.equal(removed.size,10+gangnamCommercial.flatMap(s=>s.rows.gangnam).length)
+ assert.equal(removed.size,10+civicSites.filter(s=>s.gangnam).length+gangnamCommercial.flatMap(s=>s.rows.gangnam).length)
  for(const s of gangnamTour){
   const row=d.buildings[s.rows.gangnam[0]]
   assert(removed.has(row))
