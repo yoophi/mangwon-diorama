@@ -85,3 +85,19 @@ node scripts/audit-road-grades.js
 ```sh
 run_road_python scripts/road-z.py "$R/A2_LINK.shp" "$R/metadata.json" > "$R/check-z.json"
 ```
+
+## 정밀도로지도 표고 변환 검증 추가
+
+2026-12-15 · 기존 4개 지점에 현충로 x3z3 행 202를 추가했다. [국토정보플랫폼 정밀도로지도](https://map.ngii.go.kr/ms/pblictn/preciseRoadMap.do)에서 서울동작·서울생활권 배포 목록을 확인했다. 다운로드에는 로그인이 필요하며 실제 범위와 측량일은 확인하지 못했다. 이번에 실측 표고를 적용한 구간은 **0개**다.
+
+[국토지리정보원 고시 제4조](https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000229524)에 따라 원본 수직 기준과 변환 근거를 확인한다. 기존 KVD1964 정표고는 그대로 읽는다. 타원체고라면 [PROJ 수직 격자 변환](https://proj.org/en/stable/operations/transformations/vgridshift.html)으로 지오이드고를 차감한다. 지오이드고를 미터로 담은 호환 GTX·GeoTIFF 격자를 별도로 준비한다. 수평 좌표계만 보고 높이 기준을 지정하지 않는다.
+
+- 공통 메타데이터는 `unit` m, `surveyDate` ISO 날짜, `evidence` 측량 근거이며 `vertical`은 KVD1964 또는 ellipsoidal이다.
+- 타원체고에는 `target` KVD1964, `geoidModel` 명칭과 판, `gridSha256` 해시, `controls` 검증점 배열이 필요하다. 각 검증점은 경도·위도·타원체고·확인된 표고 순이다. 독립 검증점 오차가 0.1 m를 초과하거나 적용 범위를 벗어나면 변환을 중단한다. 이 허용치는 프로젝트 검사 기준이다.
+- 검증기는 검토용 후보만 출력한다. 공개 배포 조건과 해당 차도의 상·하부 구분, 기존 지형의 수직 기준, 접속부 단차를 확인한 후 적용한다. 합성 자료를 지도에 반영하지 않는다.
+
+```sh
+run_road_python scripts/test-road-z.py
+run_road_python scripts/road-z.py "$R/A2_LINK.shp" "$R/metadata.json" \
+  --geoid-grid "$R/geoid.gtx" > "$R/check-z.json"
+```
