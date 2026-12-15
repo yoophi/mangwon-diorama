@@ -129,6 +129,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
   }
+  if(s.id==='leaders-one'){
+   pin[4]=s.address
+   pin[5]='상가동 · 대장 지상 5층 · 지하 3층 · 높이 '+s.height+' m · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/LEADERS-ONE.md'
+  }
   if(s.id==='rainbow-seocho'){
    pin[4]=s.address
    pin[5]='무지개쇼핑센터 · 대장 지상 6층 · 지하 2층 · 옥탑 포함 약 '+s.height+' m 추정'
