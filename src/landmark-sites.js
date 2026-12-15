@@ -9,6 +9,7 @@ import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
 import gallery from './seocho-gallery.json' with {type:'json'}
 import annex from './kcc-annex.json' with {type:'json'}
 import works from './samseong-167.json' with {type:'json'}
+import samjung from './samjung-hotel.json' with {type:'json'}
 import meridien from './meridien-seoul.json' with {type:'json'}
 import lion from './lion-factory.json' with {type:'json'}
 import leaders from './leaders-one.json' with {type:'json'}
@@ -45,6 +46,9 @@ const kccAnnex={...annex,id:'kcc-annex',name:'KCC 서초사옥 별관동',addres
 const gbcWorks={...works,id:'samseong-167',name:'삼성동 GBC 공사장 동남측',address:'강남구 영동대로 512',
  alias:'삼성동 167 현대자동차 GBC 영동대로 512 옛 한전 부지 공사장 가설시설',source:'estimate',
  width:108,layer:'other',palette:'graphite'}
+const samjungHotel={...samjung,id:'samjung-hotel',name:'삼정호텔',address:'강남구 봉은사로 150',
+ alias:'호텔삼정 삼정관광호텔 역삼동 604-11 역삼동 604-7 봉은사로 150 Hotel Samjung',source:'register',
+ width:106,layer:'other',palette:'clay'}
 const meridienSeoul={...meridien,id:'meridien-seoul',name:'옛 르메르디앙 서울 부지 공사장',address:'강남구 봉은사로 120',
  alias:'르메르디앙서울호텔 리츠칼튼 서울 역삼동 602 봉은사로 120 Le Méridien Seoul Ritz Carlton',source:'estimate',
  width:177,layer:'other',palette:'sand'}
@@ -106,7 +110,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

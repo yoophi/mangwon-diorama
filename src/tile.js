@@ -144,6 +144,11 @@ export async function tile(region){
    pin[5]='삼성동 167 · 공사장 일부 재구성 · 가설동 높이 약 '+s.height+' m 추정 · 층수 미상'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SAMSEONG-167.md'
   }
+  if(s.id==='samjung-hotel'){
+   pin[4]=s.address
+   pin[5]='건축물대장 지상 11층 · 높이 '+s.height+' m · 객실동과 곡면 차양 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SAMJUNG-HOTEL.md'
+  }
   if(s.id==='meridien-seoul'){
    if(id!=='gangnam')clipToTile(obj,region)
    // The eastern fragment is in a separately opened atlas cell.
