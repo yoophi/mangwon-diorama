@@ -1,3 +1,4 @@
+import {gradeRoads,roadSegments} from './road-grade.js'
 import {buildingSeams} from './building-seams.js'
 import schoolSites from './school-sites.json' with {type:'json'}
 import dangin from './dangin-ground.json' with {type:'json'}
@@ -14,8 +15,9 @@ import {inside,mangwonAreas} from '../src/geography.js'
 import {meters} from '../src/heights.js'
 import {riverSites} from '../src/han-crossings.js'
 import {prepareParks} from './park-pads.js'
-import {sites} from '../src/landmark-sites.js'
-import {regions} from '../src/regions.js'
+import {gangnamLandmarks,sites} from '../src/landmark-sites.js'
+import {storePanel} from '../src/store-signs.js'
+import {regions,gangnam} from '../src/regions.js'
 import {left,north,width,depth,clamp} from '../src/metro-grid.js'
 import {prepareIlgam} from '../src/ilgam.js'
 
@@ -27,12 +29,12 @@ const field=()=>new Float32Array(cols*rows)
 const filename=q=>(q.id==='c'?'map':'tiles/'+q.id)+'.json'
 const source=q=>JSON.parse(readFileSync('public/'+filename(q)))
 
-function raster(q,polygon,target,value){
+function raster(q,polygon,target,value,offset){
  const xs=polygon.map(p=>p[0]),zs=polygon.map(p=>p[1])
  const x0=Math.ceil(Math.min(...xs)/step),x1=Math.floor(Math.max(...xs)/step)
  const z0=Math.ceil(Math.min(...zs)/step),z1=Math.floor(Math.max(...zs)/step)
  for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
-  const x=i*step,z=j*step,k=index(q.x+x,q.z+z)
+  const x=i*step,z=j*step,k=offset(q.x+x,q.z+z)
   if(target[k]<value&&inside([x,z],polygon))target[k]=value
  }
 }
@@ -130,11 +132,68 @@ function entranceGrade(s,ground){
  }))
 }
 
+function collectSurface(q,d,{water,wood,buildings,roads,shops,offset}){
+ roads.push(roadSegments(q,d.roads))
+ for(const b of d.buildings)raster(q,b[0],buildings,meters(b),offset)
+ for(const [p,k] of q.id==='c'?mangwonAreas(d):d.areas){
+  if(k==='wood'||k==='forest')raster(q,p,wood,1,offset)
+  if(k==='water')raster(q,p,water,1,offset)
+ }
+ for(const [id,edge,bay,brand,floor] of signs[q.id]||[]){
+  const b=d.buildings[id],p=b[0]
+  // Same wall base and roof allowance as cityModel.
+  const {cx,cz,y,height}=storePanel(p,[edge,bay,brand,floor],0,meters(b)+.03,b[1]||2)
+  shops.push({point:[q.x+cx,q.z+cz],ring:p.map(([x,z])=>[x+q.x,z+q.z]),bottom:y-height/2-.35})
+ }
+}
+
+// Existing sloped forecourts and construction pads have fixed entrance levels.
+// Storefront clearances depend on the difference between the building's mean
+// footing and the pavement at the sign. Restore only cells that would bury it.
+function gradeSurface(ground,grid,models){
+ const {left,north,cols,roads,shops}=grid
+ const rows=ground.length/cols
+ const before=ground.slice()
+ gradeRoads(ground,roads,grid)
+ for(const s of models){
+  if(s.grade==null&&s.rise==null&&s.slope==null)continue
+  const u=(s.x-left)/step,v=(s.z-north)/step,r=s.width/(2*step)+3
+  for(let j=Math.max(0,Math.ceil(v-r));j<=Math.min(v+r,rows-1);j++)
+   for(let i=Math.max(0,Math.ceil(u-r));i<=Math.min(u+r,cols-1);i++){
+    const k=j*cols+i,keep=clamp((r-Math.hypot(i-u,j-v))/2,0,1)
+    ground[k]+=keep*(before[k]-ground[k])
+   }
+ }
+ function cell([x,z],restore=false){
+  const u=clamp((x-left)/step,0,cols-1),v=clamp((z-north)/step,0,rows-1)
+  const i=Math.min(cols-2,Math.floor(u)),j=Math.min(rows-2,Math.floor(v)),k=j*cols+i
+  if(restore)for(const n of [k,k+1,k+cols,k+cols+1])ground[n]=before[n]
+  const h=n=>Math.round(ground[n]*10)/10
+  const row=n=>h(n)*(1-u+i)+h(n+1)*(u-i)
+  return row(k)*(1-v+j)+row(k+cols)*(v-j)
+ }
+ // Adjacent shops may share samples. Each pass can only restore more cells.
+ let changed
+ do{
+  changed=false
+  for(const shop of shops){
+   if(shop.fixed)continue
+   const {point,ring,bottom}=shop
+   const mean=ring.reduce((sum,p)=>sum+cell(p),0)/ring.length
+   if(bottom+mean-cell(point)>1.65)continue
+   for(const p of [...ring,point])cell(p,true)
+   shop.fixed=changed=true
+  }
+ }while(changed)
+}
+
 function prepareTerrain(){
  const seams=buildingSeams()
  const raw=field(),buildings=field(),wood=field(),water=field()
+ const grid={left,north,cols,step,buildings,wood,water,roads:[],shops:[],offset:index}
  for(const q of regions){
   const d=source(q)
+  collectSurface(q,d,grid)
   apartments(q.id,d)
   const skip=new Set(Object.keys(d.apartments||{}).map(Number))
   for(const s of sites)for(const i of s.rows[q.id]||[])skip.add(i)
@@ -142,13 +201,9 @@ function prepareTerrain(){
   for(const {i} of schoolSites[q.id]?.rows||[])skip.add(i)
   seams.collect(q,d.buildings,skip)
   d.terrain.forEach((row,j)=>raw.set(row,index(q.x-1000,q.z-1000+j*step)))
-  for(const b of d.buildings)raster(q,b[0],buildings,meters(b))
-  for(const [p,k] of q.id==='c'?mangwonAreas(d):d.areas){
-   if(k==='wood'||k==='forest')raster(q,p,wood,1)
-   if(k==='water')raster(q,p,water,1)
-  }
  }
  const ground=corrected(raw,buildings,wood,water)
+ gradeSurface(ground,grid,sites)
  clearDecks(ground)
  // Roof returns in the baseball field and first pool. Clip peaks only,
  // fading into the shared elevation grid across the x=15000 boundary.
@@ -235,6 +290,16 @@ for(const q of regions){
 }
 
 const solo=JSON.parse(readFileSync('public/tiles/gangnam.json'))
+// The standalone Gangnam cutout has its own grid origin.
+const surface=Float32Array.from(solo.terrain.flat())
+const masks=()=>new Float32Array(surface.length)
+const grid={left:-1000,north:-1000,cols:129,step,buildings:masks(),wood:masks(),water:masks(),
+ roads:[],shops:[],offset:(x,z)=>(z+1000)/step*129+(x+1000)/step}
+collectSurface(gangnam,solo,grid)
+gradeSurface(surface,grid,gangnamLandmarks)
+solo.terrain.forEach((row,j)=>{
+ for(let i=0;i<row.length;i++)row[i]=Math.round(surface[j*129+i]*10)/10
+})
 apartments('gangnam',solo)
 applyStores('gangnam',solo)
 writeFileSync('dist/tiles/gangnam.json',JSON.stringify(solo))
