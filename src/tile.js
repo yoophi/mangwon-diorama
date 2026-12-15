@@ -128,6 +128,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
   }
+  if(s.id==='seoun-main'){
+   pin[4]=s.address
+   pin[5]='본관 4층 14.85 m · 건축물대장 · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SEOUN.md'
+  }
   if(s.id==='garden-suite'){
    pin[4]=s.address
    pin[5]='주거동 23층 84.6 m 두 동 · 중앙동 4층 20.4 m · 건축물대장 · 외관 재구성'

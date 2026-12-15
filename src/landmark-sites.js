@@ -6,6 +6,7 @@ import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
 import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
+import seoun from './seoun.json' with {type:'json'}
 import suite from './garden-suite.json' with {type:'json'}
 import hall from './kukkiwon.json' with {type:'json'}
 import {boroughHalls} from './borough-sites.js'
@@ -28,10 +29,13 @@ export function grounded(s,anchors){
 const kukkiwon={...hall,id:'kukkiwon',name:'국기원',address:'강남구 테헤란로7길 32',
  alias:'세계태권도본부 태권도장 역삼동 635 역삼공원 강남구 테헤란로7길 32 Kukkiwon',
  width:92,frame:75,layer:'business',palette:'cream'}
+const seounMain={...seoun,id:'seoun-main',schoolId:'B000008347',name:'서운중학교',address:'서초구 서운로 115',
+ alias:'서운중학교 본관 서초동 1325-1 서초구 서운로 115',layer:'other',palette:'cream',
+ width:Math.ceil(Math.hypot(seoun.w,seoun.d))+10,frame:150}
 const gardenSuite={...suite,id:'garden-suite',name:'삼성서초가든스위트',address:'서초구 서운로 122',
  alias:'서초삼성가든스위트 서초동 1326 서초구 서운로 122 Seocho Garden Suite',
  width:Math.ceil(Math.hypot(suite.w,suite.d))+10,frame:170,layer:'homes',palette:'cream'}
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
  tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
  x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -71,7 +75,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

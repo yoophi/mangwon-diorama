@@ -167,6 +167,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
   else if(q.site?.park)Object.assign(goal,parkPose(q.site,innerWidth/innerHeight))
+  else if(q.id==='B000008347'||q.site?.id==='seoun-main')Object.assign(goal,{a:.367,e:.95,y:29,span:Math.max(205,140*innerWidth/innerHeight)})
   else if(q.site){
    const {ground,height,frame:width=q.site.width,id,angle}=q.site
    // Approach gates from their open side and keep the whole tower in frame.
@@ -411,7 +412,9 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    const visits=diningPlaces(all).filter(q=>(q.name+q.alias).replace(/\s/g,'').toLowerCase().includes(term))
    // Preserve an exact landmark search, including the full three-island view.
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
-   items=[...campusMatches(query),...schoolMatches(query),...named,...regions,...bikePlaces,...firePoints,...civicPoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
+   const schools=schoolMatches(query)
+   const listedSchools=new Set(schools.map(q=>q.id))
+   items=[...campusMatches(query),...schools,...named,...regions,...bikePlaces,...firePoints,...civicPoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)&&!listedSchools.has(q.site?.schoolId)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
    if(term.endsWith('경찰서')){
     const exact=items.findIndex(q=>(q.civic||q.site?.civic)==='police'&&q.name.endsWith(term))
     if(exact>0)items.unshift(...items.splice(exact,1))

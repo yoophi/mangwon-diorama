@@ -68,7 +68,7 @@ test('학교 외곽, 지붕, 수목과 운동장은 원본 조각을 중복 소�
    trees.add(key)
   }
  }
- assert.deepEqual([matched.size,total,added,updated,tops],[1797,4605,30,9,3807])
+ assert.deepEqual([matched.size,total,added,updated,tops],[1797,4604,30,9,3806])
  assert.deepEqual([fields,fieldSchools.size,trees.size,planted],[1881,1564,19359,19334])
 })
 

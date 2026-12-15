@@ -168,6 +168,7 @@ function place(tile,p){
    const pose=streetPose(s,innerWidth/innerHeight)
    move(s.x,s.z,pose.span,pose.y,pose.a,Math.PI/2-pose.e)
   }
+  else if(s.id==='seoun-main')move(s.x,s.z,max(205,140*innerWidth/innerHeight),s.ground+8,.367,.62)
   else if(s.id==='garden-suite')move(s.x,s.z,max(245,168*innerWidth/innerHeight),s.ground+s.height*.45,-1.18,1.08)
   else if(s.id==='kukkiwon')move(s.x,s.z,max(112,68*innerWidth/innerHeight),obj.position.y+s.height*.43,-.06,1.12)
   else move(s.x,s.z,max(s.width*1.7,(s.height+s.width*.5)*innerWidth/innerHeight*1.45),s.ground+s.height*.43)
@@ -467,7 +468,7 @@ function find(group){
    for(const p of t.D.guide){
     if(group&&p[0]!==group)continue
     const site=t.monuments.get(p)?.s
-    const alias=site?.id==='garden-suite'||site?.park==='roses'||site?.civic||site?.fire||site?.parish||site?.dangin?site.alias:''
+    const alias=site?.schoolId||site?.id==='garden-suite'||site?.park==='roses'||site?.civic||site?.fire||site?.parish||site?.dangin?site.alias:''
     if(!(t.name+p[0]+p[1]+p[4]+alias).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)
