@@ -134,6 +134,11 @@ export async function tile(region){
    pin[5]='서초동 1322-4 · 앞마당과 전시관 재구성 · 높이 약 '+s.height+' m 추정'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SEOCHO-GALLERY.md'
   }
+  if(s.id==='kcc-annex'){
+   pin[4]=s.address
+   pin[5]='2020년 별관 · 일반철골구조 · 대장 지상 2층 · 높이 '+s.height+' m · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/KCC-ANNEX.md'
+  }
   if(s.id==='lion-factory'){
    pin[4]=s.address
    pin[5]='1972년 공장 · 대장 지상 2층 · 지하 1층 · 높이 약 '+s.height+' m 추정 · 외관 재구성'

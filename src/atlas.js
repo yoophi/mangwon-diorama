@@ -169,6 +169,7 @@ function place(tile,p){
    move(s.x,s.z,pose.span,pose.y,pose.a,Math.PI/2-pose.e)
   }
   else if(s.id==='seocho-gallery')move(s.x+6,s.z+19,max(140,95*innerWidth/innerHeight),s.ground+8,3.76,.95)
+  else if(s.id==='kcc-annex')move(s.x,s.z,max(76,55*innerWidth/innerHeight),s.ground+3,2.26,1)
   else if(s.id==='lion-factory')move(s.x,s.z,max(94,66*innerWidth/innerHeight),s.ground+4,2.35,.8)
   else if(s.id==='leaders-one')move(s.x,s.z,max(110,77*innerWidth/innerHeight),s.ground+13,-2.1,.99)
   else if(s.id==='rainbow-seocho')move(s.x,s.z,max(98,68*innerWidth/innerHeight),s.ground+10,.69,.89)
@@ -473,7 +474,7 @@ function find(group){
    for(const p of t.D.guide){
     if(group&&p[0]!==group)continue
     const site=t.monuments.get(p)?.s
-    const alias=site?.id==='seocho-gallery'||site?.id==='lion-factory'||site?.id==='leaders-one'||site?.id==='rainbow-seocho'||site?.id==='sporex-seocho'||site?.schoolId||site?.id==='garden-suite'||site?.park==='roses'||site?.civic||site?.fire||site?.parish||site?.dangin?site.alias:''
+    const alias=site?.id==='kcc-annex'||site?.id==='seocho-gallery'||site?.id==='lion-factory'||site?.id==='leaders-one'||site?.id==='rainbow-seocho'||site?.id==='sporex-seocho'||site?.schoolId||site?.id==='garden-suite'||site?.park==='roses'||site?.civic||site?.fire||site?.parish||site?.dangin?site.alias:''
     if(!(t.name+p[0]+p[1]+p[4]+alias).replace(/\s/g,'').includes(term))continue
     const id=p[1]+'|'+Math.round(p[2]/20)+'|'+Math.round(p[3]/20)
     const url=objectUrl(p)
