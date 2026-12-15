@@ -38,7 +38,7 @@ export function tileMarkings(roads){
   if(info?.[0])stripes.push(...laneLines(info,w))
   else if(!one)stripes.push(['center',0])
   for(const side of [-1,1]){
-   if(kind!=='trunk')stripes.push(['paving',side*(w/2+1)])
+   if(kind!=='trunk'&&!(side<0&&info?.[4]==='divided'))stripes.push(['paving',side*(w/2+1)])
    stripes.push(['curb',side*(w/2+.14)],['edge',side*(w/2-.18)])
    if(w>10&&!info?.[0])stripes.push(['dash',side*w/4])
   }

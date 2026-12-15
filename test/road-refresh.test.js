@@ -94,3 +94,27 @@ test('only reviewed directional supplements survive the structural check',()=>{
   assert.ok(link)
  }
 })
+
+test('Hyeonchung-ro keeps junctions and separates opposing carriageways across tiles',()=>{
+ const pairs={x2z2:[[104,627]],x3z2:[[71,440]],x3z3:[[1,13],[179,416],[89,416],[76,88],[202,87]]}
+ for(const [id,rows] of Object.entries(pairs)){
+  const raw=JSON.parse(readFileSync('public/tiles/'+id+'.json'))
+  const d=refreshRoads({id,x:+id[1]*2000,z:+id[3]*2000},structuredClone(raw))
+  const hits=new Map()
+  for(const [p] of raw.roads)for(const v of p)hits.set(String(v),(hits.get(String(v))||0)+1)
+  for(const [i,j] of rows)for(const [a,b] of [[i,j],[j,i]]){
+   const [p,w]=d.roads[a],[line,width]=d.roads[b]
+   assert.equal(d.roadInfo[a][0],d.roadInfo[a][1])
+   for(const [k,pt] of p.entries()){
+    const v=raw.roads[a][0][k]
+    if(!k||k===p.length-1||hits.get(String(v))>1)assert.deepEqual(pt,v)
+    const [x,z]=pt
+    for(let m=1;m<line.length;m++){
+     const [u,v]=line[m-1],dx=line[m][0]-u,dz=line[m][1]-v
+     const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
+     assert.ok(Math.hypot(x-u-dx*t,z-v-dz*t)>(w+width)/2,id+' '+a+' vs '+b)
+    }
+   }
+  }
+ }
+})

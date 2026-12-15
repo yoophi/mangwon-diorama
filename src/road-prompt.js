@@ -38,6 +38,7 @@ export function roadCandidates(q,rows,point,tolerance){
   const [lanes,forward,along,back]=info||[]
   const label=nameOf(kind,name)
   const details=[kind,'모델 폭 '+width+' m',one?'일방통행':'일방통행 표시 없음']
+  if(info?.[4]==='divided')details.push('분리차도 추정 단면')
   if(lanes)details.push(lanes+'차로'+(one?'':' (정방향 '+forward+' · 역방향 '+(lanes-forward)+')'))
   // A mapped pedestrian crossing often passes over the exact centre of a carriageway.
   const priority=near.distance>width/2?2:paths.has(kind)?1:0

@@ -1,3 +1,4 @@
+import {applySections} from './road-sections.js'
 import {pole} from '../src/road-furniture.js'
 // Generated with scripts/road-refresh.py. Never shift a sparse overlay to a
 // different road when the original dataset is replaced or re-ordered.
@@ -16,7 +17,8 @@ export function refreshRoads(q,d){
   d.roads[i][2]=label
  }
  const [x,z]=origin(q),[info,fixtures,rails]=details[id]
- d.roadInfo=info
+ d.roadInfo={...info}
+ applySections(id,d)
  d.crossings=fixtures.filter(([u,v,c,s])=>!deckAt(x+u,z+v,c,s))
  d.poles=d.crossings.filter(r=>r[5]).map(pole)
  d.rails=rails.filter(([u,v,c,s])=>!deckAt(x+u,z+v,c,s))

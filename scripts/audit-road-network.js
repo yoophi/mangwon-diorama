@@ -37,7 +37,7 @@ for(const q of [...regions,gangnam]){
  for(const key of ['poles','rails','crossings'])assert.deepEqual(d[key],src[key])
  for(const [i,[n,f,a,b]] of Object.entries(d.roadInfo)){
   const [,w,,one]=d.roads[i]
-  assert.ok(ids[id][i])
+  assert.ok(ids[id][i]||d.roadInfo[i][4]==='divided')
   if(n){
    assert.ok(f>=1&&f<=n&&!!one===(n===f)&&w/n>=2.3&&w/n<=5.5)
    totals.lanes++
