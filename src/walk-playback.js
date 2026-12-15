@@ -37,6 +37,16 @@ export function playback({scene,stream,update,nav,edit}){
  }
  let speed=1
  const active=()=>!hud.hidden
+ const passInputs=[$('walkPass'),$('ridePass')]
+ for(const input of passInputs){
+  input.checked=settings.passThrough
+  input.onchange=()=>{
+   settings.passThrough=input.checked
+   for(const other of passInputs)other.checked=settings.passThrough
+   saveWalkSetting('passThrough',settings.passThrough)
+   if(active())replan()
+  }
+ }
  const sizeInputs=[$('walkSize'),$('rideSize')]
  function chooseSize(m){
   rig.height=m
@@ -68,17 +78,19 @@ export function playback({scene,stream,update,nav,edit}){
   update()
  }
  function replan(){
-  planning=true;problem=''
+  planning=!settings.passThrough;problem=''
   const waiting=$('walkWaiting')
-  waiting.hidden=false
-  waiting.textContent='건물을 피하는 경로를 계산 중…'
-  refresh()
-  planner.plan(original,rig.height,(error,corrected)=>{
+  if(planning){
+   waiting.hidden=false
+   waiting.textContent='건물을 피하는 경로를 계산 중…'
+   refresh()
+  }
+  planner.plan(original,{height:rig.height,passThrough:settings.passThrough},(error,corrected)=>{
    planning=false
    if(error){
     problem=waiting.textContent=error
    }else{
-    // Keep progress relative to the same pair of waypoints on a size change.
+    // Keep progress relative to the same pair of waypoints when changing size or collision mode.
     const i=trail.stops.findIndex(s=>s>distance)
     const t=i>0?(distance-trail.stops[i-1])/(trail.stops[i]-trail.stops[i-1]):1
     trail=corrected

@@ -41,11 +41,7 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
  }
  const points=[],markers=[],handles=[],insertions=[]
  const planner=walkPlanner()
- let coords=[],pending=false,problem='',timer
- function cancelPlan(){
-  clearTimeout(timer)
-  planner.cancel()
- }
+ let coords=[],pending=false,problem=''
  const midpoint=i=>trail.sample((trail.stops[i-1]+trail.stops[i])/2)
  let editing=false,trail=route(points)
  const valid=p=>p&&p.x>=left&&p.x<right&&p.z>=north&&p.z<south
@@ -53,16 +49,18 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
  function refresh(){
   coords=[]
   trail=route(points)
-  cancelPlan()
   problem=''
   pending=points.length>1
-  if(pending)timer=setTimeout(()=>planner.plan(points,+$('walkSize').value,(error,corrected)=>{
+  if(!pending)planner.cancel()
+  else planner.plan(points,{
+   height:+$('walkSize').value,passThrough:$('walkPass').checked,delay:100
+  },(error,corrected)=>{
    pending=false
    problem=error||''
    if(corrected)trail=corrected
    coords=[]
    update()
-  }),100)
+  })
   $('walkUndo').disabled=$('walkClear').disabled=!points.length
   const count=Math.max(0,points.length-1)
   while(handles.length>count)handles.pop().remove()
@@ -99,7 +97,7 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   button.setAttribute('aria-pressed',open)
   editor.hidden=marks.hidden=!open
   if(open)refresh()
-  else{cancelPlan();update()}
+  else{planner.cancel();update()}
  }
  function insert(i,p){
   if(!p||!apart(p,i-1)||!apart(p,i))return
@@ -166,7 +164,7 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   refresh()
  }
  $('walkExample').onclick=example
- $('walkSize').addEventListener('change',()=>{if(editing)refresh()})
+ for(const id of ['walkSize','walkPass'])$(id).addEventListener('change',()=>{if(editing)refresh()})
  $('walkStart').onclick=()=>{
   if(!enabled()||pending||!trail.length)return
   if(problem){refresh();return}

@@ -3,13 +3,22 @@ import {route} from './walk-route.js'
 
 // A later drag, height change or exit must never apply an older worker reply.
 export function walkPlanner(){
- let worker
+ let worker,timer
  function cancel(){
+  clearTimeout(timer)
   worker?.terminate()
   worker=null
  }
- function plan(points,height,done){
+ function plan(points,{height,passThrough,delay=0},done){
   cancel()
+  if(passThrough){
+   done(null,route(points))
+   return
+  }
+  if(delay)timer=setTimeout(()=>detour(points,height,done),delay)
+  else detour(points,height,done)
+ }
+ function detour(points,height,done){
   const failure='경로를 계산하지 못했습니다. 다시 시도해 주세요.'
   let task
   try{task=new Worker('./walk-worker.js'+dataVersion,{type:'module'})}
