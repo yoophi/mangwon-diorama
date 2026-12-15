@@ -128,6 +128,11 @@ export async function tile(region){
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
   }
+  if(s.id==='garden-suite'){
+   pin[4]=s.address
+   pin[5]='주거동 23층 84.6 m 두 동 · 중앙동 4층 20.4 m · 건축물대장 · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/GARDEN-SUITE.md'
+  }
   if(s.id==='kukkiwon'){
    pin[4]=s.address
    pin[5]='지상 3층 · 지하 1층 태권도장 · 높이 '+s.height+' m 추정 · 서울미래유산 2013-025'
