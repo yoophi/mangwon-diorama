@@ -1,5 +1,6 @@
+import {civicCategory,civicLabels,civicMatches,civicPoints} from './civic-sites.js'
 import {fireMatches,firePoints} from './fire-search.js'
-import {firePose} from './fire-sites.js'
+import {streetPose} from './street-facing.js'
 import {schoolMatches} from './school-search.js'
 import {roseMatch} from './rose-site.js'
 import {commercialPlaces,heightSources} from './commercial-sites.js'
@@ -162,7 +163,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   }
   if(q.residence)Object.assign(goal,{y:q.y+q.h*.46,span:Math.max(255,(q.h+55)*innerWidth/innerHeight*1.4),a:.36,e:.57})
   if(q.dining||q.site?.floating)Object.assign(goal,diningPose(q,innerWidth/innerHeight))
-  else if(q.site?.fire)Object.assign(goal,firePose(q.site,innerWidth/innerHeight))
+  else if(q.site?.fire||q.site?.civic)Object.assign(goal,streetPose(q.site,innerWidth/innerHeight))
   else if(q.site?.tour)Object.assign(goal,tourPose(q.site,innerWidth/innerHeight))
   else if(q.site?.hall)Object.assign(goal,hallPose(q.site,innerWidth/innerHeight))
   else if(q.site?.park)Object.assign(goal,parkPose(q.site,innerWidth/innerHeight))
@@ -288,7 +289,14 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    if(dialog.open&&!category&&field.value.trim())search()
   }).catch(()=>{loadingResidences=false})
  }
- let category='',fireFilter='all'
+ let category='',fireFilter='all',patrolFilter=''
+ const civicButtons=document.querySelectorAll('[data-civic]')
+ const patrolTabs=$('#patrolTabs')
+ for(const tab of patrolTabs.querySelectorAll('button'))tab.onclick=()=>{
+  if(!category){category='patrol';field.value=''}
+  patrolFilter=tab.dataset.patrol
+  search()
+ }
  const fireTabs=$('#fireTabs')
  for(const tab of fireTabs.querySelectorAll('button'))tab.onclick=()=>{
   if(!category){category='fire';field.value=''}
@@ -304,18 +312,21 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   const commercialOnly=category==='commercial'||!category&&['고층상업','고층상업건물','상업건물','15층이상','서울고층'].includes(text)
   const schoolsOnly=category==='schools'||!category&&['초등학교','중학교','고등학교','초중고','초·중·고'].includes(text)
   $('#findSchools').setAttribute('aria-pressed',String(schoolsOnly))
+  const civic=category?(Object.hasOwn(civicLabels,category)?category:''):civicCategory(text)
+  for(const btn of civicButtons)btn.setAttribute('aria-pressed',String(btn.dataset.civic===civic))
+  patrolTabs.hidden=civic!=='patrol'
   const fireOnly=category==='fire'||!category&&['소방서','소방관서','119','119안전센터','안전센터'].includes(text)
   $('#findFire').setAttribute('aria-pressed',String(fireOnly))
   fireTabs.hidden=!fireOnly
   if(!fireOnly)fireFilter='all'
-  const term=fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly?'':text
+  const term=civic||fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly?'':text
   $('#findCommercial').setAttribute('aria-pressed',String(commercialOnly))
   list.replaceChildren()
   list.scrollTop=0
   $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
   $('#findCourses').setAttribute('aria-pressed',String(coursesOnly))
-  $('#analysis').hidden=fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly
-  field.placeholder=category==='fire'?'소방서·센터명, 시·구 또는 주소 검색':category==='schools'?'학교명, 학교급 또는 시·구 검색':category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
+  $('#analysis').hidden=!!civic||fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly
+  field.placeholder=civic?'기관명, 시·구 또는 도로명 주소 검색':category==='fire'?'소방서·센터명, 시·구 또는 주소 검색':category==='schools'?'학교명, 학교급 또는 시·구 검색':category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
    category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
   list.classList.toggle('campusList',campusOnly||schoolsOnly)
   const byDistrict=term==='자치구25'||term==='자치구'
@@ -331,7 +342,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
   $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':'서울 '+regions.length+'개 구역'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
-  list.classList.toggle('tourList',fireOnly||commercialOnly||tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
+  list.classList.toggle('tourList',!!civic||fireOnly||commercialOnly||tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
   list.classList.toggle('districts',byDistrict)
   $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
@@ -341,11 +352,19 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
   let items=regions
   const count=$('#campusSummary')
-  count.hidden=!fireOnly&&!campusOnly&&!schoolsOnly
+  count.hidden=!civic&&!fireOnly&&!campusOnly&&!schoolsOnly
   const summary=$('#courseSummary')
   summary.hidden=!coursesOnly
   $('#courseSource').hidden=!coursesOnly
-  if(fireOnly){
+  if(civic){
+   const typedFilter=['지구대','파출소'].includes(text)?text:''
+   const filter=civic==='patrol'?(category?patrolFilter:typedFilter):''
+   for(const tab of patrolTabs.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.patrol===filter))
+   items=civicMatches(places(),civic,category?query:'',filter)
+   $('#findPlaces h2').textContent=civic==='office'?'주민센터·행정복지센터':civicLabels[civic]
+   count.textContent=(filter||civicLabels[civic])+' '+items.length+'곳'
+  }
+  else if(fireOnly){
    const filter=category?fireFilter:text.endsWith('센터')?'center':'all'
    for(const tab of fireTabs.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.fire===filter))
    items=fireMatches(places(),category?query:'',filter)
@@ -382,7 +401,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(parksOnly)items=places().filter(q=>q.site?.park)
   else if(tourOnly)items=places().filter(q=>q.site?.tour)
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
-  else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.commercial&&!q.site.large)
+  else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.civic&&!q.site.commercial&&!q.site.large)
   else if(treesOnly)items=treePlaces
   else if(term){
    const walks=courseMatches(query)
@@ -392,7 +411,11 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
    const visits=diningPlaces(all).filter(q=>(q.name+q.alias).replace(/\s/g,'').toLowerCase().includes(term))
    // Preserve an exact landmark search, including the full three-island view.
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
-   items=[...campusMatches(query),...schoolMatches(query),...named,...regions,...bikePlaces,...firePoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
+   items=[...campusMatches(query),...schoolMatches(query),...named,...regions,...bikePlaces,...firePoints,...civicPoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
+   if(term.endsWith('경찰서')){
+    const exact=items.findIndex(q=>(q.civic||q.site?.civic)==='police'&&q.name.endsWith(term))
+    if(exact>0)items.unshift(...items.splice(exact,1))
+   }
    if(term.endsWith('소방서')){
     const exact=items.findIndex(q=>q.site?.hq&&q.name.startsWith(term))
     if(exact>0)items.unshift(...items.splice(exact,1))
@@ -427,7 +450,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
     note.textContent=q.tree.age+'년 · '+q.status
     b.append(title,note)
    }
-   else if(fireOnly){
+   else if(civic||fireOnly){
     b.className='site'
     const meta=document.createElement('small'),address=document.createElement('span')
     meta.textContent=q.detail
@@ -488,13 +511,17 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
  }
  function openSearch(filter=''){
-  category=filter;fireFilter='all'
+  category=filter;fireFilter='all';patrolFilter=''
   field.value=''
   search()
   dialog.showModal()
   field.focus()
  }
  $('#search').onclick=()=>results.current?results.resume():openSearch()
+ for(const btn of civicButtons)btn.onclick=()=>{
+  category=btn.getAttribute('aria-pressed')==='true'?'':btn.dataset.civic
+  patrolFilter='';field.value='';search();field.focus()
+ }
  for(const [id,filter] of [['#findFire','fire'],['#findCommercial','commercial'],['#findCampuses','campuses'],['#findSchools','schools'],['#findCourses','walks']])$(id).onclick=()=>{
   category=$(id).getAttribute('aria-pressed')==='true'?'':filter;fireFilter='all'
   field.value='';search();field.focus()
@@ -523,7 +550,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
  function restore(){
   results.clear()
   stop();localView=false;selected=null;$('#selection').hidden=true
-  if(['#fire','#campuses','#walks','#commercial'].includes(location.hash))openSearch(location.hash.slice(1))
+  if(['#police','#patrol','#office','#fire','#campuses','#walks','#commercial'].includes(location.hash))openSearch(location.hash.slice(1))
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
