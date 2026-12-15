@@ -1,3 +1,4 @@
+import roadIds from './road-ids.json' with {type:'json'}
 import {prepareIlgamOverview} from '../src/ilgam.js'
 import {overviewWater} from './metro-water.js'
 import {riverField} from './han-field.js'
@@ -14,6 +15,9 @@ const stride=width/125+1
 const heights=new Uint16Array(stride*(depth/125+1))
 for(const q of regions){
  const d=JSON.parse(fs.readFileSync('dist/'+(q.id==='c'?'map':'tiles/'+q.id)+'.json'))
+ // Debug only. Capture the rendered paths before campus and landmark preparation.
+ const roads=d.roads.map((r,i)=>[...r,roadIds[q.id][i],d.roadInfo[i]])
+ fs.writeFileSync('dist/metro-data/'+q.id+'-roads.bin',gzipSync(JSON.stringify(roads),{level:3}))
  for(const a of Object.values(d.apartments||{}))if(!a.fragment)
   residences.push([a.label,q.x+a.x,q.z+a.z,a.y,a.h,a.f,a.id,q.name,a.source])
  const areas=q.id==='c'?mangwonAreas(d):d.areas

@@ -25,7 +25,7 @@ import {dataVersion,at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,widt
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,inspectBuilding,height,ground,project,places,treesVisible,showTrees,anchorRotation,showBikes,revealStation}){
+export function navigation(view,{update,pick,inspectFeature,height,ground,project,places,treesVisible,showTrees,anchorRotation,showBikes,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const results=resultNavigation($,focus,update)
  const polygonsById=new Map(places().filter(q=>q.campus).map(c=>[c.osm,c]))
@@ -228,7 +228,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   activeCampus=null
   if(walk?.editing){walk.add(x,y);return}
   if(treePlace)$('#treeClose').click()
-  if(inspectBuilding(x,y)){
+  if(inspectFeature(x,y)){
    selected=null;$('#selection').hidden=true;update();return
   }
   const point=pick(x,y)

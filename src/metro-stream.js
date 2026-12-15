@@ -337,5 +337,7 @@ export async function streaming(scene,ground,height,update,renderer){
   for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span,view)
   return count
  }
- return {sync,animate,places,pickBuilding:ray=>buildingHit(ray,active,custom.walls()),facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!named.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
+ return {sync,animate,places,
+  roadSurfaces:()=>active.flatMap(u=>[u.floor,u.root.getObjectByName('elevated-roads')]).filter(o=>o?.visible),
+  pickBuilding:ray=>buildingHit(ray,active,custom.walls()),facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!named.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

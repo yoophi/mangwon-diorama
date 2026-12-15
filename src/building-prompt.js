@@ -1,3 +1,4 @@
+import {findRoads,nearbyTiles,roadIssues,roadPrompt} from './road-prompt.js'
 import {prepareApartments} from './apartment-models.js'
 import {prepareCampusBuildings} from './campuses.js'
 import {encodePose,dataVersion} from './metro-grid.js'
@@ -83,21 +84,43 @@ export function buildingHit(ray,units,models){
 export function promptPanel($){
  const panel=$('#debugPanel'),form=$('#buildingPrompt'),hint=$('#pickHint'),pin=$('#buildingPin')
  const custom=$('#promptCustom'),request=$('#promptRequest'),copy=$('#promptCopy'),text=$('#promptText'),status=$('#promptStatus')
- let target,point,serial=0,controller
+ const buildings=$('#inspectBuildings'),roads=$('#inspectRoads'),choice=$('#roadChoice'),issue=$('#roadIssue')
+ const originalHint=hint.textContent,placeholder=request.placeholder
+ for(const kind of roadIssues)issue.add(new Option(kind,kind))
+ let target,point,serial=0,controller,roadMode=false
  function refresh(){
   status.textContent=''
-  text.value=target?promptText(target,custom.checked,request.value):''
+  if(roadMode&&target){
+   target.road=target.candidates[choice.value]
+   $('#promptInfo').textContent=target.road?.details||'도로 원본을 지정하지 않고 클릭한 위치로 제보합니다.'
+   text.value=roadPrompt(target,issue.value,request.value)
+  }else text.value=target?promptText(target,custom.checked,request.value):''
   copy.disabled=!text.value
  }
  function clear(){
   serial++;controller?.abort()
   target=point=null;form.hidden=pin.hidden=true
-  hint.textContent='건물을 클릭하면 코딩 에이전트용 지시문을 만들 수 있습니다.'
+  hint.textContent=roadMode?'오류가 보이는 도로나 누락된 위치를 클릭하세요.':originalHint
+  $('#promptPreview').open=false
+  choice.replaceChildren();issue.selectedIndex=0
   request.value='';custom.checked=true;refresh()
  }
- custom.onchange=request.oninput=refresh
+ function mode(road){
+  if(roadMode===road)return
+  roadMode=road
+  roads.setAttribute('aria-pressed',road)
+  buildings.setAttribute('aria-pressed',!road)
+  $('#roadFields').hidden=!road
+  custom.parentElement.hidden=road
+  request.placeholder=road?'예) 교차로에서 차도가 끊기고 차량이 공중에 떠요.':placeholder
+  request.setAttribute('aria-label',road?'도로 오류 설명':'건물 작업 지시사항')
+  clear()
+ }
+ roads.onclick=()=>mode(true)
+ buildings.onclick=()=>mode(false)
+ choice.onchange=issue.onchange=custom.onchange=request.oninput=refresh
  $('#promptClose').onclick=clear
- $('#debugSwitch').addEventListener('click',()=>{if(panel.hidden)clear()})
+ $('#debugSwitch').addEventListener('click',()=>{if(panel.hidden){if(roadMode)mode(false);else clear()}})
  copy.onclick=async()=>{
   const value=text.value
   if(!value)return
@@ -109,6 +132,34 @@ export function promptPanel($){
    $('#promptPreview').open=true;text.focus();text.select()
    status.textContent='복사가 차단됐습니다. 선택한 내용을 직접 복사하세요.'
   }
+ }
+ function pickRoad(hit,view,lod,project){
+  const p=hit?.point
+  if(!p||!nearbyTiles(p).length){
+   clear()
+   hint.textContent='지도 안의 도로 또는 누락된 위치를 클릭하세요.'
+   return true
+  }
+  const token=++serial,pose=encodePose(view)
+  const context=[$('#sunTime').textContent,$('#enabledLayers').textContent].filter(Boolean).join(' · ')
+  controller?.abort()
+  controller=new AbortController()
+  point=p;target=null;form.hidden=true
+  hint.textContent='주변 도로 확인 중…'
+  refresh();draw(project)
+  findRoads(p,view.span/innerWidth,controller.signal).then(({candidates,incomplete})=>{
+   if(token!==serial||panel.hidden)return
+   target={point:p,pose,lod,surface:hit.surface,context,candidates}
+   choice.replaceChildren()
+   candidates.forEach((r,i)=>choice.add(new Option(r.option,String(i))))
+   choice.add(new Option('위치만 제보','point'))
+   hint.textContent=incomplete?'일부 도로 정보를 읽지 못했습니다. 다시 클릭하거나 위치만 제보하세요.':
+    candidates.length?'도로 구간과 중심선까지의 거리를 확인하세요.':'주변 도로가 없습니다. 위치만 제보할 수 있습니다.'
+   if(incomplete)choice.value='point'
+   form.hidden=false;panel.scrollTop=0
+   refresh();draw(project)
+  })
+  return true
  }
  function pick(hit,view,lod,project){
   if(!hit){clear();return false}
@@ -142,5 +193,5 @@ export function promptPanel($){
    pin.style.left=x+'px';pin.style.top=y+'px'
   }
  }
- return {pick,draw}
+ return {pick,draw,pickRoad,get roadMode(){return roadMode}}
 }

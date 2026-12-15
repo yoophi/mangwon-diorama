@@ -233,8 +233,21 @@ window.addEventListener('resize',resize)
 $('#pins').onclick=()=>{const mode=labelMode();labelSettings[mode]=!labelSettings[mode];update()}
 $('#grid').onclick=e=>{if(!base)return;grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
 const ray=new T.Raycaster()
-function inspectBuilding(x,y){
- if($('#debugPanel').hidden||!stream||elevation||!layers.ground)return false
+function inspectFeature(x,y){
+ if($('#debugPanel').hidden||!stream)return false
+ if(prompts.roadMode){
+  let point,surface
+  if(!elevation&&!layers.ground){
+   point=pick(x,y);surface='평면 도로'
+  }else{
+   ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
+   const hit=ray.intersectObjects([ground,...stream.roadSurfaces()],false)[0]
+   point=hit?.point
+   surface=elevation?'표고 모드':hit?.object.name==='elevated-roads'?'고가도로':'지형'
+  }
+  return prompts.pickRoad({point,surface},view,document.body.dataset.lod,project)
+ }
+ if(elevation||!layers.ground)return false
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
  return prompts.pick(stream.pickBuilding(ray),view,document.body.dataset.lod,project)
 }
@@ -281,7 +294,7 @@ async function start(){
  }
  resize()
  const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
- nav=navigation(view,{update,pick,inspectBuilding,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
+ nav=navigation(view,{update,pick,inspectFeature,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'

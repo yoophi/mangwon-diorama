@@ -121,7 +121,13 @@ body.panning #scene{cursor:move}
 #debugSwitch[aria-checked=true] i{background:var(--active)}
 #debugSwitch[aria-checked=true] i:before{transform:translateX(12px)}
 #debugPanel{position:fixed;left:var(--pad);top:calc(var(--pad) + 72px);width:min(304px,calc(100vw - 80px));z-index:1;max-height:calc(100dvh - 2 * var(--pad) - 211px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 10px;border-radius:18px;font-size:12px;font-variant-numeric:tabular-nums;user-select:text;background:#fffef9f5}
-#buildingPrompt{display:grid;gap:8px;padding:2px 0 10px;border-bottom:1px solid #1a454328}
+#promptMode{display:flex;border-radius:13px;background:#e5eeea;gap:3px;padding:3px;margin-top:9px}
+#promptMode button{flex:1;min-height:31px;font-size:13px;border-radius:10px}
+#roadFields{display:grid;gap:7px}
+#roadFields[hidden],#buildingPrompt label[hidden]{display:none}
+#roadFields label{display:grid;grid-template-columns:66px minmax(0,1fr);white-space:nowrap}
+#roadFields select{min-width:0;width:100%;font:inherit;border:1px solid #b2c8bd;border-radius:9px;color:inherit;background:white;padding:7px 4px}
+#buildingPrompt{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:2px 0 10px;border-bottom:1px solid #1a454328}
 #buildingPrompt[hidden],body:has(#debugPanel[hidden]) #buildingPin,body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #buildingPin{display:none}
 #buildingPrompt label,#buildingPrompt footer{display:flex;align-items:center;gap:6px;font-size:13px}
 #buildingPrompt textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #b2c8bd;border-radius:9px;background:#fff;color:#173d36;font:inherit;padding:8px}
@@ -620,8 +626,16 @@ body:is(.onFoot,.onTrain,.onCruise,.editingWalk) #coursePreview,body:has(#result
 <span id="buildingPin" hidden aria-hidden="true"></span>
 <section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
  <header><strong id="zoom"></strong><span id="modelBadge"><b id="lod"></b><span id="quality">준비 중</span></span><button id="debugClose" aria-label="디버그 닫기">×</button></header>
+ <div id="promptMode" role="group" aria-label="제보 대상">
+  <button id="inspectBuildings" type="button" aria-pressed="true">건물 개선</button>
+  <button id="inspectRoads" type="button" aria-pressed="false">도로 오류 제보</button>
+ </div>
  <p id="pickHint" role="status">건물을 클릭하면 코딩 에이전트용 지시문을 만들 수 있습니다.</p>
  <div id="buildingPrompt" hidden>
+  <div id="roadFields" hidden>
+   <label>도로 구간<select id="roadChoice"></select></label>
+   <label>오류 유형<select id="roadIssue"></select></label>
+  </div>
   <small id="promptInfo"></small>
   <label><input type="checkbox" id="promptCustom" checked>커스텀 폴리곤 개선</label>
   <textarea id="promptRequest" rows="3" aria-label="건물 작업 지시사항" placeholder="예) 1층 외벽과 옥상 정원을 다듬어 주세요."></textarea>
