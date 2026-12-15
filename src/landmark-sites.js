@@ -6,6 +6,7 @@ import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
 import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
+import rainbow from './rainbow.json' with {type:'json'}
 import sporex from './sporex.json' with {type:'json'}
 import seoun from './seoun.json' with {type:'json'}
 import suite from './garden-suite.json' with {type:'json'}
@@ -30,6 +31,9 @@ export function grounded(s,anchors){
 const kukkiwon={...hall,id:'kukkiwon',name:'국기원',address:'강남구 테헤란로7길 32',
  alias:'세계태권도본부 태권도장 역삼동 635 역삼공원 강남구 테헤란로7길 32 Kukkiwon',
  width:92,frame:75,layer:'business',palette:'cream'}
+const rainbowSeocho={...rainbow,id:'rainbow-seocho',name:'대한무지개종합상가',address:'서초구 사임당로 151',
+ alias:'무지개쇼핑센터 무지개쇼핑센타 무지개상가 서초동 1332-2 서초동 1332-3 서초구 사임당로 151',source:'estimate',
+ width:Math.ceil(Math.hypot(rainbow.w,rainbow.d))+10,layer:'other',palette:'cream'}
 const sporexSeocho={...sporex,id:'sporex-seocho',name:'코오롱스포렉스 서초점 신관',address:'서초구 서초대로70길 32',
  alias:'코오롱스포렉스 신관 서초동 1324-14 서초구 서초대로70길 32 Kolon Sporex',source:'estimate',
  width:Math.ceil(Math.hypot(sporex.w,sporex.d))+10,layer:'other',palette:'cream'}
@@ -39,7 +43,7 @@ const seounMain={...seoun,id:'seoun-main',schoolId:'B000008347',name:'서운중�
 const gardenSuite={...suite,id:'garden-suite',name:'삼성서초가든스위트',address:'서초구 서운로 122',
  alias:'서초삼성가든스위트 서초동 1326 서초구 서운로 122 Seocho Garden Suite',
  width:Math.ceil(Math.hypot(suite.w,suite.d))+10,frame:170,layer:'homes',palette:'cream'}
-export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
+export const gangnamLandmarks=[...gangnamSites,...gangnamTour,...gangnamCommercial,...inGangnam([...yeoksam,gardenSuite,rainbowSeocho,sporexSeocho,{...seounMain,rise:seoun.gangnamRise}]),...inGangnam(fireSites),...inGangnam(civicSites),{...kukkiwon,
  tile:'gangnam',rows:{gangnam:[2947]},ground:hall.gangnamGround,
  x:hall.x-gangnamOrigin[0],z:hall.z-gangnamOrigin[1]}]
 function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='other'){
@@ -79,7 +83,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){

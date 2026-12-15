@@ -97,7 +97,8 @@ export async function tile(region){
  const monuments=new Map()
  for(const s of id==='gangnam'?gangnamLandmarks:sites){
   if(!s.structure&&s.tile!==id&&!s.rows[id])continue
-  const obj=s.structure?tileCrossing(s,region):makeLandmark(grounded(s,D.anchors),3)
+  const placed=grounded(s,D.anchors)
+  const obj=s.structure?tileCrossing(s,region):makeLandmark(s.aprons?.[id]?{...placed,apron:s.aprons[id]}:placed,3)
   if(!obj)continue
   obj.position.x-=region.x;obj.position.z-=region.z
   groups[s.layer].add(obj)
@@ -127,6 +128,11 @@ export async function tile(region){
    pin[4]=s.address
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/YEOKSAM.md'
+  }
+  if(s.id==='rainbow-seocho'){
+   pin[4]=s.address
+   pin[5]='무지개쇼핑센터 · 대장 지상 6층 · 지하 2층 · 옥탑 포함 약 '+s.height+' m 추정'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/RAINBOW.md'
   }
   if(s.id==='sporex-seocho'){
    pin[4]=s.address

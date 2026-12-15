@@ -7,6 +7,7 @@ import {largeModel} from './large-models.js'
 import {daelimPaint} from './daelim.js'
 import {localModel} from './local-models.js'
 import {commercialModel} from './commercial-models.js'
+import {rainbow} from './rainbow.js'
 import {sporex} from './sporex.js'
 import {seounMain} from './seoun.js'
 import {gardenSuite} from './garden-suite.js'
@@ -52,7 +53,7 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+const builders={'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.park==='roses'){
