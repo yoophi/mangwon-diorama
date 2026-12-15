@@ -1,6 +1,8 @@
+import {zebraPaths} from './road-furniture.js'
 // Heights in metres above the terrain. Paving sits below the carriageway so
 // overlapping corners never cover the asphalt or the hand-built station deck.
 const finish={
+ zebra:[.48,.125,0xfff9ec],
  paving:[2,.035,0xd7cdbb],curb:[.28,.105,0xc4bdae],
  edge:[.12,.116,0xffedbd],center:[.145,.117,0xffc24e],dash:[.15,.118,0xf4f2df]
 }
@@ -37,6 +39,7 @@ export function roads(T,D,h,markings,flat=false){
  for(const [,kind,path] of markings.paths){
   if(!flat||kind!=='paving')strip(path,...finish[kind],kind==='paving')
  }
+ for(const [,kind,path] of zebraPaths(D.crossings))strip(path,...finish[kind])
  const g=new T.BufferGeometry()
  for(const [name,data,n] of [['position',v,3],['color',colors,3],['uv',uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(data,n))
  g.setIndex(indices)

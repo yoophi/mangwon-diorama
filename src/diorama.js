@@ -1,3 +1,4 @@
+import {streetFurniture} from './road-furniture.js'
 import {olympicTile} from './olympic-ground.js'
 import * as T from 'three'
 import {cityModel} from './city.js'
@@ -53,6 +54,13 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
  D.street.forEach(([x,z,name],i)=>heritage.free(x,z)&&forest.tree(x,z,sizes[name]||.93,name,D.canopy[i]))
  const raised=elevatedModel(region)
  if(raised)groups.roads.add(raised)
+ const fixtures=streetFurniture(D,h)
+ if(fixtures)groups.roads.add(fixtures)
+ // Keep the hand-authored station kerbs and replace only verified lane stripes.
+ if(region.id==='c'&&D.roadInfo){
+  const replace=([i,k])=>D.roadInfo[i]?.[0]&&(k==='center'||k==='dash')
+  markings={...markings,paths:markings.paths.filter(r=>!replace(r)).concat(tileMarkings(D.roads).paths.filter(replace))}
+ }
  const lower=groundRoads(region,D.roads),split=lower!==D.roads
  const lowerData=split?{...D,roads:lower,areas:region.id==='c'&&!paint?mangwonAreas(D):D.areas}:D
  const lowerLines=split?tileMarkings(lower):markings
@@ -63,6 +71,7 @@ export function diorama({region={id:'c',x:0,z:0},root,terrain,D,h,rand,pick,mark
  }:paint,split,olympicTile(region.id),D.schoolFields,D.siteCover)
  const streets={}
  function update(selection,x,z,span,quarter){
+  if(fixtures)fixtures.visible=selection.ground&&span<750
   const plane=!selection.ground
   const key=plane?'flat':'terrain'
   if(selection.roads&&span<930&&!streets[key]){

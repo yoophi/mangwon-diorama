@@ -1,3 +1,4 @@
+import {refreshRoads} from './road-overlay.js'
 import {gradeRoads,roadSegments} from './road-grade.js'
 import {buildingSeams} from './building-seams.js'
 import schoolSites from './school-sites.json' with {type:'json'}
@@ -27,7 +28,7 @@ const step=2000/128,cols=width/step+1,rows=depth/step+1
 const index=(x,z)=>(z-north)/step*cols+(x-left)/step
 const field=()=>new Float32Array(cols*rows)
 const filename=q=>(q.id==='c'?'map':'tiles/'+q.id)+'.json'
-const source=q=>JSON.parse(readFileSync('public/'+filename(q)))
+const source=q=>refreshRoads(q,JSON.parse(readFileSync('public/'+filename(q))))
 
 function raster(q,polygon,target,value,offset){
  const xs=polygon.map(p=>p[0]),zs=polygon.map(p=>p[1])
@@ -289,7 +290,7 @@ for(const q of regions){
  writeFileSync('dist/'+filename(q),JSON.stringify(d))
 }
 
-const solo=JSON.parse(readFileSync('public/tiles/gangnam.json'))
+const solo=source(gangnam)
 // The standalone Gangnam cutout has its own grid origin.
 const surface=Float32Array.from(solo.terrain.flat())
 const masks=()=>new Float32Array(surface.length)

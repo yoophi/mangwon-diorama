@@ -1,3 +1,4 @@
+import {streetFurniture} from './road-furniture.js'
 import {siteGround} from './site-ground.js'
 import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
@@ -245,6 +246,8 @@ export function detail(q,d){
  if(exits)root.add(exits)
  const raised=elevatedModel(q,d)
  if(raised)root.add(raised)
+ const fixtures=streetFurniture(d,h)
+ if(fixtures)root.add(fixtures)
  const lower=groundRoads(q,d.roads)
  const stripes=roadPaint(root,d,lower)
  let bank
@@ -259,6 +262,7 @@ export function detail(q,d){
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
   if(raised)raised.visible=l.ground&&l.roads
   if(exits)exits.visible=l.ground&&l.roads&&level>=2
+  if(fixtures)fixtures.visible=l.ground&&l.roads&&level>=2&&view.span<750
   const creek=view.course?.id==='cheonggye'
   if(creek&&!bank)bank=bankRoads(q,d,lower,view.course)
   const roads=creek?bank:lower

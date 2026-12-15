@@ -1,3 +1,4 @@
+import {zebraPaths} from './road-furniture.js'
 import * as T from 'three'
 import {tileMarkings} from './tile-surfaces.js'
 
@@ -22,13 +23,13 @@ export function clip(poly,axis,bound,sign){
  }
  return out
 }
-const paint={center:[.23,0xffbf49],edge:[.18,0xfff3cf],dash:[.23,0xfff9ec],curb:[.35,0xa69c8c]}
+const paint={zebra:[.48,0xfff9ec],center:[.23,0xffbf49],edge:[.18,0xfff3cf],dash:[.23,0xfff9ec],curb:[.35,0xa69c8c]}
 export function markingGeometry(d){
  const fixed={pos:[],color:[],index:[]},broken={pos:[],color:[],index:[]}
  const size=500/(d.terrain.length-1),c=new T.Color()
  // Split strips at grid lines, including the descending diagonal. Clip to
  // the owning 500 m cell, since a road may be present in several chunks.
- for(const [,kind,[[x,z],[u,v]]] of tileMarkings(d.roads).paths){
+ for(const [,kind,[[x,z],[u,v]]] of tileMarkings(d.roads).paths.concat(zebraPaths(d.crossings))){
   if(!paint[kind]||Math.max(x,u)<d.x-.2||Math.min(x,u)>d.x+500.2||
     Math.max(z,v)<d.z-.2||Math.min(z,v)>d.z+500.2)continue
   const {pos,color,index}=kind==='dash'?broken:fixed

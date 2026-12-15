@@ -102,10 +102,13 @@ export function chunks(q,d){
   for(const [x,z] of path){a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);e=Math.max(e,z)}
   for(let j=clamp(b-pad);j<=clamp(e+pad);j++)for(let i=clamp(a-pad);i<=clamp(c+pad);i++)(parts[i+j*4][key]??=[]).push(row)
  }
- for(const r of d.roads){
+ for(const row of d.crossings||[])if(row[6])distribute(row,'crossings',[row.slice(0,2)],row[4]/2+4)
+ for(const key of ['poles','rails'])for(const row of d[key]||[])(owner(row[0],row[1])[key]??=[]).push(row)
+ for(const [i,r] of d.roads.entries()){
   const station=d.flow.roadSensors?.[r[2]]??d.flow.fallback??sensor(r[2])
   const road=[...r.slice(0,5),station]
   if(d.campusPaths?.has(r))road.push(true)
+  if(d.roadInfo?.[i])road[7]=d.roadInfo[i]
   distribute(road,'roads',r[0],r[1]/2+3)
  }
  for(const part of parts)for(const [,,,,,station] of part.roads){
