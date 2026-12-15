@@ -1,3 +1,4 @@
+import {trafficFeed} from './traffic.js'
 import {clockKey,sceneClock,seasonOf,declination} from './seoul-clock.js'
 import {seasons,seasonButtons,updateTime} from './map-ui.js'
 
@@ -11,11 +12,15 @@ export function clockControls(change){
  const settings=$('#clockSettings'),button=$('#clockButton'),stamp=$('#liveStamp')
  settings.innerHTML='<div class="clockHeading"><button id="liveClock" role="switch" aria-checked="true">서울 실시간</button><span id="clockMode"></span></div>'+
   '<div class="clockFields"><input type="date" id="sceneDate" aria-label="서울 날짜" min="0001-01-01" max="9999-12-31"><input type="time" id="sceneTime" aria-label="서울 시각 직접 입력" step="60"></div>'
+ const status=document.createElement('small')
+ settings.append(status)
+ const traffic=trafficFeed(status)
  const toggle=$('#liveClock'),date=$('#sceneDate'),time=$('#sceneTime')
  const select=seasonButtons(k=>apply(()=>clock.selectSeason(k)))
  let timer
  function refresh(){
   const {live,day,minutes,quarter}=state
+  traffic(live&&!document.hidden)
   const short=state.date.slice(5).replace('-','.')
   const label=live?'서울 실시간':day?'타임랩스':'수동'
   state.dec=declination(state.date,quarter)
@@ -83,9 +88,9 @@ export function clockControls(change){
  window.addEventListener('storage',e=>{
   if(e.key===clockKey||e.key===null)apply(clock.restore)
  },options)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else tick()},options)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);traffic(false)}else tick()},options)
  window.addEventListener('pageshow',e=>{if(e.persisted)apply(clock.restore)},options)
- dispose=()=>{events.abort();clearTimeout(timer)}
+ dispose=()=>{traffic(false);events.abort();clearTimeout(timer)}
  refresh()
  return {state,setTime,play,advance(dt,duration){
   clock.advance(dt,duration)

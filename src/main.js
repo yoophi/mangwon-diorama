@@ -1,3 +1,5 @@
+import {trafficSpeed} from './traffic.js'
+import {attachLanes,laneOffset} from './road-lanes.js'
 import {parishSites} from "./parish-sites.js"
 import {paintSchoolTexture} from './school-ground.js'
 import {largeSites} from './large-sites.js'
@@ -31,7 +33,7 @@ import {makeRelief} from './relief.js'
 import {mapKey} from './locations.js';import {neighborhood} from './local.js'
 import * as T from 'three'
 const riverReady=loadRiver()
-const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=roads1').then(r=>r.json())))
+const $=s=>document.querySelector(s),cv=$('#scene'),[D,markings]=await Promise.all(['map','markings'].map(name=>fetch(name+'.json?v=roads2').then(r=>r.json())))
 const {sin,cos,PI,hypot,max,min,round}=Math, clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t
 let seed=621
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), pick=a=>a[Math.floor(rand()*a.length)]
@@ -61,6 +63,7 @@ paintSchoolTexture(tex,D.schoolFields,D.siteCover)
 tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 const terrain=mesh(ground,mat({map:tex}),false)
 const [street,shops,flow,walking,guide,deck,canopy]=await Promise.all(['trees','places','flow','walks','guide','deck','canopy'].map(name=>fetch(name+'.json').then(r=>r.json())))
+attachLanes(D)
 const model=diorama({root:scene,terrain,custom:replacements('c',D.buildings),D:{...D,street,canopy},h,rand,pick,markings,rim})
 const {unit,put,inst,boxes,groups,city,firstFace,night,buildings,buildingTypes,tree,season,surfaces}=model
 const localTowers=commercial.filter(s=>s.rows.c).map(s=>makeLandmark(s,3))
@@ -543,8 +546,8 @@ $('#volume').onclick=()=>{
  })
  dlg.showModal()
 }
-function vehicle(line,t,v,lane,key=0,name='월드컵로'){
- traffic.push({line,t,v,lane,key,station:sensor(name),rank:(traffic.length*.61803398875+.31)%1,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
+function vehicle(line,t,v,lane,key=0,name='월드컵로',link){
+ traffic.push({line,t,v,lane,key,link,station:sensor(name),rank:(traffic.length*.61803398875+.31)%1,c:key===5?0x2374cc:key===6?0xf89024:pick(paints)})
 }
 const stationD=hypot(426.1-386.8,317.5-372.1)+hypot(592.54-426.1,83.99-317.5)
 for(let k=0;k<4;k++){
@@ -552,12 +555,12 @@ for(let k=0;k<4;k++){
  for(let j=0;j<14;j++)vehicle(center,(stationD+[0,-17,6,21][k]+j*center.length/14)%center.length,dir*(7+k%2*2),dir*(k%2?1.6:4.72),!j&&k===0?5:!j&&k===2?6:0)
 }
 const stationCars=traffic.slice()
-for(const [p,w,n,one] of D.roads){
+for(const [p,w,n,one,,,,info] of D.roads){
  if(w<7||isStationSegment(p,n))continue
  const road=path(p);if(road.length<46)continue
  for(let j=15;j<road.length-9;j+=34+rand()*38){
   let dir=one||rand()>.5?1:-1
-  vehicle(road,j,(w>=11?13:6)*dir,one?(rand()-.5)*w*.6:dir*w*.25,0,n)
+  vehicle(road,j,(w>=11?13:6)*dir,laneOffset(info,w,dir,one?(rand()-.5)*w*.6:dir*w*.25,(j*.61803398875)%1),0,n,info?.[dir>0?2:3])
  }
 }
 function person(line,t,lane){walkers.push({line,t,v:rand()>.5?1.12:-1.27,lane,c:pick(coats)})}
@@ -587,7 +590,7 @@ animate=dt=>{
   if(!car.active)continue
   const {line,v,lane,key,c}=car,dir=Math.sign(v),bus=key===5
   const stop=stationD+8-dir*(bus?9:6)
-  const step=line===center?stationStep(car,stationCars,stop,red,dt):v*dt
+  const step=line===center?stationStep(car,stationCars,stop,red,dt):trafficSpeed(car.link,v)*dt
   if(follow&&id===key&&(car.t+step>=line.length-4||car.t+step<=4)){
    follow=false;group()
    $('#tip span').textContent='구간 끝 · '+views[id][0]

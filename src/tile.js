@@ -1,3 +1,5 @@
+import {trafficSpeed} from './traffic.js'
+import {attachLanes,laneOffset} from './road-lanes.js'
 import {siteGround} from './site-ground.js'
 import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
@@ -28,7 +30,7 @@ import {density,sensor,advanceWalker,demandByHour} from './mobility.js'
 import {parks} from './parks.js'
 const {PI}=Math
 async function read(name){
- const version='roads1'
+ const version='roads2'
  const r=await fetch('./'+name+'.json?v='+version)
  if(!r.ok)throw Error(name+' '+r.status)
  return r.json()
@@ -42,6 +44,7 @@ export async function tile(region){
  const {id}=region
  const [D,tex,lines]=await Promise.all([id==='c'?core():read('tiles/'+id),
   new T.TextureLoader().loadAsync('./tiles/'+id+'.webp'),id==='c'?read('markings'):null])
+ attachLanes(D)
  D.namsan=id==='x4z0'
  preparePalaces(region,D)
  prepareDistricts(region,D)
@@ -249,12 +252,12 @@ export async function tile(region){
   model.select(layers)
  }
  const cars=[],walkers=[]
- for(const [points,w,n,one] of D.roads){
+ for(const [points,w,n,one,,,,info] of D.roads){
   if(w<6)continue
   const line=path(points),station=D.flow.roadSensors?.[n]??D.flow.fallback??sensor(n)
   for(let t=10+rand()*45;t<line.length-7;t+=38+rand()*48){
    const dir=one||rand()>.5?1:-1
-   cars.push({line,t,dir,v:(w>=11?12:6)*dir,lane:one?0:w*.24*dir,c:pick([0xf8f8ed,0x38454c,0xef9436,0xb6402b,0x8393a7]),station,rank:rand()})
+   cars.push({line,t,dir,link:info?.[dir>0?2:3],v:(w>=11?12:6)*dir,lane:laneOffset(info,w,dir,one?0:w*.24*dir,(t*.61803398875)%1),c:pick([0xf8f8ed,0x38454c,0xef9436,0xb6402b,0x8393a7]),station,rank:rand()})
   }
  }
  for(const [,coords] of D.walks){
@@ -270,7 +273,7 @@ export async function tile(region){
   const rates=Object.fromEntries(Object.entries(D.flow.stations).map(([k,v])=>[k,density(v,minute)]))
   for(const car of cars){
    if(car.rank>=rates[car.station])continue
-   const {line,v,c,lane}=car;car.t=(line.length+car.t+v*dt)%line.length
+   const {line,v,c,lane}=car;car.t=(line.length+car.t+trafficSpeed(car.link,v)*dt)%line.length
    const [x,z,a]=line.at(car.t,lane)
    motion.vehicle(x,z,v<0?a+PI:a,c,null,span*.85)
    count++

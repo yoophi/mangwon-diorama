@@ -4,7 +4,13 @@ import {relative} from 'node:path'
 import {buildSync} from 'esbuild'
 
 // Finish compiling all three entry points before touching the last good bundles.
+const feed=process.env.TRAFFIC_FEED||''
+if(feed){
+ const u=new URL(feed)
+ if(u.protocol!=='https:'||u.search||u.hash||u.username||u.password)throw Error('Use a public HTTPS traffic feed without credentials')
+}
 const {outputFiles}=buildSync({
+ define:{TRAFFIC_FEED:JSON.stringify(feed)},
  entryPoints:{viewer:'src/entry.js',atlas:'src/atlas.js',metro:'src/metro.js'},
  bundle:true,splitting:true,format:'esm',minify:true,legalComments:'linked',
  chunkNames:'chunks/[name]-[hash]',outdir:'dist',write:false
