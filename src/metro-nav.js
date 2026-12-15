@@ -169,6 +169,7 @@ export function navigation(view,{update,pick,inspectBuilding,height,ground,proje
   else if(q.site?.park)Object.assign(goal,parkPose(q.site,innerWidth/innerHeight))
   else if(q.site?.id==='seocho-gallery')Object.assign(goal,{x:q.x+6,z:q.z+19,a:3.76,e:.62,y:q.site.ground+8,span:Math.max(140,95*innerWidth/innerHeight)})
   else if(q.site?.id==='kcc-annex')Object.assign(goal,{a:2.26,e:.57,y:q.site.ground+3,span:Math.max(76,55*innerWidth/innerHeight)})
+  else if(q.site?.id==='samseong-167')Object.assign(goal,{a:2.48,e:.75,y:q.site.ground+3,span:Math.max(138,94*innerWidth/innerHeight)})
   else if(q.site?.id==='lion-factory')Object.assign(goal,{a:2.35,e:.77,y:q.site.ground+4,span:Math.max(94,66*innerWidth/innerHeight)})
   else if(q.site?.id==='leaders-one')Object.assign(goal,{a:-2.1,e:.58,y:q.site.ground+13,span:Math.max(110,77*innerWidth/innerHeight)})
   else if(q.site?.id==='rainbow-seocho')Object.assign(goal,{a:.69,e:.68,y:q.site.ground+10,span:Math.max(98,68*innerWidth/innerHeight)})

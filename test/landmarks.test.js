@@ -22,7 +22,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,70+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
+ assert.equal(sites.length,71+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)

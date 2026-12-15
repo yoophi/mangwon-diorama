@@ -8,6 +8,7 @@ import {yeoksam} from './yeoksam-sites.js'
 import {commercial,gangnamCommercial,inGangnam} from './commercial-sites.js'
 import gallery from './seocho-gallery.json' with {type:'json'}
 import annex from './kcc-annex.json' with {type:'json'}
+import works from './samseong-167.json' with {type:'json'}
 import lion from './lion-factory.json' with {type:'json'}
 import leaders from './leaders-one.json' with {type:'json'}
 import rainbow from './rainbow.json' with {type:'json'}
@@ -40,6 +41,9 @@ const seochoGallery={...gallery,id:'seocho-gallery',name:'서초대로 392 견�
 const kccAnnex={...annex,id:'kcc-annex',name:'KCC 서초사옥 별관동',address:'서초구 사평대로 334-2',
  alias:'서초동 1301 사평대로 334-2 KCC 컬러디자인센터 케이씨씨 직장어린이집',source:'register',
  width:54,layer:'business',palette:'graphite'}
+const gbcWorks={...works,id:'samseong-167',name:'삼성동 GBC 공사장 동남측',address:'강남구 영동대로 512',
+ alias:'삼성동 167 현대자동차 GBC 영동대로 512 옛 한전 부지 공사장 가설시설',source:'estimate',
+ width:108,layer:'other',palette:'graphite'}
 const lionFactory={...lion,id:'lion-factory',name:'라이온미싱 부지 공장동',address:'서초구 서초대로70길 6',
  alias:'라이온미싱주식회사 서초동 1323-1 서초대로70길 6 공장',source:'estimate',
  width:Math.ceil(Math.hypot(lion.w,lion.d))+10,layer:'other',palette:'cream'}
@@ -98,7 +102,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites)
 
 // Only synthetic scatter trees are removed, never surveyed street trees.
 export function outsidePlaza([x,z]){
