@@ -25,7 +25,7 @@ test('편집 경로와 추천 산책 모두 복귀할 때 시선과 다음 경�
   assert.ok(r.stops[b.next]<d&&r.stops[a.next]>d)
  }
 })
-test('한강의 세 왕복 항로는 체크한 경우만 여의도에서 다음 운항으로 이어진다',()=>{
+test('유람선 왕복 항로는 체크한 경우만 출발 선착장에서 다음 운항으로 이어진다',()=>{
  for(const r of cruises){
   const t=r.duration
   assert.equal(advanceCruise(t-2,6,t,false),t)

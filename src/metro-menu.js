@@ -26,7 +26,7 @@ export function mapMenu($,sync){
   help.scrollIntoView({block:'nearest'})
  }
  const actions={
-  modelLayers:'#modelClose',walk:'#walkDone',subway:'#subwayClose',cruise:'#cruisePad',
+  modelLayers:'#modelClose',walk:'#walkDone',subway:'#subwayClose',cruise:'#cruisePad',riverBus:'#cruisePad',
   timeToggle:'#timeClose',debugSwitch:'#debugClose',
   home:null,top:null,fit:null,back:null,mini:null
  }
