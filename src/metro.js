@@ -20,7 +20,7 @@ import {labelRegions} from './metro-labels.js'
 import {promptPanel} from './building-prompt.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
-import {seouldalTour} from './metro-seouldal.js'
+import {panoramaTour} from './metro-panorama.js'
 import {timeline,applyLighting} from './metro-time.js'
 import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
@@ -32,7 +32,7 @@ const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update),prompts=promptPanel($)
 let wetView=false
-let nav,stream,environment,walk,ride,cruise,dal
+let nav,stream,environment,walk,ride,cruise,panorama
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -182,20 +182,20 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
-  const campus=layers.ground&&!elevation&&!subway.enabled&&!walk?.editing&&!walk?.tour.active()&&!dal?.active()&&view.span<10000?nav.campus:null
+  const campus=layers.ground&&!elevation&&!subway.enabled&&!walk?.editing&&!walk?.tour.active()&&!panorama?.active()&&view.span<10000?nav.campus:null
   if(environment.campus!==campus){
    environment.campus=campus
    paint()
   }
-  if(dal?.active()){
+  if(panorama?.active()){
    highlight.visible=false;highlighted=undefined
    railSurface(null)
-   const preview=dal.minutes
+   const preview=panorama.minutes
    const env=preview?{...environment,minutes:+preview}:environment
    if(preview)applyLighting(sun,sky,env)
    try{
     riverFrame(env.minutes,env.dec,env.elapsed,true)
-    const lens=dal.frame(now,layers,env)
+    const lens=panorama.frame(now,layers,env)
     if(lens)renderer.render(scene,lens)
    }finally{if(preview)applyLighting(sun,sky,environment)}
    return
@@ -330,7 +330,7 @@ async function start(){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
    riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation)
-   if(walk?.tour.active()||ride?.active()||cruise?.active()||dal?.active()){update();return}
+   if(walk?.tour.active()||ride?.active()||cruise?.active()||panorama?.active()){update();return}
    if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)
   }
@@ -342,7 +342,7 @@ async function start(){
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  ride=trainRide({nav,update,gpsArrow,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
- const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!dal?.active()&&!$('dialog').open
+ const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!panorama?.active()&&!$('dialog').open
  function prepareTour(extra){
   const saved={...layers},wasRelief=elevation
   Object.assign(layers,{ground:true,roads:true,other:true,traffic:false},extra)
@@ -355,7 +355,7 @@ async function start(){
   }
  }
  cruise=riverCruise({scene,nav,update,height:mapHeight,enabled,prepare:prepareTour})
- dal=seouldalTour({scene,stream,height,nav,update,enabled,prepare:()=>prepareTour({business:true,homes:true,trees:true})})
+ panorama=panoramaTour({scene,stream,height,nav,update,enabled,prepare:()=>prepareTour({business:true,homes:true,trees:true})})
  update()
 }
 start().catch(error=>{status.textContent='불러오기 실패 · 다시 시도';status.onclick=()=>location.reload();console.error(error)})

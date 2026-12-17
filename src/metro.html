@@ -530,11 +530,11 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #coursePreview,body:has(
  #cruiseDistance{font-size:11px}
 }
 @media(max-height:440px){#cruiseDock{bottom:6px;padding:5px 10px}#cruiseHeader{top:6px}#cruiseSeek{margin:1px 0}}
-#mapMenu #dalStart{width:100%;background:#203952;color:#fff;margin-top:6px;padding:0 15px;gap:9px;font-size:15px}
-#dalStart svg{color:#ffd384}
-#dalStart small{color:#d4e4ee;margin-right:auto;font-size:12px}
-#dalStart span{font-size:24px}
-.editingWalk #dalStart{display:none}
+#mapMenu .skyViews{display:grid;grid-template-columns:.85fr 1.05fr 1.1fr;gap:4px;margin-top:6px}
+#mapMenu .skyViews button{display:flex;flex-direction:column;gap:4px;padding:8px 1px;background:#203952;color:white;font-size:13px;border-radius:14px}
+#mapMenu .skyViews svg{color:#ffd384}
+#mapMenu .skyViews small{font-size:11px;color:#dae8f8;font-weight:500}
+.editingWalk #mapMenu .skyViews{display:none}
 body.onDal{background:var(--dal-sky,#b7d3df)}
 #dalHud,#dalPad{position:fixed;inset:0}
 #dalHud{z-index:6;font-variant-numeric:tabular-nums;color:white}
@@ -554,16 +554,26 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
 #dalDock button:hover,#dalHeader button:hover{background:#345574}
 #dalDock #dalViews{border-bottom:1px solid #ffffff26;padding-bottom:6px;gap:2px}
 #dalViews button{background:transparent}
+#dalViews button[aria-current=true]{color:#ffda90;box-shadow:inset 0 -2px #ffda90;border-radius:0}
 #dalDock #dalPlay,#dalViews button[aria-pressed=true]{background:#ffda90;color:#17293c}
 #dalReadout{padding:9px 4px;white-space:nowrap}
 #dalAltitude{font-size:18px;color:#ffda90;min-width:55px}
 #dalElapsed{font-size:12px;color:#d3e0ec}
 #dalHud input{cursor:pointer;accent-color:#ffda90}
 #dalHeight{min-width:25px;flex:auto}
+#dalHud:not(.tower) :is(#towerSwitch,#towerInfo),#dalHud.tower :is(#dalHeader i,#dalReadout,#dalPlay,#dalRate,#dalOutside){display:none}
+#dalHud.tower #dalViews{margin-bottom:8px}
+#towerInfo{color:#ffda90;white-space:nowrap;font-size:13px}
+#dalDock #towerSwitch{color:#152b40;background:#ffda90;font-weight:700}
 #dalTilt{width:clamp(55px,17vw,108px)}
 @media(max-width:460px){
  #dalDock{font-size:12px;padding:6px 8px 9px}#dalDock button{padding:0 7px}
  #dalHeader{font-size:13px}#dalHeader>div,#dalDock>div,#dalDock label{gap:4px}
+ #dalHud.tower #dalTilt{width:13vw}
+ #dalHud.tower #dalHeader>div{padding:0 7px}
+ #dalHud.tower #dalExit{padding:0 10px}
+ #towerInfo{font-size:11px}
+ #dalHud.tower #dalDock button{padding:0 5px;white-space:nowrap}
  #dalAltitude{font-size:15px;min-width:45px}
 }
 @media(max-height:470px){
@@ -616,7 +626,11 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
    <button id="riverBus" disabled aria-label="한강버스 투어"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14h18l-4 4H5zM5 14V7h13l2 7M5 10h14M9 7V4h5v3M2 21l5-1 5 1 5-1 5 1"/></svg>한강버스</button>
    <button id="timeToggle" aria-expanded="false" aria-controls="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>시간<span id="timeLabel" class="srOnly"></span></button>
   </div>
-  <button id="dalStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7"/><path d="M7 14l3 5h4l3-5M10 22h4"/></svg>서울달 <small>여의도 상공 130 m</small><span aria-hidden="true">›</span></button>
+  <div class="skyViews" role="group" aria-label="서울 전망">
+   <button id="dalStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7"/><path d="M7 14l3 5h4l3-5M10 22h4"/></svg>서울달<small>상공 130 m</small></button>
+   <button id="namsanStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v6M7 8h10l-1 4H8zM11 13l-1 8M13 13l1 8M6 22h12"/></svg>남산서울타워<small>7층 전망</small></button>
+   <button id="lotteStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22Q7 6 11 2h2q4 4 5 20zM12 3v18"/></svg>롯데월드타워<small>123층 전망</small></button>
+  </div>
   <div class="toggles">
    <button id="bikes" aria-pressed="false" aria-controls="bikeKey">자전거길</button>
    <button id="pins" aria-pressed="false">라벨</button>
@@ -777,11 +791,11 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
  <p id="trainNote"></p>
  <div id="trainActions"><button id="trainStart">버드뷰로 출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
 </section></dialog>
-<section id="dalHud" aria-label="서울달 전망 비행" hidden>
+<section id="dalHud" aria-label="서울 360도 전망" hidden>
  <div id="dalPad" tabindex="0" aria-label="드래그 또는 방향키로 둘러보기, 휠이나 두 손가락으로 확대"></div>
  <div id="dalHeader">
-  <div><i aria-hidden="true"></i><b>서울달</b><span id="dalBearing"></span>
-   <select id="dalLight" aria-label="서울달 조명"><option value="">지도 시간</option><option value="810">낮</option><option value="1260">야경</option></select>
+  <div><i aria-hidden="true"></i><b id="dalName">서울달</b><span id="dalBearing"></span>
+   <select id="dalLight" aria-label="전망 시간대"><option value="">지도 시간</option><option value="810">낮</option><option value="1260">야경</option></select>
   </div>
   <button id="dalExit">지도 복귀</button>
  </div>
@@ -795,8 +809,10 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
    <span id="dalElapsed"></span>
   </div>
   <div>
+   <strong id="towerInfo"></strong>
    <button id="dalPlay">일시 정지</button><button id="dalRate" aria-label="비행 배속">15×</button>
    <label>각도 <input id="dalTilt" type="range" min="-48" max="83" step="1" value="8"></label>
+   <button id="towerSwitch"></button>
    <button id="dalOutside">기구 보기</button>
   </div>
  </div>
