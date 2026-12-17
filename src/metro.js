@@ -1,3 +1,5 @@
+import {loadHydro} from './ngii-water.js'
+import {ngiiRoads} from './ngii-roads.js'
 import {gpsOverlayFor} from './gps-direction.js'
 import {deckAt} from './elevated.js'
 import {lockPageZoom} from './page-zoom.js'
@@ -26,12 +28,16 @@ import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
 import * as T from 'three'
 import {dataVersion,width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './metro-grid.js'
-import {layerSelection,layerPanel} from './model-layers.js'
+import {layerSelection,layerPanel,preset} from './model-layers.js'
 lockPageZoom(window)
 const $=q=>document.querySelector(q)
-const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
+const canvas=$('#scene'),status=$('#status'),layers=layerSelection(true)
 const showDebug=debugPanel(update),prompts=promptPanel($)
 let wetView=false
+if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
+const onlyRivers=new URLSearchParams(location.search).get('rivers')==='only'
+let hydro
+const ngii=ngiiRoads(update,paint)
 let nav,stream,environment,walk,ride,cruise,panorama
 const view={y:0,x:cx,z:cz,a:0,e:.79,span:fit(innerWidth,innerHeight)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
@@ -61,7 +67,24 @@ function height(x,z){
  const sample=row=>heights[row*stride+i]*(1-u+i)+heights[row*stride+i+1]*(u-i)
  return (sample(j)*(1-v+j)+sample(j+1)*(v-j))/10
 }
+const loadImage=k=>load(k==='seoul'?'seoul.webp?v=3':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b))
+function mask(k,image){
+ const c=document.createElement('canvas')
+ c.width=base.width;c.height=base.height
+ const m=c.getContext('2d')
+ m.drawImage(image,0,0);m.globalCompositeOperation='source-in';m.fillStyle=colors[k];m.fillRect(0,0,c.width,c.height)
+ image.close()
+ return c
+}
+let loadingRoads=false
 function paint(){
+ if(!layers.ngii&&layers.roads&&!map.roads&&!loadingRoads){
+  loadingRoads=true
+  loadImage('seoul-roads').then(image=>{map.roads=mask('roads',image);paint()})
+   .catch(()=>{loadingRoads=false;status.hidden=false;status.textContent='기존 도로 자료를 불러올 수 없습니다.'})
+ }
+ ngii.activate(!!(layers.ngii&&layers.roads&&!elevation),NGII_ASSETS.details&&layers.facilities!==false)
+ const roads=layers.ngii?ngii.overview:map.roads
  const w=textureCanvas.width,h=textureCanvas.height
  ctx.fillStyle='#f4f0e7';ctx.fillRect(0,0,w,h)
  if(layers.ground){
@@ -71,9 +94,15 @@ function paint(){
   campusGround(ctx,{x:0,z:0},null,Math.max(width,depth),left,north,environment?.campus)
   ctx.restore()
  }
+ if(hydro&&(layers.ground||layers.roads&&!layers.ngii)){
+  ctx.save();ctx.scale(w/width,h/depth);ctx.translate(-left,-north)
+  hydro.paint(ctx,null,layers.rivers,layers.ground,width/w)
+  ctx.restore()
+ }
  for(const k of keys)if(layers[k]){
   ctx.globalAlpha=k==='roads'?1:k==='trees'?.38:.32
-  ctx.drawImage(map[k],0,0)
+  if(k!=='roads')ctx.drawImage(map[k],0,0)
+  else if(roads&&(!layers.ngii||layers.ground))ctx.drawImage(roads,0,0,w,h)
  }
  ctx.globalAlpha=1
  if(grid){
@@ -88,11 +117,11 @@ function paint(){
  if(layers.ground){
   ctx.save()
   ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=.5
-  if(layers.roads)ctx.drawImage(map.roads,0,0)
+  if(layers.roads&&roads)ctx.drawImage(roads,0,0,w,h)
   if(grid)ctx.stroke()
   ctx.restore()
  }
- water.show(layers.ground)
+ water.show(!hydro&&layers.ground)
  texture.needsUpdate=true
  ground.scale.y=layers.ground||elevation?1:0
  ground.visible=elevation||layers.ground||layers.roads
@@ -128,7 +157,7 @@ function toggleRelief(){
  ground.material=elevation?relief:normal
  $('#relief').setAttribute('aria-pressed',elevation)
  $('#explain').hidden=!elevation
- $('#emptyModel').hidden=elevation||layers.ground||layers.roads
+ $('#emptyModel').hidden=elevation||layers.ground||layers.roads||layers.rivers
  paint()
 }
 $('#relief').onclick=()=>{if(base)toggleRelief()}
@@ -187,6 +216,7 @@ function update(){
    environment.campus=campus
    paint()
   }
+  if(panorama?.active()||walk?.tour.active()||ride?.active()||cruise?.active())hydro?.flat(view,false)
   if(panorama?.active()){
    highlight.visible=false;highlighted=undefined
    railSurface(null)
@@ -194,13 +224,13 @@ function update(){
    const env=preview?{...environment,minutes:+preview}:environment
    if(preview)applyLighting(sun,sky,env)
    try{
-    riverFrame(env.minutes,env.dec,env.elapsed,true)
+    riverFrame(env.minutes,env.dec,env.elapsed,!hydro||layers.rivers)
     const lens=panorama.frame(now,layers,env)
     if(lens)renderer.render(scene,lens)
    }finally{if(preview)applyLighting(sun,sky,environment)}
    return
   }
-  riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation)
+  riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
   if(walk?.tour.active()){
    railSurface(null)
    const lens=walk.tour.frame(now,layers,environment)
@@ -228,9 +258,13 @@ function update(){
   showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
-  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single,ground.visible&&!walk?.editing?bikes?.network:null)
+  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single,ground.visible&&!layers.ngii&&!walk?.editing?bikes?.network:null)
   renderDistrict(renderer,scene,camera,sun,view,layers)
   prompts.draw(project)
+  const riverOnly=layers.rivers&&!layers.ground&&!layers.roads&&!elevation
+  hydro?.flat(view,riverOnly,grid)
+  ngii.flat(view,layers.ngii&&layers.roads&&!layers.ground&&!elevation,grid,layers.rivers?hydro:null)
+  ngii.trim()
   nav.sync();drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
@@ -263,7 +297,7 @@ function inspectFeature(x,y){
    point=hit?.point
    surface=elevation?'표고 모드':hit?.object.name==='elevated-roads'?'고가도로':'지형'
   }
-  return prompts.pickRoad({point,surface},view,document.body.dataset.lod,project)
+  return prompts.pickRoad({point,surface,ngii:layers.ngii},view,document.body.dataset.lod,project)
  }
  if(elevation||!layers.ground)return false
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-2*y/innerHeight},camera)
@@ -283,24 +317,42 @@ function anchorRotation(){
  // unchanged. If the ray misses at the map edge, retain the current target.
  if(point)Object.assign(view,{x:point.x,y:point.y,z:point.z})
 }
-async function start(){
- // The original atlas stays usable even on a slow or failed water request.
+async function landscape(){
+ // Select the complete dry base + vectors together. A build without local
+ // data keeps the original atlas, never a combination of the two sources.
+ if(NGII_ASSETS.water)try{
+  const [terrain,vectors]=await Promise.all([loadImage('hydro/land'),loadHydro()])
+  $('#hydroInfo').hidden=false
+  hydro=vectors
+  layers.hydro=hydro
+  layers.rivers??=layers.ground
+  if(onlyRivers)Object.assign(layers,preset('rivers'),{rivers:true})
+  document.body.dataset.hydro='vectors'
+  return terrain
+ }catch(error){
+  document.body.dataset.hydro='unavailable'
+  console.warn('하천 벡터 자료 누락',error)
+ }
+ if(NGII_ASSETS.water||onlyRivers){
+  $('#hydroInfo').textContent='하천 벡터를 읽지 못해 기존 지도를 표시합니다.'
+  $('#hydroInfo').hidden=false
+ }
  water.load().then(()=>{water.show(layers.ground);update()})
- const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),...['seoul',...keys.map(k=>'seoul-'+k)].map(k=>load(k==='seoul'?'seoul.webp?v=3':k+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)))])
+ delete layers.rivers
+ return loadImage('seoul')
+}
+async function start(){
+ const images=keys.filter(k=>!layers.ngii||k!=='roads')
+ const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),
+  landscape(),...images.map(k=>loadImage('seoul-'+k))])
  heights=new Uint16Array(raw)
  textureCanvas.width=image.width;textureCanvas.height=image.height
- map={}
- keys.forEach((k,i)=>{
-  const c=document.createElement('canvas')
-  c.width=image.width;c.height=image.height
-  const m=c.getContext('2d');m.drawImage(masks[i],0,0);m.globalCompositeOperation='source-in';m.fillStyle=colors[k];m.fillRect(0,0,c.width,c.height)
-  masks[i].close();map[k]=c
- })
+ base=image
+ map=Object.fromEntries(images.map((k,i)=>[k,mask(k,masks[i])]))
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- base=image
- const setLayers=layerPanel($,layers,paint,undefined,waves)
+ const setLayers=layerPanel($,layers,paint,undefined,waves,true,NGII_ASSETS)
  bikes=bikeControl($,update)
  function showBikes(){
   if(!layers.ground&&!layers.roads)setLayers({...layers,roads:true})
@@ -314,25 +366,26 @@ async function start(){
  const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
  function arrowHeight(p){
   const {x,z,dx,dz,level}=p
-  if(p.road&&layers.ground&&layers.roads&&!elevation){
+  if(!layers.ngii&&p.road&&layers.ground&&layers.roads&&!elevation){
    const deck=deckAt(x,z,dx,dz,0,level)
    if(deck)return deck.y
   }
   return mapHeight(x,z)
  }
  const gpsOverlay=gpsOverlayFor({marker:$('#gpsPoint'),arrow:$('#gpsArrow'),project,
-  ground:mapHeight,match:p=>stream?.gpsDirection(p),roadHeight:arrowHeight})
+  ground:mapHeight,match:p=>layers.ngii?ngii.direction(p):stream?.gpsDirection(p),roadHeight:arrowHeight})
  nav=navigation(view,{update,gpsOverlay,pick,inspectFeature,height,ground:mapHeight,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
-   const traffic=layers.traffic&&document.body.dataset.lod==='3'
+   const traffic=!layers.ngii&&layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
-   riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation)
+   riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
    if(walk?.tour.active()||ride?.active()||cruise?.active()||panorama?.active()){update();return}
    if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)
   }
  })
+ environment.ngii=ngii
  mapMenu($,nav.sync)
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
@@ -343,7 +396,7 @@ async function start(){
  const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!panorama?.active()&&!$('dialog').open
  function prepareTour(extra){
   const saved={...layers},wasRelief=elevation
-  Object.assign(layers,{ground:true,roads:true,other:true,traffic:false},extra)
+  Object.assign(layers,{ground:true,roads:true,other:true,traffic:false,...(hydro?{rivers:true}:{})},extra)
   if(wasRelief)toggleRelief()
   else paint()
   return ()=>{

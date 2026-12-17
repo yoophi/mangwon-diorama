@@ -18,6 +18,7 @@ import {motion} from './metro-motion.js'
 import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
 import {tunnelOverlay} from './underground.js'
+import {paintNgii} from './ngii-roads.js'
 import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
@@ -108,12 +109,12 @@ function shadeGroves(ctx,d){
  for(const [x,z] of d.trees)ctx.drawImage(shade,x-5,z-7,13,13)
  ctx.restore()
 }
-function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
+function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride,ngii){
  const size=ctx.canvas.width
  ctx.setTransform(size/500,0,0,size/500,-d.x*size/500,-d.z*size/500)
  function path(p){ctx.beginPath();for(const [x,z] of p)ctx.lineTo(x,z)}
  ctx.fillStyle=l.ground?'#d7c9af':'#f4f0e7';ctx.fillRect(d.x,d.z,500,500)
- const areas=l.ground?[...d.areas].sort((a,b)=>(a[1]==='water')-(b[1]==='water')):[]
+ const areas=l.ground?d.areas.filter(([,k])=>!l.hydro||k!=='water').sort((a,b)=>(a[1]==='water')-(b[1]==='water')):[]
  let banks=false
  for(const [p,k] of areas){
   // Stroke both halves of the island pond before filling either half.
@@ -129,14 +130,16 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride){
  if(l.ground)olympicGround(ctx,q,d)
  if(l.ground&&l.trees&&d.dense)shadeGroves(ctx,d)
  if(l.ground)neighbourhoodGround(ctx,q)
- if(l.ground)campusGround(ctx,q,d.areas,500,d.x,d.z,campus,d.campusCover)
+ if(l.ground)campusGround(ctx,q,areas,500,d.x,d.z,campus,d.campusCover)
  if(l.ground)siteGround(ctx,d.siteCover)
  if(l.ground)schoolGround(ctx,d.schoolFields)
  if(l.ground)villageGround(ctx,q)
  if(l.ground)palaceGround(ctx,q,d)
+ if(l.hydro)l.hydro.paint(ctx,q,l.rivers,l.ground,500/size)
  ctx.lineCap=ctx.lineJoin='round'
  function stroke(p,w,c){path(p);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
- if(l.roads){
+ if(ngii)paintNgii(ctx,ngii)
+ else if(l.roads){
   // Draw footways first. A minor approach must not overpaint the main road.
   const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
   const roads=[...(l.ground?(roadOverride||groundRoads(q,d.roads)):d.roads),...d.passages||[]].sort((a,b)=>(a[8]||0)-(b[8]||0)||rank(a)-rank(b)||a[1]-b[1])
@@ -212,12 +215,13 @@ export function middle(tile,data){
    trees.visible=l.trees
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
    floor.material.color.set(seasonTint[quarter])
-   const key=[l.ground,l.roads,l.homes,l.business,l.other,grid,campus?.osm].join()
+   const ngii=l.ngiiSource?.cell(tile.q,d)
+   const key=[l.ground,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,grid,campus?.osm].join()
    if(last===key)return
    last=key
    filter.apply(l)
    floor.scale.y=l.ground?1:0
-   paint(tile.q,d,ctx,l,grid,true,false,campus);map.needsUpdate=true
+   paint(tile.q,d,ctx,l,grid,true,false,campus,null,ngii);map.needsUpdate=true
   }
   units.set(tile.coarse.parts[d.i],{root:group,floor,roadCell:d,apply,building:filter.mesh,region:tile.q,rowFor:hit=>d.houses[filter.pick(hit.faceIndex)]?.[0],houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
@@ -255,6 +259,7 @@ export function detail(q,d){
  if(fixtures)root.add(fixtures)
  const lower=groundRoads(q,d.roads)
  const stripes=roadPaint(root,d,lower)
+ let markings,signals,source
  let bank
  const scenery=walkScenery(root,q,d)
  const move=motion(root,d,h,night,put,instance,q)
@@ -273,12 +278,25 @@ export function detail(q,d){
   if(creek&&!bank)bank=bankRoads(q,d,lower,view.course)
   const roads=creek?bank:lower
   stripes(level>=2&&l.roads,l.ground,view.span,dark,roads)
-  const key=[l.ground,l.roads,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,creek,campus?.osm].join()
+  const ngii=l.ngiiSource?.cell(q,d)
+  const visible=!!ngii?.crossings&&level>=2&&l.ground
+  if(visible&&ngii!==source){
+   source=ngii
+   const surface={x:d.x,z:d.z,terrain:d.terrain,ngii:true,roads:ngii.roads,crossings:ngii.crossings}
+   markings?.(false,true,view.span,dark,ngii.roads)
+   markings=roadPaint(root,surface)
+   if(signals){signals.removeFromParent();signals.dispose();signals.geometry.dispose();signals.material.dispose()}
+   signals=streetFurniture(ngii,h)
+   if(signals)root.add(signals)
+  }
+  markings?.(visible,true,view.span,dark)
+  if(signals)signals.visible=visible&&view.span<750
+  const key=[l.ground,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,creek,campus?.osm].join()
   if(last!==key){
    last=key
    const size=close?1024:512
    if(surface.width!==size){map.dispose();surface.width=surface.height=size}
-   paint(q,d,ctx,l,grid,false,view.walking,campus,roads);map.needsUpdate=true
+   paint(q,d,ctx,l,grid,false,view.walking,campus,roads,ngii);map.needsUpdate=true
    floor.scale.y=l.ground?1:0
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]

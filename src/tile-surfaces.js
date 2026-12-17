@@ -10,7 +10,19 @@ import * as T from 'three'
 
 // Atlas extracts retain shared vertices but not the original OSM node IDs.
 // Trim at connected branches only. A projected crossing alone may be a bridge.
-export function tileMarkings(roads){
+// RVWD includes margins. Use RDLN only where an equal-width layout fits.
+// An odd two-way total does not identify the side of the extra lane.
+export function ngiiLanes([,width,,one,,count,paving,median,,,links]){
+ if(count<2||paving==='RDQ005'||width/count<2.4||width/count>5.6)return []
+ const a=links?.[2]?.[1],b=links?.[3]?.[1]
+ const split=one?count:a&&b&&a+b===count?a:count%2?null:count/2
+ const lines=laneLines([count,split],width)
+ if(median==='CSU001'&&!one&&split){
+  for(const line of lines)if(line[0]==='center')line[0]='median'
+ }
+ return lines
+}
+export function tileMarkings(roads,ngii=false){
  const nodes=new Map(),paths=[],approaches=new Map()
  const bin=x=>Math.floor(x/50)
  const key=([x,z])=>x+','+z
@@ -35,13 +47,15 @@ export function tileMarkings(roads){
   if(w<6)return
   const stripes=[]
   const info=roads[id][7]
-  if(info?.[0])stripes.push(...laneLines(info,w))
+  if(ngii)stripes.push(...ngiiLanes(roads[id]))
+  else if(info?.[0])stripes.push(...laneLines(info,w))
   else if(!one)stripes.push(['center',0])
-  for(const side of [-1,1]){
+  if(!ngii)for(const side of [-1,1]){
    if(kind!=='trunk'&&!(side<0&&info?.[4]==='divided'))stripes.push(['paving',side*(w/2+1)])
    stripes.push(['curb',side*(w/2+.14)],['edge',side*(w/2-.18)])
    if(w>10&&!info?.[0])stripes.push(['dash',side*w/4])
   }
+  if(!stripes.length)return
   const cuts=[],segments=[]
   let length=0
   for(let i=0;i<p.length;i++){

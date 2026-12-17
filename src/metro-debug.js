@@ -13,6 +13,7 @@ const $=q=>document.querySelector(q)
 const format=z=>Math.abs(z)<.005?'0.00':z.toFixed(2)
 const degrees=r=>Math.round(r*180/Math.PI)
 function status(s,layers){
+ if(layers.rivers&&!layers.ground&&!layers.roads)return '하천 벡터 · 평면'
  if(s.disabled)return '레이어 꺼짐 · 추가 요청 없음'
  if(s.elevation)return '표고 모드 · 전경 지형만 사용'
  if(s.degraded)return '거리 윤곽 재시도 중 · 일부 시가지 표시'
@@ -86,6 +87,6 @@ export function debugPanel(update){
   set('waterMode',!wet?'비활성':span/w>=4.2?'강변 색상':'물결 · 윤슬')
   set('sunTime',seasons[environment.quarter]+' · '+$('#timeLabel').textContent)
   set('overlays',[grid&&'구역선',pins&&'라벨',s.elevation&&'표고'].filter(Boolean).join(', ')||'없음')
-  set('enabledLayers',Object.keys(layerNames).filter(k=>layers[k]).map(k=>layerNames[k]).join(', ')||'없음')
+  set('enabledLayers',Object.keys(layerNames).filter(k=>layers[k]).map(k=>layerNames[k]).concat(layers.rivers?['하천']:[]).join(', ')||'없음')
  }
 }

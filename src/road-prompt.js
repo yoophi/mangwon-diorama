@@ -1,3 +1,4 @@
+import {readNgii} from './ngii-roads.js'
 import {at,left,right,north,south,dataVersion} from './metro-grid.js'
 
 export const roadIssues=[
@@ -50,9 +51,29 @@ export function roadCandidates(q,rows,point,tolerance,source='roads'){
  return out
 }
 
-export async function findRoads(point,metresPerPixel,signal){
+export function ngiiCandidates(q,rows,links,point,tolerance){
+ const mapped=rows.map(([path,w,name,one,kind])=>[path,w,name||'도로중심선',one,kind])
+ return roadCandidates(q,mapped,point,tolerance,'ngii').map(hit=>{
+  const [,,,,,n,,median,uid]=rows[hit.i]
+  const [along,back,a,b]=links[uid]||[]
+  const names=new Set([a?.[2],b?.[2]].filter(Boolean))
+  const label=names.size===1?[...names][0]+' (후보)':hit.label
+  const checked=a&&b&&!rows[hit.i][3]&&a[1]+b[1]===n
+  const details=[hit.details,n+'차로',median==='CSU001'?'분리대 있음':'',uid,
+   checked?'방향별 차로 후보 '+a[1]+' / '+b[1]:'',
+   a||b?'국토부 링크 후보 '+[a?.[0],b?.[0]].filter(Boolean).join(' / '):''].filter(Boolean).join(' · ')
+  return {...hit,uid,label,details,along,back,option:label+' · '+n+'차로 · '+hit.distance.toFixed(1)+' m'}
+ })
+}
+
+export async function findRoads(point,metresPerPixel,signal,ngii=false){
  const tolerance=Math.max(2,Math.min(8,metresPerPixel*6))
  const groups=await Promise.allSettled(nearbyTiles(point).map(async q=>{
+  if(ngii){
+   const [rows,{links}]=await Promise.all([readNgii(q.id,signal),
+    typeof NGII_ASSETS!=='undefined'&&!NGII_ASSETS.details?{links:{}}:readNgii('details/'+q.id,signal)])
+   return ngiiCandidates(q,rows,links,point,tolerance)
+  }
   const r=await fetch('metro-data/'+q.id+'-roads.bin'+dataVersion,{signal})
   if(!r.ok)throw Error('도로 자료 요청 실패')
   const rows=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
@@ -60,7 +81,8 @@ export async function findRoads(point,metresPerPixel,signal){
   return ['roads','tunnels','passages'].flatMap(key=>roadCandidates(q,rows[key],point,tolerance,key))
  }))
  const candidates=groups.flatMap(g=>g.value||[]).sort((a,b)=>a.priority-b.priority||a.distance-b.distance)
- return {candidates,incomplete:groups.some(g=>g.status==='rejected')}
+ const unique=ngii?[...new Map(candidates.map(c=>[c.uid,c])).values()]:candidates
+ return {candidates:unique,incomplete:groups.some(g=>g.status==='rejected')}
 }
 
 export function roadPrompt(target,issue,request){
@@ -69,12 +91,13 @@ export function roadPrompt(target,issue,request){
   '서울 가상 투어(seoul-tour)의 도로 오류를 재현하고 수정해 주세요.',
   '오류 유형 · '+issue,
   '제보 위치 · 구역 '+at(point.x,point.z).id+' · 월드 좌표 '+coords(point)+' · 모델 y '+metres(point.y),
-  '선택 화면 LOD '+lod+' · https://yoophi.github.io/seoul-tour/'+pose,
+  '선택 화면 LOD '+lod+' · '+(target.ngii?'?roads=ngii':'https://yoophi.github.io/seoul-tour/')+pose,
   '표시 상태 · '+surface+' · '+context
  ]
  if(road){
   const {tile,i,j,osm,along,back}=road
   lines.push('선택 도로 · '+road.label+' · '+road.details,
+   road.uid?'국토지리정보원 N3L_A0020000 · UFID '+road.uid+' · '+tile:
    road.source&&road.source!=='roads'?'scripts/road-structures.json · '+tile+' · '+road.source+'['+i+']':
    '원본 '+(tile==='c'?'public/map.json':'public/tiles/'+tile+'.json')+' · roads['+i+']',
    '표시 선형 · 정점 ['+(j-1)+'] → ['+j+'] · 중심선 최근접점 '+coords(road)+' · 거리 '+metres(road.distance))
@@ -83,6 +106,7 @@ export function roadPrompt(target,issue,request){
  }else lines.push('위치만 지정했습니다. 이 지점의 도로 누락 여부와 주변 구간을 먼저 확인하세요.')
  if(request.trim())lines.push('관찰 내용 및 요청 사항\n'+request.trim())
  lines.push('클릭 위치와 인접 구간을 대조해 대상을 확인하고, 원본 행 순서와 레이어를 유지하세요.',
+  target.ngii?'국토지리정보원 도로중심선과 서울시 횡단보도·신호등 부착대의 위치, 차로 수, 구역 경계를 확인하세요.':
   'scripts/road-changes.json의 보정, 구역 경계 연결, 고가와 지상의 분리, 차선과 차량 이동을 점검하세요.',
   '서울 전체 지도와 구역 지도에서 확대 단계별로 확인하고 빌드와 테스트 결과를 보고해 주세요.')
  return lines.join('\n')

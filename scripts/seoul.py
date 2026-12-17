@@ -1,5 +1,6 @@
 """Render the north-up atlas directly from the 3D tiles' metre coordinates."""
 import json
+import argparse
 from math import dist
 import subprocess
 from pathlib import Path
@@ -8,27 +9,31 @@ from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[1]
 data = root / 'public'
+parser = argparse.ArgumentParser()
+parser.add_argument('--land-only', action='store_true', help='Only render a water-free local 3D background from built terrain')
+dry = parser.parse_args().land_only
 tiles = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e',
     "import {regions} from './src/regions.js';console.log(JSON.stringify(regions))"
 ], cwd=root))
 # Use the same corrected heights for baked hill shading and the 3D surface.
-subprocess.run(['node','scripts/terrain.js'], cwd=root, check=True)
-# Resolve the use codes through the same classifier as the live 3D model.
-uses = json.loads(subprocess.check_output([
-    'node', '--input-type=module', '-e', """
-    import {buildingLayer} from './src/model-layers.js'
-    import {regions} from './src/regions.js'
-    import fs from 'node:fs'
-    const uses={}
-    for(const {id} of regions){
-      const file=id==='c'?'map':'tiles/'+id
-      for(const b of JSON.parse(fs.readFileSync('public/'+file+'.json')).buildings)
-        uses[b[4]]=buildingLayer(b)
-    }
-    console.log(JSON.stringify(uses))
-    """
-], cwd=root))
+if not dry:
+    subprocess.run(['node','scripts/terrain.js'], cwd=root, check=True)
+    # Resolve the use codes through the same classifier as the live 3D model.
+    uses = json.loads(subprocess.check_output([
+        'node', '--input-type=module', '-e', """
+        import {buildingLayer} from './src/model-layers.js'
+        import {regions} from './src/regions.js'
+        import fs from 'node:fs'
+        const uses={}
+        for(const {id} of regions){
+          const file=id==='c'?'map':'tiles/'+id
+          for(const b of JSON.parse(fs.readFileSync('public/'+file+'.json')).buildings)
+            uses[b[4]]=buildingLayer(b)
+        }
+        console.log(JSON.stringify(uses))
+        """
+    ], cwd=root))
 left = min(t['x'] for t in tiles) - 1000
 top = min(t['z'] for t in tiles) - 1000
 cols = (max(t['x'] for t in tiles) + 1000 - left) // 2000
@@ -53,6 +58,11 @@ for t in tiles:
     heights[j:j+step+1,i:i+step+1] = tile['terrain']
     def points(path, k=1):
         return [(round((i+(x+1000)*step/2000)*k),round((j+(z+1000)*step/2000)*k)) for x,z in path]
+    if dry:
+        for path,kind in tile['areas']:
+            if kind in green and len(path)>=3:
+                cover.polygon(points(path),1)
+        continue
     for b in tile['buildings']:
         pens[uses[b[4]]].polygon(points(b[0]),1)
     for key in ('trees','walks','canopy'):
@@ -95,11 +105,12 @@ rgb[cover==2] = [91,166,191]
 chart = Image.fromarray(rgb)
 # Compact, independent alpha masks let the grid keep its full extent at every zoom.
 masks['roads'] = streets.resize(size,Image.Resampling.LANCZOS)
-for key,mask in masks.items():
-    overlay = Image.new('RGBA',size,'white')
-    overlay.putalpha(mask.convert('L'))
-    overlay.save(data/('seoul-'+key+'.webp'),lossless=True)
-(data/'seoul-trips.json').write_text(json.dumps(trips,separators=(',',':'))+'\n')
+if not dry:
+    for key,mask in masks.items():
+        overlay = Image.new('RGBA',size,'white')
+        overlay.putalpha(mask.convert('L'))
+        overlay.save(data/('seoul-'+key+'.webp'),lossless=True)
+    (data/'seoul-trips.json').write_text(json.dumps(trips,separators=(',',':'))+'\n')
 # Same Seoul outline as EXPANSION.md, rounded to the nearest local metre.
 ring = json.loads((root/'scripts/seoul-ring.json').read_bytes())
 border = [(round((x-left)*step/2000),round((z-top)*step/2000)) for x,z in ring]
@@ -109,4 +120,9 @@ chart.paste((239,241,227),mask=outside)
 draw = ImageDraw.Draw(chart)
 draw.line(border,(251,250,232),8,joint='curve')
 draw.line(border,(42,98,83),4,joint='curve')
-chart.save(data/'seoul.webp',quality=90)
+if dry:
+    folder = root/'dist/hydro'
+    folder.mkdir(exist_ok=True, parents=True)
+    chart.save(folder/'land.webp',quality=90)
+else:
+    chart.save(data/'seoul.webp',quality=90)

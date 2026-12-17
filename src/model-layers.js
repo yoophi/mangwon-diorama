@@ -50,24 +50,26 @@ export function filterBuildings(geometry,firstFace,ends,types){
 }
 
 const storageKey='seoul-3d-layers'
-export function layerSelection(){
+export function layerSelection(withRivers=false){
  const state=preset('all')
  try{
   const saved=JSON.parse(sessionStorage.getItem(storageKey))
   if(saved&&keys.every(k=>typeof saved[k]==='boolean'&&(!saved[k]||allowed(saved,k)))){
    for(const k of keys)state[k]=saved[k]
    if(saved.underground)state.underground=true
+   if(withRivers&&typeof saved.rivers==='boolean')state.rivers=saved.rivers
   }
  }catch{}
  return state
 }
 
-export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=true){
+export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=true,roadSources={}){
  document.body.insertAdjacentHTML('beforeend',`<section id="modelPanel" class="glass" aria-label="모형 레이어" hidden>
  <div class="title"><strong>모형 레이어</strong><button id="modelClose" aria-label="레이어 닫기">×</button></div>
  <fieldset id="modelFields" disabled>
   <div class="presets"><button data-preset="all">전체 켜기</button><button data-preset="ground">지형만</button><button data-preset="roads">도로만</button></div>
-  <div id="modelList"></div>
+  ${roadSources.roads?'<label class="roadSource">도로 자료<select id="roadSource"><option value="default">기존 지도</option><option value="ngii">국토지리정보원 · 단독</option></select></label>':''}
+ <div id="modelList"></div>
  </fieldset>
  <p id="modelNote" role="status"></p>
 </section>
@@ -98,29 +100,65 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=tru
   water.onchange=()=>{waves.enabled=water.checked;apply()}
   row.append('한강 물결 효과',water);list.append(row)
  }
+ let rivers
+ if(selection.hydro){
+  const button=document.createElement('button')
+  button.dataset.preset='rivers';button.textContent='하천만'
+  panel.querySelector('.presets').append(button)
+  const row=document.createElement('label')
+  rivers=document.createElement('input')
+  rivers.type='checkbox';rivers.id='show-rivers'
+  rivers.onchange=()=>change({...selection,rivers:rivers.checked})
+  row.append('하천',rivers)
+  rows[0][1].parentNode.after(row)
+  panel.insertAdjacentHTML('beforeend','<small id="hydroCredit"><a href="https://www.vworld.kr/" target="_blank" rel="noopener">브이월드 · 국토지리정보원</a> · CC BY<br>실폭하천 면과 하천중심선을 지도에 맞춰 가공했습니다. 가는 선은 실제 폭과 다릅니다.</small>')
+ }
+ const facilities=document.createElement('input'),facilityRow=document.createElement('label')
+ if(roadSources.details){
+  facilities.type='checkbox';facilities.id='show-facilities'
+  facilities.onchange=()=>change({...selection,facilities:facilities.checked})
+  facilityRow.append('차선·횡단보도·신호등',facilities)
+  rows.find(([k])=>k==='roads')[1].parentNode.after(facilityRow)
+ }
+ const source=roadSources.roads&&$('#roadSource')
+ if(source)source.onchange=()=>change({...selection,roads:true,ngii:source.value==='ngii'})
  function reflect(){
-  option.hidden=selection.ground||!selection.roads
+  if(rivers)rivers.checked=selection.rivers
+  facilityRow.hidden=!selection.ngii
+  facilities.disabled=!selection.roads
+  facilities.checked=selection.roads&&selection.facilities!==false
+  if(source)source.value=selection.ngii?'ngii':'default'
+  option.hidden=selection.ngii||selection.ground||!selection.roads
   underground.checked=!!selection.underground
   if(water){
-   water.disabled=!selection.ground||!waves.available()
+   water.disabled=!selection.ground||!!rivers&&!selection.rivers||!waves.available()
    water.checked=!water.disabled&&waves.enabled
   }
   for(const [key,input] of rows){
-   input.checked=selection[key]
-   input.disabled=!allowed(selection,key)
+   input.disabled=!allowed(selection,key)||key==='traffic'&&!!selection.ngii
+   input.checked=selection[key]&&!input.disabled
   }
-  panel.querySelector('[data-preset="all"]').disabled=!selection.ground
-  $('#emptyModel').hidden=selection.ground||selection.roads
-  const count=keys.filter(key=>selection[key]).length
-  label.textContent=count===keys.length?'레이어':'레이어 '+count
-  $('#modelNote').textContent=!selection.ground
+  panel.querySelector('[data-preset="all"]').disabled=!selection.ground&&!selection.rivers
+  $('#emptyModel').hidden=selection.ground||selection.roads||!!selection.rivers
+  const count=keys.filter(key=>selection[key]&&!(selection.ngii&&key==='traffic')).length
+  label.textContent=count===keys.length&&(!rivers||selection.rivers)?'레이어':'레이어 '+(count+Number(!!selection.rivers))
+  $('#modelNote').textContent=selection.rivers&&!selection.ground&&!selection.roads?'하천만 표시 중입니다. 지형을 켜면 호수와 주변 지형을 함께 볼 수 있습니다.':selection.ngii&&selection.roads&&!roadSources.details?'도로중심선만 표시합니다. 부가 시설 자료가 없습니다.':selection.ngii&&selection.roads?'확대하면 서울시 횡단보도와 신호등이 보입니다. 고가·지하 구분과 차량 이동은 제공하지 않습니다.':!selection.ground
    ? (selection.roads?(hasTunnels&&selection.underground?'보라색은 차량 통로, 청록색은 보행·자전거 통로입니다.':'도로를 높이 0 m 평면에 표시합니다.'):'표시 중인 레이어가 없습니다.')+' 건물과 나무를 보려면 지형을 켜세요.'
    : !selection.roads?'차량과 보행자를 보려면 도로를 켜세요.':'지형을 끄면 건물과 나무도 꺼집니다.'
  }
  function change(next){
   selection.underground=!!next.underground
   Object.assign(selection,next)
-  try{sessionStorage.setItem(storageKey,JSON.stringify(selection))}catch{}
+  if(rivers){
+   const url=new URL(location.href)
+   if(selection.rivers&&!selection.ground&&!selection.roads)url.searchParams.set('rivers','only')
+   else url.searchParams.delete('rivers')
+   if(url.href!==location.href)history.replaceState(history.state,'',url)
+  }
+  if(!selection.ngii&&!(selection.rivers&&!selection.ground&&!selection.roads))try{
+   const {hydro,...saved}=selection
+   sessionStorage.setItem(storageKey,JSON.stringify(saved))
+  }catch{}
   reflect()
   apply()
  }
@@ -138,7 +176,10 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=tru
  }
  button.onclick=()=>open(panel.hidden)
  $('#modelClose').onclick=()=>open(false)
- for(const b of panel.querySelectorAll('[data-preset]'))b.onclick=()=>change(preset(b.dataset.preset))
+ for(const b of panel.querySelectorAll('[data-preset]'))b.onclick=()=>{
+  const name=b.dataset.preset
+  change({...preset(name),...(rivers?{rivers:name==='all'||name==='rivers'}:{})})
+ }
  document.addEventListener('pointerdown',e=>{
   if(!panel.hidden&&!button.contains(e.target)&&!panel.contains(e.target))open(false)
  })
@@ -147,9 +188,9 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=tru
  })
  // The browser may restore an old map from its back/forward cache.
  window.addEventListener('pageshow',async event=>{
-  if(!event.persisted)return
-  const next=layerSelection()
-  if(keys.every(k=>next[k]===selection[k])&&!!selection.underground===!!next.underground)return
+  if(!event.persisted||selection.ngii||selection.rivers&&!selection.ground&&!selection.roads)return
+  const next=layerSelection(!!rivers)
+  if(keys.every(k=>next[k]===selection[k])&&!!selection.underground===!!next.underground&&(!rivers||next.rivers===selection.rivers))return
   try{await prepare()}catch{return}
   selection.underground=!!next.underground
   Object.assign(selection,next)

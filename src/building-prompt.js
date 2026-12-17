@@ -147,9 +147,9 @@ export function promptPanel($){
   point=p;target=null;form.hidden=true
   hint.textContent='주변 도로 확인 중…'
   refresh();draw(project)
-  findRoads(p,view.span/innerWidth,controller.signal).then(({candidates,incomplete})=>{
+  findRoads(p,view.span/innerWidth,controller.signal,hit.ngii).then(({candidates,incomplete})=>{
    if(token!==serial||panel.hidden)return
-   target={point:p,pose,lod,surface:hit.surface,context,candidates}
+   target={point:p,pose,lod,surface:hit.surface,ngii:hit.ngii,context,candidates}
    choice.replaceChildren()
    candidates.forEach((r,i)=>choice.add(new Option(r.option,String(i))))
    choice.add(new Option('위치만 제보','point'))

@@ -176,6 +176,9 @@ export async function streaming(scene,ground,height,update,renderer){
   cache.delete(item.t.id)
  }
  function sync(camera,view,layers,grid,environment,elevation){
+  // Keep every legacy road consumer (including bridge models) off. The
+  // standalone flat map does not need to fetch any of the city chunks.
+  if(layers.ngii)layers={...layers,roads:false,traffic:false,ngiiSource:layers.roads?environment.ngii:null}
   const now=performance.now()
   if(!previous||view.x!==previous.x||view.z!==previous.z){
    if(previous){
@@ -327,7 +330,7 @@ export async function streaming(scene,ground,height,update,renderer){
   alignEdges(floors,height)
   replace(ready)
   const blending=fades.size
-  const state={counts,queued,blending,level,elevation,limited,reason,degraded,disabled:!elevation&&!layers.ground&&!layers.roads,
+  const state={counts,queued,blending,level,elevation,limited,reason,degraded,disabled:!elevation&&!layers.ground&&!layers.roads&&!layers.ngii,
    fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
    busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}
@@ -337,7 +340,7 @@ export async function streaming(scene,ground,height,update,renderer){
  }
  function animate(layers,view,env){
   let count=0
-  for(const item of active)if(item.move)count+=item.move(layers.traffic&&level===3,env.elapsed,env.minutes,view.span,view)
+  for(const item of active)if(item.move)count+=item.move(!layers.ngii&&layers.traffic&&level===3,env.elapsed,env.minutes,view.span,view)
   return count
  }
  return {sync,animate,places,
