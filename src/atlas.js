@@ -1,3 +1,4 @@
+import {lockPageZoom} from './page-zoom.js'
 import {streetPose} from './street-facing.js'
 import {roseMatch} from './rose-site.js'
 import {bikeControl} from './bike-roads.js'
@@ -21,6 +22,7 @@ import {tile} from './tile.js'
 import {inside} from './geography.js'
 import {heightText,provenance,meters} from './heights.js'
 
+lockPageZoom(window)
 const $=s=>document.querySelector(s),canvas=$('canvas'),dialog=$('dialog'),body=$('#body')
 const {min,max,abs,PI,sin,cos}=Math
 const solo=new URLSearchParams(location.search).has('gangnam'),all=solo?[gangnam]:regions

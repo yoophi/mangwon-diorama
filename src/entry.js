@@ -1,4 +1,6 @@
+import {lockPageZoom} from './page-zoom.js'
 import {gallery} from './fallback.js'
+lockPageZoom(window)
 const scene=document.querySelector('#scene')
 scene.addEventListener('webglcontextlost',e=>{e.preventDefault();gallery()})
 scene.addEventListener('webglcontextrestored',()=>location.reload())

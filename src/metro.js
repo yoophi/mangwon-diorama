@@ -1,3 +1,4 @@
+import {lockPageZoom} from './page-zoom.js'
 import {olympicGround} from './olympic-ground.js'
 import {bikeControl} from './bike-roads.js'
 import {riverCruise} from './metro-cruise.js'
@@ -23,6 +24,7 @@ import {navigation} from './metro-nav.js'
 import * as T from 'three'
 import {dataVersion,width,depth,left,north,cx,cz,fit,clamp,zoomLevel} from './metro-grid.js'
 import {layerSelection,layerPanel} from './model-layers.js'
+lockPageZoom(window)
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection()
 const showDebug=debugPanel(update),prompts=promptPanel($)

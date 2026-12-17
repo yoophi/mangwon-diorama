@@ -1,6 +1,8 @@
+import {lockPageZoom} from './page-zoom.js'
 import {seoulLayers} from './seoul-layers.js'
 import {regions,radius,bounds} from './regions.js'
 
+lockPageZoom(window)
 const $=q=>document.querySelector(q)
 const {cols,rows,west,north}=bounds(radius)
 const port=$('#port'),map=$('#map'),field=$('#query'),status=$('#status')

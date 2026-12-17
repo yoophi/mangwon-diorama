@@ -1,3 +1,9 @@
+/* Allow native panel scrolling without scaling the page. Canvas gestures
+   are handled by the map's own pointer controls. */
+html{touch-action:pan-x pan-y}
+@media (any-pointer:coarse){
+ input:not([type=range],[type=checkbox],[type=radio]),textarea,select{font-size:16px!important}
+}
 #modelLayers[aria-expanded=true]{background:var(--active);color:var(--contrast,#fff)}
 #modelPanel{display:block;position:fixed;z-index:5;left:var(--pad,12px);top:174px;pointer-events:auto;background:var(--paper,var(--plate));box-shadow:0 4px 22px #14282e24;width:254px;border-radius:20px;padding:13px 16px;max-height:calc(100dvh - 192px);overflow:auto;overscroll-behavior:contain}
 #modelPanel fieldset{min-width:0;border:none;margin:0;padding:0}
