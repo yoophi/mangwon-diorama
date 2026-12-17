@@ -187,13 +187,15 @@ export async function streaming(scene,ground,height,update,renderer){
   }
   const forced=+document.querySelector('#forceLod').value
   const scale=view.span/modelWidth(innerWidth)
-  if(!view.walking){
+  if(!view.walking&&!view.panorama){
    mapLevel=elevation||scale>9.2?0:forced||levelFor(scale,mapLevel,intermediate)
    if(mapLevel===1.5&&!intermediate)mapLevel=1
   }
-  level=view.walking?3:mapLevel
+  level=view.walking?3:view.panorama?2:mapLevel
   custom.sync(camera,view,layers,level,environment.dark,environment.quarter)
-  const maxCells=mobile?20:44
+  // A wide, rotating skyline needs detailed meshes only near the observer.
+  const maxCells=view.panorama?(mobile?6:12):mobile?20:44
+  const maxPacks=view.panorama?maxCells:mobile?16:36
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
   const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse
   // Give existing detailed cells a 100 m advantage near a budget boundary.
@@ -201,7 +203,7 @@ export async function streaming(scene,ground,height,update,renderer){
    const rank=p=>Math.hypot(p.x+250-view.x,p.z+250-view.z)-(shown.get(p)?.t===p?100:0)
    cells.visible.sort((a,b)=>rank(a)-rank(b))
   }
-  const {targets,reason}=allocateCells(cells.visible,level,mid,maxCells,mobile?16:36,cap)
+  const {targets,reason}=allocateCells(cells.visible,level,mid,maxCells,maxPacks,cap)
   const degraded=level>1&&cells.visible.some(p=>failed.has(p.midPack?.id)&&targets.get(p)===p.coarse)
   const limited=!!reason
   const visible=[...new Set(targets.values())]

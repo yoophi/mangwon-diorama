@@ -1,20 +1,23 @@
 import {clockControls} from './clock-ui.js'
 import {nextDayDuration,showPlayback} from './map-ui.js'
 const $=s=>document.querySelector(s)
+export function applyLighting(sun,sky,state){
+ const {minutes,dec:d}=state
+ const lat=.6555,a=(minutes-752)*Math.PI/720
+ const e=Math.sin(lat)*Math.sin(d)+Math.cos(lat)*Math.cos(d)*Math.cos(a)
+ const light=Math.max(0,Math.min(1,(e+.1)*4))
+ state.dark=1-light
+ sun.position.set(-Math.sin(a),Math.max(.18,e),Math.sin(lat)*Math.cos(a)-Math.cos(lat)*Math.sin(d))
+ sun.intensity=1.65*light;sky.intensity=.43+1.42*light
+ sky.color.set(light<.45?0x88a7db:0xffffff)
+}
 export function timeline(sun,sky,update,animate){
  const clock=clockControls(lighting)
  const state=Object.assign(clock.state,{dark:0,elapsed:0})
  let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,rate=1,duration=120
  function lighting(){
-  const {minutes,dec:d}=state
-  const lat=.6555,a=(minutes-752)*Math.PI/720
-  const e=Math.sin(lat)*Math.sin(d)+Math.cos(lat)*Math.cos(d)*Math.cos(a)
-  const light=Math.max(0,Math.min(1,(e+.1)*4))
-  state.dark=1-light
-  sun.position.set(-Math.sin(a),Math.max(.18,e),Math.sin(lat)*Math.cos(a)-Math.cos(lat)*Math.sin(d))
-  sun.intensity=1.65*light;sky.intensity=.43+1.42*light
-  sky.color.set(light<.45?0x88a7db:0xffffff)
-  document.body.classList.toggle('night',light<.45)
+  applyLighting(sun,sky,state)
+  document.body.classList.toggle('night',state.dark>.55)
   showPlayback(playing,state.day,rate)
   update()
  }

@@ -286,7 +286,7 @@ export function detail(q,d){
   extras.visible=level===3
   trees.visible=l.trees
   heritage.update(quarter)
-  const clearance=scenery(view.course,l,quarter)
+  const clearance=scenery(view.course,l,quarter)||view.clearance?.(q)
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter,clearance)
  }
  return {root,apply,floor,roadCell:d,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
