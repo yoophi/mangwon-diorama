@@ -9,7 +9,7 @@ export const locationMessages={
  outside:'현재 위치가 서울 지도 범위 밖이에요'
 }
 
-export function locationControl(view,{begin,update,ground,project,reduced}){
+export function locationControl(view,{begin,update,gpsArrow,ground,project,reduced}){
  const button=document.querySelector('#locate'),status=document.querySelector('#gpsStatus')
  const marker=document.querySelector('#gpsPoint'),camera=followCamera(view)
  let timer
@@ -23,6 +23,7 @@ export function locationControl(view,{begin,update,ground,project,reduced}){
   button.title=waiting?'위치 확인 취소':watch.active?'내 위치 따라가기 중지':'내 위치 따라가기'
   if(waiting)return message('위치 확인 중…')
   marker.classList.toggle('stale',!!stale)
+  if(!fix)gpsArrow()
   if(stale)return message(camera.point?'GPS 갱신 대기 · 마지막 위치':'정확한 위치 대기 중…')
   if(fix){
    if(!camera.point)begin()
@@ -54,6 +55,8 @@ export function locationControl(view,{begin,update,ground,project,reduced}){
   const y0=view.x===p.x&&view.z===p.z?view.y:ground(p.x,p.z)
   const [x,y]=project(p.x,y0,p.z)
   marker.hidden=x<0||x>innerWidth||y<0||y>innerHeight
+  const arrow=gpsArrow(!marker.hidden&&!marker.classList.contains('stale')?p:null)
+  marker.classList.toggle('covered',!!arrow&&Math.hypot(x-arrow.x,y-arrow.y)<22)
   if(marker.hidden)return
   // A horizontal circle projects to an ellipse in the orthographic view.
   const d=2*p.accuracy*innerWidth/view.span

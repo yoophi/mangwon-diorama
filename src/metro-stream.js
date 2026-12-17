@@ -1,3 +1,4 @@
+import {matchRoad} from './gps-direction.js'
 import {campuses} from './campuses.js'
 import {buildingHit} from './building-prompt.js'
 import {landmarkScene,siteNames,sitePlace} from './landmarks.js'
@@ -338,6 +339,7 @@ export async function streaming(scene,ground,height,update,renderer){
   return count
  }
  return {sync,animate,places,
+  gpsDirection:p=>matchRoad(active,p),
   roadSurfaces:()=>active.flatMap(u=>[u.floor,u.root.getObjectByName('elevated-roads')]).filter(o=>o?.visible),
   pickBuilding:ray=>buildingHit(ray,active,custom.walls()),facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!named.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
 }

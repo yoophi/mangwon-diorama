@@ -27,10 +27,10 @@ function paint(canvas,sample,project,visibility,pin){
   ctx.fillStyle='#163838ee';ctx.beginPath();ctx.roundRect(x-width/2,y+dy-14,width,26,11);ctx.fill()
   ctx.fillStyle='white';ctx.fillText(q.name,x,y+dy+4)
  }
- if(visibility.pin)pin.cutout(ctx,mx,my)
+ if(visibility.pin)pin?.cutout(ctx,mx,my)
 }
 
-export function trainRide({nav,update,enabled,height,project,visibility}){
+export function trainRide({nav,update,gpsArrow,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
  let plan,graph,playing=false,last,elapsed=0,rate=1,sample
  const orbit=birdPad(pad,tilt,update)
@@ -59,7 +59,7 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  const open=trainPlanner(start,enabled)
  function exit(){
   if(!active())return
-  gps.stop();orbit.clear()
+  gps.stop();gpsArrow();orbit.clear()
   playing=false;hud.hidden=true;document.body.classList.remove('onTrain')
   update()
  }
@@ -125,13 +125,14 @@ export function trainRide({nav,update,enabled,height,project,visibility}){
  }
  let pin
  function draw(renderer,camera,pose){
-  $('trainPin').hidden=!sample||!visibility.pin
+  const arrow=!!gpsArrow(gps.active&&!gps.stale&&visibility.pin?sample:null)
+  $('trainPin').hidden=!sample||!visibility.pin||arrow
   if(!sample){$('trainPath').hidden=true;return}
-  if(visibility.pin){
+  if(visibility.pin&&!arrow){
    pin??=trainPin()
    pin.render(renderer,camera,pose,gps.stale)
   }
-  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,pin)
+  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,arrow?null:pin)
  }
  return {active,frame,draw,get surface(){return visibility.lines?graph:null}}
 }

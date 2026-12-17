@@ -153,3 +153,44 @@ test('신호 복귀 시 핀과 시점이 함께 이동하고 새 측정이 와�
  cam.step(6000,()=>0)
  assert.equal(cam.marker.x,510)
 })
+
+test('기기 이동 방위각은 정북 0도도 유효하며 정지하거나 방향을 모르면 만들지 않는다',()=>{
+ const {tracker,geo,calls,states}=device()
+ tracker.start(geo,true)
+ const send=(time,heading,speed)=>{
+  calls[0].ok({coords:{...coords,heading,speed},timestamp:time})
+  return states.at(-1).fix.heading
+ }
+ assert.equal(send(0,null,null),undefined)
+ assert.equal(send(100,0,2),0)
+ assert.equal(send(200,120,2),120)
+ assert.equal(send(300,220,0),undefined)
+ assert.equal(send(400,NaN,null),undefined)
+ assert.equal(send(500,-1,null),undefined)
+ tracker.stop()
+})
+
+test('방위각이 없으면 작은 이동을 누적하고 흔들림이나 신호 손실을 방향으로 오인하지 않는다',()=>{
+ let time=10000
+ const {tracker,geo,calls,states}=device(()=>time)
+ tracker.start(geo,true)
+ const send=(x,z)=>{
+  const [latitude,longitude]=coordinates(x,z)
+  calls[0].ok({coords:{latitude,longitude,accuracy:9},timestamp:time+=1000})
+  return states.at(-1).fix.heading
+ }
+ assert.equal(send(0,0),undefined)
+ assert.equal(send(1,1),undefined)
+ assert.equal(send(4,0),undefined)
+ assert.equal(send(8,0),90)
+ assert.equal(send(8,1),90)
+ assert.equal(send(8,10),180)
+ assert.equal(send(0,10),270)
+ assert.equal(send(0,0),0)
+ time+=5000
+ assert.equal(send(0,0),undefined)
+ calls[0].fail({code:3})
+ assert.equal(send(15,0),undefined)
+ assert.equal(send(25,0),90)
+ tracker.stop()
+})

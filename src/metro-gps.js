@@ -20,6 +20,26 @@ function plausible(a,b){
  return distance(a,b)<=tolerance+45*seconds
 }
 
+// Keep a baseline across short walking steps when the device omits
+// course over ground. A stop or signal gap breaks the baseline.
+function course(session,fix,{heading,speed},recovered){
+ const anchor=session.anchor
+ const stopped=Number.isFinite(speed)&&speed<=0
+ if(!anchor||recovered||stopped)session.anchor=fix
+ if(stopped)return
+ if(Number.isFinite(heading)&&heading>=0&&heading<360){
+  session.anchor=fix
+  return heading
+ }
+ if(!anchor||recovered)return
+ const threshold=Math.max(3,Math.max(anchor.accuracy,fix.accuracy)*.6)
+ if(distance(anchor,fix)>=threshold){
+  session.anchor=fix
+  return (Math.atan2(fix.x-anchor.x,anchor.z-fix.z)*180/Math.PI+360)%360
+ }
+ if(fix.time-anchor.time<5000)return session.good?.heading
+}
+
 export function trackLocation(change,now=Date.now){
  let current
  function stop(error){
@@ -67,6 +87,8 @@ export function trackLocation(change,now=Date.now){
    if(prior&&distance(prior,next)<Math.min(5,fix.accuracy*.3)){
     next.x=prior.x;next.z=prior.z
    }
+   const heading=course(session,next,coords,recovered)
+   if(heading!=null)next.heading=heading
    session.good=next
    session.stale=false;session.candidate=null
    clearTimeout(session.timer)

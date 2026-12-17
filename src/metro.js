@@ -1,3 +1,5 @@
+import {drawDirection} from './gps-direction.js'
+import {deckAt} from './elevated.js'
 import {lockPageZoom} from './page-zoom.js'
 import {olympicGround} from './olympic-ground.js'
 import {bikeControl} from './bike-roads.js'
@@ -296,7 +298,19 @@ async function start(){
  }
  resize()
  const mapHeight=(x,z,floors=stream?.floors()||[])=>ground.scale.y?(floorHeight(floors,x,z)??height(x,z)):0
- nav=navigation(view,{update,pick,inspectFeature,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
+ function arrowHeight(p){
+  const {x,z,dx,dz,level}=p
+  if(p.road&&layers.ground&&layers.roads&&!elevation){
+   const deck=deckAt(x,z,dx,dz,0,level)
+   if(deck)return deck.y
+  }
+  return mapHeight(x,z)
+ }
+ function gpsArrow(p){
+  const target=Number.isFinite(p?.heading)&&stream?.gpsDirection(p)
+  return drawDirection($('#gpsArrow'),target,project,arrowHeight)
+ }
+ nav=navigation(view,{update,gpsArrow,pick,inspectFeature,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
@@ -313,7 +327,7 @@ async function start(){
  nav.refreshPlaces()
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
- ride=trainRide({nav,update,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
+ ride=trainRide({nav,update,gpsArrow,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  cruise=riverCruise({scene,nav,update,height:mapHeight,
   enabled:()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!$('dialog').open,
   prepare(){

@@ -25,7 +25,7 @@ import {dataVersion,at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,widt
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
-export function navigation(view,{update,pick,inspectFeature,height,ground,project,places,treesVisible,showTrees,anchorRotation,showBikes,revealStation}){
+export function navigation(view,{update,gpsArrow,pick,inspectFeature,height,ground,project,places,treesVisible,showTrees,anchorRotation,showBikes,revealStation}){
  const canvas=$('#scene'),dialog=$('dialog'),field=$('#query'),list=$('#results')
  const results=resultNavigation($,focus,update)
  const polygonsById=new Map(places().filter(q=>q.campus).map(c=>[c.osm,c]))
@@ -71,7 +71,7 @@ export function navigation(view,{update,pick,inspectFeature,height,ground,projec
  // A GPS-derived centre must never enter a share link or the back stack.
  // Resume URL updates only once a new destination has actually been reached.
  let localView=false
- const gps=locationControl(view,{update,ground,project,reduced,begin(){
+ const gps=locationControl(view,{update,gpsArrow,ground,project,reduced,begin(){
   results.clear()
   cancelFlight()
   if(!localView)rememberView()
