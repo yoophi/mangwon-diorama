@@ -1,4 +1,4 @@
-import {drawDirection} from './gps-direction.js'
+import {gpsOverlayFor} from './gps-direction.js'
 import {deckAt} from './elevated.js'
 import {lockPageZoom} from './page-zoom.js'
 import {olympicGround} from './olympic-ground.js'
@@ -320,11 +320,9 @@ async function start(){
   }
   return mapHeight(x,z)
  }
- function gpsArrow(p){
-  const target=Number.isFinite(p?.heading)&&stream?.gpsDirection(p)
-  return drawDirection($('#gpsArrow'),target,project,arrowHeight)
- }
- nav=navigation(view,{update,gpsArrow,pick,inspectFeature,height,ground:mapHeight,project,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
+ const gpsOverlay=gpsOverlayFor({marker:$('#gpsPoint'),arrow:$('#gpsArrow'),project,
+  ground:mapHeight,match:p=>stream?.gpsDirection(p),roadHeight:arrowHeight})
+ nav=navigation(view,{update,gpsOverlay,pick,inspectFeature,height,ground:mapHeight,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending){
    const traffic=layers.traffic&&document.body.dataset.lod==='3'
@@ -341,7 +339,7 @@ async function start(){
  nav.refreshPlaces()
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
- ride=trainRide({nav,update,gpsArrow,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
+ ride=trainRide({nav,update,gpsOverlay,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!panorama?.active()&&!$('dialog').open
  function prepareTour(extra){
   const saved={...layers},wasRelief=elevation

@@ -32,15 +32,35 @@ export function matchRoad(cells,{x,z,heading}){
  return result||{x,z,dx:east,dz:south,road:false}
 }
 
-// Project both ends at the same height so the arrow follows camera yaw
-// and foreshortening without taking its angle from the terrain slope.
-export function drawDirection(element,point,project,roadHeight){
- element.hidden=!point
- if(!point)return false
- const {x,z,dx,dz}=point,y=roadHeight(point)
- const [u,v]=project(x,y,z),[s,t]=project(x+dx,y,z+dz)
- element.style.left=u+'px'
- element.style.top=v+'px'
- element.style.transform='translate(-50%,-50%) rotate('+Math.atan2(s-u,v-t)+'rad)'
- return {x:u,y:v}
+// The orthographic camera first rotates the ground by its yaw, then
+// foreshortens screen Y. CSS composes the functions from right to left.
+// Keep marker sizes in CSS pixels and the accuracy radius in world metres.
+export function gpsOverlayFor({marker,arrow,project,ground,match,roadHeight,viewport=window}){
+ return (fix,pose,stale=false)=>{
+  const {innerWidth,innerHeight}=viewport
+  if(!fix){
+   marker.hidden=arrow.hidden=true
+   return
+  }
+  const {x,z,accuracy,heading}=fix
+  const y=x===pose.x&&z===pose.z?pose.y:ground(x,z)
+  const [left,top]=project(x,y,z)
+  marker.hidden=left<0||left>innerWidth||top<0||top>innerHeight
+  marker.classList.toggle('stale',stale)
+  const point=!marker.hidden&&!stale&&Number.isFinite(heading)&&match(fix)
+  arrow.hidden=!point
+  if(marker.hidden)return
+  const scale=Math.sin(pose.e)
+  const flat='translate(-50%,-50%) scaleY('+scale+')'
+  marker.style.left=left+'px';marker.style.top=top+'px'
+  marker.style.transform=flat
+  const d=2*accuracy*innerWidth/pose.span
+  // Keep the central dot even when the uncertainty area covers the viewport.
+  marker.style.width=marker.style.height=(d*scale>2*Math.hypot(innerWidth,innerHeight)?0:d)+'px'
+  if(!point)return
+  const [u,v]=project(point.x,roadHeight(point),point.z)
+  arrow.style.left=u+'px';arrow.style.top=v+'px'
+  const angle=Math.atan2(point.dx,-point.dz)+pose.a
+  arrow.style.transform=flat+' rotate('+angle+'rad)'
+ }
 }

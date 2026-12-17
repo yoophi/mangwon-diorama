@@ -30,7 +30,7 @@ function paint(canvas,sample,project,visibility,pin){
  if(visibility.pin)pin?.cutout(ctx,mx,my)
 }
 
-export function trainRide({nav,update,gpsArrow,enabled,height,project,visibility}){
+export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
  let plan,graph,playing=false,last,elapsed=0,rate=1,sample
  const orbit=birdPad(pad,tilt,update)
@@ -59,7 +59,7 @@ export function trainRide({nav,update,gpsArrow,enabled,height,project,visibility
  const open=trainPlanner(start,enabled)
  function exit(){
   if(!active())return
-  gps.stop();gpsArrow();orbit.clear()
+  gps.stop();gpsOverlay();orbit.clear()
   playing=false;hud.hidden=true;document.body.classList.remove('onTrain')
   update()
  }
@@ -125,14 +125,14 @@ export function trainRide({nav,update,gpsArrow,enabled,height,project,visibility
  }
  let pin
  function draw(renderer,camera,pose){
-  const arrow=!!gpsArrow(gps.active&&!gps.stale&&visibility.pin?sample:null)
-  $('trainPin').hidden=!sample||!visibility.pin||arrow
+  gpsOverlay(gps.active&&visibility.pin?sample:null,pose,gps.stale)
+  $('trainPin').hidden=!sample||!visibility.pin||gps.active
   if(!sample){$('trainPath').hidden=true;return}
-  if(visibility.pin&&!arrow){
+  if(visibility.pin&&!gps.active){
    pin??=trainPin()
-   pin.render(renderer,camera,pose,gps.stale)
+   pin.render(renderer,camera,pose)
   }
-  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,arrow?null:pin)
+  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,gps.active?null:pin)
  }
  return {active,frame,draw,get surface(){return visibility.lines?graph:null}}
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drawDirection,matchRoad} from '../src/gps-direction.js'
+import {gpsOverlayFor,matchRoad} from '../src/gps-direction.js'
 
 const region={x:6000,z:6000}
 const cell=(roads,passages)=>({region,roadCell:{x:500,z:-500,roads,passages}})
@@ -48,13 +48,41 @@ test('경계 너머 인접 셀의 고가 레벨과 건물 통과 도로를 인�
  assert.equal(matchRoad([cell([], [horizontal])],point).z,5920)
 })
 
-test('화면 회전과 기울기를 반영해 고정 크기 화살표를 그리며 중단 시 숨긴다',()=>{
- const element={style:{}},p={x:3,z:4,dx:1,dz:-1}
- drawDirection(element,p,(x,y,z)=>[-z,x*.5-y],()=>10)
- assert.equal(element.style.left,'-4px')
- assert.equal(element.style.top,'-8.5px')
- assert.ok(element.style.transform.includes(Math.atan2(1,-.5)+'rad'))
- assert.equal(element.hidden,false)
- assert.equal(drawDirection(element,null),false)
- assert.equal(element.hidden,true)
+function setup(){
+ const marker={style:{},classList:{toggle(_,on){marker.stale=on}}},arrow={style:{}}
+ const draw=gpsOverlayFor({marker,arrow,viewport:{innerWidth:800,innerHeight:600},
+  project:(x,y,z)=>[x-6500,z-5700-y],ground:()=>5,roadHeight:()=>10,
+  match:p=>matchRoad([cell([horizontal])],p)})
+ return {marker,arrow,draw}
+}
+const pose={x:6721,z:5923,y:5,span:400,e:Math.PI/6,a:Math.PI/4}
+test('화살표와 GPS 위치·오차 원은 같은 지면에 투영하고 도로 보정은 화살표에만 적용한다',()=>{
+ const {marker,arrow,draw}=setup()
+ draw({...point,accuracy:6},pose)
+ assert.equal(marker.style.left,'221px')
+ assert.equal(marker.style.top,'218px')
+ assert.equal(arrow.style.top,'210px')
+ assert.equal(marker.style.width,'24px')
+ assert.equal(marker.style.height,'24px')
+ const flat='translate(-50%,-50%) scaleY('+Math.sin(pose.e)+')'
+ assert.equal(marker.style.transform,flat)
+ assert.equal(arrow.style.transform,flat+' rotate('+(Math.PI/2+pose.a)+'rad)')
+ draw({...point,accuracy:6},{...pose,e:Math.PI/2,a:0,span:200})
+ assert.equal(marker.style.transform,'translate(-50%,-50%) scaleY(1)')
+ assert.equal(marker.style.width,'48px')
+ assert.equal(arrow.style.transform,marker.style.transform+' rotate('+Math.PI/2+'rad)')
+})
+test('GPS 방향이 없거나 신호가 끊기면 위치만 남고 추적 종료 시 두 표시를 모두 숨긴다',()=>{
+ const {marker,arrow,draw}=setup()
+ const fix={...point,accuracy:4}
+ draw(fix,pose)
+ assert.ok(!marker.hidden&&!arrow.hidden)
+ draw({...fix,heading:undefined},pose)
+ assert.ok(!marker.hidden&&arrow.hidden&&!marker.stale)
+ draw(fix,pose,true)
+ assert.ok(!marker.hidden&&arrow.hidden&&marker.stale)
+ draw(fix,pose)
+ assert.ok(!marker.stale&&!arrow.hidden)
+ draw(null)
+ assert.ok(marker.hidden&&arrow.hidden)
 })
