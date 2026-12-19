@@ -1,7 +1,7 @@
 import * as T from 'three'
+import {trainKit} from './kenney.js'
 
-// Model coordinates in screen pixels. The origin is the tip, and +Y is up.
-// The outer contour and the bore also mask station names above WebGL.
+// The pointed tip is the local origin. The 50-unit body extends along +Y.
 const sides=24
 const circle=(radius,y)=>Array.from({length:sides},(_,i)=>{
  const a=i*2*Math.PI/sides
@@ -44,38 +44,70 @@ export function pinGeometry(){
  geometry.setAttribute('position',new T.Float32BufferAttribute(position,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geometry.setIndex(indices)
+ geometry.computeVertexNormals()
  return geometry
 }
 
-export function trainPin(){
- const mesh=new T.Mesh(pinGeometry(),new T.MeshBasicMaterial({vertexColors:true}))
- const layer=new T.Scene()
- layer.add(mesh)
- const mask=new Path2D()
- for(const ring of [outline,hole]){
-  mask.moveTo(ring[0][0],-ring[0][1])
-  for(const [x,y] of ring.slice(1))mask.lineTo(x,-y)
-  mask.closePath()
- }
- return {
-  render(renderer,camera,pose){
-   mesh.position.set(pose.x,pose.y,pose.z)
-   mesh.quaternion.copy(camera.quaternion)
-   mesh.scale.setScalar(pose.span/innerWidth)
-   // Keep the pin legible when the route passes through a tall building.
-   const clear=renderer.autoClear
-   renderer.autoClear=false
-   try{
-    renderer.clearDepth()
-    renderer.render(layer,camera)
-   }finally{renderer.autoClear=clear}
-  },
-  cutout(ctx,x,y){
-   ctx.save()
-   ctx.translate(x,y)
-   ctx.globalCompositeOperation='destination-out'
-   ctx.fill(mask,'evenodd')
-   ctx.restore()
+// Both the bevelled broad face and the front of the cab point along local +Z.
+export function trainYaw({step,segment}){
+ const a=step.track.points[segment-1],b=step.track.points[segment]
+ return Math.atan2(b.x-a.x,b.z-a.z)
+}
+
+// All markers share the map's depth buffer, including the GPS alternative.
+export function trainPin(update){
+ const root=new T.Group()
+ const mesh=new T.Mesh(pinGeometry(),new T.MeshLambertMaterial({
+  vertexColors:true,flatShading:true,emissive:0x67060a
+ }))
+ root.add(mesh)
+ let cab,gps
+ function place(sample,ground,metresPerPixel,showModel,fix){
+  const {x,z}=fix||sample
+  root.position.set(x,ground+(fix ? .55 : .35),z)
+  root.rotation.y=fix?0:trainYaw(sample)
+  mesh.visible=!showModel&&!fix
+  if(mesh.visible)mesh.scale.setScalar(Math.min(.4,metresPerPixel*.9))
+  if(showModel){
+   if(!cab){
+    // The ride may be paused while the embedded texture decodes.
+    const {parts,material}=trainKit(update)
+    cab=new T.Mesh(parts.cab,material)
+    root.add(cab)
+   }
+   cab.scale.setScalar(Math.min(7.5,metresPerPixel*24))
   }
+  if(cab)cab.visible=showModel
+  if(fix){
+   if(!gps){gps=gpsMarker();root.add(gps.group)}
+   gps.place(fix,Math.min(.55,metresPerPixel))
+  }
+  if(gps)gps.group.visible=!!fix
  }
+ return {root,place}
+}
+
+function gpsMarker(){
+ const group=new T.Group()
+ const shape=new T.Shape()
+ shape.moveTo(0,16);shape.lineTo(14,-15);shape.lineTo(0,-9);shape.lineTo(-14,-15);shape.closePath()
+ const arrow=new T.ExtrudeGeometry(shape,{depth:.45,bevelEnabled:false}).rotateX(-Math.PI/2)
+ const circle=new T.CylinderGeometry(8,8,.45,24)
+ const blue=new T.MeshBasicMaterial({color:0x1169ef})
+ const fill=new T.Mesh(circle,blue),rim=new T.Mesh(circle,new T.MeshBasicMaterial({color:0xffffff}))
+ const area=new T.Mesh(new T.CircleGeometry(1,32).rotateX(-Math.PI/2),
+  new T.MeshBasicMaterial({color:0x1973ff,transparent:true,opacity:.16,depthWrite:false}))
+ group.add(area,rim,fill)
+ return {group,place(fix,scale){
+  const moving=Number.isFinite(fix.dx)
+  group.rotation.y=moving?Math.atan2(-fix.dx,-fix.dz):0
+  fill.geometry=rim.geometry=moving?arrow:circle
+  fill.scale.setScalar(scale)
+  rim.scale.setScalar(scale*(moving?1.18:1.35))
+  fill.position.y=scale*.35
+  blue.color.set(fix.stale?0x73787e:0x1169ef)
+  area.visible=!moving
+  area.scale.setScalar(fix.accuracy||0)
+  area.position.y=-.25
+ }}
 }

@@ -248,8 +248,8 @@ function update(){
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
    railSurface(sailing?null:ride.surface,pose,true)
+   if(!sailing)ride.draw(pose)
    renderDistrict(renderer,scene,camera,sun,pose,layers)
-   if(!sailing)ride.draw(renderer,camera,pose)
    return
   }
   nav.follow(now)
@@ -397,8 +397,9 @@ async function start(){
   }
   return mapHeight(x,z)
  }
+ const match=p=>layers.ngii?ngii.direction(p):stream?.gpsDirection(p)
  const gpsOverlay=gpsOverlayFor({marker:$('#gpsPoint'),arrow:$('#gpsArrow'),project,
-  ground:mapHeight,match:p=>layers.ngii?ngii.direction(p):stream?.gpsDirection(p),roadHeight:arrowHeight})
+  ground:mapHeight,match,roadHeight:arrowHeight})
  nav=navigation(view,{update,gpsOverlay,pick,inspectFeature,height,ground:mapHeight,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
   if(stream&&!pending&&!driveFrame){
@@ -438,7 +439,7 @@ async function start(){
  }
  walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,drive,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
- ride=trainRide({nav,update,gpsOverlay,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
+ ride=trainRide({nav,update,scene,match,arrowHeight,height:mapHeight,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!panorama?.active()&&!$('dialog').open
  function prepareTour(extra){
   const saved={ngii:false,...layers},wasRelief=elevation

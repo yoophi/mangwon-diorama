@@ -5,6 +5,7 @@ import {actorModel} from '../src/actors.js'
 import {giantModel} from '../src/walk-giant.js'
 import {blockyParts,carKit,humanHeight,trainKit} from '../src/kenney.js'
 import {coverage} from '../src/metro-transition.js'
+import {trainYaw} from '../src/train-pin.js'
 
 test('보행자와 거대 모드가 같은 관절, 메시, 텍스처를 사용한다',()=>{
  const avatar=giantModel(),parts=blockyParts()
@@ -47,6 +48,18 @@ test('자동차는 도로 방향과 경사에 맞추고 차체만 착색한다. 
  assert.ok(group.children.every(o=>!o.visible&&o.count===0))
 })
 
+test('Train Kit 전동차의 중심과 선두 방향은 현재 선로 구간을 따른다',()=>{
+ const {cab}=trainKit().parts
+ cab.computeBoundingBox()
+ const center=cab.boundingBox.getCenter(new Vector3())
+ assert.ok(Math.hypot(center.x,center.z)<1e-6)
+ const points=[{x:0,z:0},{x:1,z:0},{x:1,z:-1}]
+ const yaw=segment=>trainYaw({step:{track:{points}},segment})
+ assert.equal(yaw(1),Math.PI/2)
+ assert.equal(yaw(2),Math.PI)
+ points.reverse()
+ assert.equal(yaw(2),-Math.PI/2)
+})
 
 test('구역을 연속 전환해도 보행자와 자동차의 공용 재질에 구역별 투명 마스크가 누적되지 않는다',()=>{
  const avatar=giantModel()

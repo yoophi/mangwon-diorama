@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id)
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 
 // Only station names stay on screen. Route paint belongs to the ground.
-function paint(canvas,sample,project,visibility,pin){
+function paint(canvas,sample,project,visibility,model){
  const {step}=sample
  canvas.hidden=!visibility.names||!step
  if(canvas.hidden)return
@@ -23,15 +23,14 @@ function paint(canvas,sample,project,visibility,pin){
   const [x,y]=project(q)
   ctx.font='bold 13px system-ui';ctx.textAlign='center'
   const width=ctx.measureText(q.name).width+18
-  const overlaps=visibility.pin&&Math.abs(x-mx)<width/2+20&&y>my-44&&y<my+42
-  const dy=overlaps?Math.max(27,my-y+28):Math.hypot(x-mx,y-my)<45?42:-23
+  const overlaps=visibility.pin&&Math.abs(x-mx)<width/2+(model?40:20)&&y>my-50&&y<my+52
+  const dy=overlaps?Math.max(27,my-y+(model?40:28)):Math.hypot(x-mx,y-my)<45?42:-23
   ctx.fillStyle='#163838ee';ctx.beginPath();ctx.roundRect(x-width/2,y+dy-14,width,26,11);ctx.fill()
   ctx.fillStyle='white';ctx.fillText(q.name,x,y+dy+4)
  }
- if(visibility.pin)pin?.cutout(ctx,mx,my)
 }
 
-export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibility}){
+export function trainRide({nav,update,scene,match,arrowHeight,enabled,height,project,visibility}){
  const hud=$('trainHud'),pad=$('trainPad'),seek=$('trainSeek'),tilt=$('trainTilt')
  let plan,graph,playing=false,last,elapsed=0,rate=1,sample
  const orbit=birdPad(pad,tilt,update)
@@ -61,7 +60,7 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
  const open=trainPlanner(start,enabled)
  function exit(){
   if(!active())return
-  gps.stop();gpsOverlay();orbit.clear()
+  gps.stop();pin?.root.removeFromParent();orbit.clear()
   playing=false;hud.hidden=true;document.body.classList.remove('onTrain')
   update()
  }
@@ -125,16 +124,31 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
   if(playing&&!controls.editing)update()
   return pose(sample)
  }
- let pin
- function draw(renderer,camera,pose){
-  gpsOverlay(gps.active&&visibility.pin?sample:null,pose,gps.stale)
-  $('trainPin').hidden=!sample||!visibility.pin||gps.active
+ let pin,model=false
+ const toggle=$('trainModel')
+ toggle.onclick=()=>{
+  model=!model
+  toggle.setAttribute('aria-pressed',model)
+  update()
+ }
+ function draw(pose){
+  toggle.disabled=gps.active||!visibility.pin
+  const showModel=model&&!toggle.disabled
+  if(pin)pin.root.visible=!!sample&&visibility.pin
+  $('trainPin').hidden=!sample||!visibility.pin
   if(!sample){$('trainPath').hidden=true;return}
-  if(visibility.pin&&!gps.active){
-   pin??=trainPin()
-   pin.render(renderer,camera,pose)
+  if(visibility.pin){
+   pin??=trainPin(update)
+   if(!pin.root.parent)scene.add(pin.root)
+   let fix
+   if(gps.active){
+    const direction=!gps.stale&&Number.isFinite(sample.heading)&&match(sample)
+    fix=direction||{...sample,stale:gps.stale}
+   }
+   const y=fix?arrowHeight(fix):height(sample.x,sample.z)
+   pin.place(sample,y,pose.span/innerWidth,showModel,fix)
   }
-  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,gps.active?null:pin)
+  paint($('trainPath'),sample,q=>project(q.x,height(q.x,q.z),q.z),visibility,showModel)
  }
  return {active,frame,draw,get surface(){return visibility.lines?graph:null}}
 }
