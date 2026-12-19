@@ -1,4 +1,5 @@
 import {metroLayers} from './metro-layers.js'
+import {updateCompass} from './map-ui.js'
 import {loadHydro} from './ngii-water.js'
 import {ngiiRoads} from './ngii-roads.js'
 import {gpsOverlayFor} from './gps-direction.js'
@@ -260,7 +261,7 @@ function update(){
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
   $('#distance').textContent=n>=1000?n/1000+' km':n+' m'
   $('#bar').style.width=n/m+'px'
-  $('#north svg').style.transform='rotate('+Math.atan2(Math.sin(a),Math.cos(a)*Math.sin(e))+'rad)'
+  updateCompass(a,e)
   $('#top').setAttribute('aria-pressed',e>1.56)
   $('#home').setAttribute('aria-pressed',x===cx&&z===cz&&span===fit(innerWidth,innerHeight))
   document.body.dataset.ready='true'

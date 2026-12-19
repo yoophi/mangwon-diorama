@@ -12,7 +12,7 @@ test('자치구 디오라마의 탐색과 시점·시간 제어가 각각 하나
  const html=readFileSync('dist/atlas.html','utf8')
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
  assert.equal(ids.length,new Set(ids).size)
- for(const id of ['scene','city','table','gu','home','top','in','out','clock','dayPlay','time','night','scale','layers'])assert.ok(ids.includes(id),id)
+ for(const id of ['scene','city','table','gu','home','north','top','in','out','clock','dayPlay','time','night','scale','layers'])assert.ok(ids.includes(id),id)
 })
 
 test('모든 구역의 평면 격자를 해당 구역의 중심에 투영한다',()=>{

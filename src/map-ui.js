@@ -1,8 +1,11 @@
 const $=selector=>document.querySelector(selector)
 export const seasons=['봄','여름','가을','겨울']
-export function mapScale(span,angle,elevation){
+export function updateCompass(angle,elevation){
  const {sin,cos}=Math
  $('#north svg').style.transform='rotate('+Math.atan2(sin(angle),cos(angle)*sin(elevation))+'rad)'
+}
+export function mapScale(span,angle,elevation){
+ updateCompass(angle,elevation)
  const m=span/innerWidth,b=[.5,1,2,5,10,20,50,100,200,500,1000].filter(n=>n/m<(innerWidth<650?73:119)).pop()||.5
  $('#scale span').textContent=b+' m';$('#bar').style.width=b/m+'px'
 }

@@ -30,6 +30,9 @@ details a{padding:0;text-decoration:underline}
 @media(max-width:730px){nav{gap:5px}nav a,select{font-size:12px;padding:10px}footer,details{bottom:86px}#tools button{padding:10px 11px}small{font-size:9px}details{padding:7px 12px}}
 [hidden]{display:none!important}
 #clock{position:absolute;top:calc(var(--pad) + 55px);right:var(--pad);display:flex;flex-direction:column;align-items:end;gap:6px}
+.clockRow{display:flex;align-items:center;gap:8px}
+#north{display:grid;place-items:center;width:44px;height:44px;padding:0}
+#north svg{width:30px;height:30px}
 #clockButton{padding:9px 13px;display:flex;align-items:center;gap:3px;border-radius:18px}
 #clockSettings{background:#fffef9f5;color:#163e3b;border-radius:16px;box-shadow:0 4px 16px #2547431c;padding:14px;width:min(300px,93vw)}
 #timeTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -44,7 +47,10 @@ header{background:#fffef9d9;padding:9px 16px;border-radius:18px;color:#163e3b}
 <header><div><small>SEOUL · 3D</small><h1></h1></div></header>
 <nav><a id="city" href="./">서울 전체</a><a href="./seoul.html" id="table">구 선택</a><select id="gu" aria-label="자치구 변경"></select></nav>
 <div id="clock">
+<div class="clockRow">
+<button id="north" aria-label="북쪽 정렬" title="북쪽 정렬"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button>
 <button id="clockButton" aria-controls="clockSettings" aria-expanded="false"><span id="clockDate"></span><output for="time">--:--</output></button>
+</div>
 <section id="clockSettings" hidden></section>
 <div id="timeTools"><input id="time" aria-label="서울 시각" type="range" min="0" max="1439"><div id="seasons"></div><button id="dayPlay">재생</button></div>
 </div>
@@ -53,6 +59,7 @@ header{background:#fffef9d9;padding:9px 16px;border-radius:18px;color:#163e3b}
 <div id="tools"><button id="home">전경</button><button id="top">위에서</button><button id="night" aria-pressed="false">야간</button><button id="layers" aria-pressed="true">건물</button><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">＋</button></div>
 <details><summary>지도 정보</summary>
 <p>드래그로 회전 · 휠로 확대 · 스페이스 또는 우클릭 드래그로 이동</p>
+<p>나침반을 누르면 현재 위치와 확대 배율, 기울기를 유지한 채 북쪽을 위로 맞춥니다.</p>
 <p>점선으로 표시된 이웃 구의 영역이나 이름을 누르면 해당 구로 이동합니다.</p>
 <p>구 경계에 걸친 건물은 생략합니다. 확대하면 더 많은 건물과 수목을 볼 수 있습니다.</p>
 <p>경계는 <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> 공공누리 1유형 행정동 자료를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>에서 가공한 2026.10 자료입니다. 서울투어에서 구별로 병합했습니다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>

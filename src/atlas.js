@@ -10,6 +10,7 @@ import {boroughScene} from './borough-scene.js'
 import {streaming} from './metro-stream.js'
 import {waterSurface} from './metro-water.js'
 import {clockControls} from './clock-ui.js'
+import {updateCompass} from './map-ui.js'
 import {applyLighting} from './metro-time.js'
 import {renderDistrict} from './building-shadows.js'
 import {loadRiver,riverMaterial,riverFrame} from './han-water.js'
@@ -101,6 +102,7 @@ async function start(){
    camera.updateMatrixWorld()
    const {x,y,z}=orbit.target,span=innerWidth/camera.zoom
    const view={x,y,z,span,a:orbit.getAzimuthalAngle(),e:Math.PI/2-orbit.getPolarAngle()}
+   updateCompass(view.a,view.e)
    neighbors(view,borough.bottom)
    const state=stream.sync(camera,view,layers,false,env,false)
    borough.clip()
@@ -146,6 +148,7 @@ async function start(){
   update()
  }
  $('#home').onclick=()=>frame()
+ $('#north').onclick=()=>orbit.rotateLeft(orbit.getAzimuthalAngle())
  $('#top').onclick=()=>{camera.position.copy(orbit.target).add(new T.Vector3(0,80000,1));orbit.update()}
  for(const [id,f] of [['in',1.6],['out',1/1.6]])$('#'+id).onclick=()=>{
   camera.zoom=clamp(camera.zoom*f,orbit.minZoom,orbit.maxZoom)
