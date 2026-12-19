@@ -49,7 +49,10 @@ export function metroLayers($,layers,relief,toggleRelief,update){
    <div id="panelLegend"></div><p id="themeNote" role="status"></p>
   </section>
   <section id="mapMarks" hidden>
-   <div id="lineItems"><label><span><i style="background:#c52a71"></i>추천 산책로 · ${courses.length}개</span><input type="checkbox" id="mark-walks"></label></div>
+   <div id="lineItems">
+    <label><span><i style="background:#10ae67"></i>교육기관 영역 표시</span><input id="mark-education" type="checkbox" aria-describedby="educationNote"></label>
+    <small id="educationNote">초·중·고와 대학의 경계에 점선과 1 m 벽을 표시합니다. 일부 경계와 입구는 추정이며 누락될 수 있습니다.</small>
+    <label><span><i style="background:#c52a71"></i>추천 산책로 · ${courses.length}개</span><input type="checkbox" id="mark-walks"></label></div>
    <strong>생활시설</strong>
    ${Object.entries(categories).map(([k,v])=>'<label>'+chip(colors[k],v)+'<input type="checkbox" id="mark-'+k+'"></label>').join('')}
    <p>숫자는 화면 안에서 묶인 시설 수입니다. 확대하면 이름이 보입니다. 일부 위치는 근사값입니다.</p>
@@ -105,6 +108,9 @@ export function metroLayers($,layers,relief,toggleRelief,update){
  function sync(level){
   for(const [control,check] of pairs)check.checked=control.getAttribute('aria-pressed')==='true'
   if(mode==='relief'&&!relief())mode='normal'
+  const education=$('#mark-education')
+  education.parentNode.hidden=!layers.ground||relief()
+  $('#educationNote').hidden=education.parentNode.hidden
   const value=relief()?'relief':mode
   const off=!layers.ground||!(layers.homes||layers.business||layers.other)
   let note=''

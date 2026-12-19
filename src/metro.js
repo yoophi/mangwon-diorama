@@ -1,4 +1,5 @@
 import {driveDemo} from './metro-drive.js'
+import {educationControl,paintEducation} from './education-layer.js'
 import {metroLayers} from './metro-layers.js'
 import {updateCompass} from './map-ui.js'
 import {loadHydro} from './ngii-water.js'
@@ -112,6 +113,11 @@ function paint(){
   else if(roads&&(!layers.ngii||layers.ground))ctx.drawImage(roads,0,0,w,h)
  }
  ctx.globalAlpha=1
+ if(layers.ground&&layers.education){
+  ctx.save();ctx.scale(w/width,h/depth);ctx.translate(-left,-north)
+  paintEducation(ctx)
+  ctx.restore()
+ }
  // Reserve the upper half of the opaque floor's unused alpha channel for
  // road coverage. Keep the map colours for the fallback.
  if(layers.ground){
@@ -379,6 +385,7 @@ async function start(){
  const setLayers=layerPanel($,layers,()=>elevation?toggleRelief():paint(),undefined,waves,true,NGII_ASSETS)
  bikes=bikeControl($,update)
  controls=metroLayers($,layers,()=>elevation,toggleRelief,update)
+ educationControl($('#mark-education'),layers,paint)
  function showBikes(){
   if(!layers.ground&&!layers.roads)setLayers({...layers,roads:true})
   bikes.show(true)

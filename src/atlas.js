@@ -14,6 +14,7 @@ import {updateCompass} from './map-ui.js'
 import {applyLighting} from './metro-time.js'
 import {renderDistrict} from './building-shadows.js'
 import {loadRiver,riverMaterial,riverFrame} from './han-water.js'
+import {educationControl,paintEducation} from './education-layer.js'
 import {preset} from './model-layers.js'
 
 const $=s=>document.querySelector(s)
@@ -78,6 +79,27 @@ async function start(){
  ctx.drawImage(roads,0,0,land.width,land.height)
  land.close();roads.close()
  material.map=new T.CanvasTexture(texture);material.map.colorSpace=T.SRGBColorSpace
+ let clean
+ function paint(){
+  ctx.save()
+  ctx.globalAlpha=1
+  if(layers.education){
+   clean=document.createElement('canvas')
+   clean.width=texture.width;clean.height=texture.height
+   clean.getContext('2d').drawImage(texture,0,0)
+   // Preserve the road mask encoded in the alpha channel.
+   ctx.globalCompositeOperation='source-atop'
+   ctx.scale(texture.width/width,texture.height/depth);ctx.translate(-left,-north)
+   paintEducation(ctx)
+  }else if(clean){
+   ctx.globalCompositeOperation='copy'
+   ctx.drawImage(clean,0,0)
+   clean=null
+  }
+  ctx.restore()
+  material.map.needsUpdate=true
+  update()
+ }
  const p=terrain.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  terrain.computeVertexNormals()
@@ -158,6 +180,7 @@ async function start(){
   $('#layers').setAttribute('aria-pressed',layers.homes)
   update()
  }
+ educationControl($('#education'),layers,paint)
  $('#home').onclick=()=>frame()
  $('#north').onclick=()=>orbit.rotateLeft(orbit.getAzimuthalAngle())
  $('#top').onclick=()=>{camera.position.copy(orbit.target).add(new T.Vector3(0,80000,1));orbit.update()}

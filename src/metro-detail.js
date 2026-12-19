@@ -2,6 +2,7 @@ import {groundLights} from './night-ground.js'
 import {tintRows,tintBlocks} from './metro-tint.js'
 import {streetFurniture} from './road-furniture.js'
 import {siteGround} from './site-ground.js'
+import {paintEducation} from './education-layer.js'
 import {schoolGround} from './school-ground.js'
 import {neighbourhoodGround} from './neighbourhood-ground.js'
 import {olympicGround} from './olympic-ground.js'
@@ -165,6 +166,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride,ngii){
   }
   if(middle)for(const [p,w,,one] of roads)if(w>=6&&!one)stroke(p,.36,'#d9ab58')
  }
+ if(l.ground&&l.education)paintEducation(ctx,q,d)
  if(l.ground&&d.shadows)contact(ctx,d.shadows,l,walking)
  if(grid){
   ctx.lineWidth=3;ctx.strokeStyle='#24484299'
@@ -232,7 +234,7 @@ export function middle(tile,data){
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
    floor.material.color.set(seasonTint[quarter])
    const ngii=l.ngiiSource?.cell(tile.q,d)
-   const key=[l.ground,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,grid,campus?.osm].join()
+   const key=[l.ground,l.education,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,grid,campus?.osm].join()
    if(last===key)return
    last=key
    filter.apply(l)
@@ -313,7 +315,7 @@ export function detail(q,d){
   }
   markings?.(visible,true,view.span,dark)
   if(signals)signals.visible=visible&&view.span<750
-  const key=[l.ground,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,creek,campus?.osm].join()
+  const key=[l.ground,l.education,l.roads,l.rivers,!!ngii,l.homes,l.business,l.other,l.trees,grid,close,!!view.walking,creek,campus?.osm].join()
   if(last!==key){
    last=key
    const size=close?1024:512

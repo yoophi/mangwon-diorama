@@ -1,3 +1,4 @@
+import {educationWalls} from './education-layer.js'
 import {matchRoad} from './gps-direction.js'
 import {campuses} from './campuses.js'
 import {buildingHit} from './building-prompt.js'
@@ -172,6 +173,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  const places=models.filter(s=>!s.unlisted&&!s.hospital).map(sitePlace).concat(hospitals,source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
+ const walls=educationWalls(scene,ground)
  const cache=new Map(),memory=streamMemory(),replace=replaceCells(ground)
  const workers=[]
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
@@ -358,6 +360,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   }
   for(const item of usedPacks)if(item.mesh.floor)memory.measure(item)
   alignEdges(floors,height)
+  walls(layers.education&&layers.ground&&!elevation,level?cells.visible:null,floors)
   replace(ready)
   const blending=fades.size
   const state={counts,queued,blending,level,elevation,limited,reason,degraded,disabled:!elevation&&!layers.ground&&!layers.roads&&!layers.ngii,
