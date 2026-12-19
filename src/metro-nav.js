@@ -583,6 +583,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  })
  window.addEventListener('popstate',restore)
  restore()
+ gps.restore()
  const mini=$('#mini')
  mini.onclick=e=>{
   results.clear()

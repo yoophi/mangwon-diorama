@@ -23,7 +23,6 @@ button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:v
 #gpsPoint{position:fixed;pointer-events:none;border-radius:50%;background:#1973ff26;box-shadow:inset 0 0 0 1px #196de78f;z-index:2}
 #gpsPoint:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#1169ef;border:3px solid white;box-shadow:0 1px 5px #0a234b88,0 0 0 5px #297cff42}
 #gpsArrow{position:fixed;pointer-events:none;width:38px;height:38px;z-index:1;filter:drop-shadow(0 2px 3px #082d6280)}
-#gpsPoint:has(+#gpsArrow:not([hidden])):after{width:7px;height:7px;border-width:2px;box-shadow:0 1px 3px #0a234b66}
 #gpsPoint.stale{filter:grayscale(1)}
 .editingWalk :is(#locate,#gpsStatus){display:none}
 #north svg{width:30px;height:30px}

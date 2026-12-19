@@ -12,7 +12,12 @@ export const locationMessages={
 export function locationControl(view,{begin,update,gpsOverlay,ground,reduced}){
  const button=document.querySelector('#locate'),status=document.querySelector('#gpsStatus')
  const camera=followCamera(view)
- let timer,lost=false
+ const key='metro.gps.enabled'
+ let timer,lost=false,enabled=false
+ function remember(value){
+  enabled=value
+  try{localStorage.setItem(key,String(value))}catch{}
+ }
  function message(text){
   if(status.textContent!==text)status.textContent=text
   status.hidden=!text
@@ -32,19 +37,34 @@ export function locationControl(view,{begin,update,gpsOverlay,ground,reduced}){
    message('따라가는 중 · ±'+(metres>=1000?(metres/1000).toFixed(1)+' km':metres+' m'))
   }else{
    camera.stop()
+   if(error)remember(false)
    message(locationMessages[error]||'')
    if(error)timer=setTimeout(()=>message(''),6500)
   }
   update()
  })
+ function stop(){
+  if(enabled)remember(false)
+  watch.stop()
+ }
+ // Suspend the device watch during navigation away, without saving a GPS fix
+ // or treating a tab switch / reload as the user turning tracking off.
+ function resume(){
+  if(enabled&&!document.hidden)watch.start(navigator.geolocation,window.isSecureContext)
+ }
+ function restore(){
+  try{enabled=localStorage.getItem(key)==='true'}catch{}
+  resume()
+ }
  button.onclick=()=>{
-  if(watch.active)watch.stop()
-  else watch.start(navigator.geolocation,window.isSecureContext)
+  if(enabled)return stop()
+  remember(true)
+  resume()
  }
  button.hidden=false
- const stop=()=>watch.stop()
- window.addEventListener('pagehide',stop)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ window.addEventListener('pagehide',()=>watch.stop())
+ window.addEventListener('pageshow',resume)
+ document.addEventListener('visibilitychange',()=>document.hidden?watch.stop():resume())
  function step(now){
   if(camera.step(now,ground,reduced.matches))update()
  }
@@ -52,5 +72,5 @@ export function locationControl(view,{begin,update,gpsOverlay,ground,reduced}){
   const p=camera.marker
   if(p)gpsOverlay(p,view,lost)
  }
- return {step,draw,stop,zoom:camera.zoom,get active(){return watch.active}}
+ return {step,draw,stop,restore,zoom:camera.zoom,get active(){return watch.active}}
 }

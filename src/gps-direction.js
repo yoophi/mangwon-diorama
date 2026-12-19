@@ -38,29 +38,33 @@ export function matchRoad(cells,{x,z,heading}){
 export function gpsOverlayFor({marker,arrow,project,ground,match,roadHeight,viewport=window}){
  return (fix,pose,stale=false)=>{
   const {innerWidth,innerHeight}=viewport
-  if(!fix){
-   marker.hidden=arrow.hidden=true
-   return
-  }
+  const visible=(u,v)=>u>=0&&u<=innerWidth&&v>=0&&v<=innerHeight
+  if(!fix){marker.hidden=arrow.hidden=true;return}
   const {x,z,accuracy,heading}=fix
   const y=x===pose.x&&z===pose.z?pose.y:ground(x,z)
   const [left,top]=project(x,y,z)
-  marker.hidden=left<0||left>innerWidth||top<0||top>innerHeight
-  marker.classList.toggle('stale',stale)
-  const point=!marker.hidden&&!stale&&Number.isFinite(heading)&&match(fix)
-  arrow.hidden=!point
-  if(marker.hidden)return
+  if(!visible(left,top)){marker.hidden=arrow.hidden=true;return}
   const scale=Math.sin(pose.e)
   const flat='translate(-50%,-50%) scaleY('+scale+')'
+  const point=!stale&&Number.isFinite(heading)&&match(fix)
+  if(point){
+   const [u,v]=project(point.x,roadHeight(point),point.z)
+   if(visible(u,v)){
+    marker.hidden=true
+    arrow.hidden=false
+    arrow.style.left=u+'px';arrow.style.top=v+'px'
+    const angle=Math.atan2(point.dx,-point.dz)+pose.a
+    arrow.style.transform=flat+' rotate('+angle+'rad)'
+    return
+   }
+  }
+  arrow.hidden=true
+  marker.hidden=false
+  marker.classList.toggle('stale',stale)
   marker.style.left=left+'px';marker.style.top=top+'px'
   marker.style.transform=flat
   const d=2*accuracy*innerWidth/pose.span
   // Keep the central dot even when the uncertainty area covers the viewport.
   marker.style.width=marker.style.height=(d*scale>2*Math.hypot(innerWidth,innerHeight)?0:d)+'px'
-  if(!point)return
-  const [u,v]=project(point.x,roadHeight(point),point.z)
-  arrow.style.left=u+'px';arrow.style.top=v+'px'
-  const angle=Math.atan2(point.dx,-point.dz)+pose.a
-  arrow.style.transform=flat+' rotate('+angle+'rad)'
  }
 }
