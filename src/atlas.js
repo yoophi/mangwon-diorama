@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {lockPageZoom} from './page-zoom.js'
 import {spacePan} from './space-pan.js'
 import {boroughs,boroughLink,boroughPose,boroughAt} from './boroughs.js'
+import {neighborMap} from './borough-neighbors.js'
 import {regions} from './regions.js'
 import {dataVersion,width,depth,left,north,cx,cz,clamp} from './metro-grid.js'
 import {boroughScene} from './borough-scene.js'
@@ -89,7 +90,8 @@ async function start(){
  const orbit=new OrbitControls(camera,canvas)
  orbit.minPolarAngle=.0001;orbit.maxPolarAngle=1.26
  orbit.screenSpacePanning=false;orbit.zoomSpeed=1.3
- spacePan(canvas,{open:false},{change:held=>orbit.mouseButtons.LEFT=held?T.MOUSE.PAN:T.MOUSE.ROTATE})
+ const panning=spacePan(canvas,{open:false},{change:held=>orbit.mouseButtons.LEFT=held?T.MOUSE.PAN:T.MOUSE.ROTATE})
+ const neighbors=neighborMap(gu,canvas,$('#neighbors'),$('#neighborLinks'),panning,height)
  let pending=false
  function update(){
   if(pending)return
@@ -99,6 +101,7 @@ async function start(){
    camera.updateMatrixWorld()
    const {x,y,z}=orbit.target,span=innerWidth/camera.zoom
    const view={x,y,z,span,a:orbit.getAzimuthalAngle(),e:Math.PI/2-orbit.getPolarAngle()}
+   neighbors(view,borough.bottom)
    const state=stream.sync(camera,view,layers,false,env,false)
    borough.clip()
    renderDistrict(renderer,scene,camera,sun,view,layers)
@@ -112,7 +115,7 @@ async function start(){
  }
  function frame(){
   const {x,y,z,e,span}=boroughPose(gu,innerWidth,innerHeight)
-  const fit=innerWidth/span
+  const fit=innerWidth/(span*1.16)
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight)
   orbit.maxZoom=innerWidth/60
   const zoom=fit

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
 import {boroughAt,boroughs,boroughPose,boroughLink} from '../src/boroughs.js'
+import {adjacentBoroughs} from '../src/borough-neighbors.js'
 import {boroughHalls} from '../src/borough-sites.js'
 import {regions} from '../src/regions.js'
 import {assignment} from '../scripts/borough-buildings.js'
@@ -65,4 +66,20 @@ test('빌드 후 304개 타일의 행 수와 구 코드를 대조하고 세 모�
  assert.deepEqual(mid,{houses:[[1],[3]],finishes:[10,30]})
  const fine=filterBorough({buildingRows:[0,2,3,4],buildings:['a','b','c','d'],storeSigns:{1:'outside',3:'inside'},specialRow:0,arena:{}},false,false,codes,n)
  assert.deepEqual(fine,{buildingRows:[3,4],buildings:['c','d'],storeSigns:{1:'inside'},specialRow:0})
+})
+
+test('구 디오라마는 경계 선분을 공유하는 서울의 인접 구만 양방향으로 연결한다',()=>{
+ const graph=new Map(boroughs.map(q=>[q,adjacentBoroughs(q)]))
+ let count=0
+ for(const [q,neighbors] of graph){
+  assert.ok(neighbors.length>0&&!neighbors.includes(q))
+  assert.equal(new Set(neighbors).size,neighbors.length)
+  for(const other of neighbors)assert.ok(graph.get(other).includes(q))
+  count+=neighbors.length
+ }
+ assert.equal(count,104)
+ assert.deepEqual(graph.get(boroughAt(0,0)).map(q=>q.name),['강서구','서대문구','영등포구','용산구','은평구','중구'])
+ const square=(x,y)=>({rings:[[[x,y],[x+1,y],[x+1,y+1],[x,y+1]]]})
+ const a=square(0,0),b=square(-1,0),corner=square(1,1)
+ assert.deepEqual(adjacentBoroughs(a,[a,b,corner]),[b])
 })

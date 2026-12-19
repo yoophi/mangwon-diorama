@@ -6,7 +6,13 @@
 body{margin:0;color:#163e3b;font:600 14px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 55%,#faf6ea,#c9dada);letter-spacing:-.03em;overflow:hidden;height:100dvh;--pad:clamp(12px,3vw,36px)}
 body.night{background:radial-gradient(ellipse at 50% 55%,#496475,#182532);color:#dce7ee}
 #scene{display:block;touch-action:none;cursor:grab;filter:drop-shadow(0 16px 17px #182d3838)}
+#scene.over-neighbor{cursor:pointer}
 #scene:active{cursor:grabbing}
+#neighbors,#neighborLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#neighborLinks a{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-size:13px;padding:7px 12px;color:#2d5757;background:#fafffbb8;box-shadow:0 2px 8px #23484710;white-space:nowrap}
+#neighborLinks a::after{content:"";display:inline-block;border:solid currentColor;border-width:1.5px 1.5px 0 0;width:5px;height:5px;transform:rotate(45deg);margin:0 2px 2px 6px}
+.night #neighborLinks a{background:#213a4ce6;color:#d9eef3}
+#neighborLinks a.active,#neighborLinks a:focus-visible{background:#176660;color:white}
 header,nav,footer,#tools,details{position:absolute;display:flex;align-items:center;gap:8px}
 header{left:var(--pad);top:var(--pad)}
 small{display:block;font-size:10px;letter-spacing:.23em}
@@ -32,7 +38,9 @@ details a{padding:0;text-decoration:underline}
 header{background:#fffef9d9;padding:9px 16px;border-radius:18px;color:#163e3b}
 @media(max-width:480px){header{padding:6px 9px}h1{font-size:19px}nav a,select{padding:8px 6px}nav{gap:3px}}
 </style></head><body>
+<canvas id="neighbors" aria-hidden="true"></canvas>
 <canvas id="scene" tabindex="0" aria-label="자치구 3D 모형. 드래그로 회전, 우클릭 또는 스페이스 드래그로 이동"></canvas>
+<div id="neighborLinks" role="navigation" aria-label="인접 자치구"></div>
 <header><div><small>SEOUL · 3D</small><h1></h1></div></header>
 <nav><a id="city" href="./">서울 전체</a><a href="./seoul.html" id="table">구 선택</a><select id="gu" aria-label="자치구 변경"></select></nav>
 <div id="clock">
@@ -45,6 +53,7 @@ header{background:#fffef9d9;padding:9px 16px;border-radius:18px;color:#163e3b}
 <div id="tools"><button id="home">전경</button><button id="top">위에서</button><button id="night" aria-pressed="false">야간</button><button id="layers" aria-pressed="true">건물</button><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">＋</button></div>
 <details><summary>지도 정보</summary>
 <p>드래그로 회전 · 휠로 확대 · 스페이스 또는 우클릭 드래그로 이동</p>
+<p>점선으로 표시된 이웃 구의 영역이나 이름을 누르면 해당 구로 이동합니다.</p>
 <p>구 경계에 걸친 건물은 생략합니다. 확대하면 더 많은 건물과 수목을 볼 수 있습니다.</p>
 <p>경계는 <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> 공공누리 1유형 행정동 자료를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>에서 가공한 2026.10 자료입니다. 서울투어에서 구별로 병합했습니다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p>서울시 · AWS Terrain Tiles · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a></p></details>
