@@ -11,11 +11,30 @@ export const minMapElevation=8*Math.PI/180
 const index=new Map(regions.map(q=>[q.x+','+q.z,q]))
 const center=v=>Math.floor((v+1000)/2000)*2000
 export const at=(x,z)=>index.get(center(clamp(x,left,right-.01))+','+center(clamp(z,north,south-.01)))
-export function fit(w,h,angle=0,elevation=.79){
- const a=Math.abs(Math.cos(angle)),b=Math.abs(Math.sin(angle))
+export function fit(w,h,angle=0,elevation=.79,target){
+ const c=Math.cos(angle),s=Math.sin(angle),a=Math.abs(c),b=Math.abs(s)
+ const t=Math.sin(elevation),u=Math.cos(elevation)
  const freeW=Math.max(.48,1-(w<650?24:144)/w)
  const freeH=Math.max(.38,1-(h<500?138:208)/h)
- return Math.max((width*a+depth*b)/freeW,((width*b+depth*a)*Math.sin(elevation)+850*Math.cos(elevation))*w/h/freeH)
+ // Project the centre of the 0–850 m terrain envelope relative to a fixed
+ // pivot. Leave matching space on the opposite side instead of recentering.
+ const dx=target?cx-target.x:0,dz=target?cz-target.z:0
+ const offsetX=dx*c-dz*s
+ const offsetY=(dx*s+dz*c)*t+(target?target.y-425:0)*u
+ return Math.max((width*a+depth*b+2*Math.abs(offsetX))/freeW,
+  ((width*b+depth*a)*t+850*u+2*Math.abs(offsetY))*w/h/freeH)
+}
+// The receiving window decides the scale, even when opened in a new tab.
+export const cityLink=({x,y,z,a,e})=>'./#city='+[x,y,z,a,e].map(n=>+n.toFixed(7)).join(',')
+export function cityOverview(hash,w,h){
+ if(!hash.startsWith('#city='))return
+ const parts=hash.slice(6).split(',')
+ if(parts.length!==5||parts.some(n=>!n.trim()||!Number.isFinite(+n)))return
+ const [x,y,z,a,e]=parts.map(Number)
+ if(Math.abs(x-cx)>width||Math.abs(z-cz)>depth||Math.abs(y)>1500||
+  Math.abs(a)>Math.PI+1e-7||e<minMapElevation-1e-7||e>Math.PI/2)return
+ const pose={x,y,z,a,e:Math.max(minMapElevation,e)}
+ return {...pose,span:fit(w,h,a,pose.e,pose)}
 }
 // Model selection caps the viewport width. Camera zoom always uses the full view.
 export const levels=[0,1,1.5,2,3]

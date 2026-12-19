@@ -18,7 +18,27 @@ test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화
   assert.ok(span>width&&span*h/w>depth*Math.sin(.79)+600)
  }
 })
-import {at,encodePose,readPose,shift,minMapElevation} from '../src/metro-grid.js'
+import {at,encodePose,readPose,shift,minMapElevation,cityLink,cityOverview,right,south} from '../src/metro-grid.js'
+test('구에서 서울 전체로 복귀할 때 중심과 각도를 고정하고 지형 전체를 화면 안에 담는다',()=>{
+ for(const [w,h] of [[390,844],[844,390],[1280,800],[2560,1080]]){
+  for(const [x,y,z] of [[-400,120,710],[20500,80,3600],[left,0,south],[right,640,north]]){
+   for(const [a,e] of [[0,.88],[-1.35,minMapElevation],[2.14,1.5707],[Math.PI,.53]]){
+    const link=cityLink({x,y,z,a,e,span:1200})
+    const v=cityOverview(link.slice(2),w,h)
+    assert.deepEqual([v.x,v.y,v.z],[x,y,z])
+    assert.ok(Math.abs(a-v.a)<1e-7&&Math.abs(e-v.e)<1e-7)
+    for(const u of [left,right])for(const b of [north,south])for(const high of [0,850]){
+     const dx=u-x,dz=b-z
+     const px=dx*Math.cos(a)-dz*Math.sin(a)
+     const py=(dx*Math.sin(a)+dz*Math.cos(a))*Math.sin(e)+(y-high)*Math.cos(e)
+     assert.ok(Math.abs(px)*2<v.span&&Math.abs(py)*2<v.span*h/w)
+    }
+   }
+  }
+ }
+ for(const hash of ['#gu-11440','#city=0,0,0,1','#city=NaN,0,0,1,1','#city=0,0,0,1,0'])
+  assert.equal(cityOverview(hash,1100,720),undefined)
+})
 test('지평선 기준 8° 시점은 공유 주소로 복원하고 그 아래 각도는 거부한다',()=>{
  assert.equal(minMapElevation*180/Math.PI,8)
  const view={x:11070,y:26.5,z:6535,a:0,e:minMapElevation,span:2000}
