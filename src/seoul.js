@@ -1,12 +1,13 @@
-import {boroughs,boroughLink} from './boroughs.js'
+import {boroughs,boroughLink,boroughView} from './boroughs.js'
 import {lockPageZoom} from './page-zoom.js'
 lockPageZoom(window)
 const $=s=>document.querySelector(s)
 const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
 const query=$('#query')
+const view=boroughView(new URLSearchParams(location.search))
 const items=boroughs.map(q=>{
  const link=document.createElement('a'),area=svg('a'),path=svg('path'),label=svg('text')
- link.href=boroughLink(q)
+ link.href=boroughLink(q,view)
  area.setAttribute('href',link.href)
  area.setAttribute('aria-label',q.name)
  link.textContent=label.textContent=q.name

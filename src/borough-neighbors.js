@@ -152,7 +152,7 @@ export function neighborMap(gu,canvas,background,labels,panning,height){
   const occupied=[]
   for(const item of items){
    const {q,link}=item
-   link.href=boroughLink(q)
+   link.href=boroughLink(q,view)
    item.shape=project(item.area)
    item.border=project(item.lines)
    const center=matrix.transformPoint({x:q.x,y:q.z})

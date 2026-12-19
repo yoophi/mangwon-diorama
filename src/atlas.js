@@ -2,7 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {lockPageZoom} from './page-zoom.js'
 import {spacePan} from './space-pan.js'
-import {boroughs,boroughLink,boroughPose,boroughAt} from './boroughs.js'
+import {boroughs,boroughLink,boroughPose,boroughAt,boroughView,contains} from './boroughs.js'
 import {neighborMap} from './borough-neighbors.js'
 import {regions} from './regions.js'
 import {dataVersion,width,depth,left,north,cx,cz,clamp} from './metro-grid.js'
@@ -30,14 +30,17 @@ else start().catch(error=>{
 
 async function start(){
  lockPageZoom(window)
- history.replaceState(null,'',boroughLink(gu))
+ let current=boroughView(params)
+ history.replaceState(null,'',boroughLink(gu,current))
  document.title=gu.name+' 디오라마 · 서울 가상 투어'
  document.body.dataset.gu=gu.code
  $('h1').textContent=gu.name
- $('#table').href='./seoul.html#'+gu.code
+ $('#table').href=boroughLink(null,current)+'#'+gu.code
  $('#city').href='./#'+gu.id
  for(const q of boroughs)$('#gu').add(new Option(q.name,q.code,false,q===gu))
- $('#gu').onchange=e=>location.assign(boroughLink(boroughs.find(q=>q.code===e.target.value)))
+ $('#gu').onchange=e=>location.assign(boroughLink(boroughs.find(q=>q.code===e.target.value),current))
+ window.addEventListener('pageshow',()=>{$('#gu').value=gu.code})
+ window.addEventListener('pagehide',()=>history.replaceState(null,'',boroughLink(gu,current)))
  const canvas=$('#scene')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,170000)
@@ -101,7 +104,11 @@ async function start(){
    pending=false
    camera.updateMatrixWorld()
    const {x,y,z}=orbit.target,span=innerWidth/camera.zoom
-   const view={x,y,z,span,a:orbit.getAzimuthalAngle(),e:Math.PI/2-orbit.getPolarAngle()}
+   const view={x,y,z,span,zoom:camera.zoom,a:orbit.getAzimuthalAngle(),e:Math.PI/2-orbit.getPolarAngle()}
+   if(!current||view.a!==current.a||view.e!==current.e||view.zoom!==current.zoom){
+    current=view
+    $('#table').href=boroughLink(null,current)+'#'+gu.code
+   }
    updateCompass(view.a,view.e)
    neighbors(view,borough.bottom)
    const state=stream.sync(camera,view,layers,false,env,false)
@@ -115,16 +122,20 @@ async function start(){
    document.body.dataset.ready=String(state.visible===state.wanted&&!state.missing)
   })
  }
- function frame(){
-  const {x,y,z,e,span}=boroughPose(gu,innerWidth,innerHeight)
-  const fit=innerWidth/(span*1.16)
+ function frame(view,center){
+  const pose=boroughPose(gu,innerWidth,innerHeight)
+  const fit=innerWidth/(pose.span*1.16)
+  const {a,e}=view||pose
+  // A bounding-box centre can lie outside a concave borough (Jongno).
+  const {x,z}=center??(view&&!contains(gu,pose.x,pose.z)?gu:pose)
+  const y=center?.y??(view?height(x,z):pose.y)
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight)
   orbit.maxZoom=innerWidth/60
-  const zoom=fit
-  orbit.minZoom=fit*.73
+  const zoom=Math.min(view?.zoom??fit,orbit.maxZoom)
+  orbit.minZoom=Math.min(fit*.73,zoom)
   Object.assign(camera,{left:-innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:-innerHeight/2,zoom})
   orbit.target.set(x,y,z)
-  camera.position.setFromSphericalCoords(80000,Math.PI/2-e,0).add(orbit.target)
+  camera.position.setFromSphericalCoords(80000,Math.PI/2-e,a).add(orbit.target)
   camera.updateProjectionMatrix();orbit.update();update()
  }
  const clock=clockControls(lighting),env=clock.state
@@ -155,6 +166,6 @@ async function start(){
   camera.updateProjectionMatrix();update()
  }
  orbit.addEventListener('change',update)
- window.addEventListener('resize',frame)
- frame();lighting()
+ window.addEventListener('resize',()=>frame(current,orbit.target))
+ frame(current);lighting()
 }

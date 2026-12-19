@@ -21,7 +21,21 @@ export const boroughs=data.map(({code,name,rings},i)=>{
  return q
 }).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
 export const boroughAt=(x,z)=>boroughs.find(q=>contains(q,x,z))
-export const boroughLink=q=>q?'./atlas.html?gu='+q.code:'./seoul.html'
+// Carry the orthographic scale in CSS pixels per metre, independent of the
+// destination's fit-to-screen zoom. Each borough chooses its own centre.
+export function boroughLink(q,view){
+ const page=q?'./atlas.html?gu='+q.code:'./seoul.html'
+ if(!view)return page
+ const values=[view.a,view.e,view.zoom].map(v=>+v.toFixed(10))
+ return page+(q?'&':'?')+'view='+values.join(',')
+}
+export function boroughView(params){
+ const values=params.get('view')?.split(',')
+ if(values?.length!==3||values.some(v=>!v.trim()||!Number.isFinite(Number(v))))return
+ const [a,e,zoom]=values.map(Number)
+ if(Math.abs(a)>Math.PI+1e-9||e<=0||e>Math.PI/2||zoom<.0001||zoom>1000)return
+ return {a,e,zoom}
+}
 export function boroughPose(q,w,h){
  const x=(q.left+q.right)/2,z=(q.north+q.south)/2,e=.88
  const span=Math.max((q.right-q.left)*1.13,((q.south-q.north)*Math.sin(e)+800)*w/Math.max(h*.7,h-170))

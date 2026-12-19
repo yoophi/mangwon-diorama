@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
-import {boroughAt,boroughs,boroughPose,boroughLink} from '../src/boroughs.js'
+import {boroughAt,boroughs,boroughPose,boroughLink,boroughView} from '../src/boroughs.js'
 import {adjacentBoroughs} from '../src/borough-neighbors.js'
 import {boroughHalls} from '../src/borough-sites.js'
 import {regions} from '../src/regions.js'
@@ -10,6 +10,17 @@ import {assignment} from '../scripts/borough-buildings.js'
 import {filterBorough,touches,crosses} from '../src/borough-filter.js'
 import {left,right,north,south} from '../src/metro-grid.js'
 const read=name=>JSON.parse(gunzipSync(readFileSync('dist/metro-data/'+name+'.bin')))
+
+test('구 전환 링크는 방위각·기울기·절대 배율만 전달하고 잘못된 값은 무시한다',()=>{
+ const readView=link=>boroughView(new URL(link,'https://localhost/').searchParams)
+ const view={a:-2.14,e:.4321,zoom:.058123}
+ const table=boroughLink(null,{...view,x:50,y:10,z:-30})
+ assert.deepEqual(readView(table+'#11440'),view)
+ for(const q of boroughs)assert.deepEqual(readView(boroughLink(q,readView(table))),view)
+ assert.equal(readView(boroughLink(boroughs[0])),undefined)
+ for(const value of ['','0,1','0,1,0','0,1,-1','0,,1','4,1,1','0,2,1','NaN,1,1','0,1,Infinity'])
+  assert.equal(readView('?view='+value),undefined)
+})
 
 test('25개 자치구의 코드와 구청·대표점, 월드 범위 및 구 전경을 대조한다',()=>{
  assert.equal(new Set(boroughs.map(q=>q.code)).size,25)
