@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 3D · 남산과 퇴계로 개선 전후</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153b34;background:#f4f6f0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1360px;margin:auto;padding:32px 4vw}header,section,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}
+small{font-size:12px;font-weight:700;letter-spacing:2px;color:#567265}h1{font-size:clamp(26px,3.2vw,42px);line-height:1.2;margin:6px 0 12px;letter-spacing:-.055em}
+a{color:#155e4d;text-underline-offset:4px}header a{font-weight:650}nav{margin:10px 0 16px}button{font:inherit;cursor:pointer;border:1px solid #c7d1c9;border-radius:24px;padding:6px 16px;background:transparent;color:inherit}
+button[aria-pressed=true]{color:white;background:#174c42;border-color:#174c42}button:hover{border-color:#174c42}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:3/2;background:#b5cfc4;border-radius:16px;--cut:36%}
+img,input{position:absolute;width:100%;height:100%;inset:0;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:3px solid #297864;outline-offset:3px}
+figure span{position:absolute;background:#112f2ce8;color:white;top:15px;padding:5px 12px;border-radius:8px;font-size:14px;pointer-events:none}
+.left{left:15px}.right{right:15px}
+i{position:absolute;left:var(--cut);width:2px;top:0;bottom:0;background:white;box-shadow:0 0 8px #182f29}
+i:before{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font:700 22px/40px system-ui;width:40px;text-align:center;background:white;border-radius:50%;box-shadow:0 2px 9px #0b1d2640}
+section{margin:15px 0;justify-content:space-between;font-size:15px}p{margin:0}strong{font-size:19px}
+footer{border-top:1px solid #cad2c7;padding-top:16px;color:#53645b;font-size:14px}
+@media(min-width:900px){main{width:min(100%,135vh)}}
+@media(max-width:640px){main{padding:20px 12px}button{font-size:14px;padding:6px 10px}nav{gap:6px}figure span{font-size:12px;top:8px}.left{left:8px}.right{right:8px}section{display:grid}}
+</style></head>
+<body><main>
+<header><div><small>SEOUL 3D　 /　 2026.12.14</small><h1>남산과 퇴계로 개선 전후</h1></div><a id="map" target="_blank" rel="noopener">지도에서 열기 ↗</a></header>
+<nav aria-label="비교 장면"></nav>
+<figure><img id="latest" alt="개선 후"><img id="old" alt="개선 전"><i></i><span class="left">개선 전</span><span class="right">개선 후</span>
+<input type="range" min="0" max="100" value="36" aria-label="개선 전 화면 비율"></figure>
+<section><div aria-live="polite"><strong></strong><p id="caption"></p></div><p>경계선을 좌우로 움직여 비교하세요.</p></section>
+<footer>서울 3D 지도 · 봄 14시 30분 기준, 야간 21시 30분 · 같은 위치와 배율로 촬영한 Chrome 1440 × 960 화면입니다.
+지도 링크는 위치와 각도를 복원합니다. 야간은 시간 메뉴에서 설정하세요.
+<details><summary>측정 조건 및 출처</summary>
+<p>점선 폭은 퇴계로 화면의 같은 11개 행에서 밝기 116을 넘는 픽셀 수의 중앙값입니다. 국소 명암은 밝기의 13 × 13 픽셀 표준편차 평균입니다. 화면 구성에 따라 달라지는 비교값입니다. 캐시 용량은 앱 추정치입니다. 한옥과 광장의 세부 치수, 꽃나무의 위치는 연출용입니다.</p>
+<a href="https://namsan-summit.bouncydell16.chatgpt.site/">남산 디오라마</a> · <a href="https://www.hanokmaeul.co.kr/guide">남산골한옥마을 안내도</a> · 지도 자료 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a> 및 서울 3D 수록 자료
+</details></footer></main>
+<script>
+const $=s=>document.querySelector(s)
+const street='6647,40,-407,-0.32,0.635,'
+const scenes={
+ tower:['서울타워','7493,379,434,-2.46,0.366,460.5','숲의 국소 명암 14.2 → 20.4','수관의 높이와 색을 군집별로 달리하고 전망대 아래 광장에 단차를 넣었습니다.'],
+ street:['퇴계로',street+'160.81','점선 번짐 9 → 4 px','차선과 연석을 지형에 맞춰 그리고 건물 유리와 외벽의 명암을 구분했습니다.'],
+ junction:['접속부','6750,32,-470,0,1.35,148','본선과 골목이 만나는 곳','연결로의 회색 포장이 본선을 가리지 않도록 하고 교차 영역에서 선을 끊었습니다.'],
+ village:['한옥마을','7999,55,-448,-0.235,0.865,266.8','처마와 안마당','천우각과 전통가옥 구역의 지붕을 나누고 연못 가장자리와 마당을 구분했습니다.'],
+ near:['590 m',street+'590','확대 단계 3','가까운 도로는 차선을 또렷하게 표시하고 멀어질수록 점선부터 옅어집니다.'],
+ far:['610 m',street+'610','확대 단계 2','초기 배율이 달라져도 연석과 가장자리 선이 유지됩니다.'],
+ night:['야간',street+'160.81','퇴계로의 밤','낮 유리의 명암과 야간 창의 실내 조명을 따로 조절했습니다.']
+}
+function select(k){
+ const [name,pose,title,copy]=scenes[k]
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.key===k))
+ $('#latest').src=k+'-after.jpg'
+ $('#old').src=k+'-before.jpg'
+ $('strong').textContent=title
+ $('#caption').textContent=copy
+ $('#map').href='../../metro.html#v='+pose
+ $('#map').textContent=name+' 지도에서 열기 ↗'
+ history.replaceState(null,'','#'+k)
+}
+for(const [k,[name]] of Object.entries(scenes)){
+ const b=document.createElement('button')
+ b.dataset.key=k;b.textContent=name;b.onclick=()=>select(k)
+ $('nav').append(b)
+}
+$('input').oninput=e=>$('figure').style.setProperty('--cut',e.target.value+'%')
+const k=location.hash.slice(1)
+select(Object.hasOwn(scenes,k)?k:'tower')
+</script></body></html>

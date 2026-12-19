@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 3D · 랜드마크와 건물 개선 전후</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#163933;font:15px/1.6 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all}
+main{max-width:914px;padding:24px 32px;margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:13px;font-weight:700}header span{color:#7e5040}a{color:inherit;text-underline-offset:4px}
+h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.06em;line-height:1.2;margin:21px 0 10px}
+p{margin:5px 0 13px}nav{justify-content:start;gap:5px;margin:16px 0 12px}
+button{font:inherit;font-weight:650;letter-spacing:inherit;background:transparent;color:inherit;border:1px solid #bdc7bb;border-radius:24px;cursor:pointer;padding:7px 15px}
+button:hover{background:#e1e6dc}button[aria-pressed=true]{color:white;background:#16493f;border-color:#16493f}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:850/545;border-radius:14px;background:#dad9cb;--split:50%;box-shadow:0 3px 14px #143a3212}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #1329}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font:bold 21px/38px system-ui;text-align:center;border-radius:50%;background:white;width:38px;box-shadow:0 2px 10px #142d2b55}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #b56138;outline-offset:3px}
+.tag{position:absolute;top:14px;left:14px;padding:3px 11px;color:#fff;border-radius:7px;font-weight:700;font-size:13px;background:#243833ed}
+#right{left:auto;right:14px;background:#924725ee}
+.row{margin-top:10px;font-size:13px;color:#45635c}.row button{padding:4px 11px}
+h2{font-size:21px;letter-spacing:-.045em;margin:18px 0 3px}
+#notes{border-left:3px solid #a65532;padding-left:14px;margin:20px 0}
+footer{border-top:1px solid #cdd3c8;padding:13px 0;font-size:12px;color:#50665f}
+@media(max-width:600px){main{padding:18px 12px}nav button{flex:auto;padding:6px 8px;font-size:13px}body{font-size:14px}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}.row{gap:7px}h2{font-size:18px}}
+</style>
+
+<main>
+<header><span>서울 3D　/　변경 전후</span><a href="../../metro.html">서울 지도 열기 ↗</a></header>
+<h1>서울 25개 구의 명소와 고궁, 건물 그림자</h1>
+<p>같은 위치에서 촬영한 두 화면입니다. 경계선을 좌우로 움직여 보세요.</p>
+<div class="row"><label>장면 선택　<select style="max-width:70vw;font:inherit;padding:8px;color:inherit;border:1px solid #a8b6a9;border-radius:8px;background:white"></select></label>
+<div><button id="prev">← 이전</button> <button id="next">다음 →</button></div></div>
+<nav aria-label="장면 바로가기"></nav>
+<figure>
+<img id="after" alt=""><img id="before" alt="">
+<div id="divider" aria-hidden="true"></div>
+<span class="tag" id="left">기준 화면</span><span class="tag" id="right">적용 후</span>
+<input type="range" min="0" max="100" value="50" aria-label="기준 화면의 비율">
+</figure>
+<div class="row"><div><button data-pos="100">기준만</button> <button data-pos="50">반씩</button> <button data-pos="0">적용 후만</button></div><span id="meta"></span></div>
+<section id="notes" aria-live="polite"><h2></h2><a id="visit">이 시점으로 이동 ↗</a><p id="comment"></p></section>
+<footer>축척과 지형을 바탕으로 단순화한 모형입니다. 세부 치수와 조명은 실제와 다를 수 있습니다.<br>자치구 25장면 29178a2 → 8fbeb91 (망원 수면 aefdfdc) · 고궁 10장면 541c78e → 874edb3 · 기존 21장면 5afbc42 → e3f1c9d · Chrome 1,050 × 715의 중앙부 · 봄<br>서울 3D 지도 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a> · <a href="https://github.com/yoophi/seoul-tour/blob/main/COVERAGE.md">공간 자료와 출처</a></footer>
+</main>
+<script>
+const scenes=[
+ ["gu-opera","서초구 · 예술의전당 오페라하우스","갓을 닮은 넓은 처마와 위로 좁아지는 지붕을 중심으로 방사형 기둥을 세웠습니다."],
+ ["gu-coex","강남구 · 코엑스","전시장 지붕을 세 구간으로 나누고 긴 유리 벽과 입구 차양을 연결했습니다."],
+ ["gu-rink","양천구 · 목동실내아이스링크","빙상장 위로 둥근 지붕을 씌우고 양 끝의 곡면과 입구를 구분했습니다."],
+ ["gu-gimpo","강서구 · 김포국제공항 국내선","두 구역에 걸친 국내선 청사를 하나로 연결하고 탑승교와 도로 쪽 차양을 더했습니다."],
+ ["gu-shilla","중구 · 서울신라호텔","낮고 넓은 기단과 붉은 객실동을 구분하고 양 끝의 벽을 강조했습니다."],
+ ["gu-hyatt","용산구 · 그랜드 하얏트 서울","남산 비탈에서 서로 다른 각도로 만나는 두 객실동과 아래쪽 수영장을 표현했습니다."],
+ ["gu-swiss","서대문구 · 스위스 그랜드 호텔 건물","두 날개가 꺾이는 건물 윤곽과 가운데 연결부를 살렸습니다. 건물의 외관을 표현한 장면입니다."],
+ ["gu-garak","송파구 · 가락시장 도매동","긴 도매동 위에 곡면 지붕 다섯 줄을 얹고 양옆 하역 공간에 차양을 달았습니다."],
+ ["gu-herb","동대문구 · 경동시장","두 시장동 사이의 골목을 낮은 아치로 덮고 바깥 점포에 차양을 더했습니다."],
+ ["gu-fish","동작구 · 노량진수산시장","긴 곡면 지붕 아래 유리 띠와 파란색 차양, 사선 기둥을 배치했습니다."],
+ ["gu-fabric","종로구 · 동대문종합시장","두 판매동의 층수와 색을 달리하고 가운데 연결동을 두었습니다."],
+ ["gu-times","영등포구 · 타임스퀘어","쇼핑몰 위로 솟는 높이가 다른 두 건물과 모서리의 둥근 유리 벽을 구분했습니다."],
+ ["gu-eunpyeong","은평구 · 롯데몰 은평점","가로로 긴 건물에 색이 다른 세로 기둥을 반복하고 입구를 둥글게 만들었습니다."],
+ ["gu-stream","관악구 · 타임스트림","교차로에서 눈에 띄도록 둥근 유리 벽을 따라 밝은 수평 띠를 둘렀습니다."],
+ ["gu-outlet","금천구 · 현대시티아울렛 가산점","넓은 판매동 위에 좁은 고층부를 올리고 입구 차양과 측면 색띠를 더했습니다."],
+ ["gu-mirror","성동구 · 서울숲 거울연못","긴 직사각형 수면 양쪽에 나무 데크와 벤치를 놓았습니다."],
+ ["gu-dream","강북구 · 북서울꿈의숲 전망대","경사진 통로가 언덕 위로 돌출된 유리 전망층까지 이어집니다."],
+ ["gu-fountain","광진구 · 서울어린이대공원 음악분수","타원형 수조에 가운데 높은 물줄기와 주변의 아치형 물줄기를 배치했습니다."],
+ ["gu-bmx","강동구 · 광나루한강공원 자전거공원","자전거 길을 따라 굴곡진 흙색 트랙과 가장자리 흰 선을 더했습니다."],
+ ["gu-pool","마포구 · 망원한강공원 수영장","수영장에 레인과 출발대, 파라솔을 배치했습니다. 화면 왼쪽 위에는 복구한 한강 수면도 보입니다."],
+ ["gu-field","구로구 · 고척근린공원 운동장","공원 안 운동장에 잔디와 경기장 선, 골대를 더했습니다."],
+ ["gu-sinchang","도봉구 · 창동신창시장","골목 위에 따뜻한 색의 아치 지붕을 얹고 양쪽에 점포 차양을 달았습니다."],
+ ["gu-urim","중랑구 · 우림시장","시장 길을 따라 청록색 지붕과 입구 틀을 세우고 기둥 사이에 조명을 달았습니다."],
+ ["gu-gilsang","성북구 · 길상사","계단 뒤의 전각 두 채에 기와와 단청을 입히고 주변에 나무를 배치했습니다."],
+ ["gu-taereung","노원구 · 태릉CC","기존 페어웨이를 유지하고 구릉의 높이에 맞춰 그린과 깃대를 배치했습니다."],
+ ["gb","경복궁","광화문에서 흥례문과 근정문을 지나 근정전에 닿는 축, 서쪽 연못 위 경회루와 북쪽 침전 권역을 함께 보세요."],
+ ["cd","창덕궁","인정전의 겹지붕과 행각, 동쪽의 청기와 선정전과 낙선재 일대를 서로 다른 방향으로 배치했습니다."],
+ ["cg","창경궁","동향인 홍화문과 명정문을 지나 단층의 명정전으로 이어집니다. 회랑 사이에 옥천교와 물길을 넣었습니다."],
+ ["ds","덕수궁","중화전의 기와지붕과 석조전의 열주가 서로 다른 양식을 보여줍니다. 분수 주변의 대칭 정원도 비교해 보세요."],
+ ["gh","경희궁","한 덩어리였던 건물을 숭정전과 회랑, 숭정문으로 분리해 안쪽의 박석 마당과 어도가 드러납니다."],
+ ["close","경복궁 근정전 월대","두 단의 월대, 중앙 계단과 양옆 난간, 품계석과 기와의 세로선을 가까이에서 비교해 보세요."],
+ ["lake","경복궁 경회루","연못의 기존 섬 위에 돌기둥 48개가 받치는 누각을 세우고 동쪽에 다리 세 곳을 연결했습니다."],
+ ["hyang","경복궁 향원정","향원지 한가운데 육각 정자를 놓고 북쪽으로 취향교를 연결했습니다. 두 구역에서 연못 높이를 맞췄습니다."],
+ ["buyong","창덕궁 부용지","물가의 부용정과 북쪽 단 위의 주합루를 구분하고 섬과 주변 숲을 남겼습니다."],
+ ["glass","창경궁 대온실","대온실의 밝은 골조와 유리 지붕, 전면 화단과 춘당지 쪽 산책로를 함께 볼 수 있습니다."],
+
+ [
+  "assembly",
+  "국회의사당",
+  "두 구역에 걸친 본관을 합치고 청록색 돔과 열주를 올렸습니다. 계단과 돔이 만드는 그림자를 살펴보세요."
+ ],
+ [
+  "lotte",
+  "롯데월드타워",
+  "555 m 높이를 유지하며 위로 좁아지는 외곽과 상부의 갈라진 틈, 긴 세로 띠를 다듬었습니다."
+ ],
+ [
+  "namsan",
+  "남산서울타워",
+  "전망대 아래의 받침과 유리 띠, 적백색 송신탑의 격자 구조를 구분했습니다."
+ ],
+ [
+  "sung",
+  "숭례문",
+  "두 겹의 처마 아래로 석축을 세우고 홍예문 안쪽을 비웠습니다."
+ ],
+ [
+  "ddp",
+  "DDP",
+  "건물 윤곽을 따라 단면의 높이와 폭을 달리해 지붕과 벽이 이어지는 은빛 곡면을 만들었습니다."
+ ],
+ [
+  "gate",
+  "세계평화의문",
+  "광장 위에 날개처럼 휘어진 지붕을 놓고 문 아래 그늘과 기둥을 더했습니다."
+ ],
+ [
+  "olympic",
+  "KSPO DOME",
+  "올림픽공원 체조경기장의 둥근 지붕과 바깥 기둥을 표현했습니다."
+ ],
+ [
+  "palace",
+  "광화문",
+  "세 개의 통로와 이층 문루로 궁궐의 입구를 구분했습니다."
+ ],
+ [
+  "hall",
+  "근정전",
+  "경복궁의 중심축에 월대와 계단을 두고 겹처마 지붕을 얹었습니다."
+ ],
+ [
+  "parc",
+  "파크원",
+  "높이가 다른 두 타워의 모서리에 붉은 기둥을 두고 유리면에 세로선을 넣었습니다."
+ ],
+ [
+  "museum",
+  "국립중앙박물관",
+  "거울못에서 건물 가운데 열린마당 너머를 볼 수 있게 했습니다."
+ ],
+ [
+  "dome",
+  "고척스카이돔",
+  "경기장의 긴 축에 맞춘 타원형 지붕과 방사형 구조를 확인해 보세요."
+ ],
+ [
+  "raim",
+  "서울로봇인공지능과학관",
+  "층층이 포개지는 곡면과 입구의 날개형 구조를 표현했습니다."
+ ],
+ [
+  "east",
+  "흥인지문",
+  "문루 앞을 감싸는 반달 모양 옹성이 숭례문과 구별됩니다."
+ ],
+ [
+  "station",
+  "문화역서울284",
+  "서울역의 옛 역사에 붉은 벽돌과 청록색 돔을 더했습니다."
+ ],
+ [
+  "banpo",
+  "세빛섬·반포대교",
+  "수면 위 세 건물에 색이 다른 유리 벽을 두고 반포대교 가장자리의 분수를 단순화했습니다."
+ ],
+ [
+  "tank",
+  "문화비축기지",
+  "매봉산의 경사에 맞춰 탱크를 배치하고 철재와 유리의 색을 구분했습니다."
+ ],
+ [
+  "garden",
+  "서울식물원",
+  "오목한 꽃잎 지붕이 가운데를 향해 낮아집니다."
+ ],
+ [
+  "train",
+  "망원–합정",
+  "옥상 가장자리의 그늘과 도로에 드리우는 건물 그림자를 비교해 보세요."
+ ],
+ [
+  "market",
+  "망원시장",
+  "벽과 골목 바닥이 만나는 곳에 짧은 그늘을 넣어 좁은 길의 폭을 살렸습니다."
+ ],
+ [
+  "night",
+  "강남 야경",
+  "밤 9시의 모습입니다. 층별로 창을 묶고 업무시설에는 차가운 빛을 배치했습니다. 지도에서는 시간 조절을 열어 21시로 맞춰 보세요."
+ ]
+]
+const poses={"gu-opera":[9751,97.14,8428,0.707,0.55,426],"gu-coex":[13754,61.34,4800,-0.777,0.78,858],"gu-rink":[-2144,21.74,2718,1.736,0.78,287],"gu-gimpo":[-8880,30.5,-380,-0.445,0.78,1061],"gu-shilla":[8982,111.82,-65,0.392,0.55,397],"gu-hyatt":[8278,128.7,1747,0.776,0.55,428],"gu-swiss":[2700,83.04,-3729,1.876,0.55,334],"gu-garak":[18502,35.54,6814,0.707,0.78,1003],"gu-herb":[11952,30.84,-2681,1.858,0.78,235],"gu-fish":[3099,47.06,4472,0.515,0.78,490],"gu-fabric":[9175,48.16,-1690,0.392,0.78,258],"gu-times":[39,54.58,4214,0.27,0.55,691],"gu-eunpyeong":[1275,50.86,-9135,-1.178,0.78,581],"gu-stream":[2362,61.8,7919,-1.161,0.55,194],"gu-outlet":[-1270,51.58,8604,-0.655,0.55,364],"gu-mirror":[12153,15.14,1215,0.008,0.78,166],"gu-dream":[11954,116.52,-7222,0.986,0.55,231],"gu-fountain":[15311,30.08,605,-0.306,0.78,212],"gu-bmx":[19069,19.28,1031,0.34,0.78,244],"gu-pool":[-924,14.28,-185,1.195,0.78,235],"gu-field":[-4549,49.94,5467,0.515,0.78,285],"gu-sinchang":[11825,39.42,-9371,-0.306,0.78,302],"gu-urim":[17248,34.42,-4615,-0.55,0.78,254],"gu-gilsang":[8032,114.94,-4851,-0.358,0.78,139],"gu-taereung":[17960,44.28,-8418,-0.62,0.78,796],"gb":[6460,48,-2590,0.37,0.785,810],"cd":[7785,51,-2664,0.4,0.74,443],"cg":[8105,42,-2620,1.27,0.72,381],"ds":[6330,48,-1187,0.17,0.78,424],"gh":[5715,56,-1780,0.87,0.63,246],"lake":[6390,48,-2720,0.45,0.54,220],"hyang":[6499,58,-3015,-0.4,0.59,186],"glass":[8010,42,-3076,0.25,0.64,206],"buyong":[7891,54,-2958,0.54,0.67,173],"close":[6494,51,-2575,0.32,0.44,146],"assembly":[939,82,2590,0.24,0.52,580],"lotte":[17600,295,4734,0.7,0.43,1180],"namsan":[7493,380,436,-0.4,0.5,695],"sung":[6350,64,-525,-0.78,0.68,139],"ddp":[9380,52,-1318,0.89,0.72,585],"gate":[18718,34,4100,1.96,0.68,157],"olympic":[19781,50,3991,0.5,0.61,436],"palace":[6480,53,-2298,0.25,0.39,194],"hall":[6494,60,-2591,0.36,0.56,235],"parc":[2120,166,3150,0.35,0.48,841],"dome":[-3216,45,6327,-0.43,0.65,516],"museum":[6788,55,3474,0.18,0.44,720],"raim":[12894,43,-11138,0.46,0.53,154],"east":[9384,40,-1772,0.05,0.53,156],"station":[6023,52,-88,1.57,0.83,355],"banpo":[8105,20,4778,-0.39,0.56,720],"tank":[-845,49,-1830,0.15,0.63,545],"garden":[-6049,23,-1579,-0.38,0.57,300],"market":[264,26,-110,-0.42,0.55,370],"train":[735,23,245,0,0.995,1320],"night":[11002,46,6414,0.46,0.57,507]}
+const $=s=>document.querySelector(s)
+const slider=$('input')
+function split(n){
+ slider.value=n
+ slider.setAttribute('aria-valuetext','기준 화면 '+n+'%, 적용 후 '+(100-n)+'%')
+ $('figure').style.setProperty('--split',n+'%')
+ $('#left').hidden=n<20;$('#right').hidden=n>80
+ $('#divider').hidden=n===0||n===100
+}
+slider.oninput=()=>split(+slider.value)
+for(const b of document.querySelectorAll('[data-pos]'))b.onclick=()=>split(+b.dataset.pos)
+
+const menu=$('select')
+let current=0
+function show(i){
+ current=(scenes.length+i)%scenes.length
+ const [key,name,desc]=scenes[current]
+ menu.selectedIndex=current
+ for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.scene===key||(key.startsWith('gu-')&&b.dataset.scene==='gu-opera'))
+ $('#before').src=key+'.jpg';$('#after').src=key+'-b.jpg'
+ $('#before').alt=name+' 적용 전';$('#after').alt=name+' 적용 후'
+ $('#visit').href='../../metro.html#v='+poses[key]
+ $('h2').textContent=name;$('#comment').textContent=desc
+ $('#meta').textContent=(current+1)+' / '+scenes.length+'　·　'+(key==='night'?'21:00':'14:30')
+ history.replaceState(null,'','#'+key)
+ split(50)
+}
+scenes.forEach(([key,title],i)=>{
+ menu.add(new Option(title,key))
+ if(!['gu-opera','gb','cd','cg','ds','gh','assembly','ddp','market','night'].includes(key))return
+ const b=document.createElement('button')
+ b.textContent=key==='gu-opera'?'자치구 25':title;b.dataset.scene=key;b.onclick=()=>show(i)
+ $('nav').append(b)
+})
+menu.onchange=()=>show(menu.selectedIndex)
+$('#next').onclick=()=>show(current+1)
+$('#prev').onclick=()=>show(current-1)
+show(Math.max(0,scenes.findIndex(s=>s[0]===(location.hash.slice(1)||'assembly'))))
+</script></html>

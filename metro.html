@@ -1,0 +1,996 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>서울 전역 · 연속 3D 지도</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./model-layers.css?v=2">
+<style>
+#guLines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;stroke:#12483faa;stroke-width:1.3;fill:none;fill-rule:evenodd}
+#guLines .active{stroke:#993957;stroke-width:2.5;fill:#b74a691a}
+body:is(.onDal,.editingWalk,.onFoot,.onTrain,.onCruise) #guLines{display:none}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{--active:#0b695e;--contrast:white;--paper:#fffefffa;--pad:24px;margin:0;color:#173737;font:600 14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.035em;background:radial-gradient(ellipse at 45% 68%,#fffbef,#c5d6d8);height:100dvh;overflow:hidden;user-select:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;filter:drop-shadow(0 12px 15px #233c3936)}#scene:active{cursor:grabbing}
+button,a,input{font:inherit;letter-spacing:inherit;color:inherit}button,a{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:0;border-radius:28px;cursor:pointer;text-decoration:none;min-height:38px;padding:0 14px;background:transparent;gap:6px}
+button:hover,a:hover{background:#77999126}button[aria-pressed=true]{background:var(--active);color:var(--contrast)}
+.glass,dialog{color:inherit;background:var(--paper);border:1px solid #ffffffaa;border-radius:26px;box-shadow:0 2px 4px #091c2514,0 6px 28px #0d29292b}
+.pill{padding:4px;display:flex;align-items:center}
+#rail,#status,#labels{position:fixed}
+#rail{top:max(var(--pad),env(safe-area-inset-top));right:var(--pad);z-index:2;display:flex;align-items:center;gap:8px}
+#north,#locate{width:46px;height:46px;padding:0;flex:none}
+#locate svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#locate[aria-pressed=true]{background:#115fcd;color:white}
+#gpsStatus{padding:8px 13px;max-width:calc(100vw - var(--pad) * 2 - 112px);font-size:12px;word-break:keep-all;font-variant-numeric:tabular-nums;pointer-events:none}
+#gpsPoint{position:fixed;pointer-events:none;border-radius:50%;background:#1973ff26;box-shadow:inset 0 0 0 1px #196de78f;z-index:2}
+#gpsPoint:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#1169ef;border:3px solid white;box-shadow:0 1px 5px #0a234b88,0 0 0 5px #297cff42}
+#gpsArrow{position:fixed;pointer-events:none;width:38px;height:38px;z-index:1;filter:drop-shadow(0 2px 3px #082d6280)}
+#gpsPoint.stale{filter:grayscale(1)}
+.editingWalk :is(#locate,#gpsStatus){display:none}
+#north svg{width:30px;height:30px}
+body:not(.onTrain,.onCruise,.onDal,.onFoot,.editingWalk):before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(transparent 73%,#0c20205c);pointer-events:none}
+#mapControls{position:fixed;bottom:max(var(--pad),env(safe-area-inset-bottom));left:var(--pad);z-index:4}
+#mapControls .glass{backdrop-filter:blur(20px) saturate(1.1)}
+#mapControls :is(button,a){min-height:44px;min-width:44px;padding:0 12px;border-radius:12px}
+#mapControls :focus-visible{outline:3px solid #ffad54;outline-offset:1px}
+#mapControls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.srOnly{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#caption{display:flex;align-items:center;gap:8px;color:white;padding:5px 7px;border:none;border-radius:18px;background:#132826d9}
+#caption h1{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.055em}
+#caption #menuToggle{min-height:52px;gap:21px}
+#menuToggle span:first-child{display:grid;text-align:left;gap:3px}
+#menuToggle small{font-size:9px;letter-spacing:.14em;color:#c2dfd6}
+#areaName{max-width:min(135px,36vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuToggle svg{width:17px}
+#menuToggle[aria-expanded=true]{background:#d6f3e7;color:#106858}
+#menuToggle[aria-expanded=true] small{color:#285046}
+#menuToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#caption #search{padding:0;border-radius:50%;background:#ffffffe8;color:#163432}
+#caption #search:hover{background:#d6f3e7}
+#mapMenu{position:absolute;bottom:76px;width:min(340px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - max(var(--pad),env(safe-area-inset-bottom)) - 76px - max(var(--pad),env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;border-radius:21px;background:#fffffff5}
+.menuTitle{position:sticky;top:0;z-index:1;background:white;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:10px 3px 8px}
+#menuClose{font-size:24px}
+.shortcuts,.toggles,#views{display:grid;gap:5px;grid-auto-columns:1fr;grid-auto-flow:column}
+#mapMenu .shortcuts{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+#mapMenu .shortcuts button{flex-direction:column;background:#e7f0ec;border-radius:14px;font-size:13px;min-height:69px;color:#165a4d;padding:4px}
+#mapMenu .toggles button{background:#eff1ef;padding:2px 6px}
+#mapMenu :is(.shortcuts,.toggles,#views) button[aria-pressed=true]{background:#126856;color:white}
+#bikeKey{padding-top:12px;font-size:13px;font-weight:650}
+#bikeKey div{display:flex;justify-content:space-around;padding-bottom:6px}
+#bikeKey span:before{content:"";display:inline-block;width:17px;height:4px;vertical-align:middle;border-radius:2px;background:#fa6327;margin-right:5px}
+#bikeKey span:nth-child(2):before{background:#007f74}
+#bikeKey span:nth-child(3):before{background:#504db2}
+#bikeKey small{display:block;text-align:center;color:#436457;font-size:12px;font-weight:500}
+#mapMenu #bikes{white-space:nowrap;font-size:13px}
+.toggles{padding:12px 0;border-bottom:1px solid #152f261c}
+#views{padding:9px 0;grid-template-columns:repeat(2,1fr);grid-auto-flow:row;gap:0}
+#views :is(button,a){justify-content:start}
+#mapMenu :is(button:enabled,a):hover{box-shadow:inset 0 0 0 1px #075b4f66}
+#mapHelp{border-top:1px solid #152f261c;padding:0 10px;font-size:13px;color:#50645e}
+#mapHelp summary{cursor:pointer;padding:15px 0;scroll-margin-top:62px}
+#mapHelp p{font-weight:450;line-height:1.6;word-break:keep-all}
+#mapHelp button{background:#e9eeeb}
+#modelPanel{top:auto;bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px);max-height:calc(100dvh - max(var(--pad),env(safe-area-inset-bottom)) - 76px - var(--pad))}
+#retry{position:fixed;left:var(--pad);top:var(--pad);padding:8px 12px}
+#retry:empty{display:none}
+#labels button:not(.station){background:#fffefaeb;color:#183832;border:0;padding:4px 10px;box-shadow:0 1px 4px #122a2240;gap:5px}
+#labels button:not(.station):before{content:"";width:6px;height:6px;border-radius:50%;background:#00997d}
+#labels button:not(.station):is(.selected,:hover){background:#112f29;color:white}
+@media(max-width:760px){
+ body{--pad:14px;font-size:13px}
+ button,a{padding:0 9px;min-height:33px}
+ #selection{max-width:96vw;font-size:12px}
+ #selection>*{padding:0 6px}
+ #trainTools{flex-wrap:wrap;justify-content:flex-end}
+ #timeline #seasons button{padding:0 6px}
+}
+@media(max-width:500px){
+ #selection{top:calc(var(--pad) + 56px)}
+ body:has(#lineKey:not([hidden])) #selection{top:149px}
+ body:has(#timeline:not([hidden])) #selection{visibility:hidden}
+}
+@media(max-width:360px){#mapMenu{padding:0 10px 10px}#mapControls :is(button,a){padding:0 7px}}
+#labels{inset:0;pointer-events:none}#labels button{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#194f49ed;color:white;border:1px solid #fffb;min-height:27px;padding:4px 10px;font-size:12px;border-radius:9px;box-shadow:0 2px 7px #14372940;pointer-events:auto}
+#labels button:after{content:"";position:absolute;top:100%;height:11px;border-left:2px solid white}
+#bar{border:1px solid;border-top:0;height:5px;margin-top:3px}
+#status,#emptyModel{left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px}
+[hidden]{display:none!important}
+button:disabled{opacity:.4;cursor:default}
+#mini{width:160px;border:3px solid var(--paper);border-radius:13px;background:url(seoul.webp?v=3) center/100% 100%;cursor:crosshair;box-shadow:0 3px 16px #1233}
+#selection{position:fixed;top:var(--pad);left:50%;transform:translateX(-50%);padding-left:18px}#go{background:var(--active);color:var(--contrast);margin-left:12px}
+dialog{width:min(90vw,550px);padding:22px}dialog::backdrop{background:#16303066;backdrop-filter:blur(4px)}#close{float:right;font-size:20px}h2{margin:4px 0 16px}#query{width:100%;padding:10px;border:1px solid #779588;border-radius:14px;font-size:16px}#results{display:flex;gap:7px;flex-wrap:wrap;max-height:46dvh;overflow:auto;margin-top:16px}#results button{background:#78877520}
+#scene{filter:none}body[data-lod="0"] #scene{filter:drop-shadow(0 12px 15px #233c3936)}
+
+body.night{background:radial-gradient(ellipse at 45% 68%,#36485a,#101b30)}
+#clock{position:fixed;right:var(--pad);top:calc(var(--pad) + 60px);display:grid;justify-items:end;gap:8px}#trainTools{max-width:calc(100vw - 2 * var(--pad))}#lineChoice{white-space:nowrap}
+#timeline{width:min(365px,92vw);padding:12px}
+#seasons{display:flex;justify-content:space-between;flex:1}
+#timeline #timeClose{font-size:20px;padding:0;width:32px}
+#timeline>div{display:flex;align-items:center;justify-content:space-between}
+#timeline svg{width:17px;height:17px;fill:currentColor}#timeline i{width:9px;height:9px;background:var(--s);border-radius:50%}
+#timeline button{padding:0 10px}#time{min-width:0;flex:1;appearance:none;height:9px;border-radius:10px;accent-color:#173737}
+#timeline output{margin-right:10px}#timeline small{margin-right:auto}
+#analysis{margin:0 0 10px}#analysis a{color:var(--active);padding:0 8px}
+
+#explain{position:fixed;left:var(--pad);top:calc(var(--pad) + 66px);padding:10px 15px}
+#explain i{display:inline-block;width:85px;height:10px;margin:0 8px;background:linear-gradient(90deg,#2184aa,#a4d79c,#e4e19d,#c19769,#ffeacd)}
+body.panning #labels button{pointer-events:none}
+#labels button:disabled{pointer-events:none;opacity:1}
+body.panning #scene{cursor:move}
+#scale{padding:8px 12px 10px;border-radius:15px;font-size:12px;font-variant-numeric:tabular-nums}
+#elevation{display:block;margin-top:4px}
+#debugSwitch{gap:9px}
+#debugSwitch:hover{background:#fffef9;box-shadow:0 0 0 2px var(--active)}
+#debugSwitch i{width:29px;height:17px;background:#788a88;border-radius:10px;padding:3px}
+#debugSwitch i:before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:white}
+#debugSwitch[aria-checked=true] i{background:var(--active)}
+#debugSwitch[aria-checked=true] i:before{transform:translateX(12px)}
+#debugPanel{position:fixed;left:var(--pad);top:calc(var(--pad) + 72px);width:min(304px,calc(100vw - 80px));z-index:1;max-height:calc(100dvh - 2 * var(--pad) - 211px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 10px;border-radius:18px;font-size:12px;font-variant-numeric:tabular-nums;user-select:text;background:#fffef9f5}
+#promptMode{display:flex;border-radius:13px;background:#e5eeea;gap:3px;padding:3px;margin-top:9px}
+#promptMode button{flex:1;min-height:31px;font-size:13px;border-radius:10px}
+#roadFields{display:grid;gap:7px}
+#roadFields[hidden],#buildingPrompt label[hidden]{display:none}
+#roadFields label{display:grid;grid-template-columns:66px minmax(0,1fr);white-space:nowrap}
+#roadFields select{min-width:0;width:100%;font:inherit;border:1px solid #b2c8bd;border-radius:9px;color:inherit;background:white;padding:7px 4px}
+#buildingPrompt{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:2px 0 10px;border-bottom:1px solid #1a454328}
+#buildingPrompt[hidden],body:has(#debugPanel[hidden]) #buildingPin,body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #buildingPin{display:none}
+#buildingPrompt label,#buildingPrompt footer{display:flex;align-items:center;gap:6px;font-size:13px}
+#buildingPrompt textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #b2c8bd;border-radius:9px;background:#fff;color:#173d36;font:inherit;padding:8px}
+#buildingPrompt input{accent-color:var(--active)}
+#promptCopy{flex:1;background:#20564a;color:#fff}#promptCopy:disabled{opacity:.45}
+#promptStatus:empty{display:none}#promptStatus{color:#20564a}
+#buildingPin{position:fixed;pointer-events:none;transform:translate(-50%,-50%);width:14px;height:14px;border:3px solid white;background:#d75832;border-radius:50%;box-shadow:0 1px 5px #232a27aa}
+#debugPanel header{display:flex;align-items:center;gap:5px}#debugClose{margin-left:auto;font-size:20px;padding:0 8px;min-height:28px}
+#zoom{font-size:17px}#modelBadge{background:var(--active);color:white;padding:4px 9px;border-radius:12px;white-space:nowrap}
+#debugPanel p{margin:6px 0 8px;font-weight:500;color:#465f5c;word-break:keep-all}
+#debugPanel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;margin:7px 0 10px}
+#debugPanel dt{font-weight:500;color:#496661}#debugPanel dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#debugPanel details{border-top:1px solid #1a454328}
+#debugPanel summary{cursor:pointer;padding:8px 0 6px;font-size:13px;font-weight:750}
+#zoomLevels{margin:2px 0 6px;padding:0;list-style:none}
+#zoomLevels li{padding:5px 8px;border-radius:9px}
+#zoomLevels span{float:right}#zoomLevels small{display:block;font-size:11px;font-weight:500}
+#zoomLevels [aria-current=true]{background:#e7efe9;box-shadow:inset 3px 0 var(--active)}
+#explain:not([hidden])~#debugPanel{top:calc(var(--pad) + 115px)}
+#selection,#clock{z-index:2}
+#debugPanel:has(details[open])>dl{display:none}
+#debugPanel:has(details[open]){max-height:calc(100dvh - 2 * var(--pad) - 203px)}
+@media(max-width:840px),(max-height:550px){
+ #debugPanel{top:calc(var(--pad) + 98px);padding:10px 12px 6px;max-height:min(39dvh,calc(100dvh - 170px))}
+ #debugPanel dt,#debugPanel dd{font-size:11px}
+ #debugPanel:has(details[open]){max-height:min(51dvh,calc(100dvh - 180px))}
+ #debugPanel:has(details[open]) #zoomLevels li{padding:4px 6px}
+ #debugPanel:has(details[open]) #zoomLevels{font-size:11px}
+ #debugPanel:has(details[open]) #zoomLevels small{font-size:10px}
+ body:has(#selection:not([hidden])) #debugPanel{top:153px}
+ #zoom{font-size:15px}
+ #debugSwitch{gap:6px}
+}
+@media(max-width:360px),(max-height:700px){
+ #debugPanel>dl{gap:2px 6px}#debugPanel summary{padding:5px 0}
+ #debugPanel{max-height:min(44dvh,calc(100dvh - 180px))}
+}
+.modelChoice{display:flex;align-items:center;justify-content:space-between}
+#forceLod{font:inherit;color:inherit;background:#e7efe9;border:0;padding:4px 8px;border-radius:8px}
+#walkMarks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#walkMarks button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;cursor:move;border:2px solid white;background:var(--active);box-shadow:0 2px 7px #14282e55;color:white;min-width:29px;min-height:29px;padding:0 6px;font-size:13px}
+#walkMarks>button:first-of-type{background:#176554}
+#walkInserts button{background:var(--paper);color:var(--active);border:2px solid var(--active);cursor:pointer;min-width:24px;min-height:24px;padding:0;font-size:16px;line-height:1}
+#walkInserts button:hover,#walkInserts button:focus-visible{background:var(--active);border-color:white;color:white}
+#routeEditor{position:fixed;z-index:3;bottom:var(--pad);left:50%;transform:translateX(-50%);padding:10px 15px;max-width:calc(100vw - 24px);border-radius:22px}
+#routeEditor>div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#routeEditor button{padding:0 10px;min-height:34px}
+#routeEditor small{display:block;color:#526763;word-break:keep-all;margin:1px 4px 9px}
+#routeEditor strong{font-size:16px;margin:0 5px}
+#routeStats{margin-right:auto;font-size:12px}
+#walkDone{font-size:21px}
+#routeEditor.motor{width:min(390px,94vw)}
+#routeEditor.motor small{min-height:2.9em}
+#routeEditor.motor #walkNote{color:#345876}
+#routeEditor.motor strong{white-space:nowrap}
+#walkMarks.motor{--active:#165789}
+#walkMarks.motor>button:last-of-type:not(:first-of-type){background:#ad472d}
+#walkMarks.motor.pending polyline{stroke-dasharray:5 7}
+#driveOptions{margin:4px;font-size:12px;color:#375e70}
+#driveOptions select{color:inherit;border:0;height:32px;border-radius:14px;padding:0 6px;background:#e5eff4;font:inherit}
+#mapMenu .shortcuts:has(#drive:not([hidden])) #timeToggle{grid-column:1/-1;min-height:36px;flex-direction:row}
+#walkExample{background:#e4efe7;color:#245749}
+.editingWalk :is(#mapControls,#labels,#selection,#debugPanel){display:none}
+.editingWalk #scene{cursor:crosshair}
+@media(max-width:680px){#routeEditor{padding:8px;width:min(375px,94vw)}#routeEditor button{padding:0 6px}}
+#walkStart,#walkPlay{background:var(--active);color:#fff}
+body:is(.onFoot,.onTrain,.onCruise,.onDal)>:is(#mapControls,#clock,#rail,#labels,#selection,#debugPanel,#modelPanel,#explain,#retry){display:none}
+.onFoot{background:linear-gradient(#90c5df,#eceadf 55%)}
+.onFoot.night{background:linear-gradient(#162138,#394557 55%)}
+#walkHud,#lookPad,#walkWaiting{position:fixed;inset:0}
+#walkHud{z-index:5;font-variant-numeric:tabular-nums}
+#lookPad{touch-action:none;cursor:grab;outline:none}
+#lookPad:active{cursor:grabbing}
+#walkWaiting{display:grid;place-items:center;text-align:center;padding:18px;word-break:keep-all;background:#e6efeb;pointer-events:none}
+body{--exit-top:max(var(--pad),env(safe-area-inset-top));--exit-right:max(var(--pad),env(safe-area-inset-right))}
+@media(max-width:680px){#routeEditor>div{gap:2px}}
+@media(max-width:370px){#routeEditor button{padding:0 4px;font-size:11px}}
+.walkerSize{font-size:13px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+#routeEditor .walkerSize{margin:2px 4px 5px}
+.walkerSize select{padding:6px 9px;border:none;background:#e4efe7;color:#194c48;font:inherit;border-radius:15px;cursor:pointer}
+@media(max-width:680px){.walkerSize{font-size:12px}}
+#labels button.station,#results button.station{gap:3px;background:#fffefa;color:#132d32;border:1px solid #26434655;font-weight:750}
+#labels button.station{padding:4px 9px 4px 5px;border-radius:15px}
+#labels button.station:hover,#results button.station:hover{outline:2px solid #184843}
+.station span{display:inline-grid;place-items:center;font:800 11px/1 system-ui,sans-serif;min-width:18px;height:18px;padding:0 4px;border-radius:12px;letter-spacing:-.04em}
+.station span:last-of-type{margin-right:2px}
+.editingWalk #subway,.editingWalk #lineKey{display:none}
+#lineKey{position:relative;font-size:13px}
+#lineChoice{cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 12px;list-style:none}
+#lineChoice::-webkit-details-marker{display:none}
+#lineChoice:after{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);margin:0 2px}
+#lineChoice:before,#lineMenu button:before{content:"";width:14px;height:14px;background:var(--swatch,conic-gradient(#0052a4,#00a84d,#ef7c1c,#0052a4));border-radius:50%;box-shadow:0 0 0 1px #132d3220}
+#linePanel{position:absolute;right:0;top:calc(100% + 6px);padding:10px;border-radius:19px;background:#fffefa;max-height:calc(100dvh - 205px);overflow:auto;overscroll-behavior:contain}
+#lineMenu{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+#lineMenu button{justify-content:start;min-height:33px;padding:0 10px}
+#lineMenu button[aria-pressed=true]{background:#dfece7;color:#173737}
+#linePanel small{display:block;text-align:center;color:#516664;margin-top:6px}
+#trainTools{display:flex;align-items:center;gap:7px}
+#subwayClose{font-size:20px;padding:0;width:36px}
+#trainTools:has(#lineKey[hidden]),.editingWalk #trainTools{display:none}
+#train{font-size:13px;min-height:35px;background:#1b514b;color:white}
+#trainFields{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#trainFields label{flex:1;min-width:0;font-size:12px}
+#trainFields input{display:block;margin-top:5px;width:100%;font-size:16px;border:1px solid #17373744;border-radius:12px;padding:10px}
+#trainSwap{padding:0 9px;align-self:end;font-size:20px}
+#trainOptions,#trainLegs{padding:0;max-height:30dvh;overflow:auto;list-style:none;overscroll-behavior:contain}
+#trainOptions{max-height:19dvh;background:white;border-radius:12px;padding:5px;margin-top:4px}
+#trainOptions button{gap:3px;padding:0 10px}
+#trainSummary{font-size:16px;margin-bottom:7px}
+#trainLegs li{border-left:5px solid var(--line);margin:9px 0;padding:2px 10px}
+#trainLegs small,#trainNote{display:block;color:#506560;font-size:12px}
+#trainStart,#trainPlay{background:var(--active);color:white}
+#trainActions{display:flex;gap:8px}
+#trainActions button{flex:1;min-height:44px}
+#trainGpsStart{color:#07564a;background:#e2f1ec}
+#trainGps{min-height:44px;padding:0 11px;font-size:13px;background:#e4f1ed;color:#07594d}
+#trainGps[aria-pressed=true]{background:#1766ce;color:#fff}
+#trainGpsStatus{margin-bottom:6px;color:#80511a;font-size:13px}
+.usingGps :is(#trainPlay,#trainRate,#trainSeek){display:none}
+@media(max-width:420px){#trainActions button{font-size:12px;padding:0 6px}}
+#trainHud,#trainPad,#trainPath{position:fixed;inset:0}
+#trainHud{z-index:6;font-variant-numeric:tabular-nums}
+#trainPad{touch-action:none;cursor:grab;outline:none}
+#trainPath{width:100%;height:100%;pointer-events:none}
+#trainLine{overflow:hidden;text-overflow:ellipsis}
+#trainLine{border-bottom:5px solid var(--line);padding:8px 14px;white-space:nowrap}
+#trainNext{font-size:15px}
+#trainVelocity{white-space:nowrap}
+#trainPin{position:absolute;left:50%;top:50%;width:36px;height:50px;transform:translate(-50%,-100%);pointer-events:none}
+[data-rail-toggle]{font-size:12px;min-height:33px;padding:0 11px}
+[data-rail-toggle]:before{content:"";width:10px;height:10px;border:1px solid #81918c;border-radius:50%}
+[data-rail-toggle][aria-pressed=true]:before{border:0;border-radius:0;width:5px;height:9px;margin:0 3px 3px 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(max-width:420px){#trainTools{gap:4px}#trainTools button,#lineChoice{padding:0 8px;font-size:12px;min-height:33px}}
+#findPlaces :is(#fireTabs,#patrolTabs)[hidden]{display:none}
+#findPlaces :is(#fireTabs,#patrolTabs){margin:10px 0 0}
+#findPlaces .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#findPlaces .filters button{font-size:13px;vertical-align:middle;padding:6px 9px;background:#e5eee7;color:#214c41}
+#findPlaces .filters button[aria-pressed=true]{background:#245e51;color:white}
+#results .campusResult{display:flex;flex:1 1 224px;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;text-align:left;background:#e8f1ed;color:#174238;white-space:normal;word-break:keep-all}
+#results .campusResult:is(:hover,:focus-visible){background:#d2e9de}
+#results .campusResult strong{font-size:14px;line-height:1.4}
+#results .campusResult small{flex:none;color:#40685e;font-size:12px;font-weight:600}
+#campusSummary{margin:12px 0 -6px;color:#40685e;font-size:13px}
+#results.campusList,#results.tourList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+#results .showMore{grid-column:1/-1;padding:10px}
+#results.tourList .site{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;white-space:normal;word-break:keep-all;border-radius:12px;padding:10px 13px;font-size:14px}
+#results.tourList small{font-size:11px;font-weight:600;color:#40685e}
+#results.tourList .site span{font-size:12px;line-height:1.45;color:#365b57;font-weight:500}
+#results.tourList .site:hover{background:#d5e7de}
+#results.districts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+#results.districts button{text-align:left;justify-content:flex-start;white-space:normal;word-break:keep-all;font-size:13px;padding:6px 10px;border-radius:10px}
+#results.districts b{flex:none;width:58px;color:#865337}
+#results button.site{background:#e5eee7;color:#174238}
+/* Temporary campus review controls */
+#campusReview{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2;width:min(408px,calc(100% - 2 * var(--pad) - 108px));display:flex;align-items:center;gap:6px;padding:5px;border-radius:19px}
+#campusReview button{min-height:42px;border-radius:14px;padding:0 13px;background:#e2f2ec;color:#10584c}
+#campusReview button:hover{background:#cce7dd}
+#campusReview #campusNext{background:var(--active);color:var(--contrast)}
+#campusReview #campusNext:hover{background:#07554c}
+#campusReview [role=status]{flex:1;text-align:center;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+#campusReview small{display:block;color:#276e61;font-size:12px;font-variant-numeric:tabular-nums}
+#campusReview strong{display:block;font-size:14px}
+#campusName:empty{display:none}
+body:is(.editingWalk,.onFoot,.onTrain,.onCruise,.onDal) #campusReview,body:has(#selection:not([hidden])) #campusReview{display:none}
+@media(max-width:1150px){body:has(#gpsStatus:not([hidden])) #campusReview{display:none}}
+@media(max-width:960px){
+ body:has(#campusReview:not([hidden])) #rail:has(#liveStamp:not([hidden])){top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
+ body:has(#campusReview:not([hidden])):has(#liveStamp:not([hidden])) #clock{top:calc(max(var(--pad),env(safe-area-inset-top)) + 122px)}
+}
+@media(max-width:680px){
+ #campusReview{left:var(--pad);transform:none;gap:4px}
+ #campusReview button{padding:0 9px;font-size:13px}
+ #campusReview strong{font-size:13px}
+}
+
+#results .treeResult{flex:1 1 215px;display:grid;justify-items:start;justify-content:start;gap:3px;text-align:left;padding:10px 13px;background:#e9f1e9;color:#163e32;border-radius:13px}
+#results .treeResult:hover,#results .treeResult:focus-visible{background:#d7e8d9}
+#treeInfo{position:fixed;left:var(--pad);top:var(--pad);max-width:calc(100vw - 2 * var(--pad) - 110px);padding:14px 18px;border-radius:19px;font-size:13px;line-height:1.55;word-break:keep-all;z-index:2}
+#treeInfo strong{display:block;font-size:16px;color:#144436}
+#treeInfo small,#results .treeResult small{display:block;color:#49645a;font-size:12px}
+#treeInfo div{margin:7px 0 2px;font-variant-numeric:tabular-nums}
+#treeClose{float:right;min-height:34px;width:34px;margin:-7px -10px 0 8px;font-size:20px}
+#treeEnable{margin-top:7px;color:white;background:#245e51}
+:is(.onTrain,.onCruise,.onDal,.onFoot,.editingWalk) #treeInfo,body:has(:is(#modelPanel,#debugPanel,#mapMenu):not([hidden])) #treeInfo{display:none}
+@media(max-width:680px){
+ #treeInfo{padding:11px 13px;font-size:12px}
+ #treeInfo strong{font-size:14px}
+ #treeInfo small{font-size:11px}
+ #findPlaces .filters button{padding:6px 8px}
+ body:has(:is(#lineKey,#timeline):not([hidden])) #treeInfo{display:none}
+}
+#resultNav:not([hidden])~#campusReview,body:has(#treeInfo:not([hidden])) #campusReview{display:none}
+
+#mapControls{display:flex;align-items:center;gap:10px}
+#walkQuick{display:flex;align-items:center;padding:5px;background:#fffefaef;border-radius:18px}
+#walkQuick #courseNow{gap:11px;text-align:left;padding:0 11px;min-height:50px}
+#courseNow span{display:grid;gap:1px}
+#courseNow small{color:#477166;font-size:11px}
+#courseNow strong{font-size:15px;letter-spacing:-.04em}
+#courseNow i,#courseList i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--active);flex:none}
+#courseNow i:before,#courseList i:before{content:"";border:5px solid transparent;border-right:none;border-left:8px solid white;margin-left:2px}
+#walkQuick #courseChoose{flex-direction:column;gap:2px;padding:0;border-left:1px solid #214c4126;border-radius:0 12px 12px 0}
+#courseChoose small{font-size:10px;color:#356659}
+#routeEditor #courseBrowse{background:#dff1e6;color:#135c48;font-size:13px;padding:0 10px}
+#walkCatalog h2{margin-bottom:4px}
+#walkCatalog p{font-size:13px;margin:0 0 15px;color:#47645e;word-break:keep-all}
+#courseFilters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+#courseFilters button{padding:0 13px;min-height:36px;font-size:13px;background:#f1f4ef}
+#courseFilters button[aria-pressed=true]{background:var(--active);color:#fff}
+#courseList{max-height:min(56dvh,510px);overflow-y:auto;overscroll-behavior:contain}
+.courseRow{display:grid;grid-template-columns:64px 1fr auto 28px;width:100%;gap:12px;text-align:left;border-radius:12px;padding:11px 7px;white-space:normal;word-break:keep-all;line-height:1.35}
+.courseRow:hover,.courseRow:focus-visible{background:#eaf2ec}
+.courseRow:focus-visible{outline-offset:-2px}
+.courseRow span{display:grid;gap:4px}
+.courseRow span:last-of-type{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.courseRow strong{font-size:15px}
+.courseRow small,#walkCatalog>small{font-size:12px;color:#516861}
+.courseRow svg{width:100%;border-radius:10px;color:#236756;background:#e3f1e6}
+.courseRow[data-kind="물길"] svg{background:#e3f2fa;color:#207196}
+.courseRow[data-kind="도심·역사"] svg{background:#f7ebdb;color:#995c32}
+#walkCatalog>small{display:block;margin-top:12px;word-break:keep-all}
+#walkCatalog a{color:#126856;padding:0;min-height:24px;text-decoration:underline}
+#walkNext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#walkMeters,#cruiseDistance{flex:none;white-space:nowrap}
+.roundTrip,.walkPass{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:30px;margin:0 7px;color:var(--active);font-size:13px;cursor:pointer}
+.roundTrip input,.walkPass input{margin:0;width:16px;height:16px;accent-color:var(--active);cursor:pointer}
+.walkPass{margin:0;white-space:nowrap}
+#cruisePlace{min-width:0}
+#cruisePoint{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:390px){.roundTrip{margin:0 3px;font-size:12px;gap:3px}#walkMeters{font-size:11px}}
+@media(max-width:480px){
+ #mapControls{gap:6px}
+ #walkQuick #courseNow{padding:0 6px;gap:6px}
+ #courseNow strong{font-size:13px}
+ #courseNow i{width:24px;height:24px}
+ dialog:has(#walkCatalog:not([hidden])){width:95vw;max-width:95vw;padding:14px}
+ #courseFilters button{padding:0 9px;font-size:12px}
+ .courseRow{gap:8px;padding:10px 3px;grid-template-columns:46px 1fr auto 24px}
+ #courseList i{width:24px;height:24px}
+ .courseRow strong{font-size:14px}
+ .courseRow small{font-size:11px}
+ #routeEditor .walkerSize{flex-wrap:wrap}
+}
+@media(max-width:410px){
+ #mapControls:has(#walkQuick:not([hidden])) #menuToggle{gap:6px;padding:0 5px}
+ #mapControls:has(#walkQuick:not([hidden])) #caption{gap:2px}
+ #menuToggle small{letter-spacing:.06em;font-size:8px}
+}
+@media(max-width:355px){
+ #courseNow i{display:none}
+ #walkQuick #courseNow{padding:0 4px}
+ #mapControls:has(#walkQuick:not([hidden])) #menuToggle small{display:none}
+ #routeEditor .walkerSize{font-size:12px}
+ #routeEditor .walkerSize select{max-width:112px}
+}
+@media(max-width:600px){#selection{top:calc(var(--pad) + 56px)}}
+@media(max-width:1000px){
+ body:has(#gpsStatus:not([hidden])) #treeInfo{display:none}
+ body:has(#gpsStatus:not([hidden])):not(:has(#lineKey:not([hidden]))) #selection{top:calc(var(--pad) + 56px)}
+}
+#resultNav{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;width:min(430px,calc(100vw - 2 * var(--pad)));padding:4px;gap:2px;border-radius:18px}
+#resultNav button{flex:none;width:40px;height:40px;padding:0;border-radius:13px}
+#resultNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#resultNav button:enabled:hover{background:#dcefe8;color:#084e42}
+#resultNav #returnSearch{background:var(--active);color:white;width:auto;min-width:40px;padding:0 12px;font-size:13px}
+#resultNav #returnSearch:hover{background:#074f46}
+#resultNav [data-step=random]{color:var(--active);background:#e7f3ed}
+#resultNav [role=status]{flex:1;min-width:0;text-align:center;line-height:1.3}
+#resultCount{display:block;color:#477167;font-size:11px;font-variant-numeric:tabular-nums}
+#resultName{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;font-size:14px}
+#results button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--active);outline-offset:-3px}
+body:is(.editingWalk,.onFoot,.onTrain,.onCruise,.onDal) #resultNav{display:none}
+body #resultNav:not([hidden])~#selection{width:max-content;max-width:calc(100vw - 2 * var(--pad));top:auto;bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
+#resultNav:not([hidden])~#selection strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#resultNav:not([hidden])~#treeInfo{top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
+@media(max-width:700px){
+ #resultNav:not([hidden])~#rail{top:calc(max(var(--pad),env(safe-area-inset-top)) + 66px)}
+ #resultNav:not([hidden])~#clock{top:calc(max(var(--pad),env(safe-area-inset-top)) + 122px)}
+}
+@media(max-width:480px){
+ #resultNav #returnSearch{padding:0}
+ #returnSearch span{display:none}
+ #resultName{font-size:13px}
+}
+@media(max-width:360px){
+ #resultNav{gap:0}
+ #resultNav button,#resultNav #returnSearch{width:36px;min-width:36px}
+}
+#results .courseRow{background:#eff5f3;grid-template-columns:54px 1fr auto 18px;gap:9px;padding:10px}
+#results .courseRow:hover,#results .courseRow:focus-visible{background:#d9ebe3}
+#results .courseRow em{font:22px/1 system-ui;color:#306b5b}
+#courseSource:not([hidden])+small{display:none}
+#courseSource a{color:var(--active);padding:0 4px;text-decoration:underline}
+#courseSummary{margin:12px 0 -5px;font-size:12px;color:#43655d;word-break:keep-all}
+#coursePreview>svg{position:fixed;inset:0;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 3px #152e4433)}
+#coursePreview circle{stroke:white;stroke-width:3}
+#coursePreview text{text-anchor:middle;font-size:12px;font-weight:750;fill:white}
+#courseInfo{position:fixed;z-index:3;bottom:max(var(--pad),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 7px 7px 16px;width:max-content;max-width:min(444px,calc(100vw - 2 * var(--pad)))}
+#courseInfo strong{display:block;font-size:14px;line-height:1.32;word-break:keep-all}
+#courseInfo small{display:block;margin-top:3px;font-size:12px;color:#40685e}
+#courseStart{min-height:44px;background:var(--active);color:white;border-radius:13px;font-weight:700;gap:8px}
+#courseStart:hover{background:#064f47}
+#courseStart i{border:5px solid transparent;border-right:0;border-left:8px solid currentColor}
+body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #coursePreview,body:has(#resultNav[hidden]) #coursePreview{display:none}
+@media(min-width:600px) and (max-width:1000px){
+ #courseInfo{left:auto;right:var(--pad);transform:none;max-width:min(420px,calc(100vw - 302px))}
+}
+@media(max-width:599px) and (min-height:540px){
+ #courseInfo{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 76px)}
+ body:has(#selection:not([hidden])) #courseInfo{display:none}
+}
+@media(max-width:599px) and (max-height:539px){
+ body:has(#coursePreview:not([hidden])) #caption :is(#search,#menuToggle span:first-child){display:none}
+ #courseInfo{left:auto;right:var(--pad);transform:none;max-width:calc(100vw - 100px)}
+}
+@media(max-width:500px){
+ #courseInfo{gap:8px;padding-left:11px}
+ #courseInfo strong{font-size:13px}
+ #courseInfo small{font-size:11px}
+ #results .courseRow{grid-template-columns:38px 1fr auto 10px;gap:6px;padding:8px}
+}
+.editingWalk :is(#cruise,#riverBus){display:none}
+#cruiseHud,#cruisePad{position:fixed;inset:0}
+#cruiseHud{z-index:6;font-variant-numeric:tabular-nums}
+#cruisePad{touch-action:none;cursor:grab;outline:none}
+#cruisePad:active{cursor:grabbing}
+#busStops{display:flex;gap:1px}
+#busStops button{flex:1;min-width:0;position:relative;font-size:clamp(10px,3.2vw,13px);padding:19px 0 4px;min-height:42px;border-radius:12px;white-space:nowrap;color:#425c70;display:block}
+#busStops button:before,#busStops button:after{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:#2661b9}
+#busStops button:first-child:before{left:50%}
+#busStops button:last-child:before{right:50%}
+#busStops button:after{background:white;border:2px solid #2661b9;border-radius:50%;height:7px;width:7px;left:50%;transform:translate(-50%,-50%);top:10.5px}
+#busStops button[data-transfer]:after{border-color:#e68c22}
+#busStops button[aria-current]{color:#0752ad;background:#dceeff}
+#busStops button[aria-current]:after{background:#1259bc;box-shadow:0 0 0 3px #96c8ff}
+#busInfo{font-size:12px;color:#174f8e;padding:0 4px 4px;min-height:28px}
+#busInfo #busSkip{font-size:12px;padding:0 8px;min-height:44px;background:#dceeff;color:#09458e}
+#busClock{color:#496177}
+#cruisePlace{position:relative;display:flex;align-items:center;margin-right:auto;gap:4px;cursor:pointer;border-radius:10px;padding:6px 4px}
+#cruisePlace:focus-within{outline:2px solid #08776b}
+#cruisePlace:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin-top:-3px}
+#cruisePlaces{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#cruisePoint{font-size:15px;white-space:nowrap}
+#cruiseDistance{color:#53716b;font-size:12px}
+#mapMenu .skyViews{display:grid;grid-template-columns:.85fr 1.05fr 1.1fr;gap:4px;margin-top:6px}
+#mapMenu .skyViews button{display:flex;flex-direction:column;gap:4px;padding:8px 1px;background:#203952;color:white;font-size:13px;border-radius:14px}
+#mapMenu .skyViews svg{color:#ffd384}
+#mapMenu .skyViews small{font-size:11px;color:#dae8f8;font-weight:500}
+.editingWalk #mapMenu .skyViews{display:none}
+body.onDal{background:var(--dal-sky,#b7d3df)}
+#dalHud,#dalPad{position:fixed;inset:0}
+#dalHud{z-index:6;font-variant-numeric:tabular-nums;color:white}
+#dalPad{touch-action:none;cursor:grab;outline:none}
+#dalPad:active{cursor:grabbing}
+#dalHeader{position:absolute;top:max(var(--pad),env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between}
+#dalHeader>*,#dalDock{background:#122337eb;box-shadow:0 3px 18px #061c3836;backdrop-filter:blur(16px);border:1px solid #ffffff28;border-radius:22px}
+#dalHeader>div,#dalDock>div,#dalDock label{display:flex;align-items:center;gap:9px}
+#dalHeader>div{padding:0 12px;height:44px}
+#dalHeader i{background:#ffda90;box-shadow:0 0 12px #ffc66e80;width:16px;height:16px;border-radius:50%}
+#dalHeader span{color:#ffd487;width:26px;font-size:13px;text-align:center}
+#dalLight{appearance:auto;background:transparent;color:inherit;font:inherit;font-size:13px;border:0;border-left:1px solid #ffffff50;padding:0 3px;height:30px;cursor:pointer}
+#dalLight option{color:#142739;background:white}
+#dalDock{position:absolute;left:50%;transform:translateX(-50%);bottom:max(var(--pad),env(safe-area-inset-bottom));width:min(466px,96vw);padding:9px 14px 12px;font-size:13px}
+#dalDock>div{justify-content:space-between}
+#dalDock button{padding:0 11px;min-height:34px;background:#ffffff17}
+#dalDock button:hover,#dalHeader button:hover{background:#345574}
+#dalDock #dalViews{border-bottom:1px solid #ffffff26;padding-bottom:6px;gap:2px}
+#dalViews button{background:transparent}
+#dalViews button[aria-current=true]{color:#ffda90;box-shadow:inset 0 -2px #ffda90;border-radius:0}
+#dalDock #dalPlay,#dalViews button[aria-pressed=true]{background:#ffda90;color:#17293c}
+#dalReadout{padding:9px 4px;white-space:nowrap}
+#dalAltitude{font-size:18px;color:#ffda90;min-width:55px}
+#dalElapsed{font-size:12px;color:#d3e0ec}
+#dalHud input{cursor:pointer;accent-color:#ffda90}
+#dalHeight{min-width:25px;flex:auto}
+#dalHud:not(.tower) :is(#towerSwitch,#towerInfo),#dalHud.tower :is(#dalHeader i,#dalReadout,#dalPlay,#dalRate,#dalOutside){display:none}
+#dalHud.tower #dalViews{margin-bottom:8px}
+#towerInfo{color:#ffda90;white-space:nowrap;font-size:13px}
+#dalDock #towerSwitch{color:#152b40;background:#ffda90;font-weight:700}
+#dalTilt{width:clamp(55px,17vw,108px)}
+@media(max-width:460px){
+ #dalDock{font-size:12px;padding:6px 8px 9px}#dalDock button{padding:0 7px}
+ #dalHeader{font-size:13px}#dalHeader>div,#dalDock>div,#dalDock label{gap:4px}
+ #dalHud.tower #dalTilt{width:13vw}
+ #dalHud.tower #dalHeader>div{padding:0 7px}
+ #dalHud.tower #dalExit{padding:0 10px}
+ #towerInfo{font-size:11px}
+ #dalHud.tower #dalDock button{padding:0 5px;white-space:nowrap}
+ #dalAltitude{font-size:15px;min-width:45px}
+}
+@media(max-height:470px){
+ #dalDock{bottom:5px;padding:4px 10px}#dalReadout{padding:2px}#dalHeader{top:5px}
+ #dalDock #dalViews{padding-bottom:0}
+}
+#hydroView{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 4px 13px #213e432a)}
+#hydroView path{fill:none;stroke-linejoin:round}
+#hydroView .wide{fill:#217897;fill-rule:evenodd;stroke:#217897;stroke-width:var(--shore)}
+#hydroView .channel{stroke:#438da7;stroke-width:var(--channel)}
+#hydroView .stream{stroke:#68aab9;stroke-width:var(--stream)}
+#hydroGrid{stroke:#355a6355;vector-effect:non-scaling-stroke;stroke-width:1}
+#hydroView:not([hidden])+#hydroSource{display:block;position:fixed;right:var(--pad);bottom:var(--pad);pointer-events:none;padding:4px 9px;background:#fffef4e8;border-radius:8px;font-size:11px}
+#hydroSource{display:none}
+@media(max-width:840px){#hydroView:not([hidden])+#hydroSource{top:var(--pad);bottom:auto;left:var(--pad);right:auto;max-width:47vw}}
+#hydroCredit{display:block;font-size:11px;line-height:1.5;padding:7px 0 1px;color:#496864}
+#hydroCredit a{font-size:inherit;display:inline;text-decoration:underline;background:none;padding:0}
+#modelPanel .presets{display:grid;grid-template-columns:1fr 1fr}
+#ngiiPlane{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ngiiNotice{position:fixed;bottom:var(--pad);left:50%;transform:translateX(-50%);z-index:2;font-size:12px;background:#163b4a;color:white;min-height:32px}
+#ngiiNotice:disabled{opacity:1;pointer-events:none}
+#modelPanel .roadSource{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}
+#roadSource{padding:7px;border:1px solid #78928e77;background:white;color:#153c3a;border-radius:8px;font:inherit}
+@media(max-width:840px){#ngiiNotice{bottom:calc(var(--pad) + 73px)}}
+body:is(.onDal,.editingWalk,.onFoot,.onTrain,.onCruise) :is(#ngiiNotice,#ngiiPlane){display:none}
+#modelPanel[data-page]{width:min(296px,calc(100vw - 2 * var(--pad)));border-radius:19px}
+#modelPanel[data-page]:not([data-page=scape]) :is(#modelFields,#modelNote,#hydroCredit){display:none}
+#layerPages{display:flex;gap:3px;background:#e9efed;border-radius:12px;padding:3px;margin:10px 0}
+#layerPages button{font-size:13px;min-height:35px;flex:1;padding:0 8px;border-radius:10px}
+#mapThemes label,#mapMarks label{display:flex;align-items:center;justify-content:space-between;min-height:40px;cursor:pointer}
+#mapThemes select{color:inherit;background:white;border:1px solid #b9ccc8;font:inherit;padding:7px;border-radius:9px}
+#mapMarks input{width:19px;height:19px;accent-color:var(--active)}
+#mapMarks p,#mapThemes p,#mapLegend small{font-size:12px;line-height:1.55;color:#4b645e;word-break:keep-all;margin:9px 0 2px}
+#lineItems{padding-bottom:6px;border-bottom:1px solid #d6e1df;margin-bottom:12px}
+#educationNote{display:block;font-size:12px;line-height:1.5;color:#526d66;word-break:keep-all;margin-bottom:5px}
+#mapMarks strong{color:var(--active);font-size:12px}
+#mapLegend{position:fixed;z-index:2;left:var(--pad);top:var(--pad);width:200px;padding:10px 14px;border-radius:17px;pointer-events:none}
+#mapLegend>div{display:flex;align-items:center;justify-content:space-between}
+#mapLegend button{pointer-events:auto;width:28px;min-height:28px;font-size:20px}
+#mapLegend small:not(:empty){display:block}
+#mapLegend section,#panelLegend{font-size:12px}
+.useKey,.heightKey{margin:9px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.heightKey{grid-template-columns:1.25fr 1fr 1fr;text-align:center;gap:4px}
+.heightKey span:nth-child(3n+1){text-align:left}
+:is(#mapLegend,#mapMarks,#panelLegend) i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+:is(#mapLegend,#panelLegend) .heightKey i{width:92%;margin:0;height:12px}
+body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(#mapMenu,#modelPanel,#debugPanel):not([hidden])) #mapLegend{display:none}
+#labels button[data-facility]:before{background:var(--mark)}
+#labels [data-facility=hospital]{--mark:#117c86}
+#labels [data-facility=fire]{--mark:#b53c32}
+#labels [data-facility=police]{--mark:#275bbc}
+#labels [data-facility=patrol]{--mark:#507ab4}
+#labels [data-facility=office]{--mark:#15715c}
+@media(max-width:700px){
+ #mapLegend{width:176px;padding:7px 10px;top:calc(var(--pad) + 61px)}
+ body:has(:is(#selection,#resultNav,#lineKey):not([hidden])) #mapLegend{display:none}
+}
+body:has(#driveHud)>:not(#driveHud,#scene){display:none!important}
+#driveHud{touch-action:none;position:fixed;inset:0;z-index:8;color:white;font-variant-numeric:tabular-nums;--edge:clamp(12px,2vw,30px)}
+#driveHud.chase{cursor:ns-resize}
+#driveHud .tourDock{cursor:default}
+#driveWait{position:absolute;border-radius:18px;background:#102d31ec}
+#driveWait{left:50%;top:48%;transform:translate(-50%,-50%);padding:10px 18px}
+.driveMap{position:absolute;right:var(--edge);top:calc(var(--exit-top) + 54px);width:clamp(126px,21vw,238px);aspect-ratio:1.26;background:#eee;border:3px solid #fffffff2;border-radius:21px;overflow:hidden;box-shadow:0 6px 24px #09293f44;padding:0}
+.driveMap canvas{position:absolute;inset:0;width:100%;height:100%}
+.driveMap b,.driveMap span{position:absolute;background:#102d31eb;color:white;border-radius:16px}
+.driveMap b{top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;font-size:19px}
+.driveMap b:after{content:'N';position:absolute;top:-4px;font-size:10px;color:#fff;text-shadow:0 1px 3px #000}
+.driveMap span{bottom:5px;font-size:11px;padding:3px 9px}
+.overhead .driveMap{inset:0;width:100%;height:100%;background:transparent;border:none;border-radius:0}
+.overhead .driveMap b{top:calc(var(--exit-top) + 54px);right:var(--exit-right)}
+.overhead :is(.driveMap span,.driveHood),.chase .driveHood{display:none}
+.driveHood{position:absolute;bottom:0;height:10%;width:100%;background:linear-gradient(#556570,#29363c 18%,#111e25 26%,#0d151b);border-radius:50% 50% 0 0/40% 40% 0 0;box-shadow:0 -2px 0 #839aa7}
+/* Shared tour chrome. The canvas and camera gesture pads stay active in clean mode. */
+body{--tour-left:max(var(--pad),env(safe-area-inset-left));--tour-bottom:max(14px,env(safe-area-inset-bottom))}
+.tourBadge,.tourDock,button.tourExit,button.tourToggle{position:absolute;z-index:2;color:#173737}
+.tourBadge{left:var(--tour-left);top:var(--exit-top);display:flex;gap:10px;align-items:center;min-height:44px;max-width:calc(100% - var(--tour-left) - var(--exit-right) - 106px);padding:0 15px;pointer-events:none;white-space:nowrap;overflow:hidden}
+.tourBadge span{font-size:13px;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #17373733;padding-left:10px}
+button.tourExit,button.tourToggle{top:var(--exit-top);right:var(--exit-right);width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;pointer-events:auto;z-index:4}
+button.tourToggle{right:calc(var(--exit-right) + 52px)}
+button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
+.tourToggle svg,.tourActions svg{width:20px;height:20px}
+.tourDock :focus-visible,button.tourExit:focus-visible,button.tourToggle:focus-visible{outline:3px solid #ffad54;outline-offset:2px}
+.tourClean :is(.tourDock,.tourBadge,.tourExit,#driveWait,#walkWaiting,#trainPath,.driveMap b),.tourClean:not(.overhead) .driveMap,body:has(.tourClean:not([hidden])) #travelStamp{display:none!important}
+.tourClean button.tourToggle{right:var(--exit-right);color:white;background:#102d33c9;border-color:#ffffff70}
+.tourClean button.tourToggle:hover{background:#173737}
+.tourClean.usingGps button.tourToggle:after{content:'';position:absolute;top:-1px;right:0;width:9px;height:9px;background:#8be4ff;border:2px solid #12333b;border-radius:50%}
+.tourDock{--active:#006b58;bottom:var(--tour-bottom);left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - var(--exit-top) - 56px - var(--tour-bottom));border-radius:20px;padding:13px 17px;background:#fffefbfa;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.tourDock.expanded{width:min(394px,calc(100vw - 24px))}
+.tourDock.expanded>:not(.tourCamera,.tourRoute){display:none}
+.tourStatus,.tourRow,.tourActions,.tourSheetTop,.tourLenses,.tourCamera label{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tourStatus strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tourStatus small,.tourDock small{font-size:12px;color:#466160;white-space:nowrap}
+.tourStatus small:last-child{flex:none}
+.tourDock input[type=range]{display:block;width:100%;cursor:pointer;min-width:0;accent-color:var(--active);height:28px;margin:0;touch-action:none}
+.tourDock input.tourSeek{margin-bottom:3px}
+.tourDock button,#sailPlan button{min-height:44px;padding:0 13px;background:#ecf3ef;border-radius:12px}
+.tourDock button:hover{background:#dcebe5}
+.tourDock button[aria-pressed=true],.tourActions button:first-child,#sailStart{background:var(--active);color:white}
+.tourActions button:first-child{width:44px;border-radius:50%;padding:0;flex:none}
+.tourActions button:nth-child(2){min-width:53px;font-variant-numeric:tabular-nums}
+.tourSheetTop{font-size:16px}
+.tourSheetTop button,#sailClose{font-size:14px;color:var(--active);min-width:44px}
+.tourCamera,.tourRoute{display:grid;gap:10px}
+.tourCamera label{min-height:38px;font-size:13px;white-space:nowrap;gap:12px}
+.tourCamera output{min-width:42px;text-align:right}
+.tourLenses button,.tourRow button{flex:1;padding:0 6px}
+.tourRoute select,#sailRoute{border:0;background:#ecf3ef;color:#174943;border-radius:11px;min-height:44px;padding:0 10px;font:inherit;cursor:pointer}
+.tourRoute .walkerSize{justify-content:space-between;flex-wrap:wrap}
+.tourRoute .walkerSize select{max-width:47%}
+.tourRoute :is(.walkPass,.roundTrip){min-height:44px}
+.tourActions button:last-child,.tourActions button:nth-last-child(2){gap:7px}
+.tourCamera .tourZoom{display:flex;align-items:center;gap:8px;font-size:13px}
+.tourZoom button{min-width:44px;font-size:19px}
+.tourZoom button:first-child{margin-left:auto}
+#sailPlan{width:min(92vw,390px);padding:16px;max-height:90dvh}
+#sailRoute,#sailStart{width:100%}
+#sailRoute{margin-top:12px}
+#sailSummary{font-size:14px;color:#436460}
+#sailPlan #sailStart{background:var(--active);color:white}
+#driveHud .driveMap{right:var(--exit-right)}
+#driveHud.overhead .driveMap{right:0}
+#driveHud .driveHood{pointer-events:none}
+@media(max-width:540px){
+ .tourDock{padding:10px 12px}
+ .tourDock button{padding:0 9px;font-size:13px}
+ .tourStatus strong,.tourBadge{font-size:13px}
+ .tourStatus small{font-size:11px}
+ .tourActions button:nth-child(2){min-width:44px}
+ .tourActions button:nth-last-child(-n+2) svg{display:none}
+ .tourCamera small{white-space:normal}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{--tour-bottom:max(9px,env(safe-area-inset-bottom))}
+ .driveMap{width:116px}
+ .tourDock{padding:9px 13px}
+ .tourDock:not(.expanded){width:min(686px,calc(100vw - var(--tour-left) - var(--exit-right)));display:grid;grid-template-columns:1fr auto;column-gap:18px;align-items:center}
+ .tourDock:not(.expanded)>:not(.tourActions){grid-column:1}
+ .tourDock:not(.expanded)>.tourActions{grid-column:2;grid-row:1/5}
+ .tourActions button{padding:0 9px;font-size:13px}
+ .tourStatus strong{font-size:13px}
+ .tourCamera,.tourRoute{gap:5px}
+ .tourDock.expanded{left:var(--tour-left);transform:none}
+ body:has(.tourDock.expanded:not([hidden])) #travelStamp{display:none}
+}
+@media(max-width:700px) and (max-height:520px){
+ .tourActions button:nth-last-child(-n+2) svg{display:none}
+ .tourDock:not(.expanded){column-gap:6px}
+ .tourStatus{flex-wrap:wrap}
+}
+</style><link rel="stylesheet" href="./clock.css?v=2"></head><body>
+<canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><svg id="hydroView" hidden aria-label="국토지리정보원 하천 벡터 지도"><g><rect fill="#f7f4eb"/><path id="hydroGrid" hidden/></g></svg><small id="hydroSource">브이월드 · 국토지리정보원 · CC BY</small><canvas id="ngiiPlane" hidden aria-hidden="true"></canvas>
+<button id="ngiiNotice" hidden disabled></button><svg id="guLines" aria-hidden="true"></svg><div id="labels"></div>
+<div id="gpsPoint" aria-hidden="true" hidden></div>
+<div id="gpsArrow" role="img" aria-label="GPS 이동 방향" hidden>
+ <svg viewBox="0 0 38 38" fill="#1069ef" stroke="white" stroke-width="3" stroke-linejoin="round">
+  <path d="M19 3 33 34 19 28 5 34Z"/>
+ </svg>
+</div>
+<nav id="resultNav" class="glass" aria-label="검색 결과 탐색" hidden>
+ <button id="returnSearch" aria-label="검색으로 돌아가기" title="검색으로 돌아가기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>검색</span></button>
+ <button data-step="prev" aria-label="이전 결과" title="이전 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+ <div role="status" aria-atomic="true"><small id="resultCount"></small><strong id="resultName"></strong></div>
+ <button data-step="next" aria-label="다음 결과" title="다음 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+ <button data-step="random" aria-label="무작위 결과" title="무작위 결과"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.7-1.4 5-3.2M14 9c1.4-1.8 3-3 5-3h2m-3-3 3 3-3 3"/></svg></button>
+ <button id="endResults" aria-label="검색 결과 탐색 닫기" title="탐색 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</nav>
+<time id="travelStamp" class="glass" hidden></time>
+<div id="rail">
+<button id="liveStamp" class="glass" aria-controls="timeline" aria-expanded="false" hidden></button>
+<span class="glass" id="gpsStatus" role="status" hidden></span>
+<button class="glass" id="locate" aria-label="내 위치 따라가기" title="내 위치 따라가기" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" stroke="none" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
+<button class="glass" id="north" aria-label="북쪽 정렬"><svg viewBox="0 0 32 32"><path d="M14 7V2l4 5V2" stroke="currentColor" fill="none"/><path d="M16 10L10 20H22Z" fill="#e9613f"/><path d="M10 20L16 30L22 20Z" fill="currentColor"/></svg></button></div>
+<nav class="glass" id="campusReview" aria-label="대학교 보기" hidden>
+ <button id="campusPrev" aria-label="이전 대학교">‹ Prev</button>
+ <div role="status" aria-atomic="true"><small>대학교 보기 · <span id="campusCount"></span></small><strong id="campusName"></strong></div>
+ <button id="campusNext" aria-label="다음 대학교">Next ›</button>
+</nav>
+<div id="mapControls" hidden>
+ <div id="caption" class="glass">
+  <h1><button id="menuToggle" aria-expanded="false" aria-controls="mapMenu" title="지도 메뉴"><span><small aria-hidden="true">SEOUL　/　3D</small><strong id="areaName">서울</strong></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><span class="srOnly">지도 메뉴</span></button></h1>
+  <button id="search" aria-label="장소 검색" title="장소 검색 (/)" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5"/></svg></button>
+ </div>
+ <div id="walkQuick" class="glass" hidden>
+  <button id="courseNow"><i aria-hidden="true"></i><span><small>바로 걷기</small><strong></strong></span></button>
+  <button id="courseChoose" aria-label="추천 산책 코스 보기" title="추천 산책 코스 보기" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.3M4 12h.3M4 18h.3"/></svg><small></small></button>
+ </div>
+ <nav id="mapMenu" class="glass" aria-label="지도 메뉴" hidden>
+  <div class="menuTitle"><b>지도 메뉴</b><button id="menuClose" aria-label="메뉴 닫기">×</button></div>
+  <div class="shortcuts">
+   <button id="modelLayers"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-layer-label>레이어</span></button>
+   <button id="walk" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="3.5" r="1.7"/><path d="m4 12 3-4 5-1 4 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg>걷기</button>
+   <button id="drive" aria-pressed="false" disabled hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-6h12l2 6m-16 0h16l2 3v5H2v-5zM5 18v2m14-2v2M5 14h2m10 0h2"/></svg>드라이브</button>
+   <button id="subway" aria-controls="scene trainTools" aria-pressed="false" title="실제 선로를 따라 그린 노선 보기"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M10 6h4M8 14.5h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></svg>지하철</button>
+   <button id="cruise" disabled aria-label="한강 유람선 투어"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12l9-3 9 3-3 6-6-2-6 2zM6 11V6h12v5M10 6V3h4v3M2 21l5-1 5 1 5-1 5 1"/></svg>유람선</button>
+   <button id="riverBus" disabled aria-label="한강버스 투어"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14h18l-4 4H5zM5 14V7h13l2 7M5 10h14M9 7V4h5v3M2 21l5-1 5 1 5-1 5 1"/></svg>한강버스</button>
+   <button id="timeToggle" aria-expanded="false" aria-controls="timeline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>시간<span id="timeLabel" class="srOnly"></span></button>
+  </div>
+  <div class="skyViews" role="group" aria-label="서울 전망">
+   <button id="dalStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7"/><path d="M7 14l3 5h4l3-5M10 22h4"/></svg>서울달<small>상공 130 m</small></button>
+   <button id="namsanStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v6M7 8h10l-1 4H8zM11 13l-1 8M13 13l1 8M6 22h12"/></svg>남산서울타워<small>7층 전망</small></button>
+   <button id="lotteStart" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22Q7 6 11 2h2q4 4 5 20zM12 3v18"/></svg>롯데월드타워<small>123층 전망</small></button>
+  </div>
+  <div class="toggles">
+   <button id="bikes" aria-pressed="false" aria-controls="bikeKey">자전거길</button>
+   <button id="pins" aria-pressed="false">라벨</button>
+   <button id="grid" aria-pressed="false">자치구 경계</button>
+   <button id="relief" aria-pressed="false">표고</button>
+  </div>
+  <div id="bikeKey" hidden>
+   <div><span>한강</span><span>하천·숲길</span><span>도심</span></div>
+   <small>확대하면 연결로도 표시됩니다. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a></small>
+   <small id="bikeStatus" role="status"></small>
+  </div>
+  <div id="views">
+   <button id="home">서울 전체</button><button id="top">위에서</button>
+   <button id="fit" hidden>자치구 맞춤</button><button id="back" disabled>이전 시야</button>
+   <button id="plus">＋ 확대</button><button id="minus">− 축소</button>
+   <a id="focus" hidden>구 디오라마 ↗</a><a id="table" hidden href="./seoul.html">자치구 선택 ↗</a>
+  </div>
+  <details id="mapHelp">
+   <summary>위치와 조작 도움말</summary>
+   <canvas id="mini" width="304" height="256" aria-label="서울 내 현재 위치" hidden></canvas>
+   <div id="scale"><span id="distance"></span><div id="bar"></div><small id="elevation"></small></div>
+   <p>드래그로 회전하고 휠이나 두 손가락으로 확대하세요. 스페이스를 누른 채 드래그하거나 우클릭 드래그로 이동합니다. 더블클릭이나 더블탭으로 중심을 옮깁니다.</p>
+   <p>자치구 경계를 켜면 지면이나 구 이름을 눌러 구를 선택하고 디오라마로 이동할 수 있습니다.</p>
+   <p>나침반 옆 내 위치 버튼을 누르고 위치 접근을 허용하면 파란 점을 따라갑니다. 원은 기기가 알려 준 오차 범위입니다. 버튼을 다시 누르거나 지도를 옮기면 추적이 멈춥니다.</p>
+   <button id="debugSwitch" role="switch" aria-checked="false" aria-controls="debugPanel">디버그 데이터<i aria-hidden="true"></i></button>
+  <p>자치구 경계 · 통계청 SGIS 공공누리 1유형 · <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> 2026.10 행정동 병합 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></details>
+ </nav>
+</div>
+<small id="retry" class="glass" role="status"></small>
+<aside id="treeInfo" class="glass" aria-label="보호수 정보" aria-live="polite" hidden>
+ <button id="treeClose" aria-label="보호수 정보 닫기">×</button>
+ <strong data-field></strong><small data-field></small>
+ <div data-field></div><small data-field></small>
+ <button id="treeEnable" hidden>지형과 나무 켜기</button>
+</aside>
+<div class="glass pill" hidden id="selection"><strong id="selected"></strong><button id="go">이 구 확대</button><a id="openTile">디오라마 ↗</a><button id="cancel" aria-label="선택 닫기">×</button></div>
+<section id="coursePreview" aria-label="추천 산책 경로" hidden>
+ <svg width="100%" height="100%" aria-hidden="true">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <polyline id="courseLine" stroke="var(--line,white)" stroke-width="var(--weight,9)"/>
+   <use href="#courseLine" style="--line:#1061c9;--weight:5"/>
+   <path id="courseArrows" stroke="white" stroke-width="2"/>
+  </g>
+  <g id="courseFrom" fill="#006253"><circle r="7"/><g><rect x="-22" y="-12" width="44" height="24" rx="9"/><text y="4">출발</text></g></g>
+  <g id="courseTo" fill="#ad421b"><circle r="7"/><g><rect x="-22" y="-12" width="44" height="24" rx="9"/><text y="4">도착</text></g></g>
+ </svg>
+ <div id="courseInfo" class="glass">
+  <div aria-live="polite"><strong id="courseEnds"></strong><small id="courseLength"></small></div>
+  <button id="courseStart"><i aria-hidden="true"></i>출발</button>
+ </div>
+</section>
+<div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
+<section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
+ <div><strong>산책 경로</strong><button id="courseBrowse" aria-haspopup="dialog">추천 산책</button><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
+ <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><select id="walkCharacter" aria-label="걷기 캐릭터"></select><span id="walkPace"></span><label class="walkPass" title="체크하면 건물을 우회하지 않고 원래 경로를 따라갑니다"><input id="walkPass" type="checkbox">건물 통과 허용</label></div>
+ <div id="driveOptions" hidden><span>큰길 우선 · 40 km/h · 32배속</span>
+  <label>시점 <select id="driveLens"><option value="chase">3D</option><option value="cockpit">운전석</option><option value="bird">버드뷰</option><option value="map">90° 지도</option></select></label>
+ </div>
+ <small id="walkNote" role="status">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
+ <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>출발</button></div>
+</section>
+<section id="walkHud" aria-label="걷기 모드" hidden>
+ <div id="lookPad" tabindex="0" aria-label="드래그로 둘러보기, 휠로 줌"></div>
+ <div id="walkWaiting" role="status">거리 모형을 불러오는 중…</div>
+ <div class="glass tourBadge">걷기 <span id="walkRegion"></span></div>
+ <div id="walkDock" class="tourDock glass">
+  <div class="tourStatus"><strong id="walkNext"></strong><small id="walkMeters"></small></div>
+  <input class="tourSeek" id="walkSeek" type="range" min="0" max="1" step="any" value="0" aria-label="산책 위치">
+  <div class="tourActions"><button id="walkPlay"></button><button id="walkSpeed" aria-label="걷기 배속"></button></div>
+  <div class="tourCamera" hidden>
+   <div class="tourLenses"><button id="walkRear">후방</button><button id="walkFirst">1인칭</button><button id="walkBird">버드뷰</button></div>
+   <label id="birdAngle" hidden>각도<input id="birdTilt" type="range" min="10" max="90" value="60" aria-label="버드뷰 각도"><b id="birdDegrees">60°</b></label>
+   <small id="walkHelp">드래그로 둘러보기 · 휠 또는 두 손가락으로 확대</small>
+   <button id="walkReset">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <div class="walkerSize"><select id="rideSize" aria-label="이동 중 모드와 키"></select><select id="rideCharacter" aria-label="걷기 캐릭터"></select><span id="ridePace"></span></div>
+   <div class="tourRow"><label class="walkPass"><input id="ridePass" type="checkbox">건물 통과 허용</label><label class="roundTrip"><input id="walkRoundTrip" type="checkbox">왕복</label></div>
+   <button id="walkMap">경로 편집</button>
+  </div>
+ </div>
+</section>
+<div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
+<span id="buildingPin" hidden aria-hidden="true"></span>
+<section id="debugPanel" class="glass" hidden aria-label="지도 디버그 데이터">
+ <header><strong id="zoom"></strong><span id="modelBadge"><b id="lod"></b><span id="quality">준비 중</span></span><button id="debugClose" aria-label="디버그 닫기">×</button></header>
+ <div id="promptMode" role="group" aria-label="제보 대상">
+  <button id="inspectBuildings" type="button" aria-pressed="true">건물 개선</button>
+  <button id="inspectRoads" type="button" aria-pressed="false">도로 오류 제보</button>
+ </div>
+ <p id="pickHint" role="status">건물을 클릭하면 코딩 에이전트용 지시문을 만들 수 있습니다.</p>
+ <div id="buildingPrompt" hidden>
+  <div id="roadFields" hidden>
+   <label>도로 구간<select id="roadChoice"></select></label>
+   <label>오류 유형<select id="roadIssue"></select></label>
+  </div>
+  <small id="promptInfo"></small>
+  <label><input type="checkbox" id="promptCustom" checked>커스텀 폴리곤 개선</label>
+  <textarea id="promptRequest" rows="3" aria-label="건물 작업 지시사항" placeholder="예) 1층 외벽과 옥상 정원을 다듬어 주세요."></textarea>
+  <details id="promptPreview"><summary>프롬프트 미리보기</summary><textarea id="promptText" aria-label="생성된 프롬프트" readonly rows="7"></textarea></details>
+  <footer><button id="promptCopy" type="button">프롬프트 복사</button><button id="promptClose" type="button">선택 해제</button></footer>
+  <small id="promptStatus" role="status"></small>
+ </div>
+ <p id="loadStatus"></p>
+ <label class="modelChoice">모델 비교 <select id="forceLod">
+  <option value="0">자동</option><option value="1">LOD 1</option><option value="1.5">LOD 1.5</option><option value="2">LOD 2</option>
+ </select></label>
+ <dl>
+  <dt>화면 표시 / 필요</dt><dd id="loadCounts"></dd>
+  <dt>주변 준비 / 대상</dt><dd id="warmCounts"></dd>
+  <dt>LOD 1 / 1.5 / 2 이상</dt><dd id="cellCounts"></dd>
+  <dt>교체 대기 / 진행</dt><dd id="changing"></dd>
+  <dt>작업 중 / 워커 한도</dt><dd id="jobs"></dd>
+  <dt>캐시 · 추정 용량</dt><dd id="cacheSize"></dd>
+  <dt>화면 / LOD 기준</dt><dd id="resolution"></dd>
+  <dt>시야 폭 · 회전 · 고도각</dt><dd id="cameraInfo"></dd>
+ </dl>
+ <details id="levelGuide" name="debug"><summary>줌별 모델 로딩 기준</summary>
+  <ol id="zoomLevels"></ol>
+  <p>서울 전체가 줌 0이며 한 단계마다 2배 확대됩니다. 경계에서는 이전 단계를 잠시 유지합니다.</p>
+ </details>
+ <details name="debug"><summary>렌더링 설정</summary>
+  <dl>
+   <dt>화면 · 픽셀 배율</dt><dd id="viewportSize"></dd>
+   <dt>중심 X / Y / Z</dt><dd id="cameraTarget"></dd>
+   <dt>상세 조각 제한</dt><dd id="cellLimit"></dd>
+   <dt>주변 준비 한도</dt><dd id="warmLimit"></dd>
+   <dt>캐시 목표</dt><dd id="cacheLimit"></dd>
+   <dt>한강 수면</dt><dd id="waterMode"></dd>
+   <dt>계절 · 시각</dt><dd id="sunTime"></dd>
+   <dt>표시 옵션</dt><dd id="overlays"></dd>
+   <dt>켜진 레이어</dt><dd id="enabledLayers"></dd>
+  </dl>
+ </details>
+</section>
+<div id="clock">
+<div id="trainTools"><button id="train" class="glass" disabled>지하철 이동</button><button class="glass" data-rail-toggle="lines" aria-pressed="true" title="지하철 노선 표시 전환">노선 표시</button><details id="lineKey" hidden><summary class="glass" id="lineChoice" aria-label="지하철 노선 선택">전체 노선</summary><div class="glass" id="linePanel"><div id="lineMenu"></div><small>OpenStreetMap 선로 기반 · 역 주변은 단순화</small></div></details><button id="subwayClose" class="glass" aria-label="지하철 닫기">×</button></div>
+<div id="timeline" class="glass" hidden>
+ <div><div id="seasons"></div><button id="timeClose" aria-label="시간 닫기">×</button></div>
+ <section id="clockSettings" aria-label="날짜와 시간 설정"></section>
+ <div><button id="dayPlay"></button><output for="time" class="srOnly" aria-live="off">--:--</output><input type="range" id="time" min="0" max="1439" aria-label="서울 시각"><button id="speed"><span>하루</span>2분</button></div>
+ <div><button id="play"></button><button id="rate">1×</button><small>차량·보행자 · 거리 상세에서 표시</small></div>
+</div></div>
+<dialog><button id="close" aria-label="닫기">×</button><section id="findPlaces"><h2>서울 25개 자치구</h2><div class="filters"><button id="findDistricts" type="button" aria-pressed="false">구별 명소</button><button id="findCourses" type="button" aria-pressed="false" aria-controls="results">추천 산책</button><button id="findTour" type="button" aria-pressed="false">건축 투어 100</button><button id="findCommercial" type="button" aria-pressed="false" aria-controls="results">상업·업무 15층+</button><button id="findSchools" type="button" aria-pressed="false" aria-controls="results">초·중·고</button><button id="findCampuses" type="button" aria-pressed="false" aria-controls="results">대학교</button><button id="findSites" type="button" aria-pressed="false">랜드마크</button><button id="findPalaces" type="button" aria-pressed="false">고궁</button><button id="findHospitals" type="button" aria-pressed="false" aria-controls="results">대형 병원</button><button id="findFire" type="button" aria-pressed="false" aria-controls="results">소방서</button><button data-civic="police" type="button" aria-pressed="false" aria-controls="results">경찰서</button><button data-civic="patrol" type="button" aria-pressed="false" aria-controls="results">지구대·파출소</button><button data-civic="office" type="button" aria-pressed="false" aria-controls="results">주민센터</button><button id="findHalls" type="button" aria-pressed="false">구청</button><button id="findDining" type="button" aria-pressed="false" aria-controls="results">선상 식당·카페</button><button id="findParks" type="button" aria-pressed="false">공원·광장</button><button id="findBikes" type="button" aria-pressed="false" aria-controls="results">자전거길</button><button id="findTrees" type="button" aria-pressed="false">보호수</button></div><div id="analysis" hidden><strong></strong><a id="openGu">디오라마 열기 ↗</a><a href="./seoul.html">25개 구 선택 ↗</a></div>
+<input id="query" placeholder="자치구·명소·산책·대학교·역명·호선·보호수 검색" aria-label="자치구·명소·산책·대학교·역명·호선·보호수 검색"><div id="courseSummary" role="status" hidden></div><div id="fireTabs" class="filters" role="group" aria-label="소방관서 구분" hidden>
+<button type="button" data-fire="all">전체</button><button type="button" data-fire="hq">본서</button><button type="button" data-fire="center">119안전센터</button>
+</div><div id="patrolTabs" class="filters" role="group" aria-label="지역 경찰관서 구분" hidden>
+<button type="button" data-patrol="">전체</button><button type="button" data-patrol="지구대">지구대</button><button type="button" data-patrol="파출소">파출소</button>
+</div><div id="campusSummary" role="status" hidden></div><div id="results"></div>
+<small id="courseSource" hidden>서울시 산책길 일부를 재구성했습니다. <a href="https://github.com/yoophi/seoul-tour/blob/main/docs/SEOUL-WALKS.md" target="_blank" rel="noopener">코스 출처 ↗</a></small>
+<small id="hydroInfo" hidden>하천 · <a href="https://www.vworld.kr/">브이월드</a> 국토지리정보원 연속수치지형도 실폭하천·하천중심선 · CC BY · 좌표 변환, 영역 추출 및 중복 제거</small>
+<small>자료 출처 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a><a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a><a href="https://github.com/KnellBalm/kr-admin-geojson">시도 경계</a><a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=36">서울시 TAIMS 지하철역 좌표정보</a></small></section>
+<section id="walkCatalog" aria-labelledby="courseHeading" hidden>
+ <h2 id="courseHeading">서울 추천 산책</h2>
+ <p>코스를 누르면 바로 출발합니다. 시간은 사람 1배속 기준입니다.</p>
+ <div id="courseFilters" role="group" aria-label="산책 테마"></div>
+ <div id="courseList"></div>
+ <small>서울시 코스 중 일부를 재구성한 가상 산책입니다. <a href="https://github.com/yoophi/seoul-tour/blob/main/docs/SEOUL-WALKS.md" target="_blank" rel="noopener">코스 출처 ↗</a></small>
+</section>
+<section id="trainPlan" hidden>
+ <h2>지하철 이동</h2>
+ <div id="trainFields">
+  <label>출발역<input id="trainFrom" autocomplete="off" value="망원역"></label>
+  <button id="trainSwap" aria-label="출발역과 도착역 바꾸기">⇄</button>
+  <label>도착역<input id="trainTo" autocomplete="off" value="서울역"></label>
+ </div>
+ <div id="trainOptions" hidden></div>
+ <p id="trainSummary" role="status"></p><ol id="trainLegs"></ol>
+ <p id="trainNote"></p>
+ <div id="trainActions"><button id="trainStart">출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
+</section></dialog>
+<section id="dalHud" aria-label="서울 360도 전망" hidden>
+ <div id="dalPad" tabindex="0" aria-label="드래그 또는 방향키로 둘러보기, 휠이나 두 손가락으로 확대"></div>
+ <div id="dalHeader">
+  <div><i aria-hidden="true"></i><b id="dalName">서울달</b><span id="dalBearing"></span>
+   <select id="dalLight" aria-label="전망 시간대"><option value="">지도 시간</option><option value="810">낮</option><option value="1260">야경</option></select>
+  </div>
+  <button id="dalExit">지도 복귀</button>
+ </div>
+ <div id="dalDock">
+  <div id="dalViews" aria-label="전망 방향">
+   <button data-look="river">한강</button><button data-look="assembly">국회의사당</button><button data-look="parc">파크원</button><button data-look="ifc">IFC</button>
+   <button id="dalRotate" aria-pressed="false">자동 회전</button>
+  </div>
+  <div id="dalReadout"><strong id="dalAltitude">0 m</strong><span id="dalPhase" role="status">상승</span>
+   <input type="range" id="dalHeight" min="0" max="130" step="1" value="0" aria-label="탑승장 기준 높이(m)">
+   <span id="dalElapsed"></span>
+  </div>
+  <div>
+   <strong id="towerInfo"></strong>
+   <button id="dalPlay">일시 정지</button><button id="dalRate" aria-label="비행 배속">15×</button>
+   <label>각도 <input id="dalTilt" type="range" min="-48" max="83" step="1" value="8"></label>
+   <button id="towerSwitch"></button>
+   <button id="dalOutside">기구 보기</button>
+  </div>
+ </div>
+</section>
+<dialog id="sailPlan" aria-labelledby="sailName">
+ <div class="tourSheetTop"><strong id="sailName"></strong><button id="sailClose" aria-label="닫기">×</button></div>
+ <select id="sailRoute" aria-label="운항 경로"></select>
+ <p id="sailSummary"></p>
+ <button id="sailStart">출발</button>
+</dialog>
+<section id="cruiseHud" aria-label="한강 수상 투어" hidden>
+ <div tabindex="0" id="cruisePad" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
+ <div class="tourBadge glass"><b id="cruiseKind"></b><span id="cruiseName"></span></div>
+ <div class="glass tourDock" id="cruiseDock">
+  <div id="busInfo" class="tourStatus" hidden><span id="busLeg"></span><button id="busSkip" hidden>대기 건너뛰기</button><time id="busClock"></time></div>
+  <div class="tourStatus"><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="명소 또는 선착장으로 이동"></select></label><small id="cruiseDistance"></small></div>
+  <input class="tourSeek" id="cruiseSeek" type="range" min="0" step="0.1" aria-label="수상 투어 진행 위치">
+  <div class="tourActions"><button id="cruisePlay"></button><button id="cruiseRate" title="재생 속도">16×</button></div>
+  <div class="tourCamera" hidden>
+   <label>버드뷰 각도<input id="cruiseTilt" type="range" min="12" max="90"></label>
+   <button id="cruiseView">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <select id="cruiseRoute" aria-label="투어 코스 선택"></select>
+   <nav id="busStops" aria-label="한강버스 선착장" hidden></nav>
+   <div class="tourRow"><button id="cruisePrev" aria-label="이전 명소 또는 선착장">‹ 이전</button><label class="roundTrip"><input id="cruiseRoundTrip" type="checkbox"><span id="cruiseRepeat"></span></label><button id="cruiseNext" aria-label="다음 명소 또는 선착장">다음 ›</button></div>
+  </div>
+ </div>
+</section>
+<section id="trainHud" hidden aria-label="지하철 버드뷰">
+ <div id="trainPad" tabindex="0" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
+ <canvas id="trainPath" aria-hidden="true"></canvas>
+ <div id="trainPin" role="img" aria-label="지하철 현재 위치"></div>
+ <div class="glass tourBadge" id="trainLine"></div>
+ <div id="trainDock" class="tourDock glass">
+  <div id="trainGpsStatus" role="status" hidden></div>
+  <div class="tourStatus"><strong id="trainNext"></strong><small id="trainVelocity"></small></div>
+  <div class="tourStatus"><small id="trainTime"></small><small id="trainDestination"></small></div>
+  <input type="range" class="tourSeek" id="trainSeek" step="any" min="0" aria-label="운행 시간">
+  <div class="tourActions"><button id="trainPlay"></button><button id="trainRate">1×</button></div>
+  <div class="tourCamera" hidden>
+   <label>버드뷰 각도<input id="trainTilt" type="range" min="10" max="90"></label>
+   <button id="trainReset">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <div id="trainVisibility" class="tourRow" role="group" aria-label="지하철 이동 표시 설정">
+    <button data-rail-toggle="pin" aria-pressed="true">현재 위치</button>
+    <button data-rail-toggle="lines" aria-pressed="true">노선 표시</button>
+    <button data-rail-toggle="names" aria-pressed="true">역명</button>
+   </div>
+   <div class="tourRow"><button id="trainModel" aria-pressed="false" title="모의 운행 중 위치 핀 대신 열차로 표시">열차 모형</button><button id="trainBack">경로 변경</button><button id="trainGps" aria-pressed="false" title="기기 위치로 전환하거나 모의 운행으로 돌아가기">GPS 위치</button></div>
+  </div>
+ </div>
+</section>
+<div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>
+<script>
+{
+ // A cached entry may still refer to a chunk removed by the latest deployment.
+ const url=new URL(location.href)
+ let retried=url.searchParams.has('_mapRetry')
+ if(retried){
+  url.searchParams.delete('_mapRetry')
+  history.replaceState(history.state,'',url)
+ }
+ window.retryMapLoad=()=>{
+  if(retried){
+   const status=document.querySelector('#loading, #status')
+   status.textContent='지도를 불러오지 못했습니다 · 다시 시도'
+   status.onclick=()=>location.reload()
+   return false
+  }
+  retried=true
+  const next=new URL(location.href)
+  next.searchParams.set('_mapRetry',Date.now())
+  location.replace(next)
+  return true
+ }
+}
+</script>
+<script type="module" src="metro.js?v=4185c0b605bff51a" onerror="retryMapLoad()"></script>
+</body></html>

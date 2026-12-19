@@ -1,0 +1,24 @@
+/* Allow native panel scrolling without scaling the page. Canvas gestures
+   are handled by the map's own pointer controls. */
+html{touch-action:pan-x pan-y}
+@media (any-pointer:coarse){
+ input:not([type=range],[type=checkbox],[type=radio]),textarea,select{font-size:16px!important}
+}
+#modelLayers[aria-expanded=true]{background:var(--active);color:var(--contrast,#fff)}
+#modelPanel{display:block;position:fixed;z-index:5;left:var(--pad,12px);top:174px;pointer-events:auto;background:var(--paper,var(--plate));box-shadow:0 4px 22px #14282e24;width:254px;border-radius:20px;padding:13px 16px;max-height:calc(100dvh - 192px);overflow:auto;overscroll-behavior:contain}
+#modelPanel fieldset{min-width:0;border:none;margin:0;padding:0}
+#modelPanel .title{display:flex;justify-content:space-between;align-items:center}
+#modelPanel .title button{font-size:20px;min-height:29px;padding:0 6px}
+#modelPanel .presets{display:flex;gap:4px;margin:9px 0}
+#modelPanel .presets button{background:#77948e22;flex:1;padding:0 5px;min-height:32px;font-size:12px;border-radius:20px}
+#modelList label{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:37px;font-size:14px;cursor:pointer}
+#modelList label:nth-child(3),#modelList label:nth-child(6){border-top:1px solid #83958f45;margin-top:4px;padding-top:4px}
+#modelPanel button:disabled,#modelList label:has(:disabled){opacity:.46;cursor:not-allowed}
+#modelList input{appearance:none;margin:0;width:34px;height:20px;border-radius:20px;background:#82949088;cursor:inherit;padding:3px}
+#modelList input:checked{background:var(--active)}
+#modelList input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--contrast,#fff)}
+#modelList input:checked:before{transform:translateX(14px)}
+#modelNote{font-size:12px;line-height:1.5;margin:10px 0 0;font-weight:500}
+#emptyModel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 18px;font-size:14px;white-space:nowrap}
+@media(max-width:660px){#modelPanel{top:140px;width:226px;padding:10px 13px;max-height:calc(100dvh - 155px)}#modelList label{min-height:34px;font-size:13px}}
+@media(max-height:520px){#modelPanel{top:16px;bottom:auto;max-height:calc(100dvh - 32px)}}

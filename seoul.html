@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
+<title>서울 25개 구 · 디오라마 선택</title><link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f1;color:#153a38;font:600 15px/1.5 system-ui,sans-serif;letter-spacing:-.03em}
+main{max-width:1400px;min-height:100dvh;margin:auto;display:grid;grid-template-columns:minmax(320px,30%) 1fr;gap:4vw;align-items:center;padding:4vw}
+a{color:inherit;text-decoration:none}aside>a{color:#187065}h1{margin:22px 0 6px;letter-spacing:-.06em;font-size:32px}
+p,footer{color:#536965;font-weight:500;margin:0 0 20px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav a,input{background:white;padding:9px 2px;border-radius:12px;text-align:center;border:1px solid #153a3812}
+input{width:100%;font:inherit;color:inherit;padding:12px 14px;text-align:left;margin-bottom:12px}
+svg{width:100%;overflow:visible}path{stroke:#f1f5f1;stroke-width:80;fill:#b9d6cc;stroke-linejoin:round}
+text{font:bold 570px system-ui;fill:#143e39;pointer-events:none;letter-spacing:-20px}
+svg a:hover path,svg a:focus path,a.active path{fill:#16655e}
+svg a:hover text,svg a:focus text,a.active text{fill:white}
+nav a:hover,nav a:focus,nav a.active{background:#16655e;color:white}
+footer{font-size:12px;text-align:center;margin:15px 0 0}footer a{text-decoration:underline}
+@media(max-width:760px){main{display:flex;flex-direction:column;padding:20px;gap:18px}aside{display:contents}h1,p{margin:0}section{order:1;width:100%}input,nav,#empty{order:2;margin:0}nav{width:100%}svg text{font-size:730px}}
+</style></head><body><main>
+<aside><a href="./">← 서울 전체 지도</a><h1>서울 자치구 디오라마</h1><p>지도나 목록에서 둘러볼 구를 선택하세요.</p>
+<input id="query" type="search" placeholder="자치구 검색" aria-label="자치구 검색"><nav></nav><p id="empty" hidden>일치하는 자치구가 없습니다.</p></aside>
+<section><svg viewBox="-13100 -17100 38700 32200" aria-label="서울 25개 자치구 지도"></svg>
+<footer>경계 · <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> 공공누리 1유형 · <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> 2026.10 행정동 병합 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></section>
+</main><script>
+{
+ // A cached entry may still refer to a chunk removed by the latest deployment.
+ const url=new URL(location.href)
+ let retried=url.searchParams.has('_mapRetry')
+ if(retried){
+  url.searchParams.delete('_mapRetry')
+  history.replaceState(history.state,'',url)
+ }
+ window.retryMapLoad=()=>{
+  if(retried){
+   const status=document.querySelector('#loading, #status')
+   status.textContent='지도를 불러오지 못했습니다 · 다시 시도'
+   status.onclick=()=>location.reload()
+   return false
+  }
+  retried=true
+  const next=new URL(location.href)
+  next.searchParams.set('_mapRetry',Date.now())
+  location.replace(next)
+  return true
+ }
+}
+</script>
+<script type="module" src="seoul.js?v=f54a55d2b2797869" onerror="retryMapLoad()"></script>
+</body></html>
