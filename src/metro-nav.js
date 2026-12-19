@@ -133,17 +133,26 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  let grid=false
  $('#grid').onclick=e=>{
   grid=!grid
+  lastTap=null
   e.currentTarget.setAttribute('aria-pressed',grid)
+  if(!grid){
+   selectGu(null)
+   $('#analysis').hidden=true
+   // A saved mixed search can still reach a borough via Next or Random.
+   if(results.contains(q=>q.rings&&q.code))results.clear()
+  }
+  if(dialog.open)search()
   update()
  }
  function selectGu(q){
-  selected=q
+  selected=grid?q:null
   $('#selection').hidden=!selected||!!results.current
   if(!selected)return
   $('#selected').textContent=q.name
   $('#openTile').href=boroughLink(q)
  }
  function focus(q,animate=true){
+  if(q.rings&&q.code&&!grid)return
   if(results.current&&results.current!==q)results.clear()
   if(q.rings&&q.code){
    selectGu(q)
@@ -224,7 +233,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  }
  $('#top').onclick=()=>align({e:1.5707})
  $('#north').onclick=()=>align({a:0})
- $('#fit').onclick=()=>{const q=selected||boroughAt(view.x,view.z);if(q)focus(q);else home()}
+ $('#fit').onclick=()=>{if(!grid)return;const q=selected||boroughAt(view.x,view.z);if(q)focus(q);else home()}
  function zoom(f,x=innerWidth/2,y=innerHeight/2){
   cancelFlight();gps.zoom()
   const span=clamp(view.span*f,55,Math.max(58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
@@ -248,7 +257,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   activeCampus=null
   if(walk?.editing){walk.add(x,y);return}
   if(treePlace)$('#treeClose').click()
-  if(inspectFeature(x,y)){
+  if(inspectFeature(x,y)||!grid){
    selected=null;$('#selection').hidden=true;update();return
   }
   const point=pick(x,y)
@@ -354,12 +363,12 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   list.scrollTop=0
   $('#findCampuses').setAttribute('aria-pressed',String(campusOnly))
   $('#findCourses').setAttribute('aria-pressed',String(coursesOnly))
-  $('#analysis').hidden=!!civic||fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly
+  $('#analysis').hidden=!grid||!!civic||fireOnly||schoolsOnly||campusOnly||coursesOnly||commercialOnly
   field.placeholder=civic?'기관명, 시·구 또는 도로명 주소 검색':category==='fire'?'소방서·센터명, 시·구 또는 주소 검색':category==='schools'?'학교명, 학교급 또는 시·구 검색':category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
    category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
   list.classList.toggle('campusList',campusOnly||schoolsOnly)
-  const districts=boroughs
-  const byDistrict=term==='구별명소',guOnly=['자치구','자치구25'].includes(term)
+  const districts=grid?boroughs:[]
+  const byDistrict=term==='구별명소'||(!grid&&!text&&!category),guOnly=['자치구','자치구25'].includes(term)
   const yeouidoOnly=term==='여의도고층'
   const bikesOnly=['자전거','자전거길','자전거도로','서울자전거길','서울자전거도로','한강자전거길','한강자전거도로'].includes(term)
   $('#findBikes').setAttribute('aria-pressed',String(bikesOnly))
@@ -370,7 +379,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const parksOnly=['공원·광장','공원시설','공원광장'].includes(term)
   $('#findParks').setAttribute('aria-pressed',String(parksOnly))
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':byDistrict?'구별 명소':'서울 25개 자치구'
+  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':byDistrict?'구별 명소':grid?'서울 25개 자치구':'서울 장소 검색'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',!!civic||fireOnly||commercialOnly||tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
   list.classList.toggle('districts',byDistrict)
@@ -544,7 +553,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
    }
   }
   page(0)
-  if(!list.childElementCount)list.textContent='일치하는 장소가 없습니다.'
+  if(!list.childElementCount)list.textContent=guOnly&&!grid?'지도 메뉴에서 ‘자치구 경계’를 켜면 구를 선택할 수 있습니다.':'일치하는 장소가 없습니다.'
  }
  function openSearch(filter=''){
   category=filter;fireFilter='all';patrolFilter=''
@@ -571,7 +580,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();list.querySelector('button')?.click()}}
  $('#close').onclick=()=>dialog.close()
  window.addEventListener('keydown',e=>{
-  if(dialog.open||!mapKey(e))return
+  if(dialog.open||!mapKey(e)||(!grid&&e.key==='0'))return
   if(walk?.editing&&e.key==='Escape'){walk.close();return}
   if(e.key==='Escape'&&results.current&&!selected&&!treePlace){$('#endResults').click();e.preventDefault();return}
   const actions={Home:home,'0':()=>$('#fit').click(),'+':()=>zoom(.68),'=':()=>zoom(.68),'-':()=>zoom(1/.68),Escape:()=>$('#cancel').click(),'/':()=>$('#search').click()}
@@ -591,7 +600,9 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   if(tree){focus(tree,false);update();return}
   showTree()
   const q=boroughs.find(r=>r.id===location.hash.slice(1))||regions.find(r=>r.id===location.hash.slice(1))
-  if(q)focus(q,false)
+  // A diorama return link can position the camera without selecting the area.
+  if(q?.rings&&!grid)Object.assign(view,boroughPose(q,innerWidth,innerHeight))
+  else if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
   activeCampus=polygonsById.get(campuses.find(c=>c.x===view.x&&c.z===view.z)?.osm)
   reviewAt(view)
@@ -621,12 +632,13 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const whole=view.span>=30000
   const campus=!whole&&campuses.find(c=>c.x===view.x&&c.z===view.z)
   $('#areaName').textContent=whole?'서울':campus?.name||q?.name||'서울 외곽'
+  $('#fit').hidden=$('#focus').hidden=$('#table').hidden=!grid
   const region=selected||(!whole&&q)
   $('#focus').href=$('#openGu').href=boroughLink(region)
   $('#focus').textContent=region?region.name+' 디오라마 ↗':'구 디오라마 ↗'
   $('#table').href='./seoul.html'+(region?'#'+region.code:'')
   $('#analysis strong').textContent=region?.name||'서울'
-  $('#openGu').hidden=!region
+  $('#openGu').hidden=!grid||!region
   mini.hidden=whole
   if(whole||!$('#mapHelp').open||$('#mapMenu').hidden)return
   const ctx=mini.getContext('2d')

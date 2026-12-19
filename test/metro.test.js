@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {regions} from '../src/regions.js'
-import {labelRegions} from '../src/metro-labels.js'
+import {boundaryOverlay,labelRegions} from '../src/metro-labels.js'
 import {width,depth,fit,left,north,zoomLevel,modelWidth,thresholds,levels} from '../src/metro-grid.js'
 test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화면에 들어간다',()=>{
  const heights=readFileSync('dist/metro-height.bin')
@@ -127,6 +127,28 @@ test('서울 전경에는 25개 구 라벨을 제공하고 근접 화면에서�
  assert.equal(labelRegions(2,areas[5]).length,25)
  assert.deepEqual(labelRegions(3),[])
  assert.deepEqual(labelRegions(4,areas[5]),[areas[5]])
+})
+
+test('자치구 경계를 끄면 선택 정보가 남아 있어도 모든 선과 강조를 지운다',t=>{
+ const paths=[]
+ const document={createElementNS(){
+  const path={setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
+   classList:{toggle(k,v){path[k]=v}}}
+  return path
+ }}
+ for(const [key,value] of Object.entries({document,innerWidth:1100,innerHeight:760})){
+  const prior=Object.getOwnPropertyDescriptor(globalThis,key)
+  t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key]})
+  globalThis[key]=value
+ }
+ const render=boundaryOverlay({append:p=>paths.push(p)},()=>0)
+ const view={x:0,y:0,z:0,a:0,e:.6,span:30000}
+ const selected=labelRegions(0)[0]
+ render(view,selected,true,false)
+ assert.equal(paths.filter(p=>p.d).length,25)
+ assert.equal(paths.filter(p=>p.active).length,1)
+ render(view,selected,false,false)
+ assert.ok(paths.every(p=>!p.d&&!p.active))
 })
 
 test('준비된 칸만 교체하고 지연·실패·역방향 이동 시 기존 소유자를 유지한다',()=>{

@@ -29,8 +29,8 @@ export function boundaryOverlay(svg,height){
   const dy=k*Math.cos(view.e),dz=k*Math.sin(view.e)
   for(const {q,rings,path} of paths){
    const active=q===selected
-   path.classList.toggle('active',active)
-   if(!show&&!active){path.removeAttribute('d');continue}
+   path.classList.toggle('active',show&&active)
+   if(!show){path.removeAttribute('d');continue}
    path.setAttribute('d',rings.map(r=>'M'+r.map(([x,y,z])=>{
     x-=view.x;z-=view.z
     return (innerWidth/2+k*(x*c-z*s)).toFixed(1)+','+(innerHeight/2+dz*(x*s+z*c)-(raised?dy*(y-view.y):0)).toFixed(1)

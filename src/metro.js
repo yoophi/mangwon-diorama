@@ -176,7 +176,8 @@ function drawLabels(){
    el.dataset.facility=q.k
    el.title=q.count>1?'시설 주변 확대':q.point.address||q.name
   }
-  el.onclick=()=>nav.focus(q.point?{...q.point,poi:true}:q)
+  if(q.rings&&q.code&&!nav.grid)el.disabled=true
+  else el.onclick=()=>nav.focus(q.point?{...q.point,poi:true}:q)
   el.classList.toggle('selected',nav.selected===q||nav.campus===q)
   root.append(el);used.push([x,y,w])
   if(q.point)continue

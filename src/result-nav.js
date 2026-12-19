@@ -50,5 +50,5 @@ export function resultNavigation($,visit,update){
  for(const button of buttons)button.onclick=()=>go(resultIndex(index,items.length,button.dataset.step))
  $('#returnSearch').onclick=resume
  $('#endResults').onclick=()=>{clear();$('#scene').focus({preventScroll:true})}
- return {start,clear,resume,get current(){return items[index]}}
+ return {start,clear,resume,contains:test=>items.some(test),get current(){return items[index]}}
 }
