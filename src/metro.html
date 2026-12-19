@@ -589,7 +589,7 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
 @media(max-width:840px){#hydroView:not([hidden])+#hydroSource{top:var(--pad);bottom:auto;left:var(--pad);right:auto;max-width:47vw}}
 #hydroCredit{display:block;font-size:11px;line-height:1.5;padding:7px 0 1px;color:#496864}
 #hydroCredit a{font-size:inherit;display:inline;text-decoration:underline;background:none;padding:0}
-#modelPanel .presets:has([data-preset=rivers]){display:grid;grid-template-columns:1fr 1fr}
+#modelPanel .presets{display:grid;grid-template-columns:1fr 1fr}
 #ngiiPlane{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #ngiiNotice{position:fixed;bottom:var(--pad);left:50%;transform:translateX(-50%);z-index:2;font-size:12px;background:#163b4a;color:white;min-height:32px}
 #ngiiNotice:disabled{opacity:1;pointer-events:none}
@@ -597,6 +597,36 @@ body.onDal{background:var(--dal-sky,#b7d3df)}
 #roadSource{padding:7px;border:1px solid #78928e77;background:white;color:#153c3a;border-radius:8px;font:inherit}
 @media(max-width:840px){#ngiiNotice{bottom:calc(var(--pad) + 73px)}}
 body:is(.onDal,.editingWalk,.onFoot,.onTrain,.onCruise) :is(#ngiiNotice,#ngiiPlane){display:none}
+#modelPanel[data-page]{width:min(296px,calc(100vw - 2 * var(--pad)));border-radius:19px}
+#modelPanel[data-page]:not([data-page=scape]) :is(#modelFields,#modelNote,#hydroCredit){display:none}
+#layerPages{display:flex;gap:3px;background:#e9efed;border-radius:12px;padding:3px;margin:10px 0}
+#layerPages button{font-size:13px;min-height:35px;flex:1;padding:0 8px;border-radius:10px}
+#mapThemes label,#mapMarks label{display:flex;align-items:center;justify-content:space-between;min-height:40px;cursor:pointer}
+#mapThemes select{color:inherit;background:white;border:1px solid #b9ccc8;font:inherit;padding:7px;border-radius:9px}
+#mapMarks input{width:19px;height:19px;accent-color:var(--active)}
+#mapMarks p,#mapThemes p,#mapLegend small{font-size:12px;line-height:1.55;color:#4b645e;word-break:keep-all;margin:9px 0 2px}
+#lineItems{padding-bottom:6px;border-bottom:1px solid #d6e1df;margin-bottom:12px}
+#mapMarks strong{color:var(--active);font-size:12px}
+#mapLegend{position:fixed;z-index:2;left:var(--pad);top:var(--pad);width:200px;padding:10px 14px;border-radius:17px;pointer-events:none}
+#mapLegend>div{display:flex;align-items:center;justify-content:space-between}
+#mapLegend button{pointer-events:auto;width:28px;min-height:28px;font-size:20px}
+#mapLegend small:not(:empty){display:block}
+#mapLegend section,#panelLegend{font-size:12px}
+.useKey,.heightKey{margin:9px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.heightKey{grid-template-columns:1.25fr 1fr 1fr;text-align:center;gap:4px}
+.heightKey span:nth-child(3n+1){text-align:left}
+:is(#mapLegend,#mapMarks,#panelLegend) i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+:is(#mapLegend,#panelLegend) .heightKey i{width:92%;margin:0;height:12px}
+body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(#mapMenu,#modelPanel,#debugPanel):not([hidden])) #mapLegend{display:none}
+#labels button[data-facility]:before{background:var(--mark)}
+#labels [data-facility=fire]{--mark:#b53c32}
+#labels [data-facility=police]{--mark:#275bbc}
+#labels [data-facility=patrol]{--mark:#507ab4}
+#labels [data-facility=office]{--mark:#15715c}
+@media(max-width:700px){
+ #mapLegend{width:176px;padding:7px 10px;top:calc(var(--pad) + 61px)}
+ body:has(:is(#selection,#resultNav,#lineKey):not([hidden])) #mapLegend{display:none}
+}
 </style><link rel="stylesheet" href="./clock.css?v=2"></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><svg id="hydroView" hidden aria-label="국토지리정보원 하천 벡터 지도"><g><rect fill="#f7f4eb"/><path id="hydroGrid" hidden/></g></svg><small id="hydroSource">브이월드 · 국토지리정보원 · CC BY</small><canvas id="ngiiPlane" hidden aria-hidden="true"></canvas>
 <button id="ngiiNotice" hidden disabled></button><div id="labels"></div>

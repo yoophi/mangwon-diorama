@@ -51,7 +51,7 @@ const gbcWorks={...works,id:'samseong-167',name:'삼성동 GBC 공사장 동남�
 const baekwooBuilding={...baekwoo,id:'baekwoo',name:'백우빌딩',address:'강남구 봉은사로 466',
  alias:'삼성동 116 봉은사로 466 백우빌딩 Baekwoo',source:'estimate',width:40,layer:'business',palette:'brick'}
 const samjungHotel={...samjung,id:'samjung-hotel',name:'삼정호텔',address:'강남구 봉은사로 150',
- alias:'호텔삼정 삼정관광호텔 역삼동 604-11 역삼동 604-7 봉은사로 150 Hotel Samjung',source:'register',
+ alias:'숙박 호텔삼정 삼정관광호텔 역삼동 604-11 역삼동 604-7 봉은사로 150 Hotel Samjung',source:'register',
  width:106,layer:'other',palette:'clay'}
 const meridienSeoul={...meridien,id:'meridien-seoul',name:'옛 르메르디앙 서울 부지 공사장',address:'강남구 봉은사로 120',
  alias:'르메르디앙서울호텔 리츠칼튼 서울 역삼동 602 봉은사로 120 Le Méridien Seoul Ritz Carlton',source:'estimate',

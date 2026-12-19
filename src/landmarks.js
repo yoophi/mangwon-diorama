@@ -1,3 +1,4 @@
+import {tintSite} from './metro-tint.js'
 import {civicModel} from './civic-models.js'
 import {fireModel} from './fire-models.js'
 import {danginModel} from './dangin-models.js'
@@ -139,7 +140,12 @@ export function landmarkScene(scene,models=sites){
     const group=makeLandmark(s,lod)
     scene.add(group);live.set(s,{level:lod,group})
    }
-   lightLandmark(live.get(s).group,dark,quarter)
+   const item=live.get(s)
+   lightLandmark(item.group,dark,quarter)
+   if(item.theme!==layers.theme&&!s.structure&&Object.keys(s.rows).length){
+    item.theme=layers.theme
+    tintSite(item.group,layers.theme?.site(s))
+   }
   })
   document.body.dataset.landmarks=[...live.keys()].map(s=>s.id).join(',')
  }

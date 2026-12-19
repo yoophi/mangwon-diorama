@@ -1,3 +1,4 @@
+import {metroLayers} from './metro-layers.js'
 import {loadHydro} from './ngii-water.js'
 import {ngiiRoads} from './ngii-roads.js'
 import {gpsOverlayFor} from './gps-direction.js'
@@ -56,7 +57,7 @@ const keys=Object.keys(colors)
 const textureCanvas=document.createElement('canvas'),ctx=textureCanvas.getContext('2d')
 const texture=new T.CanvasTexture(textureCanvas)
 texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
-let bikes,map,heights,base,grid=false,pending=false
+let controls,bikes,map,heights,base,grid=false,pending=false
 const project=(x,y,z)=>{
  const p=new T.Vector3(x,y,z).project(camera)
  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
@@ -160,17 +161,14 @@ function toggleRelief(){
  $('#emptyModel').hidden=elevation||layers.ground||layers.roads||layers.rivers
  paint()
 }
-$('#relief').onclick=()=>{if(base)toggleRelief()}
-$('#modelLayers').addEventListener('click',()=>{if(elevation)toggleRelief()})
 const subway=subwayOverlay($,update)
 const labelSettings={map:false,subway:true}
 const labelMode=()=>subway.enabled?'subway':'map'
 function drawLabels(){
  const pins=labelSettings[labelMode()]
- $('#pins').setAttribute('aria-pressed',pins)
  const rail=subway.render(project,ground.scale.y?height:()=>0,1000*innerWidth/view.span,ground.visible&&!walk?.editing)
  const root=$('#labels');root.replaceChildren()
- if(!pins||(!rail&&!elevation&&!layers.ground))return
+ if(!ground.visible||!pins&&!controls.hasMarkers)return
  const used=[]
  const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
  const local=view.span<2600?(stream?.labels()||[]).filter(q=>nonStation(q)&&(!(q.site?.commercial||q.site?.large)||view.span<=600)):[]
@@ -182,9 +180,14 @@ function drawLabels(){
  const browsing=!$('#resultNav').hidden
  const railOffset=browsing&&innerWidth<=700?66:0
  const stops=rail?.labels||(zoom>=3&&!elevation?stations:[])
- for(const q of rail?stops:[...stops,...universities,...local,...area]){
-  const [x,y]=project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
+ const marks=walk?.editing?[]:controls.markers(q=>project(q.x,ground.scale.y?(q.ground??height(q.x,q.z))+(q.height||0):0,q.z),view.span>2400)
+ const labels=pins&&(rail||elevation||layers.ground)?(rail?stops:[...stops,...universities,...local,...area]):[]
+ const legend=$('#mapLegend').getBoundingClientRect()
+ let placed=0
+ for(const q of [...marks,...labels]){
+  const [x,y]=q.point?[q.x,q.y]:project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
+  if(legend.width&&x-w<legend.right+8&&y<legend.bottom+42)continue
   if(browsing&&y<125&&Math.abs(x-innerWidth/2)<w+220)continue
   if(y<110+railOffset&&x+w>innerWidth-140)continue
   if(subway.enabled&&y<160+railOffset&&x+w>innerWidth-420)continue
@@ -194,9 +197,16 @@ function drawLabels(){
   if(q.lines)stationLabel(el,q)
   else el.textContent=q.name
   el.style.left=x+'px';el.style.top=y+'px'
-  el.onclick=()=>nav.focus(q);el.classList.toggle('selected',nav.selected===q||nav.campus===q)
+  if(q.point){
+   el.dataset.facility=q.k
+   el.title=q.count>1?'시설 주변 확대':q.point.address||q.name
+  }
+  el.onclick=()=>nav.focus(q.point?{...q.point,poi:true}:q)
+  el.classList.toggle('selected',nav.selected===q||nav.campus===q)
   root.append(el);used.push([x,y,w])
-  if(rail?used.length>=rail.limit:compact&&used.length>=(mobile?6:10))break
+  if(q.point)continue
+  placed++
+  if(rail?placed>=rail.limit:compact&&placed>=(mobile?6:10))break
  }
 }
 function positionCamera(pose=view){
@@ -252,20 +262,26 @@ function update(){
   nav.follow(now)
   const {x,z,a,e,span}=view
   positionCamera()
-  const state=stream?.sync(camera,view,layers,grid,environment,elevation)
+  const theme=controls?.theme
+  const state=stream?.sync(camera,view,theme?{...layers,theme}:layers,grid,environment,elevation)
   $('#retry').textContent=state?.missing?'일부 재시도 중':''
   wetView=layers.ground&&!elevation&&riverVisible(camera)
   showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
   outline();highlight.scale.y=ground.scale.y
   stream?.animate(layers,view,environment)
-  railSurface(ground.visible&&!walk?.editing?subway.surface:null,view,subway.single,ground.visible&&!layers.ngii&&!walk?.editing?bikes?.network:null)
+  const lines=ground.visible&&!walk?.editing
+  railSurface(lines?subway.surface:null,view,subway.single,lines&&!layers.ngii?bikes?.network:null,{
+   walks:lines?controls.walks:null,overview:state?.level===0?theme?.overviewFor(layers):null})
   renderDistrict(renderer,scene,camera,sun,view,layers)
   prompts.draw(project)
   const riverOnly=layers.rivers&&!layers.ground&&!layers.roads&&!elevation
   hydro?.flat(view,riverOnly,grid)
   ngii.flat(view,layers.ngii&&layers.roads&&!layers.ground&&!elevation,grid,layers.rivers?hydro:null)
   ngii.trim()
-  nav.sync();drawLabels();walk?.draw()
+  nav.sync()
+  $('#pins').setAttribute('aria-pressed',labelSettings[labelMode()])
+  controls.sync(state?.level)
+  drawLabels();walk?.draw()
   const m=span/innerWidth,n=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(n=>n/m<(innerWidth<650?80:125)).pop()||1
   $('#elevation').textContent=elevation||layers.ground?'표고 '+Math.round(height(x,z))+' m':''
   $('#distance').textContent=n>=1000?n/1000+' km':n+' m'
@@ -352,8 +368,9 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- const setLayers=layerPanel($,layers,paint,undefined,waves,true,NGII_ASSETS)
+ const setLayers=layerPanel($,layers,()=>elevation?toggleRelief():paint(),undefined,waves,true,NGII_ASSETS)
  bikes=bikeControl($,update)
+ controls=metroLayers($,layers,()=>elevation,toggleRelief,update)
  function showBikes(){
   if(!layers.ground&&!layers.roads)setLayers({...layers,roads:true})
   bikes.show(true)

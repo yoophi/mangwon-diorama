@@ -137,7 +137,7 @@ export function chunks(q,d){
  }
  return {parts,blocks:[...boxes.values()]}
 }
-export function bake(q,d){
+export function bake(q,d,onBlocks){
  // Carry the surveyed ground outlines even when a custom mesh replaces
  // a row in the rendering chunks. Walking loads only tiles along its route.
  const footprints=d.buildings.map(row=>row[0])
@@ -148,6 +148,7 @@ export function bake(q,d){
  if(meridien.walk[q.id])footprints[meridien.rows[q.id][0]]=meridien.walk[q.id]
  write(q.id+'-walk',q.id==='se'?footprints.filter((_,i)=>!danginOpen.has(i)).concat(dangin.walk):footprints)
  const {parts,blocks}=chunks(q,d)
+ onBlocks?.(blocks)
  function write(id,data){
   const file=gzipSync(JSON.stringify(data),{level:3})
   fs.writeFileSync('dist/metro-data/'+id+'.bin',file)

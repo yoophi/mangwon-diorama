@@ -43,6 +43,9 @@ export function filterBuildings(geometry,firstFace,ends,types){
    geometry.setDrawRange(0,cursor*3)
    index.needsUpdate=true
   },
+  eachRow(visit){
+   for(let i=0;i<ends.length;i++)visit(i,original,(i?ends[i-1]:firstFace)*3,ends[i]*3)
+  },
   pick(face){
    return face<firstFace?-1:visibleEnds.findIndex(end=>face<end)
   }
@@ -121,6 +124,17 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=tru
   rows.find(([k])=>k==='roads')[1].parentNode.after(facilityRow)
  }
  const source=roadSources.roads&&$('#roadSource')
+ let restore,previous
+ if(roadSources.roads!==undefined){
+  const group=panel.querySelector('.presets')
+  group.insertAdjacentHTML('beforeend','<button data-preset="homes">주택만</button><button id="restoreScape" disabled>이전 풍경</button>')
+  restore=$('#restoreScape')
+  restore.onclick=()=>{
+   const snapshot=previous
+   previous=null;restore.disabled=true
+   change(snapshot)
+  }
+ }
  if(source)source.onchange=()=>change({...selection,roads:true,ngii:source.value==='ngii'})
  function reflect(){
   if(rivers)rivers.checked=selection.rivers
@@ -178,7 +192,11 @@ export function layerPanel($,selection,apply,prepare=()=>{},waves,hasTunnels=tru
  $('#modelClose').onclick=()=>open(false)
  for(const b of panel.querySelectorAll('[data-preset]'))b.onclick=()=>{
   const name=b.dataset.preset
-  change({...preset(name),...(rivers?{rivers:name==='all'||name==='rivers'}:{})})
+  if(restore){
+   previous={ngii:false,facilities:true,...selection}
+   restore.disabled=false
+  }
+  change({...preset(name),...(name==='homes'?{ground:true}:{}),...(rivers?{rivers:name==='all'||name==='rivers'}:{})})
  }
  document.addEventListener('pointerdown',e=>{
   if(!panel.hidden&&!button.contains(e.target)&&!panel.contains(e.target))open(false)

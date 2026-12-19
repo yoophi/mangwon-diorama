@@ -1,3 +1,4 @@
+import {tintRows,tintBlocks} from './metro-tint.js'
 import {streetFurniture} from './road-furniture.js'
 import {siteGround} from './site-ground.js'
 import {schoolGround} from './school-ground.js'
@@ -55,21 +56,23 @@ export function blocks(tile,data,height){
   let last
   function apply(l,view,grid,level,environment,houses,progress=0){
    const blend=houses?progress:0
-   const key=[l.homes,l.business,l.other,blend].join()
+   const key=[l.homes,l.business,l.other,blend,l.theme?.mode].join()
    if(key===last)return
    last=key;o.count=0
+   tintBlocks(o,l.theme)
    for(const [x,z,h,k,,id,apt] of rows[i])if(l[k]){
+    const shade=l.theme?.color(q.id,id)
     if(apt){
      const [w,d,a,y,base,wings]=apt
      if(wings){
       for(const [cx,cz,width,depth,angle,rise] of wings){
        visibleRows[o.count]=id
-       put(o,cx,(y+rise+base)/2,cz,width,y+rise-base,depth,0xdedbce,angle)
+       put(o,cx,(y+rise+base)/2,cz,width,y+rise-base,depth,shade??0xdedbce,angle)
       }
       continue
      }
      visibleRows[o.count]=id
-     put(o,x,(y+h+base)/2,z,w,y+h-base,d,0xdedbce,a)
+     put(o,x,(y+h+base)/2,z,w,y+h-base,d,shade??0xdedbce,a)
      continue
     }
     const match=houses?.get(id)
@@ -78,7 +81,7 @@ export function blocks(tile,data,height){
     const depth=match?31+(match[6]-31)*u:31
     const angle=match?Math.atan(Math.tan(match[7]*Math.PI/180))*u:0
     visibleRows[o.count]=id
-    put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,width,h+6,depth,colors[k],angle)
+    put(o,x,height(q.x+x,q.z+z)+h*.5-3,z,width,h+6,depth,shade??colors[k],angle)
    }
    o.instanceMatrix.needsUpdate=true
    if(o.instanceColor)o.instanceColor.needsUpdate=true
@@ -198,6 +201,7 @@ export function middle(tile,data){
   group.position.set(tile.q.x,0,tile.q.z);root.add(group)
   const h=(x,z)=>chunkHeight(d,x,z)
   const {floor,map,ctx}=surfaceMesh(group,d,256)
+  const ids=d.houses.map(row=>row[0])
   const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
   const special=landmark(group,d,h)
   const tunnels=tunnelOverlay(group,d)
@@ -208,6 +212,7 @@ export function middle(tile,data){
   for(const [x,z,r] of d.trees)if(heritage.free(x,z))put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
   let last
   function apply(l,view,grid,level,{quarter,campus}){
+   tintRows(filter.mesh,filter,ids,tile.q.id,l.theme)
    special.visible=d.lotte||d.golden?l.business:l.other
    tunnels?.(l)
    if(raised)raised.visible=l.ground&&l.roads
@@ -266,6 +271,7 @@ export function detail(q,d){
  let last=''
  function apply(l,view,grid,level,environment){
   const {quarter,dark,campus}=environment
+  tintRows(filter.mesh,filter,d.buildingRows,q.id,l.theme)
   night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
@@ -301,7 +307,7 @@ export function detail(q,d){
    filter.apply(l)
    for(const k in trim)trim[k].visible=l[k]
   }
-  extras.visible=level===3
+  extras.visible=level===3&&!l.theme
   trees.visible=l.trees
   heritage.update(quarter)
   const clearance=scenery(view.course,l,quarter)||view.clearance?.(q)
