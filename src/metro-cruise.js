@@ -1,3 +1,4 @@
+import {tourControls,playLabel} from './tour-controls.js'
 import {birdPad} from './bird-pad.js'
 import {advanceCruise,cruises,legacyCruise,riverBuses,busPiers} from './cruise-route.js'
 import {cruiseBoat} from './cruise-boat.js'
@@ -20,6 +21,8 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
   const options=r.bus?riverBuses:r===legacyCruise?[...cruises,legacyCruise]:cruises
   select.replaceChildren(...options.map(q=>new Option(q.title+(q===legacyCruise?' (가상)':''),q.id)))
   select.value=r.id;seek.max=r.duration;address(r.id)
+  $('cruiseName').textContent=r.title
+  $('cruiseRepeat').textContent=r.bus?'왕복':'코스 반복'
   $('cruiseKind').textContent=r.bus?'한강버스':'유람선'
   list.replaceChildren(...r.stops.map((q,i)=>new Option(q.label+' · '+(q.distance/1000).toFixed(1)+' km',i)))
   list.selectedIndex=-1
@@ -59,8 +62,7 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
  }
  function address(id){
   const url=new URL(location.href)
-  if(id)url.searchParams.set('cruise',id)
-  else url.searchParams.delete('cruise')
+  url.searchParams.set('cruise',id)
   history.replaceState(history.state,'',url)
  }
  function start(r){
@@ -74,17 +76,16 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
   if(!vessels.has(r.bus))vessels.set(r.bus,cruiseBoat(r.bus))
   boat=vessels.get(r.bus)
   scene.add(boat.group)
+  controls.reset()
   setRoute(r)
   rate=r.bus?32:16;time=0;last=undefined;playing=true
   reset();pad.focus()
  }
- function exit(event){
+ function exit(){
   if(!active())return
-  if(event?.type!=='popstate')address()
   hud.hidden=true;document.body.classList.remove('onCruise')
   scene.remove(boat.group);orbit.clear()
   playing=false;restore();update()
-  $('menuToggle').focus()
  }
  function play(){
   if(time>=route.duration){
@@ -100,15 +101,32 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
  }
  function visit(point){
   if(!point)return
+  controls.close()
   time=point.time
   playing=false;last=undefined;reset()
   focus=point
  }
  list.onchange=()=>{visit(route.stops[list.selectedIndex]);list.selectedIndex=-1}
  $('riverBus').disabled=$('cruise').disabled=false
- $('riverBus').onclick=()=>start(riverBuses[0])
- $('cruise').onclick=()=>start(cruises[0])
- $('cruiseExit').onclick=exit
+ const controls=tourControls(hud,exit,'cruise',update)
+ controls.zoom(orbit.magnify)
+ const dialog=$('sailPlan'),choice=$('sailRoute')
+ function plan(options){
+  if(!enabled())return
+  $('sailName').textContent=options[0].bus?'한강버스':'유람선'
+  choice.replaceChildren(...options.map(r=>new Option(r.title,r.id)))
+  const selected=()=>options[choice.selectedIndex]
+  choice.onchange=()=>{
+   const r=selected()
+   $('sailSummary').textContent=r.minutes+'분 · '+(r.bus?'32× · 여의도 환승':'16× · 선착장 복귀')
+  }
+  choice.onchange()
+  $('sailStart').onclick=()=>{dialog.close();start(selected())}
+  dialog.showModal()
+ }
+ $('sailClose').onclick=()=>dialog.close()
+ $('riverBus').onclick=()=>plan(riverBuses)
+ $('cruise').onclick=()=>plan(cruises)
  $('cruisePlay').onclick=play
  $('cruiseView').onclick=reset
  $('cruisePrev').onclick=()=>jump(-1)
@@ -129,7 +147,6 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
  window.addEventListener('keydown',e=>{
   if(!active())return
   e.stopImmediatePropagation()
-  if(e.key==='Escape')exit()
   if(e.code==='Space'&&e.target===pad){e.preventDefault();if(!e.repeat)play()}
  },true)
  window.addEventListener('popstate',exit)
@@ -141,14 +158,14 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
   return {x,z}
  }
  function frame(now,dark){
-  if(playing&&last!==undefined&&!document.hidden){
+  if(playing&&!controls.editing&&last!==undefined&&!document.hidden){
    advance(Math.min(.25,(now-last)/1000)*rate)
   }
   last=now
   const p=route.sample(time),y=height(p.x,p.z)
   boat.move(route,p,time,y,dark)
   const arrived=time>=route.duration
-  $('cruisePlay').textContent=arrived?'다시 출항':playing?'일시 정지':'계속 이동'
+  playLabel($('cruisePlay'),arrived?'다시 출항':playing?'일시 정지':'계속 이동')
   $('cruiseRate').textContent=rate+'×'
   $('cruisePrev').disabled=p.distance<2
   $('cruiseNext').disabled=!p.next
@@ -157,7 +174,7 @@ export function riverCruise({scene,nav,update,prepare,enabled,height}){
   $('cruiseDistance').textContent=(p.distance/1000).toFixed(1)+' / '+(route.length/1000).toFixed(1)+' km'
   seek.value=time
   seek.setAttribute('aria-valuetext',Math.floor(time/60)+'분 / '+route.minutes+'분')
-  if(playing)update()
+  if(playing&&!controls.editing)update()
   // Forward view follows the boat. At a selected stop, fit both bankside
   // landmark and boat, without rotating or panning the user's city map.
   const target=bankFor(focus),ratio=innerWidth/innerHeight

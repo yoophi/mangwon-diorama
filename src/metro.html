@@ -180,6 +180,16 @@ body.panning #scene{cursor:move}
 #routeEditor strong{font-size:16px;margin:0 5px}
 #routeStats{margin-right:auto;font-size:12px}
 #walkDone{font-size:21px}
+#routeEditor.motor{width:min(390px,94vw)}
+#routeEditor.motor small{min-height:2.9em}
+#routeEditor.motor #walkNote{color:#345876}
+#routeEditor.motor strong{white-space:nowrap}
+#walkMarks.motor{--active:#165789}
+#walkMarks.motor>button:last-of-type:not(:first-of-type){background:#ad472d}
+#walkMarks.motor.pending polyline{stroke-dasharray:5 7}
+#driveOptions{margin:4px;font-size:12px;color:#375e70}
+#driveOptions select{color:inherit;border:0;height:32px;border-radius:14px;padding:0 6px;background:#e5eff4;font:inherit}
+#mapMenu .shortcuts:has(#drive:not([hidden])) #timeToggle{grid-column:1/-1;min-height:36px;flex-direction:row}
 #walkExample{background:#e4efe7;color:#245749}
 .editingWalk :is(#mapControls,#labels,#selection,#debugPanel){display:none}
 .editingWalk #scene{cursor:crosshair}
@@ -193,26 +203,13 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal)>:is(#mapControls,#clock,#rail,#labels
 #lookPad{touch-action:none;cursor:grab;outline:none}
 #lookPad:active{cursor:grabbing}
 #walkWaiting{display:grid;place-items:center;text-align:center;padding:18px;word-break:keep-all;background:#e6efeb;pointer-events:none}
-#walkTop{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-#walkTop>div{display:flex;align-items:center;padding:4px;pointer-events:auto}
-#walkRegion{padding:0 15px;border-left:1px solid #17373730;white-space:nowrap}
-#walkDock{position:absolute;left:50%;transform:translateX(-50%);bottom:max(var(--pad),env(safe-area-inset-bottom));padding:13px 17px 11px;border-radius:23px;width:min(455px,94vw)}
-#walkDock>div{display:flex;justify-content:space-between;align-items:center}
-#walkDock small,#walkMeters{font-size:12px;color:#486461}
-#walkSeek{width:100%;margin:3px 0 5px;accent-color:var(--active);cursor:pointer}
-#birdAngle{display:flex;align-items:center;gap:6px;font-size:12px;color:#365550;min-width:0;margin:0 7px}
-#birdTilt{accent-color:var(--active);width:96px;min-width:0;cursor:pointer;margin:0;height:28px}
-#birdDegrees{width:27px;text-align:right;flex:none}
-@media(max-width:430px){#birdAngle span{display:none}#birdTilt{width:68px}}
-#walkSpeed,#walkReset{background:#e6efeb;min-width:52px}
-@media(max-width:680px){#walkRegion{max-width:26vw;text-overflow:ellipsis;overflow:hidden;padding:0 8px}#walkDock small{display:none}#walkDock{max-width:365px}#routeEditor>div{gap:2px}}
-@media(max-width:430px){#walkTop button{padding:0 8px}#walkRegion{max-width:20vw}}
-@media(max-width:370px){#walkRegion{display:none}#routeEditor button{padding:0 4px;font-size:11px}}
+body{--exit-top:max(var(--pad),env(safe-area-inset-top));--exit-right:max(var(--pad),env(safe-area-inset-right))}
+@media(max-width:680px){#routeEditor>div{gap:2px}}
+@media(max-width:370px){#routeEditor button{padding:0 4px;font-size:11px}}
 .walkerSize{font-size:13px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
 #routeEditor .walkerSize{margin:2px 4px 5px}
 .walkerSize select{padding:6px 9px;border:none;background:#e4efe7;color:#194c48;font:inherit;border-radius:15px;cursor:pointer}
-#rideInfo{position:absolute;top:calc(var(--pad) + 57px);left:var(--pad);padding:5px 12px 5px 5px}
-@media(max-width:680px){#rideInfo{top:calc(var(--pad) + 48px)}.walkerSize{font-size:12px}}
+@media(max-width:680px){.walkerSize{font-size:12px}}
 #labels button.station,#results button.station{gap:3px;background:#fffefa;color:#132d32;border:1px solid #26434655;font-weight:750}
 #labels button.station{padding:4px 9px 4px 5px;border-radius:15px}
 #labels button.station:hover,#results button.station:hover{outline:2px solid #184843}
@@ -233,7 +230,7 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal)>:is(#mapControls,#clock,#rail,#labels
 #subwayClose{font-size:20px;padding:0;width:36px}
 #trainTools:has(#lineKey[hidden]),.editingWalk #trainTools{display:none}
 #train{font-size:13px;min-height:35px;background:#1b514b;color:white}
-#trainFields,#trainDock>div,#trainTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#trainFields{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #trainFields label{flex:1;min-width:0;font-size:12px}
 #trainFields input{display:block;margin-top:5px;width:100%;font-size:16px;border:1px solid #17373744;border-radius:12px;padding:10px}
 #trainSwap{padding:0 9px;align-self:end;font-size:20px}
@@ -242,44 +239,29 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal)>:is(#mapControls,#clock,#rail,#labels
 #trainOptions button{gap:3px;padding:0 10px}
 #trainSummary{font-size:16px;margin-bottom:7px}
 #trainLegs li{border-left:5px solid var(--line);margin:9px 0;padding:2px 10px}
-#trainLegs small,#trainNote,#trainDock small{display:block;color:#506560;font-size:12px}
+#trainLegs small,#trainNote{display:block;color:#506560;font-size:12px}
 #trainStart,#trainPlay{background:var(--active);color:white}
 #trainActions{display:flex;gap:8px}
 #trainActions button{flex:1;min-height:44px}
 #trainGpsStart{color:#07564a;background:#e2f1ec}
-#trainGps{min-height:34px;padding:0 11px;font-size:13px;background:#e4f1ed;color:#07594d}
+#trainGps{min-height:44px;padding:0 11px;font-size:13px;background:#e4f1ed;color:#07594d}
 #trainGps[aria-pressed=true]{background:#1766ce;color:#fff}
 #trainGpsStatus{margin-bottom:6px;color:#80511a;font-size:13px}
 .usingGps :is(#trainPlay,#trainRate,#trainSeek){display:none}
-@media(max-width:420px){#trainActions button{font-size:12px;padding:0 6px}#trainDock #trainGps{font-size:12px;padding:0 6px}#trainDock #trainTilt{width:44px}}
+@media(max-width:420px){#trainActions button{font-size:12px;padding:0 6px}}
 #trainHud,#trainPad,#trainPath{position:fixed;inset:0}
 #trainHud{z-index:6;font-variant-numeric:tabular-nums}
 #trainPad{touch-action:none;cursor:grab;outline:none}
 #trainPath{width:100%;height:100%;pointer-events:none}
-#trainTop{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad)}
+#trainLine{overflow:hidden;text-overflow:ellipsis}
 #trainLine{border-bottom:5px solid var(--line);padding:8px 14px;white-space:nowrap}
-#trainDock{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);width:min(460px,95vw);border-radius:21px;padding:12px 16px;background:#fffef9f7}
-#trainDock input{accent-color:var(--active);margin:4px 0;cursor:pointer}
-#trainDock label{display:flex;align-items:center;gap:5px;white-space:nowrap}
-#trainSeek{width:100%}
-#trainTilt{width:clamp(45px,16vw,105px)}
-#trainDock>div:last-child{margin-top:8px}
 #trainNext{font-size:15px}
 #trainVelocity{white-space:nowrap}
-#trainRate{background:#e0eee8;min-width:50px}
-@media(max-width:520px){#trainDock{padding:10px 12px}#trainHud button{padding:0 7px}#trainLine{padding:6px 9px}#trainNext{font-size:13px}#trainDock small{font-size:11px}}
-@media(max-width:360px){
- #trainHud #trainDock button{padding:0 4px;font-size:12px}
- #trainDock #trainRate{min-width:33px}
- #trainDock>div:last-child{gap:2px}
- #trainLine{font-size:12px;overflow:hidden;text-overflow:ellipsis}
-}
 #trainPin{position:absolute;left:50%;top:50%;width:36px;height:50px;transform:translate(-50%,-100%);pointer-events:none}
-#trainVisibility{position:absolute;top:calc(var(--pad) + 54px);left:50%;transform:translateX(-50%);gap:3px}
 [data-rail-toggle]{font-size:12px;min-height:33px;padding:0 11px}
 [data-rail-toggle]:before{content:"";width:10px;height:10px;border:1px solid #81918c;border-radius:50%}
 [data-rail-toggle][aria-pressed=true]:before{border:0;border-radius:0;width:5px;height:9px;margin:0 3px 3px 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-@media(max-width:420px){#trainTools{gap:4px}#trainTools button,#lineChoice{padding:0 8px;font-size:12px;min-height:33px}#trainVisibility{top:calc(var(--pad) + 46px)}}
+@media(max-width:420px){#trainTools{gap:4px}#trainTools button,#lineChoice{padding:0 8px;font-size:12px;min-height:33px}}
 #findPlaces :is(#fireTabs,#patrolTabs)[hidden]{display:none}
 #findPlaces :is(#fireTabs,#patrolTabs){margin:10px 0 0}
 #findPlaces .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
@@ -374,17 +356,6 @@ body:is(.editingWalk,.onFoot,.onTrain,.onCruise,.onDal) #campusReview,body:has(#
 .roundTrip,.walkPass{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:30px;margin:0 7px;color:var(--active);font-size:13px;cursor:pointer}
 .roundTrip input,.walkPass input{margin:0;width:16px;height:16px;accent-color:var(--active);cursor:pointer}
 .walkPass{margin:0;white-space:nowrap}
-#rideInfo .walkPass{border-left:1px solid #17373730;padding-left:9px}
-@media(max-width:480px){
- #rideInfo{display:grid;grid-template-columns:auto auto;gap:0 6px;padding:5px 10px 2px 5px;border-radius:19px}
- #rideInfo .walkPass{grid-column:1/-1;border:0;padding-left:7px;font-size:12px}
- #rideInfo select{max-width:112px}
-}
-@media(max-width:365px){
- #rideInfo{grid-template-columns:auto;justify-items:start}
- #ridePace{padding:2px 0 0 7px}
-}
-#walkNext{margin-right:auto}
 #cruisePlace{min-width:0}
 #cruisePoint{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:390px){.roundTrip{margin:0 3px;font-size:12px;gap:3px}#walkMeters{font-size:11px}}
@@ -484,11 +455,7 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #coursePreview,body:has(
 #cruiseHud{z-index:6;font-variant-numeric:tabular-nums}
 #cruisePad{touch-action:none;cursor:grab;outline:none}
 #cruisePad:active{cursor:grabbing}
-#cruiseHeader{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:5px}
-#cruiseHeader label{display:flex;align-items:center;gap:9px;padding:6px 12px;color:#155654}
-#cruiseHeader b{font-size:12px;border-right:1px solid #b7cec9;padding-right:10px}
-#cruiseRoute{color:#123839;background:transparent;border:none;font:inherit;max-width:46vw;height:30px;cursor:pointer}
-#busStops{position:absolute;top:calc(max(var(--pad),env(safe-area-inset-top)) + 58px);left:50%;transform:translateX(-50%);width:min(520px,96vw);display:flex;padding:5px 4px;border-radius:18px}
+#busStops{display:flex;gap:1px}
 #busStops button{flex:1;min-width:0;position:relative;font-size:clamp(10px,3.2vw,13px);padding:19px 0 4px;min-height:42px;border-radius:12px;white-space:nowrap;color:#425c70;display:block}
 #busStops button:before,#busStops button:after{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:#2661b9}
 #busStops button:first-child:before{left:50%}
@@ -498,35 +465,14 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #coursePreview,body:has(
 #busStops button[aria-current]{color:#0752ad;background:#dceeff}
 #busStops button[aria-current]:after{background:#1259bc;box-shadow:0 0 0 3px #96c8ff}
 #busInfo{font-size:12px;color:#174f8e;padding:0 4px 4px;min-height:28px}
-#busInfo #busSkip{font-size:12px;padding:0 8px;min-height:26px;background:#dceeff;color:#09458e}
+#busInfo #busSkip{font-size:12px;padding:0 8px;min-height:44px;background:#dceeff;color:#09458e}
 #busClock{color:#496177}
-@media(max-width:840px){
- body.onCruise:has(#busStops:not([hidden])) #travelStamp{top:calc(max(var(--pad),env(safe-area-inset-top)) + 119px)}
-}
-@media(max-height:440px){#busStops{top:53px;padding:0 4px}}
-#cruiseDock{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);width:min(476px,96vw);padding:10px 15px;border-radius:21px}
-#cruiseDock>div{display:flex;align-items:center;justify-content:space-between;gap:3px}
-#cruiseDock button{padding:0 10px;min-height:34px;background:#eaf2f0}
-#cruiseDock #cruisePlay{background:#0a685e;color:white;min-width:79px}
-#cruiseDock :is(#cruisePrev,#cruiseNext){font-size:22px;width:34px}
 #cruisePlace{position:relative;display:flex;align-items:center;margin-right:auto;gap:4px;cursor:pointer;border-radius:10px;padding:6px 4px}
 #cruisePlace:focus-within{outline:2px solid #08776b}
 #cruisePlace:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin-top:-3px}
 #cruisePlaces{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #cruisePoint{font-size:15px;white-space:nowrap}
 #cruiseDistance{color:#53716b;font-size:12px}
-#cruiseDock input{accent-color:#08776b;cursor:pointer}
-#cruiseSeek{display:block;width:100%;margin:4px 0 9px}
-#cruiseTilt{width:clamp(54px,17vw,100px);vertical-align:middle}
-#cruiseDock label{white-space:nowrap;font-size:12px}
-@media(max-width:480px){
- #cruiseHeader label{gap:4px;padding:5px 8px}#cruiseHeader b{padding-right:4px}
- #cruiseHud button{font-size:12px;padding:0 8px}#cruisePoint{font-size:13px}
- #cruiseDock{padding:9px}#cruiseDock #cruisePlay{min-width:66px}
- #cruiseDock :is(#cruisePrev,#cruiseNext){width:28px}
- #cruiseDistance{font-size:11px}
-}
-@media(max-height:440px){#cruiseDock{bottom:6px;padding:5px 10px}#cruiseHeader{top:6px}#cruiseSeek{margin:1px 0}}
 #mapMenu .skyViews{display:grid;grid-template-columns:.85fr 1.05fr 1.1fr;gap:4px;margin-top:6px}
 #mapMenu .skyViews button{display:flex;flex-direction:column;gap:4px;padding:8px 1px;background:#203952;color:white;font-size:13px;border-radius:14px}
 #mapMenu .skyViews svg{color:#ffd384}
@@ -627,6 +573,98 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(
  #mapLegend{width:176px;padding:7px 10px;top:calc(var(--pad) + 61px)}
  body:has(:is(#selection,#resultNav,#lineKey):not([hidden])) #mapLegend{display:none}
 }
+body:has(#driveHud)>:not(#driveHud,#scene){display:none!important}
+#driveHud{touch-action:none;position:fixed;inset:0;z-index:8;color:white;font-variant-numeric:tabular-nums;--edge:clamp(12px,2vw,30px)}
+#driveHud.chase{cursor:ns-resize}
+#driveHud .tourDock{cursor:default}
+#driveWait{position:absolute;border-radius:18px;background:#102d31ec}
+#driveWait{left:50%;top:48%;transform:translate(-50%,-50%);padding:10px 18px}
+.driveMap{position:absolute;right:var(--edge);top:calc(var(--exit-top) + 54px);width:clamp(126px,21vw,238px);aspect-ratio:1.26;background:#eee;border:3px solid #fffffff2;border-radius:21px;overflow:hidden;box-shadow:0 6px 24px #09293f44;padding:0}
+.driveMap canvas{position:absolute;inset:0;width:100%;height:100%}
+.driveMap b,.driveMap span{position:absolute;background:#102d31eb;color:white;border-radius:16px}
+.driveMap b{top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;font-size:19px}
+.driveMap b:after{content:'N';position:absolute;top:-4px;font-size:10px;color:#fff;text-shadow:0 1px 3px #000}
+.driveMap span{bottom:5px;font-size:11px;padding:3px 9px}
+.overhead .driveMap{inset:0;width:100%;height:100%;background:transparent;border:none;border-radius:0}
+.overhead .driveMap b{top:calc(var(--exit-top) + 54px);right:var(--exit-right)}
+.overhead :is(.driveMap span,.driveHood),.chase .driveHood{display:none}
+.driveHood{position:absolute;bottom:0;height:10%;width:100%;background:linear-gradient(#556570,#29363c 18%,#111e25 26%,#0d151b);border-radius:50% 50% 0 0/40% 40% 0 0;box-shadow:0 -2px 0 #839aa7}
+/* Shared tour chrome. The canvas and camera gesture pads stay active in clean mode. */
+body{--tour-left:max(var(--pad),env(safe-area-inset-left));--tour-bottom:max(14px,env(safe-area-inset-bottom))}
+.tourBadge,.tourDock,button.tourExit,button.tourToggle{position:absolute;z-index:2;color:#173737}
+.tourBadge{left:var(--tour-left);top:var(--exit-top);display:flex;gap:10px;align-items:center;min-height:44px;max-width:calc(100% - var(--tour-left) - var(--exit-right) - 106px);padding:0 15px;pointer-events:none;white-space:nowrap;overflow:hidden}
+.tourBadge span{font-size:13px;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #17373733;padding-left:10px}
+button.tourExit,button.tourToggle{top:var(--exit-top);right:var(--exit-right);width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;pointer-events:auto;z-index:4}
+button.tourToggle{right:calc(var(--exit-right) + 52px)}
+button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
+.tourToggle svg,.tourActions svg{width:20px;height:20px}
+.tourDock :focus-visible,button.tourExit:focus-visible,button.tourToggle:focus-visible{outline:3px solid #ffad54;outline-offset:2px}
+.tourClean :is(.tourDock,.tourBadge,.tourExit,#driveWait,#walkWaiting,#trainPath,.driveMap b),.tourClean:not(.overhead) .driveMap,body:has(.tourClean:not([hidden])) #travelStamp{display:none!important}
+.tourClean button.tourToggle{right:var(--exit-right);color:white;background:#102d33c9;border-color:#ffffff70}
+.tourClean button.tourToggle:hover{background:#173737}
+.tourClean.usingGps button.tourToggle:after{content:'';position:absolute;top:-1px;right:0;width:9px;height:9px;background:#8be4ff;border:2px solid #12333b;border-radius:50%}
+.tourDock{--active:#006b58;bottom:var(--tour-bottom);left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - var(--exit-top) - 56px - var(--tour-bottom));border-radius:20px;padding:13px 17px;background:#fffefbfa;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.tourDock.expanded{width:min(394px,calc(100vw - 24px))}
+.tourDock.expanded>:not(.tourCamera,.tourRoute){display:none}
+.tourStatus,.tourRow,.tourActions,.tourSheetTop,.tourLenses,.tourCamera label{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tourStatus strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tourStatus small,.tourDock small{font-size:12px;color:#466160;white-space:nowrap}
+.tourStatus small:last-child{flex:none}
+.tourDock input[type=range]{display:block;width:100%;cursor:pointer;min-width:0;accent-color:var(--active);height:28px;margin:0;touch-action:none}
+.tourDock input.tourSeek{margin-bottom:3px}
+.tourDock button,#sailPlan button{min-height:44px;padding:0 13px;background:#ecf3ef;border-radius:12px}
+.tourDock button:hover{background:#dcebe5}
+.tourDock button[aria-pressed=true],.tourActions button:first-child,#sailStart{background:var(--active);color:white}
+.tourActions button:first-child{width:44px;border-radius:50%;padding:0;flex:none}
+.tourActions button:nth-child(2){min-width:53px;font-variant-numeric:tabular-nums}
+.tourSheetTop{font-size:16px}
+.tourSheetTop button,#sailClose{font-size:14px;color:var(--active);min-width:44px}
+.tourCamera,.tourRoute{display:grid;gap:10px}
+.tourCamera label{min-height:38px;font-size:13px;white-space:nowrap;gap:12px}
+.tourCamera output{min-width:42px;text-align:right}
+.tourLenses button,.tourRow button{flex:1;padding:0 6px}
+.tourRoute select,#sailRoute{border:0;background:#ecf3ef;color:#174943;border-radius:11px;min-height:44px;padding:0 10px;font:inherit;cursor:pointer}
+.tourRoute .walkerSize{justify-content:space-between}
+.tourRoute :is(.walkPass,.roundTrip){min-height:44px}
+.tourActions button:last-child,.tourActions button:nth-last-child(2){gap:7px}
+.tourCamera .tourZoom{display:flex;align-items:center;gap:8px;font-size:13px}
+.tourZoom button{min-width:44px;font-size:19px}
+.tourZoom button:first-child{margin-left:auto}
+#sailPlan{width:min(92vw,390px);padding:16px;max-height:90dvh}
+#sailRoute,#sailStart{width:100%}
+#sailRoute{margin-top:12px}
+#sailSummary{font-size:14px;color:#436460}
+#sailPlan #sailStart{background:var(--active);color:white}
+#driveHud .driveMap{right:var(--exit-right)}
+#driveHud.overhead .driveMap{right:0}
+#driveHud .driveHood{pointer-events:none}
+@media(max-width:540px){
+ .tourDock{padding:10px 12px}
+ .tourDock button{padding:0 9px;font-size:13px}
+ .tourStatus strong,.tourBadge{font-size:13px}
+ .tourStatus small{font-size:11px}
+ .tourActions button:nth-child(2){min-width:44px}
+ .tourActions button:nth-last-child(-n+2) svg{display:none}
+ .tourCamera small{white-space:normal}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{--tour-bottom:max(9px,env(safe-area-inset-bottom))}
+ .driveMap{width:116px}
+ .tourDock{padding:9px 13px}
+ .tourDock:not(.expanded){width:min(686px,calc(100vw - var(--tour-left) - var(--exit-right)));display:grid;grid-template-columns:1fr auto;column-gap:18px;align-items:center}
+ .tourDock:not(.expanded)>:not(.tourActions){grid-column:1}
+ .tourDock:not(.expanded)>.tourActions{grid-column:2;grid-row:1/5}
+ .tourActions button{padding:0 9px;font-size:13px}
+ .tourStatus strong{font-size:13px}
+ .tourCamera,.tourRoute{gap:5px}
+ .tourDock.expanded{left:var(--tour-left);transform:none}
+ body:has(.tourDock.expanded:not([hidden])) #travelStamp{display:none}
+}
+@media(max-width:700px) and (max-height:520px){
+ .tourActions button:nth-last-child(-n+2) svg{display:none}
+ .tourDock:not(.expanded){column-gap:6px}
+ .tourStatus{flex-wrap:wrap}
+}
 </style><link rel="stylesheet" href="./clock.css?v=2"></head><body>
 <canvas id="scene" tabindex="0" aria-label="서울 전체 3D 지도"></canvas><svg id="hydroView" hidden aria-label="국토지리정보원 하천 벡터 지도"><g><rect fill="#f7f4eb"/><path id="hydroGrid" hidden/></g></svg><small id="hydroSource">브이월드 · 국토지리정보원 · CC BY</small><canvas id="ngiiPlane" hidden aria-hidden="true"></canvas>
 <button id="ngiiNotice" hidden disabled></button><svg id="guLines" aria-hidden="true"></svg><div id="labels"></div>
@@ -669,6 +707,7 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(
   <div class="shortcuts">
    <button id="modelLayers"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-layer-label>레이어</span></button>
    <button id="walk" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="3.5" r="1.7"/><path d="m4 12 3-4 5-1 4 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg>걷기</button>
+   <button id="drive" aria-pressed="false" disabled hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-6h12l2 6m-16 0h16l2 3v5H2v-5zM5 18v2m14-2v2M5 14h2m10 0h2"/></svg>드라이브</button>
    <button id="subway" aria-controls="scene trainTools" aria-pressed="false" title="실제 선로를 따라 그린 노선 보기"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M10 6h4M8 14.5h.1m7.9 0h.1M8 18l-3 4m11-4 3 4"/></svg>지하철</button>
    <button id="cruise" disabled aria-label="한강 유람선 투어"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12l9-3 9 3-3 6-6-2-6 2zM6 11V6h12v5M10 6V3h4v3M2 21l5-1 5 1 5-1 5 1"/></svg>유람선</button>
    <button id="riverBus" disabled aria-label="한강버스 투어"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14h18l-4 4H5zM5 14V7h13l2 7M5 10h14M9 7V4h5v3M2 21l5-1 5 1 5-1 5 1"/></svg>한강버스</button>
@@ -727,29 +766,38 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(
  </svg>
  <div id="courseInfo" class="glass">
   <div aria-live="polite"><strong id="courseEnds"></strong><small id="courseLength"></small></div>
-  <button id="courseStart"><i aria-hidden="true"></i>걷기 시작</button>
+  <button id="courseStart"><i aria-hidden="true"></i>출발</button>
  </div>
 </section>
 <div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><button id="courseBrowse" aria-haspopup="dialog">추천 산책</button><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
  <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span><label class="walkPass" title="체크하면 건물을 우회하지 않고 원래 경로를 따라갑니다"><input id="walkPass" type="checkbox">건물 통과 허용</label></div>
+ <div id="driveOptions" hidden><span>큰길 우선 · 40 km/h · 32배속</span>
+  <label>시점 <select id="driveLens"><option value="chase">3D</option><option value="cockpit">운전석</option><option value="bird">버드뷰</option><option value="map">90° 지도</option></select></label>
+ </div>
  <small id="walkNote" role="status">지도 클릭으로 추가 · 선 또는 ＋로 중간점 삽입 · 번호 드래그</small>
- <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>걷기 시작</button></div>
+ <div><button id="walkExample">망원시장 예시</button><button id="walkUndo">한 점 취소</button><button id="walkClear">초기화</button><button id="walkStart" disabled>출발</button></div>
 </section>
 <section id="walkHud" aria-label="걷기 모드" hidden>
  <div id="lookPad" tabindex="0" aria-label="드래그로 둘러보기, 휠로 줌"></div>
  <div id="walkWaiting" role="status">거리 모형을 불러오는 중…</div>
- <div id="walkTop">
-  <div class="glass"><button id="walkMap">‹ 경로 편집</button><strong id="walkRegion"></strong></div>
-  <div class="glass pill"><button id="walkRear">후방</button><button id="walkFirst">1인칭</button><button id="walkBird">버드뷰</button></div>
- </div>
- <div id="rideInfo" class="walkerSize glass"><select id="rideSize" aria-label="이동 중 모드와 키"></select><span id="ridePace"></span><label class="walkPass" title="체크하면 건물을 우회하지 않고 원래 경로를 따라갑니다"><input id="ridePass" type="checkbox">건물 통과 허용</label></div>
- <div id="walkDock" class="glass">
-  <div><strong id="walkNext"></strong><label class="roundTrip" title="양 끝에서 돌아서 같은 경로를 반복합니다"><input id="walkRoundTrip" type="checkbox">왕복</label><span id="walkMeters"></span></div>
-  <input id="walkSeek" type="range" min="0" max="1" step="any" value="0" aria-label="산책 위치"/>
-  <div><button id="walkPlay"></button><button id="walkSpeed" aria-label="걷기 배속"></button><small id="walkHelp">드래그로 둘러보기 · 휠로 줌</small>
-   <label id="birdAngle" hidden><span>각도</span><input id="birdTilt" type="range" min="10" max="90" value="60" aria-label="버드뷰 각도"><b id="birdDegrees">60°</b></label><button id="walkReset">정면</button></div>
+ <div class="glass tourBadge">걷기 <span id="walkRegion"></span></div>
+ <div id="walkDock" class="tourDock glass">
+  <div class="tourStatus"><strong id="walkNext"></strong><small id="walkMeters"></small></div>
+  <input class="tourSeek" id="walkSeek" type="range" min="0" max="1" step="any" value="0" aria-label="산책 위치">
+  <div class="tourActions"><button id="walkPlay"></button><button id="walkSpeed" aria-label="걷기 배속"></button></div>
+  <div class="tourCamera" hidden>
+   <div class="tourLenses"><button id="walkRear">후방</button><button id="walkFirst">1인칭</button><button id="walkBird">버드뷰</button></div>
+   <label id="birdAngle" hidden>각도<input id="birdTilt" type="range" min="10" max="90" value="60" aria-label="버드뷰 각도"><b id="birdDegrees">60°</b></label>
+   <small id="walkHelp">드래그로 둘러보기 · 휠 또는 두 손가락으로 확대</small>
+   <button id="walkReset">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <div class="walkerSize"><select id="rideSize" aria-label="이동 중 모드와 키"></select><span id="ridePace"></span></div>
+   <div class="tourRow"><label class="walkPass"><input id="ridePass" type="checkbox">건물 통과 허용</label><label class="roundTrip"><input id="walkRoundTrip" type="checkbox">왕복</label></div>
+   <button id="walkMap">경로 편집</button>
+  </div>
  </div>
 </section>
 <div id="explain" class="glass" hidden>0 m<i></i>820 m</div>
@@ -839,7 +887,7 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(
  <div id="trainOptions" hidden></div>
  <p id="trainSummary" role="status"></p><ol id="trainLegs"></ol>
  <p id="trainNote"></p>
- <div id="trainActions"><button id="trainStart">버드뷰로 출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
+ <div id="trainActions"><button id="trainStart">출발</button><button id="trainGpsStart">GPS로 내 위치 보기</button></div>
 </section></dialog>
 <section id="dalHud" aria-label="서울 360도 전망" hidden>
  <div id="dalPad" tabindex="0" aria-label="드래그 또는 방향키로 둘러보기, 휠이나 두 손가락으로 확대"></div>
@@ -867,38 +915,54 @@ body:is(.onFoot,.onTrain,.onCruise,.onDal,.editingWalk) #mapLegend,body:has(:is(
   </div>
  </div>
 </section>
+<dialog id="sailPlan" aria-labelledby="sailName">
+ <div class="tourSheetTop"><strong id="sailName"></strong><button id="sailClose" aria-label="닫기">×</button></div>
+ <select id="sailRoute" aria-label="운항 경로"></select>
+ <p id="sailSummary"></p>
+ <button id="sailStart">출발</button>
+</dialog>
 <section id="cruiseHud" aria-label="한강 수상 투어" hidden>
  <div tabindex="0" id="cruisePad" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
- <div id="cruiseHeader">
-  <label class="glass"><b id="cruiseKind">유람선</b><select id="cruiseRoute" aria-label="투어 코스 선택"></select></label>
-  <button class="glass" id="cruiseExit">지도 복귀</button>
- </div>
- <nav class="glass" id="busStops" aria-label="한강버스 선착장" hidden></nav>
- <div class="glass" id="cruiseDock">
-  <div id="busInfo" hidden><span id="busLeg"></span><button id="busSkip" hidden>대기 건너뛰기</button><time id="busClock"></time></div>
-  <div><button id="cruisePrev" aria-label="이전 명소 또는 선착장">‹</button><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="명소 또는 선착장으로 이동"></select></label><label class="roundTrip" title="도착하면 유람선은 같은 코스를 반복하고 한강버스는 반대 방향으로 출항합니다"><input id="cruiseRoundTrip" type="checkbox">왕복</label><span id="cruiseDistance"></span><button id="cruiseNext" aria-label="다음 명소 또는 선착장">›</button></div>
-  <input id="cruiseSeek" type="range" min="0" step="0.1" aria-label="수상 투어 진행 위치">
-  <div><button id="cruisePlay">일시 정지</button><button id="cruiseRate" title="재생 속도">16×</button>
-   <label>각도 <input id="cruiseTilt" type="range" min="12" max="90"></label><button id="cruiseView">시점 초기화</button></div>
+ <div class="tourBadge glass"><b id="cruiseKind"></b><span id="cruiseName"></span></div>
+ <div class="glass tourDock" id="cruiseDock">
+  <div id="busInfo" class="tourStatus" hidden><span id="busLeg"></span><button id="busSkip" hidden>대기 건너뛰기</button><time id="busClock"></time></div>
+  <div class="tourStatus"><label id="cruisePlace"><strong id="cruisePoint" aria-live="polite"></strong><select id="cruisePlaces" aria-label="명소 또는 선착장으로 이동"></select></label><small id="cruiseDistance"></small></div>
+  <input class="tourSeek" id="cruiseSeek" type="range" min="0" step="0.1" aria-label="수상 투어 진행 위치">
+  <div class="tourActions"><button id="cruisePlay"></button><button id="cruiseRate" title="재생 속도">16×</button></div>
+  <div class="tourCamera" hidden>
+   <label>버드뷰 각도<input id="cruiseTilt" type="range" min="12" max="90"></label>
+   <button id="cruiseView">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <select id="cruiseRoute" aria-label="투어 코스 선택"></select>
+   <nav id="busStops" aria-label="한강버스 선착장" hidden></nav>
+   <div class="tourRow"><button id="cruisePrev" aria-label="이전 명소 또는 선착장">‹ 이전</button><label class="roundTrip"><input id="cruiseRoundTrip" type="checkbox"><span id="cruiseRepeat"></span></label><button id="cruiseNext" aria-label="다음 명소 또는 선착장">다음 ›</button></div>
+  </div>
  </div>
 </section>
 <section id="trainHud" hidden aria-label="지하철 버드뷰">
  <div id="trainPad" tabindex="0" aria-label="드래그로 회전과 각도 조절, 휠로 확대"></div>
  <canvas id="trainPath" aria-hidden="true"></canvas>
  <div id="trainPin" role="img" aria-label="지하철 현재 위치"></div>
- <div id="trainVisibility" class="glass pill" role="group" aria-label="지하철 이동 표시 설정">
-  <button data-rail-toggle="pin" aria-pressed="true">위치 핀</button>
-  <button data-rail-toggle="lines" aria-pressed="true">노선 표시</button>
-  <button data-rail-toggle="names" aria-pressed="true">역명</button>
- </div>
- <div id="trainTop"><button id="trainBack" class="glass">‹ 경로 변경</button><div class="glass" id="trainLine"></div><button class="glass" id="trainExit">지도 복귀</button></div>
- <div id="trainDock" class="glass">
+ <div class="glass tourBadge" id="trainLine"></div>
+ <div id="trainDock" class="tourDock glass">
   <div id="trainGpsStatus" role="status" hidden></div>
-  <div><strong id="trainNext"></strong><small id="trainVelocity"></small></div>
-  <input type="range" id="trainSeek" step="any" min="0" aria-label="운행 시간">
-  <div><span id="trainTime"></span><small id="trainDestination"></small></div>
-  <div><button id="trainGps" aria-pressed="false" title="기기 위치로 전환하거나 모의 운행으로 돌아가기">GPS 위치</button><button id="trainPlay">일시 정지</button><button id="trainRate">1×</button>
-  <label>각도 <input id="trainTilt" type="range" min="10" max="90"></label><button id="trainReset">초기화</button></div>
+  <div class="tourStatus"><strong id="trainNext"></strong><small id="trainVelocity"></small></div>
+  <div class="tourStatus"><small id="trainTime"></small><small id="trainDestination"></small></div>
+  <input type="range" class="tourSeek" id="trainSeek" step="any" min="0" aria-label="운행 시간">
+  <div class="tourActions"><button id="trainPlay"></button><button id="trainRate">1×</button></div>
+  <div class="tourCamera" hidden>
+   <label>버드뷰 각도<input id="trainTilt" type="range" min="10" max="90"></label>
+   <button id="trainReset">시점 초기화</button>
+  </div>
+  <div class="tourRoute" hidden>
+   <div id="trainVisibility" class="tourRow" role="group" aria-label="지하철 이동 표시 설정">
+    <button data-rail-toggle="pin" aria-pressed="true">위치 핀</button>
+    <button data-rail-toggle="lines" aria-pressed="true">노선 표시</button>
+    <button data-rail-toggle="names" aria-pressed="true">역명</button>
+   </div>
+   <div class="tourRow"><button id="trainBack">경로 변경</button><button id="trainGps" aria-pressed="false" title="기기 위치로 전환하거나 모의 운행으로 돌아가기">GPS 위치</button></div>
+  </div>
  </div>
 </section>
 <div id="status" class="glass" role="status">서울 지형을 불러오는 중</div>

@@ -1,3 +1,4 @@
+import {tourControls,playLabel} from './tour-controls.js'
 import {birdPad} from './bird-pad.js'
 import {trainPin} from './train-pin.js'
 import {clamp} from './metro-grid.js'
@@ -40,7 +41,7 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
   playing=false;last=undefined
   gps.start()
  }
- $('trainGps').onclick=()=>gps.active?gps.stop():locate()
+ $('trainGps').onclick=()=>{controls.close();if(gps.active)gps.stop();else locate()}
  function reset(){
   orbit.reset()
  }
@@ -52,6 +53,7 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
    stops:[...new Set(plan.steps.flatMap(s=>[s.a,s.b]))]
   }
   seek.max=plan.duration
+  controls.reset()
   hud.hidden=false;document.body.classList.add('onTrain')
   reset();pad.focus()
   if(live)locate()
@@ -68,7 +70,8 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
   if(elapsed>=plan.duration)elapsed=0
   playing=!playing;last=undefined;update()
  }
- $('trainExit').onclick=exit
+ const controls=tourControls(hud,exit,'trip',update)
+ controls.zoom(orbit.magnify)
  $('trainBack').onclick=()=>{exit();open()}
  $('trainReset').onclick=reset
  $('trainPlay').onclick=play
@@ -81,7 +84,6 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
  window.addEventListener('keydown',e=>{
   if(!active())return
   e.stopImmediatePropagation()
-  if(e.key==='Escape')exit()
   if(e.code==='Space'&&e.target===pad){e.preventDefault();if(!e.repeat)play()}
  },true)
  window.addEventListener('popstate',exit)
@@ -103,7 +105,7 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
  }
  function frame(now){
   if(gps.active)return liveFrame(now)
-  if(playing&&last!==undefined&&!document.hidden){
+  if(playing&&!controls.editing&&last!==undefined&&!document.hidden){
    elapsed=Math.min(plan.duration,elapsed+Math.min((now-last)/1000,.5)*rate)
    if(elapsed>=plan.duration)playing=false
   }
@@ -117,10 +119,10 @@ export function trainRide({nav,update,gpsOverlay,enabled,height,project,visibili
   $('trainVelocity').textContent=Math.round(kmh)+' km/h'
   $('trainTime').textContent=clock(elapsed)+' / '+clock(plan.duration)
   $('trainDestination').textContent=plan.legs.at(-1).to.name+' · 남은 '+((plan.metres-sample.distance)/1000).toFixed(1)+' km'
-  $('trainPlay').textContent=phase==='도착'?'다시 출발':playing?'일시 정지':'계속 이동'
+  playLabel($('trainPlay'),phase==='도착'?'다시 출발':playing?'일시 정지':'계속 이동')
   $('trainRate').textContent=rate+'×'
   seek.value=elapsed
-  if(playing)update()
+  if(playing&&!controls.editing)update()
   return pose(sample)
  }
  let pin

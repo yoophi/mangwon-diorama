@@ -1,3 +1,4 @@
+import {driveDemo} from './metro-drive.js'
 import {metroLayers} from './metro-layers.js'
 import {updateCompass} from './map-ui.js'
 import {loadHydro} from './ngii-water.js'
@@ -25,6 +26,7 @@ import {promptPanel} from './building-prompt.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
 import {panoramaTour} from './metro-panorama.js'
+import {solarDay} from './seoul-clock.js'
 import {timeline,applyLighting} from './metro-time.js'
 import {streaming} from './metro-stream.js'
 import {navigation} from './metro-nav.js'
@@ -37,7 +39,10 @@ const canvas=$('#scene'),status=$('#status'),layers=layerSelection(true)
 const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
-const onlyRivers=new URLSearchParams(location.search).get('rivers')==='only'
+const driving=NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
+let driveFrame
+if(driving)Object.assign(layers,preset('all'),{ngii:true,traffic:false,rivers:true})
+const onlyRivers=!driving&&new URLSearchParams(location.search).get('rivers')==='only'
 let hydro
 const ngii=ngiiRoads(update,paint)
 let nav,stream,environment,walk,ride,cruise,panorama
@@ -204,6 +209,13 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
+  if(driving||driveFrame){
+   if(driveFrame){
+    riverFrame(sun.position,environment.elapsed,layers.ground&&(!hydro||layers.rivers))
+    driveFrame(now)
+   }
+   return
+  }
   const campus=layers.ground&&!elevation&&!subway.enabled&&!walk?.editing&&!walk?.tour.active()&&!panorama?.active()&&view.span<10000?nav.campus:null
   if(environment.campus!==campus){
    environment.campus=campus
@@ -352,6 +364,18 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
+ if(driving){
+  // Dedicated test URL. Leave saved camera, GPS, lighting and layer choices alone.
+  environment={quarter:0,minutes:870,solar:solarDay('2026-04-20'),elapsed:0,ngii}
+  applyLighting(sun,sky,environment)
+  resize();paint()
+  const [data,city]=await Promise.all([load('ngii-roads/drive.json').then(r=>r.json()),streaming(scene,ground,height,update,renderer)])
+  stream=city
+  driveFrame=driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
+  status.hidden=true
+  update()
+  return
+ }
  const setLayers=layerPanel($,layers,()=>elevation?toggleRelief():paint(),undefined,waves,true,NGII_ASSETS)
  bikes=bikeControl($,update)
  controls=metroLayers($,layers,()=>elevation,toggleRelief,update)
@@ -377,7 +401,7 @@ async function start(){
   ground:mapHeight,match:p=>layers.ngii?ngii.direction(p):stream?.gpsDirection(p),roadHeight:arrowHeight})
  nav=navigation(view,{update,gpsOverlay,pick,inspectFeature,height,ground:mapHeight,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
-  if(stream&&!pending){
+  if(stream&&!pending&&!driveFrame){
    const traffic=!layers.ngii&&layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
    riverFrame(sun.position,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
@@ -391,12 +415,33 @@ async function start(){
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
  nav.refreshPlaces()
- walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,enabled:()=>layers.ground&&!elevation})
+ const drive=NGII_ASSETS.roads&&{
+  example:['망원역','강남역'].map(name=>{
+   const {x,z}=stations.find(s=>s.name===name)
+   return [x,z]
+  }),
+  prepare:()=>prepareTour({ngii:true}),
+  start(trail,initial){
+   if(driveFrame)return
+   nav.stop()
+   railSurface(null)
+   driveFrame=driveDemo({points:trail.points,segments:trail.segments,stops:trail.stops,initial,
+    scene,stream,environment,layers,renderer,update,textureCanvas,
+    onExit:edit=>{
+     driveFrame=null
+     if(edit)$('#walkStart').focus({preventScroll:true})
+     else walk.close()
+     update()
+    }})
+   update()
+  }
+ }
+ walk=walking({view,pick,project,height,ground:mapHeight,nav,update,scene,stream,drive,enabled:()=>layers.ground&&!elevation})
  nav.attachWalk(walk)
  ride=trainRide({nav,update,gpsOverlay,height,project,visibility:subway.visibility,enabled:()=>layers.ground&&!elevation})
  const enabled=()=>!walk.editing&&!walk.tour.active()&&!ride.active()&&!cruise?.active()&&!panorama?.active()&&!$('dialog').open
  function prepareTour(extra){
-  const saved={...layers},wasRelief=elevation
+  const saved={ngii:false,...layers},wasRelief=elevation
   Object.assign(layers,{ground:true,roads:true,other:true,traffic:false,...(hydro?{rivers:true}:{})},extra)
   if(wasRelief)toggleRelief()
   else paint()

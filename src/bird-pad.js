@@ -29,6 +29,7 @@ export function birdPad(pad,tilt,update){
  }
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>pointers.delete(e.pointerId)
  return {
+  magnify,
   get bearing(){return bearing},get zoom(){return zoom},
   get elevation(){return +tilt.value*Math.PI/180},
   reset(angle=0,degrees=57){bearing=angle;zoom=1;tilt.value=degrees;update()},

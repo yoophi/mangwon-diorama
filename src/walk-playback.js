@@ -1,3 +1,4 @@
+import {tourControls,playLabel} from './tour-controls.js'
 import {walkPlanner} from './walk-plan.js'
 import {advanceWalk} from './walk-route.js'
 import {preset} from './model-layers.js'
@@ -69,7 +70,8 @@ export function playback({scene,stream,update,nav,edit}){
  function refresh(){
   slider.disabled=planning||!!problem
   $('walkPlay').disabled=planning
-  $('walkPlay').textContent=planning?'확인 중…':problem?'다시 시도':atEnd()?'다시 걷기':playing?'일시 정지':'계속 걷기'
+  playLabel($('walkPlay'),planning?'확인 중…':problem?'다시 시도':atEnd()?'다시 걷기':playing?'일시 정지':'계속 걷기')
+  controls.setView(views[rig.mode].textContent)
   for(const mode of modes)views[mode].setAttribute('aria-pressed',mode===rig.mode)
   $('birdAngle').hidden=rig.mode!=='bird'
   $('walkHelp').hidden=rig.mode==='bird'
@@ -103,11 +105,12 @@ export function playback({scene,stream,update,nav,edit}){
  function start(route,selected,points=route.points){
   original=points
   course=selected
-  $('walkMap').textContent=course?'‹ 지도':'‹ 경로 편집'
+  $('walkMap').hidden=!!course
   $('walkNext').textContent=course?.name||''
   $('walkMeters').textContent=''
   nav.stop();trail=route;distance=0;returning=false;last=undefined;ready=false
   playing=true;slider.max=trail.length;slider.value=0
+  controls.reset()
   hud.hidden=false
   document.body.classList.add('onFoot')
   $('walkWaiting').hidden=false
@@ -121,7 +124,7 @@ export function playback({scene,stream,update,nav,edit}){
   planner.cancel();planning=false;problem=''
   hud.hidden=true;playing=false;pointers.clear()
   document.body.classList.remove('onFoot')
-  rig.exit();course=undefined;edit();update()
+  rig.exit();course=undefined;update()
  }
  function toggle(){
   if(planning)return
@@ -138,7 +141,9 @@ export function playback({scene,stream,update,nav,edit}){
   refresh()
  }
  function reset(){rig.reset();saveTilt();update()}
- $('walkMap').onclick=stop
+ const controls=tourControls(hud,stop,'walk',update)
+ controls.zoom(factor=>{rig.zoom(factor);update()})
+ $('walkMap').onclick=()=>{stop();edit()}
  $('walkPlay').onclick=toggle
  for(const mode of modes)views[mode].onclick=()=>switchTo(mode)
  $('walkReset').onclick=reset
@@ -179,7 +184,7 @@ export function playback({scene,stream,update,nav,edit}){
   e.stopImmediatePropagation()
   if(e.target.tagName==='SELECT'||e.code==='Space'&&e.target.closest('button,input[type=checkbox]'))return
   if((e.target===slider||e.target===tilt)&&e.key.startsWith('Arrow'))return
-  const keys={Escape:stop,Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:reset,
+  const keys={Space:toggle,KeyC:()=>switchTo(modes[(modes.indexOf(rig.mode)+1)%modes.length]),KeyR:reset,
    ArrowLeft:()=>rig.look(-25,0),ArrowRight:()=>rig.look(25,0),ArrowUp:()=>rig.look(0,-22),ArrowDown:()=>rig.look(0,22)}
   const action=keys[e.code]
   if(action){e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))action();saveTilt();update()}
@@ -188,7 +193,7 @@ export function playback({scene,stream,update,nav,edit}){
  document.addEventListener('visibilitychange',()=>{last=undefined})
  function frame(now,layers,environment){
   if(planning||problem)return null
-  const dt=last===undefined?0:clamp((now-last)/1000,0,.1)
+  const dt=controls.editing||last===undefined?0:clamp((now-last)/1000,0,.1)
   last=now
   if(playing&&ready&&!document.hidden){
    advance(dt*speed*walkingSpeed(rig.height))
@@ -202,7 +207,7 @@ export function playback({scene,stream,update,nav,edit}){
   shadowView=view;shadowLayers=layers
   view.sight=rig.follow(point,stream.floors())
   const state=stream.sync(rig.area,view,layers,false,environment,false)
-  ready=rig.place(point,returning?2*trail.length-distance:distance,playing,stream.floors(),environment.dark,stream.facades())
+  ready=rig.place(point,returning?2*trail.length-distance:distance,playing&&!controls.editing,stream.floors(),environment.dark,stream.facades())
   if(rig.mode==='bird'){
    if(tilt.valueAsNumber!==rig.tilt)tilt.value=rig.tilt
    $('birdDegrees').textContent=rig.tilt+'°'
@@ -216,7 +221,7 @@ export function playback({scene,stream,update,nav,edit}){
   $('walkNext').textContent=arrived?(course?course.name+' · 도착':'도착'):(returning?'복귀 중 · ':'')+next
   slider.value=distance
   $('walkMeters').textContent=Math.round(distance)+' / '+Math.round(trail.length)+' m'
-  if(playing&&ready)update()
+  if(playing&&ready&&!controls.editing)update()
   return ready?rig.camera:null
  }
  function render(renderer,sun,camera){
