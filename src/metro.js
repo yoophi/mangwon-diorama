@@ -210,13 +210,13 @@ function update(){
    const env=preview?{...environment,minutes:+preview}:environment
    if(preview)applyLighting(sun,sky,env)
    try{
-    riverFrame(env.minutes,env.dec,env.elapsed,!hydro||layers.rivers)
+    riverFrame(sun.position,env.elapsed,!hydro||layers.rivers)
     const lens=panorama.frame(now,layers,env)
     if(lens)renderer.render(scene,lens)
    }finally{if(preview)applyLighting(sun,sky,environment)}
    return
   }
-  riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
+  riverFrame(sun.position,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
   if(walk?.tour.active()){
    railSurface(null)
    const lens=walk.tour.frame(now,layers,environment)
@@ -374,7 +374,7 @@ async function start(){
   if(stream&&!pending){
    const traffic=!layers.ngii&&layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
-   riverFrame(environment.minutes,environment.dec,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
+   riverFrame(sun.position,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
    if(walk?.tour.active()||ride?.active()||cruise?.active()||panorama?.active()){update();return}
    if(traffic)stream.animate(layers,view,environment)
    renderDistrict(renderer,scene,camera,sun,view,layers)

@@ -1,5 +1,5 @@
 import {trafficFeed} from './traffic.js'
-import {clockKey,sceneClock,seasonOf,declination} from './seoul-clock.js'
+import {clockKey,sceneClock,seasonOf,solarDay} from './seoul-clock.js'
 import {seasons,seasonButtons,updateTime} from './map-ui.js'
 
 const $=selector=>document.querySelector(selector)
@@ -23,12 +23,12 @@ export function clockControls(change){
   traffic(live&&!document.hidden)
   const short=state.date.slice(5).replace('-','.')
   const label=live?'서울 실시간':day?'타임랩스':'수동'
-  state.dec=declination(state.date,quarter)
+  state.solar=solarDay(state.date,quarter)
   select(quarter)
   toggle.setAttribute('aria-checked',String(live))
   $('#clockMode').textContent=quarter!==seasonOf(state.date)?label+' · '+seasons[quarter]+' 선택':live?'한국 표준시':label
   if(date.value!==state.date)date.value=state.date
-  updateTime(Math.floor(minutes),.6555,state.dec)
+  updateTime(Math.floor(minutes),state.solar)
   const value=$('output').value
   if(document.activeElement!==time)time.value=value
   if(stamp){
@@ -94,7 +94,7 @@ export function clockControls(change){
  refresh()
  return {state,setTime,play,advance(dt,duration){
   clock.advance(dt,duration)
-  updateTime(Math.floor(state.minutes),.6555,state.dec)
+  updateTime(Math.floor(state.minutes),state.solar)
   if(document.activeElement!==time)time.value=$('output').value
   if(stamp)$('#timeLabel').textContent=$('output').value
  }}

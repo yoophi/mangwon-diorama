@@ -17,12 +17,32 @@ function validDate(date){
  return typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&!date.startsWith('0000')&&
   Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date
 }
-// Approximate seasonal solar tilt for the chosen day. An explicit season
-// preview uses the representative lighting from the original four presets.
+// NOAA fractional-year approximation, evaluated at local noon so the slider,
+// sky and river share a stable solar day throughout a timelapse.
+// https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+const latitude=.6555,longitude=126.98
+const previewDates=['04-15','06-21','10-15','12-21']
+export function solarDay(date,quarter=seasonOf(date)){
+ const year=date.slice(0,4)
+ const day=quarter===seasonOf(date)?date:year+'-'+previewDates[quarter]
+ const start=Date.parse(year+'-01-01')
+ const g=2*Math.PI*(Date.parse(day)-start)/(Date.parse(year+'-12-31')+86400000-start)
+ const {sin,cos}=Math
+ const eq=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g))
+ const dec=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g)
+ const noon=720-4*longitude+540-eq
+ const arc=Math.acos(-Math.tan(latitude)*Math.tan(dec))*720/Math.PI
+ return {dec,noon,dawn:noon-arc,dusk:noon+arc}
+}
 export function declination(date,quarter){
- if(quarter!==seasonOf(date))return [9,23,-10,-23][quarter]*Math.PI/180
- const days=(Date.parse(date)-Date.parse(date.slice(0,4)+'-01-01'))/86400000
- return -23.44*Math.cos(2*Math.PI*(days+11)/365.2422)*Math.PI/180
+ return solarDay(date,quarter).dec
+}
+// World axes point east, up and south. Keep the true elevation even at dusk.
+export function solarPosition({dec,noon},minutes){
+ const a=(minutes-noon)*Math.PI/720
+ const c=Math.cos(dec),s=Math.sin(dec),m=c*Math.cos(a)
+ return {x:-c*Math.sin(a),y:Math.sin(latitude)*s+Math.cos(latitude)*m,
+  z:Math.sin(latitude)*m-Math.cos(latitude)*s}
 }
 export function sceneClock({now=Date.now,store=()=>localStorage}={}){
  const state={day:false}

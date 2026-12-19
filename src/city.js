@@ -13,15 +13,16 @@ const facing=frontage(D.roads)
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
 function vert(x,y,z,c,u=-1,v=-1,s=1){styles.push(surface);pos.push(x,y,z);color.set(c);tint.push(color.r*s,color.g*s,color.b*s);uv.push(u,v)}
-function wall(a,b,bottom,top,c,n=0){
+// Negative U distinguishes untextured walls (-1), parapets and roofs (< -1.5).
+function wall(a,b,bottom,top,c,n=0,plainU=-1){
  const bay=[0,3.1,3.65,3.2,3.8,4.1,2.45,3.35,4.2,4.8][Math.floor(surface)]
  const i=pos.length/3,w=round(hypot(b[0]-a[0],b[1]-a[1])/bay)
  const slope=typeof top==='function'
  const left=slope?top(a):top,right=slope?top(b):top
- vert(a[0],bottom,a[1],c,n?0:-1,0,.64)
- vert(a[0],left,a[1],c,n?0:-1,n)
- vert(b[0],right,b[1],c,n?w:-1,n)
- vert(b[0],bottom,b[1],c,n?w:-1,0,.64)
+ vert(a[0],bottom,a[1],c,n?0:plainU,0,.64)
+ vert(a[0],left,a[1],c,n?0:plainU,n)
+ vert(b[0],right,b[1],c,n?w:plainU,n)
+ vert(b[0],bottom,b[1],c,n?w:plainU,0,.64)
  idx.push(i,i+1,i+2,i,i+2,i+3)
 }
 function cap(p,y,c,a,campus=false){
@@ -98,7 +99,7 @@ for(const [id,house] of D.buildings.entries()){
   const signs=panels?.filter(s=>s.floor===1&&(s.edge===j||s.edges?.includes(j)))
   const shop=family===4&&(signs?.length||facing(u,v))
   surface=(family===4&&!shop?7:family)+style
-  wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace)
+  wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace,0,-1.25)
   const len=hypot(v[0]-u[0],v[1]-u[1])
   if(shop&&!signs?.some(s=>s.path)&&len>3.5&&style>.16){
    const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
@@ -179,16 +180,16 @@ styles=pos=tint=uv=idx=null
 return {city,ends,firstFace,night,snow}
 }
 
-export function cityMaterial(mat,night,snow,rim){
+export function cityMaterial(mat,night,snow,rim,parapetLight={value:0}){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
- Object.assign(s.uniforms,{night,snow,minutes:night.clock})
+ Object.assign(s.uniforms,{night,snow,parapetLight,minutes:night.clock})
  s.uniforms.storeAtlas={value:storeAtlas()}
  s.uniforms.roofRim={value:rim}
  s.uniforms.roofFrame={value:new T.Vector3(...(rim?.userData?.frame||[-1000,-1000,2000]))}
  s.fragmentShader='uniform sampler2D storeAtlas,roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
  s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
- s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow,minutes;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow,minutes,parapetLight;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
  float windowPane=0.,lightOn=0.;
  if(wallID<-.5){
@@ -295,7 +296,16 @@ cityMat.onBeforeCompile=s=>{
    float ao=texture2D(roofRim,vec2(0.,1.)+(wp.xz-roofFrame.xy)*vec2(1.,-1.)/roofFrame.z).r;
    float fade=1.-smoothstep(.08,.32,max(aa.x,aa.y));
    diffuseColor.rgb*=(campus?mix(.82,1.,ao):mix(.19,1.,ao*ao))*(1.-fade*.17*max(line.x,line.y)*(1.-snow));
- }`).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
+ }`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+   // The sun is the only direct light. Its Lambert term already includes shadow visibility.
+   if(tile.x < -1.125 && tile.x > -1.5){
+     vec2 edge=abs(vDirectionalShadowCoord[0].xy-.5);
+     float coverage=1.-smoothstep(.45,.5,max(edge.x,edge.y));
+     reflectedLight.directDiffuse*=1.+vec3(.25,.16,.07)*parapetLight*coverage;
+   }
+ #endif
+ `).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
  outgoingLight+=lamp*windowPane*night*lightOn;
  if(wallID<-.5)outgoingLight=mix(outgoingLight,diffuseColor.rgb,.55+.45*night);
  #include <opaque_fragment>`)

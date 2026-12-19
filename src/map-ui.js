@@ -22,11 +22,9 @@ export function nextDayDuration(duration){
  $('#speed').innerHTML='<span>하루</span>'+(duration<60?'30초':duration/60+'분')
  return duration
 }
-export function updateTime(time,lat,dec){
- const PI=Math.PI
- const arc=Math.acos(-Math.tan(lat)*Math.tan(dec))*720/PI
- const dawn=(752-arc)/14.4,dusk=(752+arc)/14.4
- $('#time').style.background='linear-gradient(90deg,#23395e,#58698f '+(dawn-4)+'%,#ffb66c '+dawn+'%,#b1d8df '+(dawn+9)+'%,#83c2db 53%,#f9d895 '+(dusk-6)+'%,#ec855b '+dusk+'%,#415277 '+(dusk+5)+'%,#243657)'
+export function updateTime(time,solar){
+ const dawn=solar.dawn/14.4,dusk=solar.dusk/14.4
+ $('#time').style.background='linear-gradient(90deg,#23395e,#58698f '+(dawn-4)+'%,#ffb66c '+dawn+'%,#b1d8df '+(dawn+9)+'%,#83c2db '+solar.noon/14.4+'%,#f9d895 '+(dusk-6)+'%,#ec855b '+dusk+'%,#415277 '+(dusk+5)+'%,#243657)'
  $('#time').setAttribute('aria-valuetext',(time/60|0)+'시 '+(time%60)+'분')
  $('#time').value=time;$('output').value=[time/60|0,time%60].map(a=>String(a).padStart(2,'0')).join(':')
 }

@@ -26,7 +26,7 @@ import {cityMaterial} from './city.js'
 import {protectedStand} from './protected-trees.js'
 import {woodland} from './trees.js'
 import {filterBuildings} from './model-layers.js'
-import {chunkHeight} from './metro-grid.js'
+import {chunkHeight,modelWidth} from './metro-grid.js'
 
 const dummy=new T.Object3D(),color=new T.Color()
 function put(o,x,y,z,w,b,d,c,a=0){
@@ -241,7 +241,8 @@ export function detail(q,d){
  rim.userData.frame=d.rimFrame
  const {boxes}=d.city
  const night={value:0,clock:{value:870}},snow={value:0}
- const filter=buildings(root,d,cityMaterial(mat,night,snow,rim))
+ const parapetLight={value:0}
+ const filter=buildings(root,d,cityMaterial(mat,night,snow,rim,parapetLight))
  const trim={}
  for(const [k,parts] of Object.entries(boxes)){
   const o=trim[k]=instance(extras,new T.BoxGeometry(),mat(),parts.length)
@@ -273,6 +274,8 @@ export function detail(q,d){
   const {quarter,dark,campus}=environment
   tintRows(filter.mesh,filter,d.buildingRows,q.id,l.theme)
   night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
+  const scale=view.span/modelWidth(innerWidth)
+  parapetLight.value=level===3&&!l.theme?(1-snow.value)*(1-T.MathUtils.smoothstep(scale,.32,.5)):0
   special.visible=d.lotte||d.golden?l.business:l.other
   floor.material.color.set(seasonTint[quarter])
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850

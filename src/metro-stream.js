@@ -155,7 +155,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  const intermediate=new URLSearchParams(location.search).get('mid')!=='0'&&source.some(t=>t.middle?.length)
  const failed=new Map()
  function createWorker(){
-  const worker=new Worker('./metro-worker.js'+dataVersion,{type:'module'})
+  const worker=new Worker('./metro-worker.js'+dataVersion+'&facade=2',{type:'module'})
   workers.push(worker)
   worker.onmessage=({data:{id,token,data,error}})=>{
    if(worker.token===token)worker.token=null

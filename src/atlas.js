@@ -144,7 +144,7 @@ async function start(){
  function lighting(){
   $('#dayPlay').textContent=env.day?'정지':'재생'
   applyLighting(sun,sky,env)
-  riverFrame(env.minutes,env.dec,0,true)
+  riverFrame(sun.position,0,true)
   document.body.classList.toggle('night',env.dark>.5)
   $('#night').setAttribute('aria-pressed',env.dark>.5)
   update()

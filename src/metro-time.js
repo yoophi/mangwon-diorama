@@ -1,15 +1,35 @@
 import {clockControls} from './clock-ui.js'
 import {nextDayDuration,showPlayback} from './map-ui.js'
+import {Color,MathUtils} from 'three'
+import {solarPosition} from './seoul-clock.js'
+
 const $=s=>document.querySelector(s)
+const amber=new Color(0xffa35c),daySun=new Color(0xfff6e8)
+const nightSky=new Color(0x88a7db),twilightSky=new Color(0xb0caf0),daySky=new Color(0xf4f9ff)
+const nightGround=new Color(0xffe7cc),dayGround=new Color(0xe5ddcf)
+const sunrise={sun:new Color(0xffc466),sky:new Color(0xffdfc4),ground:new Color(0xc3d5fa),skyMix:.48,groundMix:.36}
+const sunset={sun:new Color(0xff612d),sky:new Color(0xffb387),ground:new Color(0xb7b2df),skyMix:.46,groundMix:.42}
 export function applyLighting(sun,sky,state){
- const {minutes,dec:d}=state
- const lat=.6555,a=(minutes-752)*Math.PI/720
- const e=Math.sin(lat)*Math.sin(d)+Math.cos(lat)*Math.cos(d)*Math.cos(a)
- const light=Math.max(0,Math.min(1,(e+.1)*4))
- state.dark=1-light
- sun.position.set(-Math.sin(a),Math.max(.18,e),Math.sin(lat)*Math.cos(a)-Math.cos(lat)*Math.sin(d))
- sun.intensity=1.65*light;sky.intensity=.43+1.42*light
- sky.color.set(light<.45?0x88a7db:0xffffff)
+ const {x,y,z}=solarPosition(state.solar,state.minutes)
+ const smooth=MathUtils.smoothstep
+ // Interpolate in linear light. Keep the window schedule independent of sun intensity.
+ const twilight=smooth(y,-.105,.07),day=smooth(y,.03,.57)
+ state.dark=1-smooth(y,-.10,.15)
+ sun.position.set(x,y,z)
+ sun.color.lerpColors(amber,daySun,day)
+ sun.intensity=smooth(y,0,.19)*(1.96-.18*day)
+ sky.color.lerpColors(nightSky,twilightSky,twilight).lerp(daySky,day)
+ sky.groundColor.lerpColors(nightGround,dayGround,twilight)
+ sky.intensity=.43+1.09*twilight+.23*day
+ // The same elevation occurs twice. Tint the existing lights around each horizon
+ // crossing, with only the sky and ground contributing below the horizon.
+ const warmth=smooth(y,-.10,.018)*(1-smooth(y,.095,.345))
+ if(warmth>0){
+  const tint=state.minutes<state.solar.noon?sunrise:sunset
+  sun.color.lerp(tint.sun,warmth)
+  sky.color.lerp(tint.sky,warmth*tint.skyMix)
+  sky.groundColor.lerp(tint.ground,warmth*tint.groundMix)
+ }
 }
 export function timeline(sun,sky,update,animate){
  const clock=clockControls(lighting)
