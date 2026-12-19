@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이동 모드 UI 시안 5종 · 서울 가상 투어</title>
+<style>
+:root{--ink:#152e32;--muted:#54696e;--line:#d7e0df;--green:#006b58;--mint:#e7f5ee;--rail:#f0f4f2;--paper:#f9faf7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);letter-spacing:-.025em;word-break:keep-all}
+button,a,input{touch-action:manipulation}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;accent-color:var(--green)}
+button,a{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650;white-space:nowrap;text-decoration:none;color:inherit}
+button{padding:0}
+button:hover,a:hover{color:var(--green)}
+:focus-visible{outline:3px solid #ea8d39;outline-offset:3px}
+svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85;fill:none}
+.wrap{width:min(1220px,92%);margin:0 auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,nav,.row,.brand,.meta,.spread,.modes,.steps,.stageFoot,.copy,.choice,.pills,.tools,.readout,.route,.bar,.scene button,.cardTitle{display:flex;align-items:center}
+header .wrap,.spread,.stageFoot,.readout,.cardTitle{justify-content:space-between}
+header .wrap{height:70px}
+.brand{font-size:18px;font-weight:800;gap:11px}
+.brand svg{width:35px;height:35px;stroke:none}
+.brand span{border-left:1px solid var(--line);padding-left:16px;margin-left:4px;color:var(--muted);font-size:14px;font-weight:550}
+nav{gap:29px;font-size:14px}
+nav a:first-child{color:var(--green)}
+nav button{border-left:1px solid var(--line);padding-left:23px}
+.intro{padding:36px 0 25px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,39px);font-weight:800;line-height:1.27;letter-spacing:-.06em}
+.intro p{color:var(--muted);font-size:16px;margin-top:8px}
+.meta{font-size:13px;font-weight:600;color:#527069;gap:7px}
+.meta i,.dot{width:7px;height:7px;border-radius:100%;background:#158269;display:inline-block}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:28px}
+.preview{min-width:0}
+.modes{gap:4px;flex-wrap:wrap}
+.modes button{font-size:14px;height:41px;padding:0 15px;border-radius:11px;color:#475e61;gap:7px}
+.modes button:hover{background:#e7eeeb}
+.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+.modes svg{width:18px;height:18px}
+.scene{margin-top:14px;position:relative;overflow:hidden;isolation:isolate;height:clamp(435px,35vw,524px);border-radius:20px;background:#b9cfc8 center/cover;box-shadow:inset 0 0 0 1px #152e320f;container-type:inline-size;font-size:14px;line-height:1.36}
+.scene:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#112c3617,transparent 33%,transparent 65%,#0b242917)}
+.scene button{border-radius:11px;padding:0 12px;min-height:44px;min-width:44px;font-size:14px}
+.scene button:hover{background:#e7f2ee;color:#065948}
+.scene .primary,.scene button[aria-pressed=true]{background:var(--green);color:white}
+.scene .primary:hover{background:#005244}
+.scene .panel{background:#fffffcf7;border:1px solid #ffffffc2;box-shadow:0 6px 25px #09222930,0 1px 4px #09222914;backdrop-filter:blur(12px);border-radius:18px}
+.scene .exit,.scene .badge{position:absolute;top:18px;border-radius:24px;min-height:44px;padding:0 16px}
+.scene .exit{right:18px;z-index:4;width:44px}
+.badge{left:18px;gap:9px;font-size:13px;font-weight:650;display:flex;align-items:center}
+.badge .sub{border-left:1px solid #d2dcd9;padding-left:10px;color:#465956}
+.scene .dock{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 36px));padding:14px 18px}
+.readout{gap:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout strong{color:var(--ink);font-size:16px;display:flex;align-items:center;gap:7px}
+.readout strong svg{color:var(--green)}
+.bar,.pills,.tools{gap:6px;justify-content:space-between}
+.bar{margin:4px 0 0}
+.bar button{background:var(--rail)}
+.scene button.play{border-radius:50%;padding:0}
+.play svg{fill:currentColor;stroke:none}
+input[type=range]{margin:0;display:block;min-width:0;width:100%;height:23px}
+.seek{appearance:none;background:linear-gradient(to right,var(--green) var(--at),#d7e1de var(--at)) center/100% 4px no-repeat}
+.seek::-webkit-slider-thumb{appearance:none;background:var(--green);width:13px;height:13px;border:2px solid #fff;box-shadow:0 0 0 1px #09614c30;border-radius:20px}
+.scene .sheet{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(378px,calc(100% - 32px));padding:18px}
+.cardTitle{gap:10px;font-size:17px}
+.cardTitle span,.scene small{font-size:12px;color:var(--muted);font-weight:550}
+.scene small{display:block;margin-top:5px;line-height:1.6}
+.sheet .pills{margin-top:12px;background:var(--rail);border-radius:13px}
+.sheet .pills button{flex:1;font-size:13px;padding:0 6px}
+.sheet .tools{margin-top:14px}
+.tools button{background:var(--rail);flex:1}
+.scene label{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:13px;font-weight:600;margin-top:12px;min-height:30px}
+.scene output{text-align:right;min-width:51px;font-variant-numeric:tabular-nums}
+.scene .info{padding:13px 0;border-block:1px solid var(--line);margin:12px 0;font-size:14px}
+.scene .info b{display:block;font-size:19px;margin-bottom:5px}
+.scene .summary{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(304px,90%);padding:25px;text-align:center}
+.summary>svg{width:36px;height:36px;color:var(--green)}
+.summary strong{display:block;font-size:20px;margin:9px 0 4px}
+.summary button{width:100%;margin-top:18px}
+.scene.B .dock,.scene.B .sheet{transform:none;left:18px;width:min(274px,calc(100% - 36px));bottom:18px}
+.B .dock{padding:18px}
+.B .bar{display:grid;grid-template-columns:1fr 1fr}
+.B .readout{align-items:start;flex-direction:column}
+.B .play{border-radius:12px!important}
+.B .dock .lead{margin-bottom:22px}
+.lead{font-weight:750;font-size:17px}
+.lead small{font-size:13px}
+.scene.C .dock{padding:9px 12px;width:min(363px,calc(100% - 36px))}
+.scene.C .sheet{left:auto;right:18px;transform:none}
+.C .readout{padding:3px 4px}
+.scene .rail{position:absolute;right:18px;top:50%;transform:translateY(-50%);padding:5px;border-radius:15px;display:grid;gap:4px}
+.rail button{flex-direction:column;gap:3px;min-height:59px;font-size:12px}
+.C .bar{justify-content:center;gap:12px;margin:0}
+.scene.D .dock{width:min(626px,calc(100% - 36px))}
+.route{justify-content:space-between;gap:4px;margin:3px 0 7px}
+.scene .route button{font-size:12px;flex:1;padding:0 3px;position:relative;min-height:44px}
+.route button:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+.D .sheet{width:min(500px,calc(100% - 36px))}
+.scene.E .dock,.scene.E .sheet{background:#102b30ed;color:#fff;border-color:#ffffff27;bottom:18px}
+.E .dock{border-radius:30px;padding:6px 10px;width:fit-content;max-width:calc(100% - 24px)}
+.E .bar{margin:0}
+.E .bar button,.E .tools button,.E .pills{background:#ffffff17;color:white}
+.E .bar .play,.E .sheet .primary,.E .pills button[aria-pressed=true]{background:#aeefca;color:#143b32}
+.E .bar .compact{padding:0 5px;font-size:13px}
+.E .sheet small,.E .cardTitle span{color:#d0e1de}
+.E .sheet input{accent-color:#a8edc5}
+.stageFoot{gap:12px;margin-top:15px}
+.steps{gap:5px}
+.steps button{color:var(--muted);font-size:14px;border-radius:10px;padding:8px 12px;min-height:44px}
+.steps button b{font-size:11px;font-weight:750;letter-spacing:.03em}
+.steps button[aria-pressed=true]{background:#deeee7;color:var(--green)}
+.steps>svg{width:13px;color:#97a9a7}
+.stageFoot>button{color:#46615f;font-size:13px;min-height:44px}
+.stageFoot>button svg{width:16px}
+aside{display:flex;flex-direction:column}
+aside .spread{height:41px;margin-bottom:14px}
+h2{font-size:25px;letter-spacing:-.05em}
+aside h2{font-size:19px}
+aside .spread span{color:var(--muted);font-size:13px}
+#choices{flex:auto;display:grid;grid-template-rows:repeat(5,1fr);gap:11px}
+.choice{white-space:normal;justify-content:flex-start;gap:15px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;width:100%}
+.choice:hover{border-color:#519587}
+.choice[aria-pressed=true]{background:#e9f6ef;border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.choice strong{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.5}
+.choice small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:4px;line-height:1.45}
+.choice i{font-size:11px;background:var(--green);color:white;font-style:normal;border-radius:6px;padding:2px 6px}
+.mini{position:relative;flex:none;width:80px;height:55px;overflow:hidden;background:linear-gradient(148deg,#cdded0 0 36%,#a2caca 36% 57%,#d4e6dd 57%);border-radius:9px;box-shadow:inset 0 0 0 1px #153c4310}
+.mini:before,.mini:after,.mini b{content:'';position:absolute;background:#fff;box-shadow:0 1px 3px #16373130}
+.mini:before{top:6px;right:6px;border-radius:4px;width:11px;height:5px}
+.mini:after{background:var(--green);border-radius:4px;bottom:6px;width:45px;height:11px;left:18px}
+.mini.B:after{left:6px;width:22px;height:42px}
+.mini.C:after{left:22px;width:36px;height:8px}
+.mini.C b{right:7px;width:8px;height:24px;top:16px;border-radius:3px}
+.mini.D:after{left:6px;width:68px;height:15px}
+.mini.D b{z-index:1;left:11px;bottom:14px;width:58px;height:2px}
+.mini.E:after{left:25px;width:30px;height:7px;background:var(--ink)}
+.mini.A b{z-index:1;bottom:10px;width:32px;left:24px;height:3px}
+.note{color:var(--muted);font-size:12px;margin:11px 0 0;line-height:1.55}
+#reason{display:grid;grid-template-columns:1fr 1fr 1fr;gap:29px;padding:23px 26px;background:#eef3ef;border-radius:17px;margin-top:23px}
+#reason b{display:block;font-size:13px;color:var(--green);margin-bottom:5px}
+#reason p{font-size:15px;line-height:1.6}
+.section{margin-top:54px;border-top:1px solid var(--line);padding-top:36px}
+.section h2+p{margin:7px 0 23px;color:var(--muted)}
+table{width:100%;border-spacing:0;font-size:14px;line-height:1.65;text-align:left;table-layout:fixed}
+td,th{border-bottom:1px solid var(--line);padding:15px 14px;vertical-align:top}
+thead th{background:#eaf0ee;color:#435a5c;font-size:13px}
+th:first-child{width:13%}
+tbody th{color:var(--green)}
+tbody tr.active{background:var(--mint)}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.plan article{background:white;border:1px solid var(--line);border-radius:15px;padding:20px}
+article b{color:var(--green);font-size:13px}
+article h3{font-size:18px;margin:8px 0}
+article p,li{font-size:14px;color:#43585a}
+ul{padding-left:22px;margin:15px 0 30px}
+li{margin:7px 0}
+h3{font-size:19px;margin-top:28px}
+footer{padding:24px 0 50px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+footer a{color:var(--green)}
+@container(max-width:540px){
+ .scene .dock,.scene .sheet{bottom:12px;padding:12px;width:calc(100% - 24px)}
+ .scene .exit,.scene .badge{top:12px;padding:0 12px}
+ .scene .exit{right:12px}.scene .badge{left:12px}
+ .badge .sub{display:none}
+ .scene button{padding:0 8px;font-size:13px;gap:4px}
+ .scene .readout{font-size:12px;flex-wrap:wrap}
+ .scene .readout strong{font-size:14px}
+ .scene .rail{right:12px;top:76px;transform:none}
+ .scene .route button{font-size:11px;gap:2px}
+ .scene .route button:before{display:none}
+ .scene .bar{gap:4px}
+ .scene .bar button{padding:0 6px}
+ .scene .bar button svg:not(.keep){display:none}
+ .scene.C .sheet{right:12px}
+ .scene.E .bar .compact{font-size:12px}
+}
+@media(max-width:1050px){
+ .workbench{grid-template-columns:minmax(0,1fr) 258px;gap:18px}
+ .choice{gap:10px;padding:11px}.mini{width:60px;transform:scale(.88);transform-origin:left}.mini:after{margin-left:-9px}.mini.B:after,.mini.D:after{margin-left:0}.mini.D:after{width:48px}.mini.D b{width:38px}
+ .choice strong{font-size:15px}.choice small{font-size:12px}
+ .modes button,.steps button{padding:0 9px;font-size:13px}
+ .plan{grid-template-columns:1fr 1fr}
+}
+@media(max-width:860px){
+ .workbench{display:flex;flex-direction:column;gap:16px}
+ aside{order:-1}
+ aside .spread,.choice small,.choice i,.mini,nav button,.meta{display:none}
+ #choices{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr;gap:6px}
+ .choice{justify-content:center;padding:9px 3px;border-radius:11px}
+ .choice strong{font-size:13px}
+ .intro{padding:25px 0 19px}
+ #reason{gap:15px}
+ .scene{margin-top:9px}
+}
+@media(max-width:680px){
+ header .wrap{height:58px}.brand{font-size:16px;gap:8px}.brand svg{width:30px;height:30px}
+ .brand span,nav a:first-child{display:none}
+ nav{gap:14px;font-size:12px}
+ .intro p{font-size:14px}
+ .modes,.steps{justify-content:space-between;gap:0}
+ .modes button{flex:1;flex-direction:column;gap:3px;height:54px;font-size:12px;padding:0 1px}
+ .choice strong{font-size:12px;flex-direction:column;gap:0}
+ .choice strong span{font-size:14px;color:var(--green)}
+ .choice strong em{font-style:normal;font-size:11px}
+ .stageFoot{margin-top:8px;gap:0}
+ .steps{flex:1}
+ .steps button{font-size:12px;padding:0 6px;gap:4px}
+ .steps>svg,.stageFoot button span{display:none}
+ .stageFoot>button{width:34px}
+ #reason{grid-template-columns:1fr;padding:18px;gap:13px;margin-top:16px}
+ #reason p{font-size:14px}
+ #reason b{margin-bottom:1px}
+ .section{margin-top:30px;padding-top:24px}
+ .section h2{font-size:22px}
+ .plan{grid-template-columns:1fr}
+ table,tbody,tr,td,th{display:block}
+ thead{display:none}
+ tr{padding:12px;border:1px solid var(--line);margin-bottom:12px;border-radius:12px}
+ td,tbody th{border:0;padding:4px;width:auto!important}
+ td:before{content:attr(data-label);display:block;font-size:12px;font-weight:700;color:var(--muted)}
+ tbody th{font-size:17px}
+}
+@media(min-width:681px){.choice strong em{font-style:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+ body{background:white;font-size:12px}.wrap{width:100%}nav,.stageFoot>button{display:none}
+ .workbench{display:block}.scene{height:380px;print-color-adjust:exact}
+ aside{display:none}tr,article,.scene{break-inside:avoid}td,th{padding:7px;font-size:12px}
+}
+
+.scene .setting{margin:6px 0;min-height:44px;justify-content:space-between;padding:0 11px;border-radius:10px;background:var(--rail)}
+.setting input{width:19px;height:19px}
+.E .setting{background:#ffffff20!important}
+.E .readout,.E .readout strong,.E .readout strong svg{color:white}
+.E .seek{--green:#8feaba}
+.scene .live{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.scene .live .dot{background:#2eaf88}
+.scene.B .sheet{width:min(308px,calc(100% - 36px))}
+.scene.B .sheet,.scene.B .dock{top:82px;bottom:auto}
+.scene .sheet .tools button{padding:0 8px}
+.scene.C .sheet{right:14px}
+.scene.D .sheet .route{background:var(--rail);border-radius:12px}
+@container(max-width:540px){
+ .scene.B .sheet,.scene.B .dock{top:auto;bottom:12px;left:12px;width:calc(100% - 24px)}
+ .scene .exit,.scene .badge{padding:0 12px}
+ .scene .sheet .tools button{font-size:13px}
+}
+@media(max-width:680px){
+ .choice{text-align:center}
+ .choice strong em{display:none}
+ .choice strong:after{content:attr(data-short);font-size:11px;white-space:nowrap}
+ .scene{height:clamp(390px,50vh,435px)}
+ .intro{padding:19px 0 14px}
+ .intro p{font-size:13px}
+ .workbench{gap:10px}
+}
+#mobile{padding-top:22px}
+#mobile .spread{gap:12px}
+#mobile .spread>a{font-size:13px;color:var(--green)}
+.mobileControls,.mobileControls label,.orientation,.deviceHeading{display:flex;align-items:center;gap:10px}
+.mobileControls{margin:16px 0 20px;gap:22px;flex-wrap:wrap}
+.mobileControls label{font-size:13px;font-weight:650;color:var(--muted)}
+.mobileControls select{min-height:44px;padding:0 27px 0 14px;border:1px solid #c8d6d0;border-radius:11px;color:var(--ink);font:inherit;font-size:14px;background:#fff;cursor:pointer}
+.orientation{padding:4px;gap:3px;background:#e9efeb;border-radius:13px;margin-left:auto}
+.orientation button{font-size:13px;min-height:38px;padding:0 14px;border-radius:9px}
+.orientation [aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #14312b20}
+#phones{display:grid;grid-template-columns:390fr 844fr;gap:30px;padding:21px 28px 25px;border-radius:22px;background:#e8efeb;align-items:start}
+#phones[data-view=portrait],#phones[data-view=landscape]{grid-template-columns:1fr}
+#phones[data-view=portrait] .wide,#phones[data-view=landscape] .tall{display:none}
+.device{margin:0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.deviceHeading{font-size:15px;justify-content:center;margin-bottom:12px}
+.deviceHeading small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.phone{position:relative;flex:none;box-shadow:0 0 0 5px #172b2d,0 9px 19px #193c3226;border-radius:var(--radius,30px);margin:6px;overflow:hidden}
+.phone .scene{transform-origin:top left;transform:scale(var(--scale));margin:0;border-radius:0}
+.phone:after,.phone:before{content:'';position:absolute;pointer-events:none;border-radius:20px;z-index:5}
+.phone:after{width:26%;height:4px;left:37%;background:#fff;bottom:6px;box-shadow:0 0 3px #1b232699}
+.tall .phone:before{width:28%;height:3.3%;left:36%;top:1%;background:#172326}
+.wide .phone:before{width:3.3%;height:28%;top:36%;left:1%;background:#172326}
+#portrait{width:390px;height:844px}
+#portrait .badge,#portrait .exit{top:50px}
+#portrait .dock,#portrait .sheet{bottom:39px}
+#portrait .rail{top:118px}
+#portrait .sheet{padding:16px}
+#landscape{width:844px;height:390px}
+#landscape .badge{left:52px;top:12px}
+#landscape .exit{right:52px;top:12px}
+#landscape .dock,#landscape .sheet{bottom:29px;padding:10px 14px}
+#landscape.B .dock,#landscape.B .sheet{top:auto;left:52px}
+#landscape.B .lead{margin-bottom:10px}
+#landscape.C .rail,#landscape.C .sheet{right:52px}
+#landscape .sheet{width:360px}
+#landscape .sheet .info{padding:8px 0;margin:7px 0}
+#landscape .sheet .tools{margin-top:6px}
+#landscape .sheet .setting{margin:2px 0;min-height:44px}
+#landscape .sheet:has(.setting){width:410px}
+#landscape .sheet .setting{display:inline-flex;width:calc(50% - 4px)}
+#landscape .setting+.setting:nth-of-type(even){margin-left:8px}
+#landscape.A .dock:has(.seek),#landscape.D .dock:has(.seek),#landscape.C .dock:has(.seek){display:grid;grid-template-columns:1fr auto;gap:0 20px;width:665px}
+#landscape.C .dock:has(.seek){width:462px}
+#landscape .dock .route{grid-column:1/-1;margin:0 0 5px}
+#landscape :is(.readout,.seek){grid-column:1}
+#landscape .dock:has(.seek) .bar{grid-column:2;grid-row:1/3;margin:0}
+#landscape.D .dock:has(.seek) .bar{grid-row:2/4}
+#landscape .readout strong{font-size:14px}
+#landscape.E .dock{padding:5px 8px}
+#mobileNotes{width:100%;margin-top:27px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#mobileNotes div{padding:15px 17px;border-radius:14px;background:#f9fbf9}
+#mobileNotes b{font-size:14px;color:var(--green)}
+#mobileNotes p{font-size:14px;line-height:1.55;color:#415955;margin:4px 0 0}
+#phones[data-view=landscape] #mobileNotes{max-width:844px;grid-template-columns:1fr}
+#phones[data-view=landscape] #mobileNotes div:first-child{display:none}
+#mobileSummary{display:none}
+#phones[data-view=portrait] #mobileSummary{display:block;font-size:14px;text-align:center}
+@media(max-width:1050px){
+ .mobileControls{gap:10px}
+ .mobileControls label{flex-direction:column;align-items:start;gap:3px}
+ #phones{gap:19px;padding:16px}
+ #mobileNotes div{padding:12px}
+ #mobileNotes p{font-size:13px}
+}
+@media(max-width:860px){
+ #phones{grid-template-columns:1fr;gap:28px}
+ .mobileControls{display:grid;grid-template-columns:1.3fr 1fr .85fr;gap:9px}
+ .mobileControls label{min-width:0}
+ .mobileControls select{padding:0 4px;font-size:13px;width:100%}
+ .orientation{grid-column:1/-1;margin:3px 0 0}
+ .orientation button{flex:1;padding:0 4px;min-height:44px}
+}
+@media(max-width:540px){
+ #mobileNotes{grid-template-columns:1fr;margin-top:17px;gap:8px}
+ #phones{padding:15px 10px}
+ #mobile h2{font-size:20px}
+ #mobile .spread>a{font-size:12px}
+ nav{gap:10px}
+}
+@media print{#mobile{break-before:page}.orientation{display:none}}
+.scene .visibility{position:absolute;top:18px;right:70px;border-radius:24px;z-index:4;padding:0;width:44px}
+.scene .restore,.sample.restore{background:#102d33c9;color:white;border:1px solid #ffffff73;box-shadow:0 2px 10px #14252524;width:44px;height:44px;padding:0;border-radius:50%}
+.scene .restore{right:18px}
+.scene .restore:hover,.scene .restore:focus-visible{background:#103530;color:#fff}
+.scene .restore.gps:after{content:'';position:absolute;top:-1px;right:0;width:9px;height:9px;background:#8be4ff;border:2px solid #12333b;border-radius:50%}
+.scene.clean:before{background:none}
+#scene.settingsOpen{min-height:456px}
+#portrait .visibility{top:50px}
+#landscape .visibility{top:12px;right:104px}
+#landscape .restore{right:52px}
+@container(max-width:700px){
+ .scene .badge{max-width:calc(100% - 190px)}
+ .badge .sub{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+}
+@container(max-width:540px){
+ .scene .visibility{top:12px;right:64px}
+ .scene .restore{right:12px}
+ .scene .badge{max-width:none}
+}
+.visibilityGuide{margin-top:22px;border:1px solid var(--line);background:white;border-radius:18px;padding:22px 25px}
+.visibilityGuide h2{font-size:20px}
+.visibilityGuide .spread{gap:10px;flex-wrap:wrap}
+.visibilityGuide .spread a{font-size:13px;color:var(--green)}
+.visibilityGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:16px 0}
+.visibilityGrid article{display:flex;align-items:center;gap:17px}
+.visibilityGrid h3{margin:0 0 4px;font-size:16px}
+.visibilityGrid .swatch{display:grid;place-items:center;width:136px;height:90px;flex:none;border-radius:13px;background:url(tour-ui/boat.jpg) center 76% / 420px auto}
+.sample{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;font-size:13px;font-weight:700;background:#fffffcf7;height:44px;width:44px}
+.visibilityGuide .note{border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+kbd{display:inline-block;border:1px solid #ccd8d5;padding:0 6px;border-radius:5px;font:600 12px/1.65 system-ui;background:#f4f7f4}
+@media(max-width:950px){.visibilityGrid{grid-template-columns:1fr}}
+@media(max-width:540px){
+ .visibilityGuide{padding:16px}
+ .visibilityGrid article{align-items:start;gap:12px}
+ .visibilityGrid .swatch{width:68px;height:74px}
+ .visibilityGuide h2{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#preview"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#0d453f"/><path fill="#6ccbb2" d="m5 20 13 7 13-7v5l-13 7-13-7z"/><path fill="#ffe6a3" d="m5 15 13 7 13-7v5l-13 7-13-7z"/><path fill="#fff" d="M5 15 18 8l13 7-13 7z"/><path fill="#388677" d="M14 16V7l4-3 4 3v9l-4 2z"/></svg>서울 가상 투어<span>디자인 제안서</span></a>
+<nav><a href="#preview">시안 비교</a><a href="#mobile">모바일</a><a href="#current">현재 UI</a><a href="#plan">적용 계획</a><button onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1"/></svg>인쇄</button></nav>
+</div></header>
+<main class="wrap">
+<section id="preview">
+<div class="intro spread">
+<div><h1>다섯 가지 이동, 하나의 조작 방식</h1>
+<p>이동 수단과 단계를 고른 뒤, 같은 장면에서 다섯 가지 화면 구성을 비교해 보세요.</p></div>
+<div class="meta"><i></i> 조작 가능한 시안 &nbsp;·&nbsp; 2026. 12. 19</div>
+</div>
+<div class="workbench">
+<div class="preview">
+<div class="modes" id="modes" role="group" aria-label="이동 수단"></div>
+<div class="scene" id="scene" role="region" aria-label="이동 화면 미리보기"></div>
+<div class="stageFoot"><div class="steps" id="steps" role="group" aria-label="이동 단계"></div>
+<button data-act="restart" id="restart" title="예시 상태 초기화" aria-label="예시 상태 초기화"><span>처음 상태로</span></button></div>
+</div>
+<aside><div class="spread"><h2>화면 구성</h2><span>5가지 시안</span></div>
+<div id="choices" role="group" aria-label="시안 선택"></div></aside>
+</div>
+<p class="note">서울 가상 투어의 로컬 지도 캡처를 사용했습니다. 재생·배속·시점과 경로 설정은 조작 예시입니다. 배경 사진은 고정되며 실제 이동, 경로 계산, GPS 수신은 실행하지 않습니다.</p>
+<div id="reason" aria-live="polite"></div>
+<section id="visibility" class="visibilityGuide">
+<div class="spread"><h2>UI 모두 숨기기와 복원</h2><a href="#preview">미리보기에서 사용하기 ↑</a></div>
+<div class="visibilityGrid">
+<article><div class="swatch" aria-hidden="true"><span class="sample" id="hideSample"></span></div>
+<div><h3>종료 옆에서 UI 숨기기</h3><p>오른쪽 위의 빗금 친 눈을 누르면 경로 이름, 시계, 재생 바, 시점 설정, 미니맵과 종료 버튼이 모두 사라집니다. 지도와 이동 대상은 남습니다.</p></div></article>
+<article><div class="swatch" aria-hidden="true"><span class="sample restore" id="restoreSample"></span></div>
+<div><h3>숨긴 동안에는 눈 버튼 하나만</h3><p>오른쪽 위에 반투명 복원 버튼을 남깁니다. 터치 영역은 44 × 44px입니다. 지하철 GPS 사용 중에는 이 버튼에 파란 점을 붙여 위치 추적이 계속됨을 알립니다.</p></div></article>
+</div>
+<p class="note"><kbd>H</kbd>로도 숨기거나 복원할 수 있습니다. 이동·일시정지 상태, 배속, 카메라와 열어 둔 패널은 유지합니다. 숨김 중에도 <kbd>Esc</kbd>는 즉시 종료합니다. 터치로 종료하려면 눈 버튼을 누른 뒤 ‘× 종료’를 선택합니다. 새 투어는 항상 UI가 보이는 상태로 시작합니다.</p>
+</section>
+</section>
+<section class="section" id="mobile">
+<div class="spread"><h2>모바일 세로·가로 비교</h2><a href="#preview">기본 화면 ↑</a></div>
+<div class="mobileControls">
+<label>시안<select id="mobileStyle"></select></label>
+<label>이동 수단<select id="mobileMode"></select></label>
+<label>단계<select id="mobileStep"></select></label>
+<div class="orientation" role="group" aria-label="표시할 화면 방향">
+<button data-view="both" aria-pressed="true">함께 보기</button>
+<button data-view="portrait" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4"/></svg>세로</button>
+<button data-view="landscape" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 10v4"/></svg>가로</button>
+</div>
+</div>
+<div id="phones" data-view="both">
+<figure class="device tall">
+<figcaption class="deviceHeading"><b>세로</b><small>390 × 844 px</small></figcaption>
+<div class="phone"><div class="scene" id="portrait" role="region" aria-label="모바일 세로 시안"></div></div>
+</figure>
+<figure class="device wide">
+<figcaption class="deviceHeading"><b>가로</b><small>844 × 390 px</small></figcaption>
+<div class="phone"><div class="scene" id="landscape" role="region" aria-label="모바일 가로 시안"></div></div>
+<div id="mobileNotes"><div><b>세로 배치</b><p id="tallNote"></p></div><div><b>가로 배치</b><p id="wideNote"></p></div></div>
+</figure>
+<div id="mobileSummary"></div>
+</div>
+<p class="note">두 화면은 선택한 경로와 조작 상태를 공유합니다. 각 방향에서 따로 캡처한 로컬 지도에 예시 UI를 얹고 화면 폭에 맞게 축소했습니다. 카메라 영역과 홈 표시줄 여백은 기기별로 달라질 수 있습니다.</p>
+</section>
+<section class="section" id="compare">
+<h2>어떤 배치가 적합할까?</h2>
+<p><b>A안 하단 통합 바</b>를 권장합니다. 다섯 모드 모두 이미 하단에 재생 조작부가 있어 기존 사용자가 찾기 쉽습니다. 시점은 한 번 더 눌러 펼치되, 조절할 때도 재생을 멈추지 않습니다.</p>
+<table><thead><tr><th>시안</th><th>시작과 경로 설정</th><th>이동 중 조작</th><th>시점 관리</th><th>선택 기준과 주의점</th></tr></thead><tbody id="matrix"></tbody></table>
+<p class="note">다섯 시안 모두 기본 상태에서 오른쪽 위의 ‘× 종료’ 또는 Esc로 한 번에 지도에 복귀합니다. 종료 단계는 복귀 결과를 설명하는 문서용 화면입니다. 실제 서비스에 종료 확인 창을 추가하지 않습니다.</p>
+</section>
+<section class="section" id="current">
+<h2>현재 UI에서 무엇을 바꿀까?</h2>
+<p>지도 메뉴의 다섯 바로가기를 ‘이동’으로 묶고 각 바로가기는 유지합니다. 일반 진입 시 경로 요약과 ‘출발’을 먼저 보여 줍니다. 검색·추천 산책의 바로 시작과 기존 공유 링크는 준비 화면을 건너뛸 수 있습니다.</p>
+<table><thead><tr><th>모드</th><th>현재 진입과 차이점</th><th>출발 전</th><th>이동 중 유지할 기능</th><th>시점과 각도 범위</th></tr></thead>
+<tbody>
+<tr><th>걷기</th><td>경로 편집기 또는 추천 산책에서 시작합니다. 시점은 위쪽, 각도는 아래쪽에 있습니다.</td><td>직접 지정과 추천 코스를 구분합니다. 키, 건물 통과 허용, 저장한 시점을 확인합니다.</td><td>거리 기준 탐색, 1–16배속, 왕복, 인물 크기와 통과 설정. 직접 만든 경로만 점을 편집합니다.</td><td>후방·1인칭·버드뷰. 버드뷰만 10–90° 슬라이더를 보여 줍니다. 기존 시선 회전과 줌을 보존합니다.</td></tr>
+<tr><th>한강버스</th><td>버튼을 누르면 즉시 운항합니다. 상단에서 노선과 선착장을 바꿉니다.</td><td>마곡행·잠실행과 출발 선착장을 표시합니다. 기본 32배속과 여의도 환승을 안내합니다.</td><td>시간 기준 탐색, 1–64배속, 선착장 이동, 정차 중 대기 건너뛰기. 왕복 시 반대 방향으로 운항합니다.</td><td>버드뷰 12–90°. 드래그 회전, 휠·핀치 확대, 시점 초기화.</td></tr>
+<tr><th>유람선</th><td>기본 코스로 즉시 출항합니다. 운항 중 코스를 바꾸면 처음부터 재생합니다.</td><td>선착장·반환점·예상 시간과 기본 16배속을 확인합니다.</td><td>시간 기준 탐색, 1–64배속, 앞뒤 명소 이동과 목록 선택. 왕복 코스를 반복하는 기능은 ‘코스 반복’으로 표기합니다.</td><td>버드뷰 12–90°. 한강버스와 같은 조작을 사용하고 명소에서 따라보기로 돌아갈 수 있게 합니다.</td></tr>
+<tr><th>드라이브</th><td>‘도로 주행’에서 걷기 편집기를 공유합니다. 시점은 상단, 경로 편집은 하단에 있습니다.</td><td>‘드라이브’로 명칭을 맞춥니다. 경유지, 큰길 우선, 모의 속도 40 km/h, 32배속을 확인합니다.</td><td>거리 기준 탐색, 1–32배속, 남은 거리와 진행 방향 미니맵. 시점 단축키 1–4를 유지합니다.</td><td>운전석·3D 추적 8–40°·90° 지도·버드뷰 25–85°. 시점별 줌 한계를 유지합니다.</td></tr>
+<tr><th>지하철</th><td>노선 보기에서 ‘지하철 이동’을 누르고 두 역을 정합니다. GPS와 모의 운행의 버튼이 다릅니다.</td><td>노선 표시와 이동 시작을 분리합니다. 출발역·도착역·환승을 확인하고 모의 운행 또는 GPS를 선택합니다.</td><td>모의 운행은 시간 탐색과 1–64배속을 제공합니다. GPS에서는 재생·탐색·배속을 숨기고 수신 상태를 표시합니다. 핀·노선·역명 토글을 유지합니다.</td><td>지상 버드뷰 10–90°만 제공합니다. 회전과 줌을 유지하고 모의 운행·GPS 전환 시 시점을 보존합니다.</td></tr>
+</tbody></table>
+</section>
+<section id="plan" class="section">
+<h2>적용 계획</h2>
+<p>배치가 결정되면 한강버스·유람선부터 공통 조작을 검증합니다. 지도 데이터, 이동 계산, 모드별 카메라 동작은 기존 구현을 사용합니다.</p>
+<div class="plan">
+<article><b>01 &nbsp; 진입</b><h3>경로를 정하고 출발</h3><p>공통 준비 화면에 수단, 경로 요약, 출발을 배치합니다. 경로가 짧거나 계산 중이면 이유와 다음 행동을 표시합니다. 출발 전에는 ‘닫기’로 지도로 돌아갑니다.</p></article>
+<article><b>02 &nbsp; 이동</b><h3>재생 조작 통일</h3><p>재생·일시정지, 진행 막대, 배속, 경로 순서를 맞춥니다. 경로를 열면 잠시 멈추고 취소하면 이전 상태로 돌아갑니다. 새 경로 확정 시에만 진행률을 초기화합니다.</p></article>
+<article><b>03 &nbsp; 시점</b><h3>가능한 조작만 표시</h3><p>시점 이름을 누르면 해당 수단의 시점, 각도와 줌을 표시합니다. 변경 즉시 적용하고 ‘시점 초기화’는 카메라만 복원합니다. 진행 위치·배속·재생 상태는 유지합니다.</p></article>
+<article><b>04 &nbsp; 종료</b><h3>한 번에 지도로 복귀</h3><p>기존 공통 종료 버튼과 Esc를 유지합니다. 도착하면 반복 설정에 따라 계속 이동하거나 ‘다시 재생’을 표시합니다. 종료 시 추적·입력을 해제하고 지도와 포커스를 복원합니다.</p></article>
+</div>
+<h3>구현 순서와 통과 조건</h3>
+<ul>
+<li><b>공통 틀과 수상 투어</b> · 기존 <code>tour-exit.js</code>를 유지하고 준비 화면과 재생 조작을 분리합니다. 정차·환승·명소 선택·코스 반복을 각각 확인합니다.</li>
+<li><b>걷기와 드라이브</b> · 두 모드가 공유하는 경로 편집기를 연결합니다. 편집 취소 시 경유지와 현재 위치가 보존되고 경로 계산 실패 후 다시 시도할 수 있어야 합니다.</li>
+<li><b>지하철</b> · 모의 운행과 GPS 전환, 권한 거절, 수신 중단, 종료 시 위치 추적 해제를 확인합니다. 수신이 끊겼을 때는 마지막 위치와 상태를 표시합니다.</li>
+<li><b>UI 숨김과 복원</b> · 공통 표시 상태로 제어하고 숨긴 조작부는 터치와 키보드 포커스에서 제외합니다. 화면 회전, 일시정지, GPS 추적 중 복원이 동작하고 종료 후 숨김 상태가 남지 않는지 확인합니다.</li>
+<li><b>전 모드 검증</b> · 320·375·768·1280px와 가로 화면에서 44px 이상 터치 영역, 안전 여백, 시간 표시·미니맵 간 겹침을 확인합니다. 키보드, 버튼과 Esc, 종료 후 새로고침, 기존 링크를 검사합니다.</li>
+<li><b>회귀와 성능</b> · 같은 경로에서 적용 전후 프레임 시간과 입력 응답을 비교합니다. UI 값이 달라질 때만 갱신하고 재생 루프를 추가하지 않습니다. 빌드와 기존 자동 테스트, 브라우저 재생을 통과한 뒤 적용합니다.</li>
+</ul>
+</section>
+<footer>검토 기준 · 로컬 작업 트리의 metro.html, metro-walk.js, walk-playback.js, metro-cruise.js, cruise-route.js, metro-drive.js, drive-camera.js, train-ride.js, bird-pad.js, tour-exit.js<br>화면 자료 · 로컬 서울 가상 투어 지도에서 조작부를 숨겨 캡처한 기본·모바일 세로·가로 예시 15장. 이동 거리와 시간은 장면별 예시 값입니다. &nbsp; <a href="#preview">시안으로 돌아가기 ↑</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const icons={
+ hide:'<path d="M3 3l18 18M9 5.3A10 10 0 0 1 12 5q6 0 10 7a19 19 0 0 1-3 4M6 7Q3.5 9 2 12q4 7 10 7a11 11 0 0 0 5-1M10 10a3 3 0 0 0 4 4"/>',
+ camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+ walk:'<circle cx="14" cy="4" r="2"/><path d="m5 13 3-5 5-1 4 5 4 1M12 8l-2 7-6 6m6-7 5 2 2 6"/>',
+ bus:'<path d="M4 13V7h16v6M9 7V4h6v3M2 13h20l-3 5H5zM3 21l4-1 5 1 5-1 4 1M8 10h1m3 0h1m3 0h1"/>',
+ boat:'<path d="M12 2v4M6 11V6h12v5M3 13l9-4 9 4-3 5-6-2-6 2zM12 9v7M2 21l5-1 5 1 5-1 5 1"/>',
+ drive:'<path d="M4 10l2-6h12l2 6M4 10h16l2 3v5H2v-5zM5 18v2m14-2v2M6 14h2m8 0h2"/>',
+ train:'<rect x="4" y="2" width="16" height="17" rx="4"/><path d="M4 11h16M12 3v8M8 15h.1m8 0h.1M8 19l-3 3m11-3 3 3"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',next:'<path d="m9 6 6 6-6 6"/>',
+ reset:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+ eye:'<path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/>',
+ path:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/>',
+ pause:'<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>',
+ play:'<path d="M6 3 21 12 6 21Z"/>',
+ pin:'<path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ check:'<circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>'
+}
+const icon=(key,cls='')=>'<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 24 24">'+icons[key]+'</svg>'
+const variants=[
+ ['A','하단 통합 바','재생과 시점을 한곳에','하단 경로 카드에서 출발합니다.','진행 막대 아래에 재생·배속·시점·경로를 고정합니다.','같은 자리에서 위로 펼쳐 조절합니다.','한 손으로 쓰기 쉽습니다. 각도 조절에는 한 번 더 눌러야 합니다.'],
+ ['B','왼쪽 제어판','정보와 설정을 나란히','왼쪽 패널에서 경로를 확인합니다.','현재 구간과 재생 설정을 세로로 묶어 계속 보여 줍니다.','왼쪽 패널 내용을 시점 설정으로 교체합니다.','넓은 화면에서 읽기 좋습니다. 좁은 화면에서는 하단 카드로 접어야 합니다.'],
+ ['C','분리형 도구','시점은 오른쪽, 재생은 아래','오른쪽 설정 카드에서 출발합니다.','아래에는 진행 막대와 재생·배속만 남깁니다.','오른쪽 전용 버튼에서 열고 같은 쪽에서 조절합니다.','카메라를 자주 바꿀 때 편리합니다. 미니맵·시계와 자리를 조율해야 합니다.'],
+ ['D','경로 타임라인','경유지를 따라 이동','경로의 주요 지점을 먼저 보여 줍니다.','표시된 경유지를 누르면 해당 구간으로 이동합니다.','경유지 목록 자리에 각도와 줌을 표시합니다.','정류장 중심의 여행에 적합합니다. 긴 노선은 현재 지점 주변만 표시합니다.'],
+ ['E','풍경 집중형','최소 조작만 남기기','작은 어두운 카드에서 출발합니다.','재생·배속·현재 진행률만 표시하고 진행률을 누르면 탐색을 엽니다.','카메라 아이콘을 누를 때만 설정을 보여 줍니다.','풍경 가림이 적습니다. 아이콘에 설명을 제공하고 UI를 숨기기 전까지 종료를 노출합니다.']
+]
+const modes={
+ walk:['걷기','경의선숲길','추천 산책 · 694 m','경의선숲길',35,1,16,['후방','1인칭','버드뷰'],['출발','25%','중간','75%','도착']],
+ bus:['한강버스','마곡 → 잠실','여의도 환승 · 162분','여의도 환승',31,32,64,['버드뷰'],['마곡','망원','여의도','압구정','잠실']],
+ boat:['유람선','여의도 ↔ 반포대교','여의도 선착장 · 70분','다음 명소 · 세빛섬',48,16,64,['버드뷰'],['출항','노들섬','반포대교','세빛섬','귀항']],
+ drive:['드라이브','망원역 → 강남역','큰길 우선 · 모의 주행 40 km/h','강남역 방면',50,32,32,['운전석','3D','버드뷰','90°'],['출발','25%','중간','75%','도착']],
+ train:['지하철','망원역 → 서울역','모의 운행 · 14분 46초','다음 역 · 상수역',12,1,64,['버드뷰'],['망원','합정','상수','공덕','서울역']]
+}
+const options={walk:['왕복','건물 통과 허용'],bus:['왕복'],boat:['코스 반복'],drive:['미니맵 표시'],train:['GPS 위치 예시','위치 핀','노선 표시','역명']}
+let settings
+let variant=0,mode='boat',step=1,panel='',paused=false,at,rate,lens,angle,zoom
+let uiHidden=false
+const hideLabel=icon('hide')
+$('hideSample').innerHTML=hideLabel
+$('restoreSample').innerHTML=icon('eye')
+const stageNames=['시작','이동','시점','종료']
+const btn=(act,inner,cls='',name='',attr='')=>'<button type="button" data-act="'+act+'" class="'+cls+'" '+(name?'aria-label="'+name+'" title="'+name+'"':'')+' '+attr+'>'+inner+'</button>'
+const pressed=val=>'aria-pressed="'+val+'"'
+const mark=(name,id)=>'<span class="mini '+id+'" aria-hidden="true"><b></b></span><span><strong><span>'+id+'</span><em>'+name[1]+'</em>'+(id==='A'?'<i>추천</i>':'')+'</strong><small>'+name[2]+'</small></span>'
+$('choices').innerHTML=variants.map(v=>btn('style'+v[0],mark(v,v[0]),'choice',v[0]+'안 '+v[1])).join('')
+document.querySelectorAll('.choice strong').forEach((b,i)=>b.dataset.short=['하단 바','제어판','분리형','경로형','집중형'][i])
+$('modes').innerHTML=Object.entries(modes).map(([key,m])=>btn('mode'+key,icon(key)+m[0])).join('')
+$('steps').innerHTML=stageNames.map((label,i)=>btn('step'+i,'<b>0'+(i+1)+'</b>'+label)).join(icon('next'))
+$('restart').insertAdjacentHTML('afterbegin',icon('reset'))
+$('matrix').innerHTML=variants.map(v=>'<tr><th>'+v[0]+' · '+v[1]+'</th>'+v.slice(3).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+document.querySelectorAll('table').forEach(t=>{
+ for(const row of t.tBodies[0].rows)for(const cell of row.cells)cell.dataset.label=t.rows[0].cells[cell.cellIndex].textContent
+})
+const screens=Array.from(document.querySelectorAll('.scene'))
+const notes=[
+ ['재생·배속·시점·경로를 하단에 모으고 홈 표시줄 위에 여백을 둡니다.','진행 정보는 왼쪽, 버튼은 오른쪽에 놓아 하단 바의 높이를 줄입니다.'],
+ ['왼쪽 제어판을 아래로 내려 경로와 재생 상태를 한 카드에 담습니다.','제어판을 왼쪽에 붙여 지도 중앙과 오른쪽에 시야를 확보합니다.'],
+ ['시점과 경로는 종료 버튼 아래, 재생 조작은 하단 중앙에 둡니다.','오른쪽 도구는 세로 중앙으로 내리고 진행 정보와 재생 버튼은 한 줄로 묶습니다.'],
+ ['주요 경유지를 진행 막대 위에 배치하고 짧은 이름으로 표시합니다.','경유지 줄을 넓게 쓰고 재생 버튼을 진행 막대 옆으로 옮깁니다.'],
+ ['작은 하단 바만 유지합니다. 진행률을 누르면 구간 이동을 열 수 있습니다.','하단 바를 화면 중앙 하단에 두고 양쪽 가장자리를 비워 풍경을 넓게 보여 줍니다.']
+]
+for(const [id,choices] of [
+ ['mobileStyle',variants.map(v=>['style'+v[0],v[0]+' · '+v[1]])],
+ ['mobileMode',Object.entries(modes).map(([k,m])=>['mode'+k,m[0]])],
+ ['mobileStep',stageNames.map((name,i)=>['step'+i,name])]
+]){
+ for(const [value,label] of choices)$(id).add(new Option(label,value))
+ $(id).onchange=e=>action(e.target.value)
+}
+function sizePhones(){
+ const both=$('phones').dataset.view==='both'
+ const limit=both&&innerWidth>860?Math.min(.86,Math.max(.57,(innerHeight-272)/844)):1
+ const devices=Array.from(document.querySelectorAll('.device')).filter(d=>d.clientWidth)
+ const scale=d=>Math.min(limit,(d.clientWidth-14)/d.querySelector('.scene').offsetWidth)
+ const shared=both&&innerWidth>860?Math.min(...devices.map(scale)):null
+ for(const d of devices){
+  const phone=d.querySelector('.phone'),scene=phone.firstElementChild
+  const factor=shared||scale(d)
+  phone.style.width=scene.offsetWidth*factor+'px'
+  phone.style.height=scene.offsetHeight*factor+'px'
+  phone.style.setProperty('--scale',factor)
+  phone.style.setProperty('--radius',factor*38+'px')
+ }
+}
+for(const b of document.querySelectorAll('.orientation button')){
+ b.onclick=()=>{
+  $('phones').dataset.view=b.dataset.view
+  for(const other of b.parentElement.children)other.setAttribute('aria-pressed',other===b)
+  sizePhones()
+ }
+}
+window.addEventListener('resize',sizePhones)
+function defaults(){
+ settings=options[mode].map((_,i)=>mode==='drive'||(mode==='train'&&i>0))
+ rate=modes[mode][5];at=modes[mode][4];paused=false;panel=''
+ lens=mode==='drive'?'3D':'버드뷰'
+ resetView()
+}
+function resetView(){
+ angle=lens==='3D'?14:mode==='drive'?35:mode==='walk'?60:mode==='train'?57:32
+ zoom=1
+}
+function limits(){
+ if(mode==='drive')return ({'3D':[8,40,.5,4],'버드뷰':[25,85,.65,2],'90°':[0,0,.65,3],'운전석':[0,0,.75,2]})[lens]
+ return [mode==='boat'||mode==='bus'?12:10,lens==='버드뷰'?90:0,.5,2]
+}
+function progress(){
+ if(at===100)return '도착'
+ if(mode==='bus')return Math.round(at*1.62)+' / 162분'
+ if(mode==='walk')return Math.round(at*6.94)+' / 694 m'
+ if(mode==='drive')return (19*(1-at/100)).toFixed(2)+' km 남음'
+ if(mode==='train'){let t=Math.round(886*at/100);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)+' / 14:46'}
+ return (11.3*at/100).toFixed(1)+' / 11.3 km'
+}
+function heading(){
+ if(at===100)return '도착했습니다'
+ if(at===0)return '출발 지점'
+ if(paused)return '일시정지'
+ return at===modes[mode][4]?modes[mode][3]:'이동 중'
+}
+function range(key,name,val,min,max,by,unit){
+ return '<label>'+name+'<input type="range" min="'+min+'" max="'+max+'" step="'+by+'" value="'+val+'" data-range="'+key+'"><output>'+val+unit+'</output></label>'
+}
+function draw(){
+ const v=variants[variant],id=v[0],m=modes[mode]
+ for(const [key,index] of [['choices',variant],['modes',Object.keys(modes).indexOf(mode)],['steps',step]])
+ $(key).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ Array.from($('matrix').rows).forEach((tr,i)=>tr.classList.toggle('active',i===variant))
+ $('reason').innerHTML=[['시작 · '+id+'안 '+v[1],v[3]],['이동과 시점',v[4]+' '+v[5]],['선택 기준',v[6]]].map(pair=>'<div><b>'+pair[0]+'</b><p>'+pair[1]+'</p></div>').join('')
+ $('mobileStyle').value='style'+id
+ $('mobileMode').value='mode'+mode
+ $('mobileStep').value='step'+step
+ const hints=uiHidden?['복원 버튼은 상단 카메라 영역을 피합니다. 눈 버튼을 누르면 이전 조작 화면으로 돌아갑니다.','오른쪽 가장자리에서 여백을 두고 복원 버튼 하나만 남깁니다. 화면 방향을 바꿔도 숨김 상태를 유지합니다.']:
+ step===0?['경로 정보와 출발 버튼을 아래쪽에 배치하고 상단에 닫기 버튼을 둡니다.','경로 정보와 설정 사이의 간격을 좁혀 출발 버튼이 화면 안에 남도록 합니다.']:
+ step===2?['시점 설정을 하단에서 펼칩니다. 한 손으로 각도와 확대를 조절할 수 있도록 슬라이더를 모읍니다.','설정 카드의 폭을 제한하고 카메라 영역과 홈 표시줄에서 띄웁니다.']:
+ step===3?['종료 후에는 원래 지도로 복귀합니다. 안내 카드는 문서에서만 표시합니다.','가로 화면에서도 추가 확인 없이 종료합니다. 안내 카드는 문서에서만 표시합니다.']:
+ notes[variant]
+ $('mobileSummary').textContent=$('tallNote').textContent=hints[0]
+ $('wideNote').textContent=hints[1]
+ for(const s of screens)renderScene(s,id,m)
+}
+function renderScene(s,id,m){
+ s.className='scene '+id
+ s.classList.toggle('settingsOpen',mode==='train'&&(panel==='route'||panel==='config'))
+ s.style.backgroundImage='url("tour-ui/'+mode+(s.id==='scene'?'':'-'+s.id)+'.jpg")'
+ const live=mode==='train'&&settings[0]
+ if(uiHidden){
+  s.classList.add('clean')
+  const gps=live&&step!==0
+  s.innerHTML=btn('visibility',icon('eye'),'visibility restore'+(gps?' gps':''),gps?'UI 표시 (H) · GPS 추적 예시':'UI 표시 (H)','aria-keyshortcuts="H"')
+  return
+ }
+ const hide=btn('visibility',hideLabel,'panel visibility','UI 모두 숨기기 (H)','aria-keyshortcuts="H"')
+ const controls=options[mode].map((x,i)=>'<label class="setting">'+x+'<input type="checkbox" data-setting="'+i+'" '+(settings[i]?'checked':'')+'></label>').join('')
+ const display=m[1]+(step===1&&settings[0]?' · '+options[mode][0]:'')
+ const badge='<div class="panel badge">'+icon(mode)+m[0]+'<span class="sub">'+display+'</span></div>'
+ const exit=btn('step3',icon('close'),'panel exit',step===0?'준비 화면 닫기':'종료 (Esc)')
+ const seek='<input type="range" class="seek" style="--at:'+at+'%" data-range="at" value="'+at+'" min="0" max="100" aria-label="진행 위치">'
+ const status='<div class="readout"><strong>'+icon('pin')+'<span class="heading">'+heading()+'</span></strong><span class="progress">'+progress()+'</span></div>'
+ const play=btn('play',icon(paused||at===100?'play':'pause','keep'),'primary play',at===100?'다시 재생':paused?'재생':'일시정지')
+ const speed=btn('speed',rate+'×','','배속 변경')
+ const camera=btn('step2',icon('camera','keep')+(id==='E'?'':id==='C'?'시점':lens),'','시점 조절')
+ const route=btn('route',icon('path','keep')+(id==='E'?'':'경로'),'','경로와 이동 설정')
+ const timeline='<div class="route">'+m[8].map((a,i)=>btn('stop'+i,a,'','',pressed(at===positions()[i]))).join('')+'</div>'
+ const details='<div class="info"><b>'+m[1]+'</b>'+(live?'GPS 위치 예시 · 실제 수신 안 함':m[2])+'</div>'
+
+ const sheet=x=>'<div class="panel sheet">'+x+'</div>'
+ const title=(a,b)=>'<div class="cardTitle"><strong>'+a+'</strong><span>'+b+'</span></div>'
+ const tools=(a,b)=>'<div class="tools">'+a+b+'</div>'
+ let html=''
+ if(step===0){
+  html=sheet(title(m[0]+' 준비',lens+' · '+(live?'GPS':rate+'×'))+details+(id==='D'&&!live?timeline:'')+'<small>경로 설정 · '+(settings.some(Boolean)?options[mode].filter((_,i)=>settings[i]).join(' · '):'기본값')+'</small>'+
+   tools(btn('config','경로 설정'),btn('start',icon('play')+'출발','primary')))
+ }else if(step===3){
+  s.innerHTML='<div class="panel summary">'+icon('check')+'<strong>지도 복귀</strong><small>'+m[0]+' 종료 후의 상태입니다.<br>실제 지도에서는 이 안내 없이 복귀합니다.</small>'+btn('step0','시작 화면 다시 보기','primary')+'</div>'
+  return
+ }else if(step===2){
+  const [lo,hi,zmin,zmax]=limits()
+  const lenses=m[7].length>1?'<div class="pills">'+m[7].map((a,i)=>btn('lens'+i,a,'','',pressed(a===lens))).join('')+'</div>':'<small>이 모드는 버드뷰만 지원합니다.</small>'
+  html=sheet(title('시점 조절',lens+' · '+(live?'GPS':paused?'일시정지':'재생 중'))+lenses+
+   (hi?range('angle','각도',angle,lo,hi,1,'°'):'')+range('zoom','확대',zoom,zmin,zmax,.05,'×')+
+   tools(btn('reset',icon('reset')+'시점 초기화'),btn('step1','완료','primary')))
+ }else if(panel==='route'){
+  html=sheet(title('경로와 이동 설정','예시')+controls+'<small>경로를 다시 준비하면 기존 설정을 초기화합니다.</small>'+
+   tools(btn('step1','돌아가기'),btn('step0','경로 다시 준비','primary')))
+ }else if(live){
+  html='<div class="panel dock"><div class="bar"><span class="live"><i class="dot"></i>GPS 수신 대기 예시</span>'+camera+route+'</div></div>'
+ }else if(panel==='seek'){
+  html=sheet(title('구간 이동',m[0])+status+seek+tools(btn('step1','완료','primary'),''))
+ }else{
+  let body=status+seek+'<div class="bar">'+play+speed+camera+route+'</div>'
+  if(id==='B')body='<div class="lead">'+m[1]+'<small>'+m[2]+'</small></div>'+body
+  if(id==='C'){
+   html='<div class="panel rail">'+camera+route+'</div>'
+   body=status+seek+'<div class="bar">'+play+speed+'</div>'
+  }
+  if(id==='D')body=timeline+body
+  if(id==='E')body='<div class="bar">'+play+speed+btn('seek',at+'%','compact','진행 위치')+camera+route+'</div>'
+  html+='<div class="panel dock">'+body+'</div>'
+ }
+ if(panel==='config'&&step===0)html=sheet(title('경로 설정',m[0])+controls+'<small>경로는 고정된 예시입니다.</small>'+tools(btn('apply','확인','primary'),''))
+ s.innerHTML=badge+hide+exit+html
+}
+function positions(){
+ return ({bus:[0,12,26,55,100],boat:[0,16,48,50,100],train:[0,8,18,54,100]})[mode]||[0,25,50,75,100]
+}
+function action(a){
+ const previous=document.activeElement
+ const current=previous.closest('.scene')||$('scene')
+ if(a==='visibility'){
+  if(step===3)return
+  uiHidden=!uiHidden
+  draw()
+  if(!previous.isConnected)current.querySelector('.visibility')?.focus({preventScroll:true})
+  return
+ }
+ uiHidden=false
+ if(a.startsWith('style'))variant='ABCDE'.indexOf(a.slice(5))
+ else if(a.startsWith('mode')){mode=a.slice(4);defaults()}
+ else if(a.startsWith('step')){step=Number(a.slice(4));panel='';if(step===0)defaults()}
+ else if(a==='apply')panel=''
+ else if(a==='restart'){defaults();step=1}
+ else if(a==='start'){step=1;paused=at===100;panel=''}
+ else if(a==='play'){if(at===100){at=0;paused=false}else paused=!paused}
+ else if(a==='speed')rate=rate>=modes[mode][6]?1:rate*2
+ else if(a.startsWith('lens')){lens=modes[mode][7][+a.slice(4)];resetView()}
+ else if(a==='reset')resetView()
+ else if(a.startsWith('stop')){at=positions()[+a.slice(4)];paused=at===100}
+ else panel=a
+ draw()
+ if(!previous.isConnected)(current.querySelector('[data-act="'+a+'"]')||current.querySelector('.primary')||current.querySelector('button'))?.focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)action(b.dataset.act)})
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!screens.some(s=>{const r=s.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}))return
+ if(e.key==='Escape')action('step3')
+ if(e.key.toLowerCase()==='h'&&!e.target.closest('select,textarea,input:not([type=range]),[contenteditable]')){
+  e.preventDefault()
+  action('visibility')
+ }
+})
+for(const scene of screens){
+ scene.addEventListener('input',e=>{
+  const input=e.target,n=+input.value
+  if(input.dataset.setting!==undefined){
+   const i=+input.dataset.setting
+   settings[i]=input.checked
+   for(const s of screens)s.querySelectorAll('[data-setting]')[i].checked=input.checked
+   return
+  }
+  const key=input.dataset.range
+  if(key==='at')at=n
+  else if(key==='angle')angle=n
+  else zoom=n
+  for(const s of screens){
+   const control=s.querySelector('[data-range="'+key+'"]')
+   if(control!==input)control.value=n
+   if(key==='at'){
+    control.style.setProperty('--at',n+'%')
+    s.querySelector('.heading').textContent=heading()
+    s.querySelector('.progress').textContent=progress()
+   }else control.nextElementSibling.value=n+(key==='angle'?'°':'×')
+  }
+ })
+ scene.addEventListener('change',e=>{
+  if(e.target.dataset.range==='at'){
+   if(at===100)paused=true
+   draw();scene.querySelector('.seek')?.focus({preventScroll:true})
+  }
+ })
+}
+defaults();draw();sizePhones()
+</script>
+</body>
+</html>
