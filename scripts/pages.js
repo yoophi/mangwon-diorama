@@ -8,7 +8,7 @@ import {regions} from '../src/regions.js'
 const present=name=>existsSync('dist/'+name)
 const tiled=dir=>regions.every(q=>present(dir+'/'+q.id+'.bin'))
 const roads=present('ngii-roads/overview.bin')&&tiled('ngii-roads')
-const ngiiAssets={roads,details:roads&&tiled('ngii-roads/details'),
+const ngiiAssets={roads,drive:roads&&present('ngii-roads/drive.json'),details:roads&&tiled('ngii-roads/details'),
  water:present('hydro/land.webp')&&present('hydro/vectors.bin')}
 
 // Finish compiling all three entry points before touching the last good bundles.

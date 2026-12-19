@@ -17,6 +17,7 @@ import {campusGround} from './campuses.js'
 import {palaceGround} from './palace-grounds.js'
 import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
+import {actorModel} from './actors.js'
 import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
 import {tunnelOverlay} from './underground.js'
@@ -38,6 +39,15 @@ function instance(parent,g,m,n){
  const o=new T.InstancedMesh(g,m,n)
  o.count=0;o.frustumCulled=false;parent.add(o)
  return o
+}
+// Build one local, ground-level car. The chase view positions the group each frame.
+export function driveCar(){
+ const car=new T.Group()
+ const parts=actorModel(car,{unit:new T.BoxGeometry(),put,inst:(...args)=>instance(car,...args),night:{value:0}},()=>0,[{}],[])
+ parts.begin()
+ parts.vehicle(0,0,0,0xff6f29,0,0,0)
+ parts.finish()
+ return car
 }
 const mat=p=>new T.MeshLambertMaterial(p)
 // Storage is per 2 km region, but visibility changes one 500 m cell at a time.
