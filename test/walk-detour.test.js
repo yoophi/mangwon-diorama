@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {Matrix4,Vector3} from 'three'
+import {Vector3} from 'three'
 import {giantModel} from '../src/walk-giant.js'
 import {walkingRadius,obstacles,avoidBuildings,walkTiles} from '../src/walk-detour.js'
 import {marketWalk,route} from '../src/walk-route.js'
@@ -71,21 +71,18 @@ test('추천 산책 전 코스와 망원시장 예시는 사람 모드에서 변
 })
 
 test('거대괴물 보행 한 주기 동안 발끝과 팔까지 충돌 반경 안에 있다',()=>{
- const model=giantModel(),matrix=new Matrix4(),point=new Vector3()
+ const model=giantModel(),point=new Vector3()
  model.resize(10)
  let reach=0
  for(let i=0;i<=72;i++){
   model.move(i*.1,true)
   model.body.updateMatrixWorld(true)
   model.body.traverse(o=>{
-   if(!o.isInstancedMesh)return
-   for(let j=0;j<o.count;j++){
-    o.getMatrixAt(j,matrix)
-    matrix.premultiply(o.matrixWorld)
-    for(let k=0;k<8;k++){
-     point.set((k&1)-.5,((k>>1)&1)-.5,((k>>2)&1)-.5).applyMatrix4(matrix)
-     reach=Math.max(reach,Math.hypot(point.x,point.z))
-    }
+   if(!o.isMesh||!o.visible)return
+   const pos=o.geometry.attributes.position
+   for(let j=0;j<pos.count;j++){
+    point.fromBufferAttribute(pos,j).applyMatrix4(o.matrixWorld)
+    reach=Math.max(reach,Math.hypot(point.x,point.z))
    }
   })
  }

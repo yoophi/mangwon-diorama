@@ -28,7 +28,9 @@ export function coverage(unit,lo,hi){
   if(lo===0&&hi===1)return
   const range=unit.range={value:[lo,hi]},seen=new Set()
   unit.root.traverse(o=>{
-   if(!o.material||o===unit.floor||seen.has(o.material))return
+   // Only the active cell submits traffic. A cell-local mask on shared kit
+   // materials would also mask the walker and accumulate across transitions.
+   if(!o.material||o.userData.sharedKit||o===unit.floor||seen.has(o.material))return
    const m=o.material,compile=m.onBeforeCompile,key=m.customProgramCacheKey()
    seen.add(m)
    m.customProgramCacheKey=()=>key+'-coverage'

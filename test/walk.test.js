@@ -120,7 +120,7 @@ test('경로 선을 누르면 가장 가까운 구간에서 삽입 순서와 위
 })
 
 import {giantModel,sizes,walkingSpeed} from '../src/walk-giant.js'
-test('사람형 거인 모델의 밑창부터 모자까지 선택한 키와 일치하고 보행 속도는 키의 제곱근에 비례한다',()=>{
+test('사람형 거인 모델의 밑창부터 머리까지 선택한 키와 일치하고 보행 속도는 키의 제곱근에 비례한다',()=>{
  const giant=giantModel()
  assert.equal(walkingSpeed(0),1.35)
  for(const h of sizes){
@@ -161,19 +161,38 @@ test('키에 맞춰 눈높이와 후방 추적 거리를 바꾸고 사람으로 
  assert.equal(scene.children.length,0)
 })
 
-test('사람형 거인은 직육면체만 사용하고 키가 달라도 한 걸음의 상대 자세를 유지한다',()=>{
+test('Blocky Characters는 키가 달라도 한 걸음의 상대 자세를 유지한다',()=>{
  const g=giantModel()
  function pose(height){
   g.resize(height);g.move(height*.18,true)
   const parts=[]
   g.body.traverse(o=>{
-   if(!o.isMesh)return
-   assert.equal(o.geometry.type,'BoxGeometry')
-   parts.push(o.parent.rotation.x)
+   if(!o.isMesh||o.geometry.type==='CircleGeometry')return
+   assert.match(o.geometry.name,/^character-m\//)
+   parts.push(o.matrix.elements[6])
   })
   return parts
  }
  const small=pose(10),big=pose(150)
+ assert.equal(small.length,5)
  assert.ok(small.some(a=>Math.abs(a)>.1))
  assert.ok(small.every((a,i)=>Math.abs(a-big[i])<1e-6))
+})
+
+test('후방 걷기 중 좁은 골목으로 진입해도 인물을 숨기거나 카메라가 벽을 통과하지 않는다',()=>{
+ const scene=new Scene(),rig=walkCamera(scene)
+ const floors=[{geometry:new PlaneGeometry(500,500,32,32).rotateX(-Math.PI/2),parent:{position:new Vector3()}}]
+ const wall=new Mesh(new PlaneGeometry(20,10))
+ new Group().add(wall)
+ rig.enter()
+ for(const z of [-6,-2,-1.15,-.9,-1.15,-6]){
+  assert.ok(rig.place({x:0,z,heading:-Math.PI/2},6+z,true,floors,0,[wall],1.5))
+  assert.ok(scene.children[0].visible,'보행자 사라짐 z='+z)
+  assert.ok(rig.camera.position.z<0)
+  assert.ok(rig.camera.position.distanceTo(new Vector3(0,1.54,z))>2.35)
+ }
+ rig.mode='first'
+ rig.place({x:0,z:-1,heading:0},0,false,floors,0,[wall],1.5)
+ assert.equal(scene.children[0].visible,false)
+ rig.exit()
 })

@@ -20,50 +20,6 @@ export function floorHeight(floors,x,z){
  }
 }
 
-// Local forward is -Z. The stride is driven by metres travelled, so pause,
-// seek and speed changes keep the feet and the camera in the same phase.
-function walker(){
- const body=new T.Group(),unit=new T.BoxGeometry(),limbs=[]
- function box(parent,x,y,z,w,h,d,color){
-  const mesh=new T.Mesh(unit,new T.MeshLambertMaterial({color}))
-  mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh)
- }
- const coat=0xf1a439,boots=0x273439,hair=0x482f29,skin=0xe4ae87
- const torso=new T.Group()
- body.add(torso)
- box(torso,0,1.04,0,.4,.54,.24,coat)
- box(torso,0,1.32,0,.36,.09,.29,0x993f34)
- box(torso,0,1.48,0,.285,.27,.265,skin)
- box(torso,0,1.5,.09,.31,.22,.13,hair)
- box(torso,0,1.61,0,.325,.115,.335,0x27635b)
- box(torso,0,1.56,-.18,.31,.035,.15,0x1d4848)
- box(torso,0,1.06,.166,.32,.38,.14,0x245154)
- box(torso,0,.98,.244,.26,.15,.06,0x34716f)
- box(torso,0,1.145,.244,.22,.035,.02,0xefa954)
- for(const side of [-1,1]){
-  const arm=new T.Group(),leg=new T.Group(),shin=new T.Group()
-  torso.add(arm);body.add(leg);leg.add(shin)
-  arm.position.set(.25*side,1.255,0);leg.position.set(.105*side,.795,0);shin.position.y=-.375
-  box(arm,0,-.21,0,.123,.49,.167,coat)
-  box(arm,0,-.503,0,.10,.123,.123,skin)
-  box(leg,0,-.18,0,.16,.39,.185,0x364957)
-  box(shin,0,-.17,0,.141,.36,.16,0x405568)
-  box(shin,0,-.36,-.034,.156,.108,.246,boots)
-  box(shin,0,-.405,-.034,.16,.027,.252,0xf1e4cd)
-  limbs.push({side,arm,leg,shin})
- }
- const shadow=new T.Mesh(new T.CircleGeometry(.43,24),new T.MeshBasicMaterial({color:0x352d25,opacity:.23,transparent:true,depthWrite:false}))
- shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;body.add(shadow)
- return {body,move(distance,moving){
-  const phase=distance*Math.PI*2/1.45
-  torso.position.y=moving?-.024*Math.cos(phase*2):0
-  for(const {leg,arm,shin,side} of limbs){
-   const swing=moving?side*Math.sin(phase):0
-   arm.rotation.x=-swing*.46;leg.rotation.x=swing*.39
-   shin.rotation.x=moving?-.5*Math.max(0,side*Math.cos(phase)):0
-  }
- }}
-}
 // Only test walls near the walker's orbit. Cache a small triangle list until
 // we move 8 m, a neighbouring cell arrives or the visible layer set changes.
 export function cameraClearance(){
@@ -108,21 +64,14 @@ export function walkCamera(scene){
  const area=new T.OrthographicCamera(-420,420,420,-420,1,3000)
  area.up.set(0,0,-1)
  const clear=cameraClearance()
- const human=walker(),fog=new T.Fog(0xeceadf,155,410)
- let avatar=human,giant,height=0
+ const avatar=giantModel(),fog=new T.Fog(0xeceadf,155,410)
+ let height=0
  function resize(m){
   if(m===height||m!==0&&!sizes.includes(m))return
-  const active=!!avatar.body.parent
-  avatar.body.removeFromParent()
   height=m
-  if(m){
-   giant??=giantModel()
-   giant.resize(m)
-   avatar=giant
-  }else avatar=human
-  if(active)scene.add(avatar.body)
+  avatar.resize(m)
  }
- const direction=new T.Vector3(),target=new T.Vector3()
+ const direction=new T.Vector3(),target=new T.Vector3(),raised=new T.Vector3()
  let mode='rear',yaw=0,pitch=0,fov=65,radius=4.6
  // Keep overhead adjustments independent of the two street-level views.
  const overhead={yaw:0,tilt:0,span:0}
@@ -179,7 +128,7 @@ export function walkCamera(scene){
   const a=heading+yaw,camera=street
   camera.near=Math.max(.055,height*.004)
   camera.far=fog.far+30
-  target.set(x,y+(height?height*giant.eyeRatio:eyeHeight),z)
+  target.set(x,y+(height?height*avatar.eyeRatio:eyeHeight),z)
   if(first){
    const angle=clamp(pitch-(height?Math.min(.48,height*.008+.16):0),-1.48,1.4)
    camera.position.copy(target)
@@ -194,14 +143,25 @@ export function walkCamera(scene){
    const under=floorHeight(floors,camera.position.x,camera.position.z)
    camera.position.y=Math.max(camera.position.y,(under??y)+Math.max(.45,height*.25))
    target.y=y+(height?height*.52+range*.035:1.15+radius*.085)
-   if(!height)avatar.body.visible=clear(target,camera.position,walls)>1.1
+   if(!height){
+    // In tight alleys trade trailing distance for height. Check the raised
+    // sightline too, so a canopy or balcony cannot push us through a wall.
+    const minimum=Math.min(2.4,target.distanceTo(camera.position))
+    const distance=clear(target,camera.position,walls)
+    if(distance<minimum){
+     raised.copy(camera.position)
+     const horizontal=Math.hypot(raised.x-x,raised.z-z)
+     raised.y=target.y+Math.sqrt(minimum*minimum-horizontal*horizontal)
+     if(clear(target,raised,walls)>distance)camera.position.copy(raised)
+    }
+   }
    camera.lookAt(target)
   }
   camera.fov=first?fov:58
   camera.aspect=aspect
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
- return {area,place,reset,look,zoom,
+ return {area,place,reset,look,zoom,setCharacter:avatar.setCharacter,
   get camera(){return mode==='bird'?bird:street},
   get caster(){return height&&avatar.body.visible?avatar.body.position:null},
   get height(){return height},set height(m){resize(m)},

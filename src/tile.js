@@ -278,7 +278,7 @@ export async function tile(region){
    const pose=vehiclePose(car,car.t)
    if(!pose)continue
    const [x,z,a]=pose
-   motion.vehicle(x,z,v<0?a+PI:a,c,null,span*.85,car.level)
+   motion.vehicle(x,z,v<0?a+PI:a,c,span*.85,car.level)
    count++
   }
   for(const ped of walkers){

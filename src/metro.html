@@ -624,7 +624,8 @@ button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
 .tourCamera output{min-width:42px;text-align:right}
 .tourLenses button,.tourRow button{flex:1;padding:0 6px}
 .tourRoute select,#sailRoute{border:0;background:#ecf3ef;color:#174943;border-radius:11px;min-height:44px;padding:0 10px;font:inherit;cursor:pointer}
-.tourRoute .walkerSize{justify-content:space-between}
+.tourRoute .walkerSize{justify-content:space-between;flex-wrap:wrap}
+.tourRoute .walkerSize select{max-width:47%}
 .tourRoute :is(.walkPass,.roundTrip){min-height:44px}
 .tourActions button:last-child,.tourActions button:nth-last-child(2){gap:7px}
 .tourCamera .tourZoom{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -772,7 +773,7 @@ button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
 <div id="walkMarks" hidden><svg width="100%" height="100%"><polyline id="walkLine" stroke="var(--stroke,white)" stroke-width="var(--weight,7)" fill="none" stroke-linejoin="round"/><use href="#walkLine" style="--stroke:var(--active);--weight:3"/></svg><div id="walkInserts"></div></div>
 <section id="routeEditor" class="glass" hidden aria-label="산책 경로 편집">
  <div><strong>산책 경로</strong><button id="courseBrowse" aria-haspopup="dialog">추천 산책</button><span id="routeStats" role="status"></span><button id="walkDone" aria-label="걷기 닫기">×</button></div>
- <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><span id="walkPace"></span><label class="walkPass" title="체크하면 건물을 우회하지 않고 원래 경로를 따라갑니다"><input id="walkPass" type="checkbox">건물 통과 허용</label></div>
+ <div class="walkerSize"><label>걷기 모드 <select id="walkSize" aria-label="걷기 모드와 키"></select></label><select id="walkCharacter" aria-label="걷기 캐릭터"></select><span id="walkPace"></span><label class="walkPass" title="체크하면 건물을 우회하지 않고 원래 경로를 따라갑니다"><input id="walkPass" type="checkbox">건물 통과 허용</label></div>
  <div id="driveOptions" hidden><span>큰길 우선 · 40 km/h · 32배속</span>
   <label>시점 <select id="driveLens"><option value="chase">3D</option><option value="cockpit">운전석</option><option value="bird">버드뷰</option><option value="map">90° 지도</option></select></label>
  </div>
@@ -794,7 +795,7 @@ button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
    <button id="walkReset">시점 초기화</button>
   </div>
   <div class="tourRoute" hidden>
-   <div class="walkerSize"><select id="rideSize" aria-label="이동 중 모드와 키"></select><span id="ridePace"></span></div>
+   <div class="walkerSize"><select id="rideSize" aria-label="이동 중 모드와 키"></select><select id="rideCharacter" aria-label="걷기 캐릭터"></select><span id="ridePace"></span></div>
    <div class="tourRow"><label class="walkPass"><input id="ridePass" type="checkbox">건물 통과 허용</label><label class="roundTrip"><input id="walkRoundTrip" type="checkbox">왕복</label></div>
    <button id="walkMap">경로 편집</button>
   </div>

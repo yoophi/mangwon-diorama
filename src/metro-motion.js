@@ -52,7 +52,7 @@ export function motion(root,d,h,night,put,instance,q){
    // The camera and simulated traffic can follow the exact same centreline.
    if(view?.course&&(Math.hypot(q.x+x-view.x,q.z+z-view.z)<(station?4:5)||
     deckCrossing(view.course,q.x+x,q.z+z,angle,2)))continue
-   if(station){actors.vehicle(x,z,v<0?angle+Math.PI:angle,c,null,span,a.level);count++}
+   if(station){actors.vehicle(x,z,v<0?angle+Math.PI:angle,c,span,a.level);count++}
    else actors.pedestrian(x,z,angle,a,time)
   }
   actors.finish()

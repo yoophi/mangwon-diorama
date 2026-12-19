@@ -45,7 +45,7 @@ export function driveCar(){
  const car=new T.Group()
  const parts=actorModel(car,{unit:new T.BoxGeometry(),put,inst:(...args)=>instance(car,...args),night:{value:0}},()=>0,[{}],[])
  parts.begin()
- parts.vehicle(0,0,0,0xff6f29,0,0,0)
+ parts.vehicle(0,0,0,0xff6f29,0,0)
  parts.finish()
  return car
 }
@@ -336,6 +336,7 @@ export function dispose(entry){
  entry.root.removeFromParent()
  entry.root.traverse(o=>{
   if(o.isInstancedMesh)o.dispose()
+  if(o.userData.sharedKit)return
   o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()
  })
  entry.dispose?.()
