@@ -144,10 +144,15 @@ function drawLabels(){
  const pins=labelSettings[labelMode()]
  const rail=subway.render(project,ground.scale.y?height:()=>0,1000*innerWidth/view.span,ground.visible&&!walk?.editing)
  const root=$('#labels');root.replaceChildren()
- if(!ground.visible||!pins&&!controls.hasMarkers)return
+ const hospital=!rail&&!elevation&&layers.ground&&view.span<=750&&nav.hospital
+ if(!ground.visible||!pins&&!controls.hasMarkers&&!hospital)return
  const used=[]
  const universities=!elevation&&layers.ground&&view.span<4500?campuses:[]
- const local=view.span<2600?(stream?.labels()||[]).filter(q=>nonStation(q)&&(!(q.site?.commercial||q.site?.large)||view.span<=600)):[]
+ const local=view.span<2600?(stream?.labels()||[]).filter(q=>{
+  if(!nonStation(q))return false
+  if(q.site?.hospital)return view.span<=600||q.site.hospital===hospital
+  return !(q.site?.commercial||q.site?.large)||view.span<=600
+ }):[]
  if(!rail&&!elevation&&layers.trees&&view.span<700)local.unshift(...treePlaces)
  const zoom=zoomLevel(view.span,innerWidth,innerHeight)
  const compact=zoom>=1.25&&zoom<3
@@ -160,7 +165,8 @@ function drawLabels(){
  const labels=pins&&(rail||elevation||layers.ground)?(rail?stops:[...stops,...universities,...local,...area]):[]
  const legend=$('#mapLegend').getBoundingClientRect()
  let placed=0
- for(const q of [...marks,...labels]){
+ const wards=hospital?local.filter(q=>q.site?.hospital===hospital):[]
+ for(const q of [...wards,...marks,...labels]){
   const [x,y]=q.point?[q.x,q.y]:project(q.x,ground.scale.y?(q.y??height(q.x,q.z)):0,q.z),w=13+q.name.length*6+(q.lines?.reduce((n,l)=>n+7+l.badge.length*3,0)||0)
   if(x<w+12||x>innerWidth-w-12||y<42||y>innerHeight-14)continue
   if(legend.width&&x-w<legend.right+8&&y<legend.bottom+42)continue

@@ -34,7 +34,7 @@ export function rowCode(row){
 export function siteCode(site,lookup){
  const [tile,rows]=Object.entries(site.rows||{}).find(([,r])=>r.length)||[]
  const original=tile?lookup(tile,rows[0]):0
- const use=site.id==='samjung-hotel'?3:site.fire||site.civic||site.hall?5:original%8
+ const use=site.id==='samjung-hotel'?3:site.hospital||site.fire||site.civic||site.hall?5:original%8
  // Unsupported model-only dimensions are not surveyed building heights.
  if(site.source==='register'||site.source==='estimate'||site.source==='osm')
   return encode(use,site.height,site.source==='register')

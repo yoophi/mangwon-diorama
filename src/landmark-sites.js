@@ -3,6 +3,7 @@ import {civicSites} from './civic-sites.js'
 import {fireSites} from './fire-sites.js'
 import {danginOpen,danginSites} from './dangin-sites.js'
 import {parishSites} from "./parish-sites.js"
+import {hospitalSites,withHospital} from './hospital-sites.js'
 import {largeSites} from './large-sites.js'
 import {localSites} from './neighbourhood-sites.js'
 import {yeoksam} from './yeoksam-sites.js'
@@ -114,7 +115,7 @@ site('tanks','문화비축기지','n',-845,-1830,21,55,341,0,{n:[2448,2450,2452,
 sites.push(...districts,...citySites,...tourSites,...yeouido,...parkSites,...boroughHalls)
 site('garden','서울식물원 온실','x-3z-1',-6049,-1579,8,28,108,0,{'x-3z-1':[125]},'마곡 식물원')
 
-sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,baekwooBuilding,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites,...jamsil)
+sites.push(kukkiwon,gardenSuite,seochoGallery,kccAnnex,gbcWorks,baekwooBuilding,samjungHotel,meridienSeoul,lionFactory,leadersOne,rainbowSeocho,sporexSeocho,seounMain,...commercial,...yeoksam,...localSites,...parishSites,...fireSites,...civicSites,...danginSites,...largeSites.map(withHospital),...hospitalSites,...jamsil)
 
 // Add metadata to the existing owners, never a second model at the same address.
 const complex=new Set(['large-34161470','large-34058480','large-34058481','large-34058482',

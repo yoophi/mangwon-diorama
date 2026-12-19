@@ -2,6 +2,7 @@ import {civicSites} from '../src/civic-sites.js'
 import {fireSites} from '../src/fire-sites.js'
 import {danginSites} from '../src/dangin-sites.js'
 import {parishSites} from "../src/parish-sites.js"
+import {hospitalSites} from '../src/hospital-sites.js'
 import {largeSites} from '../src/large-sites.js'
 import {localSites} from '../src/neighbourhood-sites.js'
 import {boroughHalls} from '../src/borough-sites.js'
@@ -22,7 +23,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,78+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
+ assert.equal(sites.length,78+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+hospitalSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)
@@ -30,7 +31,7 @@ test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표
   const bounds=new Box3().setFromObject(group)
   assert(!bounds.isEmpty())
   assert.deepEqual(group.position.toArray(),[site.x,site.ground,site.z])
-  if(site.large||site.localSite||site.yeoksam||site.commercial){
+  if(site.hospital||site.large||site.localSite||site.yeoksam||site.commercial){
    assert(Math.abs(bounds.max.y-site.ground-site.height)<.01,site.id)
    assert(Math.abs(bounds.min.y-site.ground+site.depth)<.01,site.id)
    assert(group.children.length<=2&&group.children.every(m=>m.castShadow&&m.receiveShadow))

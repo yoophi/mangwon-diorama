@@ -1,0 +1,28 @@
+hospital	id	rows	name	layer	floors	height	register	way	design	base	palette
+asan	large-34183146								paired	19	cream
+asan	large-34042871		서울아산병원 신관						terrace	18	ice
+asan	large-34042872		서울아산병원 교육연구관						bar	12	cream
+snu	hospital-snu	x4z-1:6488	서울대학교병원 본관	other	13	54.5	10021100183538	615828298	spine	13	sand
+snu	hospital-snu-child	x4z-1:7780	서울대학교병원 어린이병원	other	8	32.4	10021100183539	415939728	terrace	10	cream
+snu	hospital-snu-cancer	x4z-1:6443	서울대학교병원 암병원	other	4	20.6	10021100190434	380863263	ribbon	7	steel
+mary	large-34126708								curve	19	ice
+mary	large-34015403		옛 강남성모병원 병원동						ribbon	12	cream
+smc	large-34032597		삼성서울병원 본관						cross	18	silver
+smc	large-34032595		삼성서울병원 암센터						atrium	16	glass
+sev	large-33872050								bridge	18	silver
+sev	large-33872046								curve	18	ice
+gs	large-34033925								grid	12	cream
+guro	large-33916311								paired	14	cream
+ku	large-34217208								bar	14	steel
+cau	large-33969761								stair	16	cream
+ewha	large-33894567								cross	16	jade
+anam	hospital-anam	x5z-2:972	고려대학교 안암병원 병동	other	11	45.3	1009113236	26628714	fins	14	ice
+khu	hospital-khu	x7z-2:2682	경희의료원 본관·서관	other	16	65.5	100712319	329616540	wings	15	sand
+hy	hospital-hanyang	x6z0:1749	한양대학교병원 본관	other	18	69.3	100517562	1258623790	spine	15	cream
+hy	hospital-hanyang-west	x6z0:2370	한양대학교병원 서관	business	7	27.94	100518480	187184435	grid	8	sand
+kbs	hospital-kbs	x3z-1:2675	강북삼성병원 신관	other	15	61.2	100211694	463187623	grid	8	jade
+kbs	hospital-kbs-main	x3z-1:4195	강북삼성병원 본관동	other	9	41.35	100211686	463187624	ribbon	8	cream
+sm	large-33755727								court	19	ice
+brm	hospital-brm	x1z3:5797	보라매병원 남측 병동	other	8	39.4	102113609	166431172	bar	12	cream
+brm	hospital-brm-north	x1z3:7015	보라매병원 북측 병동	other	9	42.17	10211100181753	166431172	terrace	13	silver
+sn	hospital-seonam	x-3z2:1199	서울특별시 서남병원 본관	other	8	38.9	10161100191796	465566868	diagonal	12	steel

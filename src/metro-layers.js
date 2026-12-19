@@ -1,3 +1,5 @@
+import {sites} from './landmark-sites.js'
+import {hospitalPlaces} from './hospital-sites.js'
 import {courses} from './walk-courses.js'
 import {uses,bands,heights,estimates,unknown,loadThemes} from './building-themes.js'
 import {firePoints} from './fire-search.js'
@@ -5,8 +7,8 @@ import {fireSites} from './fire-sites.js'
 import {civicSites,civicPoints,civicLabels} from './civic-sites.js'
 import {dataVersion} from './metro-grid.js'
 
-const categories={fire:'소방서·119안전센터',...civicLabels}
-const colors={fire:'#b53c32',police:'#275bbc',patrol:'#507ab4',office:'#15715c'}
+const categories={hospital:'대형 병원',fire:'소방서·119안전센터',...civicLabels}
+const colors={hospital:'#117c86',fire:'#b53c32',police:'#275bbc',patrol:'#507ab4',office:'#15715c'}
 const subjects={normal:'기본 풍경',use:'건물 용도',height:'건물 높이',relief:'지형 표고'}
 const chip=(color,text)=>'<span><i style="background:'+color+'"></i>'+text+'</span>'
 const legend={
@@ -14,7 +16,7 @@ const legend={
  height:'<div class="heightKey"><b>높이 (m)</b><b>대장</b><b>추정 등</b>'+bands.map((name,i)=>'<span>'+name+'</span>'+chip(heights[i],'')+chip(estimates[i],'')).join('')+'</div>'+chip(unknown,'미상')
 }
 function inventory(){
- const places={fire:[...fireSites,...firePoints],police:[],patrol:[],office:[]}
+ const places={hospital:hospitalPlaces(sites),fire:[...fireSites,...firePoints],police:[],patrol:[],office:[]}
  for(const s of [...civicSites,...civicPoints])places[s.civic].push(s)
  return places
 }

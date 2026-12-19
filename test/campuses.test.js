@@ -41,7 +41,7 @@ test('대학 검색 좌표는 캠퍼스 안에 있고 건물은 한 학교에만
    }
   }
  }
- assert.equal(owners.size,1627)
+ assert.equal(owners.size,1627-5) // 5 teaching hospital blocks have dedicated models
 })
 
 test('대학 건물의 중간·상세 윤곽과 지붕, 검색 지점이 일치한다',()=>{
@@ -69,7 +69,7 @@ test('대학 건물의 중간·상세 윤곽과 지붕, 검색 지점이 일치�
    for(const [,name] of p.guide)if(names.has(name))pins.push(name)
   }
  }
- assert.equal(count,1628)
+ assert.equal(count,1628-5)
  assert.equal(trees,campuses.reduce((n,c)=>n+c.trees.length,0))
  assert.equal(pins.length,names.size)
  assert.deepEqual(new Set(pins),names)
@@ -147,7 +147,7 @@ test('일반 대학 건물은 단계별 기단과 지붕이 일치하고 양쪽 
    }
   }
  }
- assert.deepEqual([generic,registered],[1622,44])
+ assert.deepEqual([generic,registered],[1622-5,44])
  assert(stepped>0)
 })
 
@@ -241,7 +241,7 @@ test('항공사진 지붕의 색과 경사는 두 단계에서 일치하고 설�
   }
  }
  assert.equal(seen.size,8)
- assert.equal(counts.all,1607)
+ assert.equal(counts.all,1607-5)
  assert.equal(counts.fallback,102)
  assert(counts.ridge>40&&counts.parts>600)
 })

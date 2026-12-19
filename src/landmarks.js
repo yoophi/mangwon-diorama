@@ -6,6 +6,7 @@ import {fireModel} from './fire-models.js'
 import {danginModel} from './dangin-models.js'
 import {parishModel} from "./parish-models.js"
 import {roseGarden} from './rose-garden.js'
+import {hospitalModel,hospitalGrid} from './hospital-models.js'
 import {largeModel} from './large-models.js'
 import {daelimPaint} from './daelim.js'
 import {localModel} from './local-models.js'
@@ -72,7 +73,8 @@ export function makeLandmark(s,level){
   group.position.set(s.x,s.ground,s.z);group.name=s.id
   return group
  }
- if(s.large||s.jamsil==='annex')largeModel(kit,s)
+ if(s.hospital)hospitalModel(kit,s)
+ else if(s.large||s.jamsil==='annex')largeModel(kit,s)
  else if(s.civic)civicModel(kit,s)
  else if(s.fire)fireModel(kit,s)
  else if(s.dangin)danginModel(kit,s)
@@ -93,8 +95,8 @@ export function makeLandmark(s,level){
  group.position.set(s.x,s.ground,s.z)
  group.name=s.id
  if(group.userData.lamp&&s.floors>2){
-  const grid=s.commercial?commercialGrid(s):['office','samsung','hotel'].includes(s.kind)?officeGrid(s):tourGrid(s)
-  const hotel=s.profile==='hotel'||s.kind==='hotel'||s.tour==='hotel'
+  const grid=s.hospital?hospitalGrid(s):s.commercial?commercialGrid(s):['office','samsung','hotel'].includes(s.kind)?officeGrid(s):tourGrid(s)
+  const hotel=!!s.hospital||s.profile==='hotel'||s.kind==='hotel'||s.tour==='hotel'
   if(grid)group.userData.windowTime=towerWindows(group.userData.lamp,grid,lightSeed(s.x,s.z),hotel)
  }
  // Keep both playing surfaces legible under the night sky without a

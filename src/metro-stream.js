@@ -1,6 +1,7 @@
 import {matchRoad} from './gps-direction.js'
 import {campuses} from './campuses.js'
 import {buildingHit} from './building-prompt.js'
+import {hospitalPlaces} from './hospital-sites.js'
 import {landmarkScene,siteNames,sitePlace} from './landmarks.js'
 import {sites,grounded} from './landmark-sites.js'
 import {transitionCells,coverage,alignEdges} from './metro-transition.js'
@@ -141,8 +142,9 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  const anchors=Object.assign({},...source.map(q=>q.anchors))
  const models=sites.map(s=>grounded(s,anchors)).filter(s=>!borough||borough.site(s))
  const custom=landmarkScene(scene,models)
- const named=new Set([...siteNames,...campuses.map(c=>c.name)])
- const places=models.filter(s=>!s.unlisted).map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
+ const hospitals=hospitalPlaces(models)
+ const named=new Set([...siteNames,...hospitals.map(h=>h.name),...models.filter(s=>s.legacyName).map(s=>s.legacyName),...campuses.map(c=>c.name)])
+ const places=models.filter(s=>!s.unlisted&&!s.hospital).map(sitePlace).concat(hospitals,source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
  const cache=new Map(),replace=replaceCells(ground)

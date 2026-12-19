@@ -30,7 +30,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 33731904	x7z-3:6612		21900.3	new		other	1	이문 차량기지 정비동	동대문구 이문동 22-2			1	13	estimate	silver	logistics
 34067054	x11z-1:20		21676.2	complex		other	0	강동 아이파크 더리버	강동구 고덕동 353-23		1422450533					-
 33924254	x-4z0:1636		21654.3	new		other	0	대한항공 화물청사	강서구 공항동 150		228870148	2	16	estimate	silver	logistics
-34183146	x9z2:247		21471.3	new		business	9	서울아산병원 동관·서관	송파구 풍납동 388-1		418851266	18	80	osm	cream	health
+34183146	x9z2:247		21471.3	new		business	9	서울아산병원 동관·서관	송파구 풍납동 388-1	102511394	418851266	18	80.2	register	cream	health
 33761945	x9z-3:769		21342.3	new		other	5	신내차량기지사업소	중랑구 신내동 19			5	21.45	estimate	silver	logistics
 33833735	x9z-5:10		21082.8	new		business	4	태릉국제스케이트장	노원구 화랑로 727	101214114		3	30	register	ice	vault
 34145341	x3z0:8116		20775.3	existing	tour-seoul	other	5	서울지방철도청	용산구 동자동 43-205							-
@@ -38,7 +38,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 33851030	x1z-5:184		19288.1	existing	eunpyeong	other	0	은평구 진관동 61 대형 건물	은평구 진관동 61							-
 34052766	x10z2:1278		18789.0	existing	kspo	business	18	올림픽체조경기장	송파구 방이동 88		75956855					-
 34047910	x10z4:263		18163.1	new		other	8	서울복합물류 E·F동	송파구 송파대로 55	10251100469244		5	21.45	estimate	silver	logistics
-33872050	x2z0:1841		18041.6	new		other	7	세브란스병원 본관	서대문구 신촌동 134		472648570	20	91	estimate	cream	health
+33872050	x2z0:1841		18041.6	new		other	7	세브란스병원 본관	서대문구 신촌동 134	10141100194801	472648570	21	104	register	cream	health
 34050267	x9z2:1574		17334.8	existing	tour-lotteMall	business	12	롯데월드몰	송파구 신천동 29		357630219					-
 33976214	x1z2:1414		17025.8	existing	tour-hyundai	business	8	파크원	영등포구 여의도동 22		874639191					-
 33915373	x-3z-1:85		16811.9	new		other	0	르웨스트 시티	강서구 마곡중앙로 143	1000000000000004620488		13	57.843	register	steel	office
@@ -88,7 +88,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 34130707	s:1608,se:769		12320.2	new		business	7	국회의원회관	영등포구 여의도동 1			7	29.55	estimate	steel	office
 33983203	x1z2:1894		11947.7	new		other	9	한국방송공사	영등포구 여의도동 18		366369502	9	37.65	estimate	steel	office
 33920502	x-4z0:578		11927.6	new		business	7	수협공판장	강서구 강서도매시장로 130	101711312	465103502	3	20.15	register	sand	mall
-33916311	x-1z3:2216,x-1z4:1656		11889.2	new		other	4	고려대학교부속구로병원	구로구 구로동 80			4	17.4	estimate	cream	health
+33916311	x-1z3:2216,x-1z4:1656		11889.2	new		other	4	고려대학교부속구로병원	구로구 구로동 80	101815576	250489341	10	48	register	cream	health
 33682804	x2z2:147		11882.5	new		other	4	수도권철도차량관리단	용산구 한강로3가 40-1			4	17.4	estimate	silver	logistics
 34160584	x1z2:2585		11826.7	new		business	2	KBS별관	영등포구 여의대방로 359	102017074	681800130	10	41.7	estimate	steel	office
 33942442	x-1z4:4226		11779.0	new		other	15	우림 라이온스밸리	금천구 가산디지털1로 168	1019110031		15	61.2	register	steel	office
@@ -161,7 +161,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 34101682	x8z-4:2233		9043.7	new		other	8	원자력병원	노원구 공릉동 215-4			8	33.6	estimate	cream	health
 34187043	x0z4:4215		8852.7	existing	biz-34187043	business	39	G-SQUARE	구로구 구로동 832							-
 34056056	x9z3:2701		8844.9	unconfirmed		other	0	송파구 석촌동 209 대형 건물	송파구 석촌동 209							-
-33755727	x9z-3:1317		8830.8	new		other	0	서울의료원	중랑구 신내동 694-32			4	19	estimate	cream	health
+33755727	x9z-3:1317		8830.8	new		other	0	서울의료원	중랑구 신내로 156			13	55.9	estimate	cream	health
 34101683	x8z-4:1897		8811.5	new		other	4	한국전력중앙교육원	노원구 공릉동 170-2			4	17.4	estimate	cream	health
 33686886	x3z1:3319		8755.6	existing	tour-amore	other	21	아모레퍼시픽 본사	용산구 한강로2가 181		363982568					-
 33831885	x7z-5:293,x7z-4:512		8710.6	unconfirmed		other	0	노원구 하계동 273-5 대형 건물	노원구 하계동 273-5							-
@@ -227,7 +227,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 34225668	x-1z3:5018		7425.6	unconfirmed		business	0	구로구 구로동 636-89 판매시설	구로구 구로동 636-89							-
 33998438	x5z3:33		7418.5	unconfirmed		other	0	서초구 잠원동 103 대형 건물	서초구 잠원동 103							-
 34060705	x8z1:3394		7408.8	unconfirmed		other	0	강변에스케이뷰	광진구 구의동 244-5							-
-34033925	x6z3:5385		7400.6	new		other	9	강남세브란스병원	강남구 도곡동 146-92			9	37.65	estimate	cream	health
+34033925	x6z3:5385		7400.6	new		other	9	강남세브란스병원	강남구 도곡동 146-92	102412595		10	41.8	register	cream	health
 33688637	x3z0:5390,x3z1:3587		7372.8	new		other	0	서울특별시교육청	용산구 후암동 168		937271364	4	19	estimate	cream	health
 33842269	n:101		7361.5	new		other	3	은평구 수색로 261-1 운수시설	은평구 수색로 261-1	10131100287314		3	18.1	register	glass	terminal
 34067051	x11z-1:53		7350.0	unconfirmed		other	0	강동구 고덕동 343-2 대형 건물	강동구 고덕동 343-2							-
@@ -375,7 +375,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 34084517	x10z4:260		5732.8	new		other	0	서울동부지방법원	송파구 문정동 345		471318814	12	58.0	osm	steel	office
 33983204	x1z2:1895		5731.5	new		other	9	한국방송공사 · 3	영등포구 여의도동 18		682331454	1	4.0	osm	sand	mall
 33921357	x0z4:2370		5718.5	new		other	0	구로디지털단지역	구로구 구로동 810-3		552128777	4	19	estimate	glass	terminal
-33969761	x3z3:623		5716.0	new		other	4	중앙대학교병원	동작구 흑석동 224-1		278564993	4	17.4	estimate	cream	health
+33969761	x3z3:623		5716.0	new		other	4	중앙대학교병원	동작구 흑석동 224-1	1021114698	278564993	15	71.7	register	cream	health
 33928071	x-3z0:913		5710.3	unconfirmed		other	0	강서구 마곡동 769 대형 건물	강서구 마곡동 769							-
 34068231	x4z0:4204		5703.3	complex		homes	1	중구 필동2가 16-2 단독주택	중구 필동2가 16-2							-
 33854066	x1z-4:3228,x2z-4:14,x2z-4:15		5701.0	unconfirmed		other	0	은평구 진관동 175-138 대형 건물	은평구 진관동 175-138							-
@@ -451,7 +451,7 @@ object	rows	gangnam	area	status	owner	layer	raw	name	address	register	way	floors
 33669233	x3z-1:3361		5204.8	new		business	7	농협중앙회 중앙본부	중구 새문안로 16	1003124727		11	49.85	register	steel	office
 33917945	x-3z-1:115		5204.7	unconfirmed		other	0	마곡지구 D16BL S-OIL 마곡	강서구 마곡동 780-2							-
 33671105	x4z0:4129		5190.5	unconfirmed		other	0	중구 예장동 4-1 대형 건물	중구 예장동 4-1							-
-34217208	x7z1:5123		5176.7	new		other	8	건국대학교병원	광진구 능동로 120	1006122895	175320346	6	29.23	register	cream	health
+34217208	x7z1:5123		5176.7	new		other	8	건국대학교병원	광진구 능동로 120-1	1006123070	175320346	13	56.7	register	cream	health
 34166581	x-1z5:427		5174.5	new		other	18	대륭테크노타운 17차	금천구 가산디지털1로 25	10191100213737	549671235	18	78.2	register	steel	office
 34099405	x8z-4:2160		5165.4	existing	campus-서울과학기술대학교	other	9	서울과학기술대학교	노원구 공릉동 172							-
 33800983	x5z-4:8100		5158.0	new		other	5	수유초등학교	강북구 삼양로74길 39	1010119498		5	21.36	register	cream	health

@@ -63,7 +63,7 @@ def build(r):
             assert q.is_valid and q.intersection(p).area>.83*q.area,(oid,item['way'])
             q=q.intersection(p).simplify(.25)
             n=min(item['floors'],m['floors'])
-            if oid=='34183146':h=80 if n==18 else 58
+            if oid=='34183146':h=m['height'] if n==18 else 57.4  # 동관·서관 대장 102511394 / 102511389
             else:h=round(m['height']*n/m['floors'],2)
             towers.append((q,n,h))
     elif m['floors']>=7 and m['height']>=24 and m['profile'] not in ('station','logistics'):

@@ -221,7 +221,7 @@ function prepareTerrain(){
  const joins=seams.resolve((x,z)=>sample(ground,x,z))
  const anchors={}
  for(const s of sites){
-  if(s.large||s.localSite||s.yeoksam||s.commercial||s.park||s.structure||s.waterfront||s.royal||s.district)continue
+  if(s.hospital||s.large||s.localSite||s.yeoksam||s.commercial||s.park||s.structure||s.waterfront||s.royal||s.district)continue
   const y=sample(ground,s.x,s.z),before=sample(raw,s.x,s.z)
   if(s.hall)anchors[s.id+':entry']=+entranceGrade(s,ground).toFixed(2)
   if(Math.abs(y-before)>.1&&(s.yeouido||s.ground>y))anchors[s.id]=+y.toFixed(2)

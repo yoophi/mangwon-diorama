@@ -1,8 +1,13 @@
+import {hospitalSites} from './hospital-sites.js'
 import {court} from './campus-courts.js'
 import {campusLandscape} from './campus-landscape.js'
 import {halls,hallFor,campusPlacement} from './campus-sites.js'
 import roofs from './campus-roofs.json' with {type:'json'}
 import data from './campuses.json' with {type:'json'}
+
+// Retain the source survey and aerial roof records, but transfer ownership
+// of the teaching hospital buildings to their dedicated meshes.
+const wards=new Set(hospitalSites.flatMap(s=>Object.entries(s.rows).flatMap(([id,rows])=>rows.map(i=>id+':'+i))))
 
 // One world-space boundary, even when a campus crosses several 2 km tiles.
 // Outer rings and exclusions are drawn together with the even-odd rule.
@@ -11,7 +16,9 @@ export const campuses=data.map(c=>{
  const points=polygons.flat(2)
  const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
  const left=Math.min(...xs),right=Math.max(...xs),north=Math.min(...zs),south=Math.max(...zs)
- return {...c,left,right,north,south,x,z,poi:true,campus:true,region:'대학교'}
+ const rows=Object.fromEntries(Object.entries(c.rows).map(([id,list])=>
+  [id,list.filter(([i])=>!wards.has(id+':'+i))]))
+ return {...c,rows,left,right,north,south,x,z,poi:true,campus:true,region:'대학교'}
 })
 
 const grounds={forest:'#548054',wood:'#548054',garden:'#92b566',grass:'#b7cc80',grassland:'#b1c580',meadow:'#a5be74',pitch:'#598e74',playground:'#c79c75',water:'#438595'}
