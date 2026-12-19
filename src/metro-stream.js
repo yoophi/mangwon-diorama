@@ -86,15 +86,40 @@ export function candidates(index,camera,view,level,motion,limit){
  near.sort((a,b)=>distance(a,f)-distance(b,f))
  return {visible,near:near.slice(0,limit)}
 }
-function memory(root){
- let bytes=0
- root.traverse(o=>{
-  if(!o.geometry)return
-  for(const a of [...Object.values(o.geometry.attributes),o.geometry.index,o.instanceMatrix,o.instanceColor])bytes+=a?.array.byteLength||0
-  const image=o.material.map?.image
-  if(image)bytes+=image.width*image.height*16/3
- })
- return bytes
+// Kenney assets live for the viewer lifetime. Only cell-owned buffers and
+// textures compete for detail slots and are released when the cell is evicted.
+export function streamMemory(){
+ const shared=new WeakSet()
+ let used=0
+ function measure(item){
+  const {root,maskBytes=0}=item.mesh
+  let bytes=maskBytes
+  root.traverse(o=>{
+   const g=o.geometry
+   if(!g)return
+   bytes+=(o.instanceMatrix?.array.byteLength||0)+(o.instanceColor?.array.byteLength||0)
+   const kit=o.userData.sharedKit
+   if(!kit||!shared.has(g)){
+    let size=g.index?.array.byteLength||0
+    for(const a of Object.values(g.attributes))size+=a.array.byteLength
+    if(kit){shared.add(g);used+=size}
+    else bytes+=size
+   }
+   const map=o.material.map
+   const image=map?.image
+   // TextureLoader can finish after the first measurement.
+   if(image?.width&&image.height&&(!kit||!shared.has(map))){
+    const size=image.width*image.height*16/3
+    if(kit){shared.add(map);used+=size}
+    else bytes+=size
+   }
+  })
+  used+=bytes-(item.bytes||0)
+  item.bytes=bytes
+  return bytes
+ }
+ function release(item){used-=item.bytes;item.bytes=0}
+ return {measure,release,get used(){return used}}
 }
 // A request may cover many cells. Until it succeeds, keep each previous
 // owner alive independently, including when a request fails or reverses.
@@ -147,11 +172,11 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  const places=models.filter(s=>!s.unlisted&&!s.hospital).map(sitePlace).concat(hospitals,source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
  const mobile=matchMedia('(max-width:760px)').matches
  const cap=(mobile?96:256)*1048576,nearLimit=mobile?3:8,workerLimit=mobile?2:4
- const cache=new Map(),replace=replaceCells(ground)
+ const cache=new Map(),memory=streamMemory(),replace=replaceCells(ground)
  const workers=[]
  const warm=new T.Scene(),target=new T.WebGLRenderTarget(8,8)
  for(const light of scene.children.filter(o=>o.isLight))warm.add(light.clone())
- let level=0,serial=0,previous,rest,used=0,active=[],ready=[],motion={x:0,z:0}
+ let level=0,serial=0,previous,rest,active=[],ready=[],motion={x:0,z:0}
  let shown=new Map(),previousScale,inward,mapLevel=0
  const fades=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const intermediate=new URLSearchParams(location.search).get('mid')!=='0'&&source.some(t=>t.middle?.length)
@@ -174,7 +199,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  }
  function drop(item){
   if(item.worker)item.worker.postMessage({token:item.token,cancel:true})
-  if(item.mesh){used-=item.bytes;dispose(item.mesh)}
+  if(item.mesh){memory.release(item);dispose(item.mesh)}
   cache.delete(item.t.id)
  }
  function sync(camera,view,layers,grid,environment,elevation){
@@ -233,24 +258,24 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   }
   const activeIds=new Set(visible.map(t=>t.id))
   if(visible.length&&!workers.length)for(let i=0;i<workerLimit;i++)createWorker()
-  if(used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
+  if(memory.used>cap*.88)near=near.filter(t=>cache.get(t.id)?.mesh)
   const wanted=new Set([...visible,...near])
   for(const item of cache.values()){
    if(!wanted.has(item.t)&&!item.mesh){drop(item);continue}
    if(item.mesh)item.mesh.root.visible=false
   }
   const cold=[...cache.values()].filter(v=>!wanted.has(v.t)&&!retained.has(v)).sort((a,b)=>a.time-b.time)
-  while(cold.length&&(cold.length>nearLimit||used>=cap||!level))drop(cold.shift())
-  if(used>cap){
+  while(cold.length&&(cold.length>nearLimit||memory.used>=cap||!level))drop(cold.shift())
+  if(memory.used>cap){
    for(const t of near.reverse()){
     const item=cache.get(t.id)
     if(item&&!retained.has(item))drop(item)
-    if(used<=cap)break
+    if(memory.used<=cap)break
    }
    near=near.filter(t=>cache.has(t.id))
   }
   const waiting=visible.some(t=>!cache.get(t.id)?.mesh&&!failed.has(t.id))
-  const queue=waiting||used>=cap?visible:[...visible,...near]
+  const queue=waiting||memory.used>=cap?visible:[...visible,...near]
   if(waiting)for(const t of near){
    const item=cache.get(t.id)
    if(item?.worker)drop(item)
@@ -274,12 +299,11 @@ export async function streaming(scene,ground,height,update,renderer,borough){
    item.time=now
    if(!item.data)continue
    if(built&&performance.now()-start>=3){update();break}
-   if(used>=cap&&!activeIds.has(t.id))break
+   if(memory.used>=cap&&!activeIds.has(t.id))break
    const mesh=t.middle===true?middle(t,item.data):t.parts?blocks(t,item.data,height):detail(t.q,item.data)
    item.data=null;item.mesh=mesh
    mesh.apply(layers,view,grid,level,environment)
-   item.bytes=memory(mesh.root)+(mesh.maskBytes||0);used+=item.bytes
-   t.cost=item.bytes
+   t.cost=memory.measure(item)
    // Warm only a nearby candidate, once. It stays hidden during the main pass.
    if(!visible.includes(t)){
     warm.add(mesh.root)
@@ -292,7 +316,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   }
   const prior=shown
   shown=ownersFor(targets,cache,prior)
-  const queued=transitionCells(prior,shown,fades,now,reduced.matches||used>=cap?0:mobile?4:8)
+  const queued=transitionCells(prior,shown,fades,now,reduced.matches||memory.used>=cap?0:mobile?4:8)
   if(fades.size||queued)update()
   ready=[];active=[]
   const usedPacks=new Set(),floors=new Map(),counts=[0,0,0]
@@ -332,19 +356,16 @@ export async function streaming(scene,ground,height,update,renderer,borough){
    }
    if(unit?.floor){ready.push(p);floors.set(p,unit.floor)}
   }
-  for(const item of usedPacks)if(item.mesh.floor){
-   const bytes=memory(item.mesh.root)+(item.mesh.maskBytes||0)
-   used+=bytes-item.bytes;item.bytes=bytes
-  }
+  for(const item of usedPacks)if(item.mesh.floor)memory.measure(item)
   alignEdges(floors,height)
   replace(ready)
   const blending=fades.size
   const state={counts,queued,blending,level,elevation,limited,reason,degraded,disabled:!elevation&&!layers.ground&&!layers.roads&&!layers.ngii,
    fallback,visible:visible.filter(t=>cache.get(t.id)?.mesh).length,wanted:visible.length,preloaded:near.filter(t=>cache.get(t.id)?.mesh).length,
    missing:visible.filter(t=>failed.has(t.id)).length,near:near.length,nearLimit,maxCells,
-   busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:used/1048576,cap:cap/1048576}
+   busy:workers.filter(w=>w.token).length,workerLimit,cached:cache.size,used:memory.used/1048576,cap:cap/1048576}
   Object.assign(document.body.dataset,{lod:level,counts:counts.join(),queued,blending,fallback,covered:shown.size,cells:targets.size,visible:state.visible,wanted:state.wanted,
-   preloaded:state.preloaded,cached:cache.size,mb:(used/1048576).toFixed(1),failed:failed.size})
+   preloaded:state.preloaded,cached:cache.size,mb:(memory.used/1048576).toFixed(1),failed:failed.size})
   return state
  }
  function animate(layers,view,env){

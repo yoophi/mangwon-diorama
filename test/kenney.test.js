@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,InstancedMesh,BoxGeometry,Matrix4,Vector3,Color,Texture,Mesh,MeshBasicMaterial} from 'three'
+import {streamMemory,allocateCells} from '../src/metro-stream.js'
 import {actorModel} from '../src/actors.js'
 import {giantModel} from '../src/walk-giant.js'
 import {blockyParts,carKit,humanHeight,trainKit} from '../src/kenney.js'
@@ -91,4 +92,56 @@ test('거리에서는 보행자별 외형을 유지하며 12종을 다섯 관절
  assert.equal(new Set(people.map(p=>p.skin)).size,12)
  for(const p of people)p.t+=1.2
  for(const mesh of draw())assert.deepEqual(mesh.instanceColor.array,cells)
+})
+
+test('보행자 다섯 부위와 여러 칸이 공유한 자산은 전체 캐시에 한 번만 반영한다',()=>{
+ const memory=streamMemory(),parts=blockyParts()
+ const geometryBytes=parts.reduce((sum,{geometry:g})=>sum+g.index.array.byteLength+
+  Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0),0)
+ const {width,height}=parts[0].material.map.image
+ const shared=geometryBytes+width*height*16/3
+ function cell(){
+  const root=new Group()
+  for(const {geometry,material} of parts){
+   const mesh=new InstancedMesh(geometry,material,2)
+   mesh.userData.sharedKit=true
+   root.add(mesh)
+  }
+  return {mesh:{root,maskBytes:1024}}
+ }
+ const items=Array.from({length:16},cell)
+ const local=1024+parts.length*2*16*4
+ const cells=items.map(item=>({cost:memory.measure(item)}))
+ assert.ok(cells.every(p=>p.cost===local))
+ assert.equal(memory.used,shared+16*local)
+ const {targets}=allocateCells(cells,2,p=>p.coarse,44,36,256*1048576)
+ assert.ok(cells.every(p=>targets.get(p)===p))
+ const first=items[0]
+ first.mesh.root.children[0].setColorAt(0,new Color())
+ assert.equal(memory.measure(first),local+2*3*4)
+ assert.equal(memory.used,shared+16*local+24)
+ for(const item of items)memory.release(item)
+ assert.equal(memory.used,shared)
+ assert.equal(memory.measure(cell()),local)
+ assert.equal(memory.used,shared+local)
+})
+
+test('늦게 로드된 공용 텍스처와 구역에 속한 일반 메시의 비용을 구분한다',()=>{
+ const memory=streamMemory(),root=new Group()
+ const map=new Texture(),g=new BoxGeometry()
+ const material=new MeshBasicMaterial({map})
+ const mesh=new InstancedMesh(g,material,1)
+ mesh.userData.sharedKit=true
+ root.add(mesh)
+ const item={mesh:{root}}
+ assert.equal(memory.measure(item),64)
+ const before=memory.used
+ map.image={width:12,height:12}
+ memory.measure(item)
+ memory.measure(item)
+ assert.equal(memory.used,before+768)
+ const local={mesh:{root:new Mesh(g.clone(),new MeshBasicMaterial({map:map.clone()}))}}
+ assert.equal(memory.measure(local),before-64+768)
+ memory.release(local)
+ assert.equal(memory.used,before+768)
 })
