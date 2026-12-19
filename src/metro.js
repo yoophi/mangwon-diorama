@@ -19,7 +19,7 @@ import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
 import {floorHeight} from './walk-camera.js'
 import {walking} from './metro-walk.js'
-import {labelRegions} from './metro-labels.js'
+import {boundaryOverlay,labelRegions} from './metro-labels.js'
 import {promptPanel} from './building-prompt.js'
 import {debugPanel} from './metro-debug.js'
 import {makeRelief} from './relief.js'
@@ -34,7 +34,7 @@ lockPageZoom(window)
 const $=q=>document.querySelector(q)
 const canvas=$('#scene'),status=$('#status'),layers=layerSelection(true)
 const showDebug=debugPanel(update),prompts=promptPanel($)
-let wetView=false
+let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
 const onlyRivers=new URLSearchParams(location.search).get('rivers')==='only'
 let hydro
@@ -57,7 +57,7 @@ const keys=Object.keys(colors)
 const textureCanvas=document.createElement('canvas'),ctx=textureCanvas.getContext('2d')
 const texture=new T.CanvasTexture(textureCanvas)
 texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
-let controls,bikes,map,heights,base,grid=false,pending=false
+let controls,bikes,map,heights,base,pending=false
 const project=(x,y,z)=>{
  const p=new T.Vector3(x,y,z).project(camera)
  return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
@@ -106,20 +106,12 @@ function paint(){
   else if(roads&&(!layers.ngii||layers.ground))ctx.drawImage(roads,0,0,w,h)
  }
  ctx.globalAlpha=1
- if(grid){
-  ctx.strokeStyle='#1d4d5088';ctx.lineWidth=2
-  ctx.beginPath()
-  for(let x=0;x<=w;x+=128){ctx.moveTo(x,0);ctx.lineTo(x,h)}
-  for(let y=0;y<=h;y+=128){ctx.moveTo(0,y);ctx.lineTo(w,y)}
-  ctx.stroke()
- }
  // Reserve the upper half of the opaque floor's unused alpha channel for
- // road and grid coverage. Keep the map colours for the fallback.
+ // road coverage. Keep the map colours for the fallback.
  if(layers.ground){
   ctx.save()
   ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=.5
   if(layers.roads&&roads)ctx.drawImage(roads,0,0,w,h)
-  if(grid)ctx.stroke()
   ctx.restore()
  }
  water.show(!hydro&&layers.ground)
@@ -136,23 +128,6 @@ riverMaterial(ground.material)
 const normal=ground.material,relief=makeRelief(T,ground.geometry,[0,820]).material
 railMaterial(normal);railMaterial(relief)
 let elevation=false
-const highlight=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x893148,depthTest:false}))
-highlight.renderOrder=10;highlight.frustumCulled=false;highlight.visible=false
-scene.add(highlight)
-let highlighted
-function outline(){
- const q=nav.selected
- if(q===highlighted)return
- highlighted=q;highlight.visible=!!q
- if(!q)return
- const points=[]
- for(let j=0;j<4;j++)for(let i=0;i<16;i++){
-  const m=i*125-1000
-  const x=q.x+[m,1000,-m,-1000][j],z=q.z+[-1000,m,1000,-m][j]
-  points.push(new T.Vector3(x,height(x,z),z))
- }
- highlight.geometry.setFromPoints(points)
-}
 function toggleRelief(){
  elevation=!elevation
  ground.material=elevation?relief:normal
@@ -228,7 +203,6 @@ function update(){
   }
   if(panorama?.active()||walk?.tour.active()||ride?.active()||cruise?.active())hydro?.flat(view,false)
   if(panorama?.active()){
-   highlight.visible=false;highlighted=undefined
    railSurface(null)
    const preview=panorama.minutes
    const env=preview?{...environment,minutes:+preview}:environment
@@ -251,7 +225,6 @@ function update(){
    const sailing=cruise?.active()
    const pose=sailing?cruise.frame(now,environment.dark):ride.frame(now)
    positionCamera(pose)
-   highlight.visible=false;highlighted=undefined
    stream.sync(camera,pose,layers,false,environment,false)
    stream.animate(layers,pose,environment)
    railSurface(sailing?null:ride.surface,pose,true)
@@ -263,11 +236,11 @@ function update(){
   const {x,z,a,e,span}=view
   positionCamera()
   const theme=controls?.theme
-  const state=stream?.sync(camera,view,theme?{...layers,theme}:layers,grid,environment,elevation)
+  const state=stream?.sync(camera,view,theme?{...layers,theme}:layers,false,environment,elevation)
   $('#retry').textContent=state?.missing?'일부 재시도 중':''
   wetView=layers.ground&&!elevation&&riverVisible(camera)
-  showDebug(view,state,layers,grid,labelSettings[labelMode()],environment,renderer,wetView)
-  outline();highlight.scale.y=ground.scale.y
+  showDebug(view,state,layers,nav.grid,labelSettings[labelMode()],environment,renderer,wetView)
+  boundaries(view,nav.selected,nav.grid,!!ground.scale.y)
   stream?.animate(layers,view,environment)
   const lines=ground.visible&&!walk?.editing
   railSurface(lines?subway.surface:null,view,subway.single,lines&&!layers.ngii?bikes?.network:null,{
@@ -275,8 +248,8 @@ function update(){
   renderDistrict(renderer,scene,camera,sun,view,layers)
   prompts.draw(project)
   const riverOnly=layers.rivers&&!layers.ground&&!layers.roads&&!elevation
-  hydro?.flat(view,riverOnly,grid)
-  ngii.flat(view,layers.ngii&&layers.roads&&!layers.ground&&!elevation,grid,layers.rivers?hydro:null)
+  hydro?.flat(view,riverOnly,false)
+  ngii.flat(view,layers.ngii&&layers.roads&&!layers.ground&&!elevation,false,layers.rivers?hydro:null)
   ngii.trim()
   nav.sync()
   $('#pins').setAttribute('aria-pressed',labelSettings[labelMode()])
@@ -299,7 +272,6 @@ function resize(){
 }
 window.addEventListener('resize',resize)
 $('#pins').onclick=()=>{const mode=labelMode();labelSettings[mode]=!labelSettings[mode];update()}
-$('#grid').onclick=e=>{if(!base)return;grid=!grid;e.currentTarget.setAttribute('aria-pressed',grid);paint()}
 const ray=new T.Raycaster()
 function inspectFeature(x,y){
  if($('#debugPanel').hidden||!stream)return false
@@ -362,6 +334,7 @@ async function start(){
  const [,raw,image,...masks]=await Promise.all([loadRiver(),load('metro-height.bin'+dataVersion).then(r=>r.arrayBuffer()),
   landscape(),...images.map(k=>loadImage('seoul-'+k))])
  heights=new Uint16Array(raw)
+ boundaries=boundaryOverlay($('#guLines'),height)
  textureCanvas.width=image.width;textureCanvas.height=image.height
  base=image
  map=Object.fromEntries(images.map((k,i)=>[k,mask(k,masks[i])]))

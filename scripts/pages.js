@@ -19,20 +19,18 @@ if(feed){
 }
 const {outputFiles}=buildSync({
  define:{TRAFFIC_FEED:JSON.stringify(feed),NGII_ASSETS:JSON.stringify(ngiiAssets)},
- entryPoints:{viewer:'src/entry.js',atlas:'src/atlas.js',metro:'src/metro.js'},
+ entryPoints:{seoul:'src/seoul.js',atlas:'src/atlas.js',metro:'src/metro.js'},
  bundle:true,splitting:true,format:'esm',minify:true,legalComments:'linked',
  chunkNames:'chunks/[name]-[hash]',outdir:'dist',write:false
 })
 const files=new Map(outputFiles.map(f=>[relative('dist',f.path),f.contents]))
 const read=file=>readFileSync('src/'+file,'utf8')
-const css=read('map-ui.css'),controls=read('map-controls.html'),script=read('map-entry.html')
+const script=read('map-entry.html')
 const pages=new Map()
-for(const [page,entry] of [['mangwon','viewer.js'],['atlas','atlas.js'],['metro','metro.js']]){
+for(const [page,entry] of [['seoul','seoul.js'],['atlas','atlas.js'],['metro','metro.js']]){
  // esbuild includes hashed chunk paths in the entry, so dependency changes also invalidate it.
  const hash=createHash('sha256').update(files.get(entry)).digest('hex').slice(0,16)
- const html=read(page+'.html').replace('<!-- map-ui -->','<style>\n'+css+'</style>')
-  .replace('<!-- map-controls -->',controls)
-  .replace('<!-- map-entry -->',script.replace('__ENTRY__',entry+'?v='+hash))
+ const html=read(page+'.html').replace('<!-- map-entry -->',script.replace('__ENTRY__',entry+'?v='+hash))
  pages.set(page+'.html',html)
 }
 pages.set('index.html',pages.get('metro.html'))
@@ -45,3 +43,5 @@ for(const [name,html] of pages)writeFileSync('dist/'+name,html)
 for(const name of readdirSync('dist/chunks')){
  if(/^(?:main|chunk)-[\w-]+\.js(?:\.LEGAL\.txt)?$/.test(name)&&!files.has('chunks/'+name))unlinkSync('dist/chunks/'+name)
 }
+// Retire only the two generated files from the former Mangwon viewer.
+for(const file of ['mangwon.html','viewer.js'])if(present(file))unlinkSync('dist/'+file)

@@ -1,20 +1,40 @@
-import {regions} from './regions.js'
+import {boroughs} from './boroughs.js'
 
-// Keep the same anchors while panning. Fill the gaps between major places
-// progressively, using distances in map space rather than the current crop.
-const major=['c','x4z0','x9z2','x6z3','x-5z0','x7z-6','x-5z-5','x3z6','x10z-3','x3z-1','se','x-2z3'].map(id=>regions.find(q=>q.id===id))
-function spaced(anchors,gap){
- const result=[...anchors]
- for(const q of regions){
-  if(result.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>=gap))result.push(q)
- }
- return result
-}
-const city=spaced(major,6000)
-const district=spaced(city,4000)
-const neighborhood=spaced(district,2800)
-const all=[...neighborhood,...regions.filter(q=>!neighborhood.includes(q))]
 export function labelRegions(zoom,selected){
- const areas=zoom<1.25?major:zoom<1.8?city:zoom<2.6?district:zoom<3?neighborhood:all
- return selected?[selected,...areas.filter(q=>q!==selected)]:areas
+ // Label collisions are resolved by the shared station/place layout.
+ const visible=zoom<3?boroughs:[]
+ return selected?[selected,...visible.filter(q=>q!==selected)]:visible
+}
+
+// The same overlay works over WebGL, the flat road canvas and river SVG.
+export function boundaryOverlay(svg,height){
+ const paths=boroughs.map(q=>{
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  const rings=q.rings.map(r=>r.flatMap(([x,z],i)=>{
+   const [u,v]=r[(i+1)%r.length],n=Math.ceil(Math.hypot(u-x,v-z)/100)
+   return Array.from({length:n},(_,j)=>{
+    const a=x+(u-x)*j/n,b=z+(v-z)*j/n
+    return [a,height(a,b),b]
+   })
+  }))
+  svg.append(path)
+  return {q,rings,path}
+ })
+ let last
+ return (view,selected,show,raised)=>{
+  const key=[view.x,view.y,view.z,view.e,view.a,view.span,innerWidth,innerHeight,selected?.code,show,raised].join()
+  if(key===last)return
+  last=key
+  const c=Math.cos(view.a),s=Math.sin(view.a),k=innerWidth/view.span
+  const dy=k*Math.cos(view.e),dz=k*Math.sin(view.e)
+  for(const {q,rings,path} of paths){
+   const active=q===selected
+   path.classList.toggle('active',active)
+   if(!show&&!active){path.removeAttribute('d');continue}
+   path.setAttribute('d',rings.map(r=>'M'+r.map(([x,y,z])=>{
+    x-=view.x;z-=view.z
+    return (innerWidth/2+k*(x*c-z*s)).toFixed(1)+','+(innerHeight/2+dz*(x*s+z*c)-(raised?dy*(y-view.y):0)).toFixed(1)
+   }).join('L')+'Z').join(''))
+  }
+ }
 }

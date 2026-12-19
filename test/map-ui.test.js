@@ -8,15 +8,11 @@ import {landShapes,useAt} from '../src/atlas-maps.js'
 import {labelSelection,groups} from '../src/map-ui.js'
 import {layerSelection,preset,toggle} from '../src/model-layers.js'
 
-test('망원 상세와 구역별 지도는 각 조작 도구를 한 번씩 포함한다',()=>{
- for(const name of ['mangwon','atlas']){
-  const html=readFileSync('dist/'+name+'.html','utf8')
-  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
-  assert.equal(ids.length,new Set(ids).size)
-  for(const id of ['scene','modelLayers','expandMap','clock','dayPlay','rate','speed','time','north','scale','elevation','near','parks','layers','landMode','heightMode','planeMode','roads','views','save']){
-   assert.ok(ids.includes(id),name+' · '+id)
-  }
- }
+test('자치구 디오라마의 탐색과 시점·시간 제어가 각각 하나씩 제공된다',()=>{
+ const html=readFileSync('dist/atlas.html','utf8')
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
+ assert.equal(ids.length,new Set(ids).size)
+ for(const id of ['scene','city','table','gu','home','top','in','out','clock','dayPlay','time','night','scale','layers'])assert.ok(ids.includes(id),id)
 })
 
 test('모든 구역의 평면 격자를 해당 구역의 중심에 투영한다',()=>{

@@ -93,10 +93,10 @@ test('태양 기울기는 날짜별로 변하며 다른 계절을 직접 고르�
  assert.ok(declination('2026-12-21',1)>0)
 })
 
-test('서울 전경·구역·망원 지도에서 날짜 설정과 시각을 제공한다',()=>{
- for(const page of ['index','metro','atlas','mangwon']){
+test('서울 전경과 자치구 디오라마에서 날짜 설정과 시각을 제공한다',()=>{
+ for(const page of ['index','metro','atlas']){
   const html=readFileSync('dist/'+page+'.html','utf8')
-  for(const id of ['clockSettings','time','dayPlay','seasons',page==='atlas'||page==='mangwon'?'clockButton':'liveStamp']){
+  for(const id of ['clockSettings','time','dayPlay','seasons',page==='atlas'?'clockButton':'liveStamp']){
    assert.equal(html.split('id="'+id+'"').length,2,page+' '+id)
   }
   assert.ok(html.includes('clock.css'))

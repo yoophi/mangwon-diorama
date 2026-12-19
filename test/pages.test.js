@@ -10,11 +10,11 @@ test('공유 모듈 변경 시 세 진입점이 갱신되고 컴파일 실패 �
  const dir=mkdtempSync(join(tmpdir(),'seoul-pages-'))
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  mkdirSync(join(dir,'src'))
- for(const file of ['map-ui.css','map-controls.html','map-entry.html','atlas.html','metro.html','mangwon.html']){
+ for(const file of ['map-entry.html','atlas.html','metro.html','seoul.html']){
   cpSync('src/'+file,join(dir,'src',file))
  }
  const source=(name,text)=>writeFileSync(join(dir,'src',name+'.js'),text)
- for(const name of ['entry','atlas','metro'])source(name,"import './shared.js'")
+ for(const name of ['seoul','atlas','metro'])source(name,"import './shared.js'")
  const build=()=>execFileSync(process.execPath,[resolve('scripts/pages.js')],{cwd:dir,stdio:'pipe'})
  const snapshot=()=>Object.fromEntries(readdirSync(join(dir,'dist'),{recursive:true,withFileTypes:true})
   .filter(f=>f.isFile()).map(f=>[join(f.parentPath,f.name),readFileSync(join(f.parentPath,f.name),'utf8')]))
@@ -24,7 +24,7 @@ test('공유 모듈 변경 시 세 진입점이 갱신되고 컴파일 실패 �
  source('shared','console.log(2)')
  build()
  const second=snapshot()
- for(const page of ['mangwon','atlas','metro']){
+ for(const page of ['seoul','atlas','metro']){
   const file=join(dir,'dist',page+'.html')
   assert.notEqual(first[file],second[file],page)
  }

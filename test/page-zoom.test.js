@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {lockPageZoom} from '../src/page-zoom.js'
 
-test('서울·망원·구역 지도는 기기 배율을 1로 고정한다',()=>{
- for(const page of ['index','metro','atlas','mangwon','seoul']){
+test('서울·자치구 지도는 기기 배율을 1로 고정한다',()=>{
+ for(const page of ['index','metro','atlas','seoul']){
   const html=readFileSync('dist/'+page+'.html','utf8')
   const viewport=html.match(/name="viewport" content="([^"]+)"/)[1].split(',')
   for(const value of ['initial-scale=1','minimum-scale=1','maximum-scale=1','user-scalable=no']){

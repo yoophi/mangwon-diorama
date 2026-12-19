@@ -1,115 +1,51 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>서울 입체지도</title>
-<link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./model-layers.css?v=2">
-<!-- map-ui -->
-<style>
-#grid{position:fixed;inset:0;display:block;border-radius:0;padding:0;pointer-events:none;z-index:2}
-#grid button{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#245245;background:#fffef5e8;box-shadow:0 2px 9px #2b494529;display:flex;align-items:center;gap:7px;padding:7px 12px}
-#grid button span{display:inline-block;transform:rotate(var(--bearing));font-size:17px;font-weight:800;line-height:1}
-#grid button.over,#grid button:focus-visible,#grid button:hover:not(:disabled){background:#234f48;color:#fff}
-#grid button:disabled{opacity:1;color:#586964;background:#ecf2eecc;box-shadow:none;font-weight:500;cursor:default}
-.chooser{display:grid;gap:4px;overflow:auto;max-height:48dvh;overscroll-behavior:contain;padding:3px}.chooser .dim{opacity:.35}dialog:has(.chooser) p{margin:10px 0;font-size:12px}
-dialog:has(.chooser){width:min(92vw,1250px)}
-.chooser button{border:1px dashed #638e82aa;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-height:48px;border-radius:12px;padding:4px}
-@media(max-width:660px){dialog:has(.chooser){padding:12px}.chooser{gap:2px}.chooser button{font-size:11px;word-break:break-all;text-wrap:balance}}
-.facts{padding:14px;background:#82b99c24;border-radius:16px;line-height:1.7}.facts b{font-size:16px}
-header,footer,.rail,#card,#scale,#hint,#loading,#planeKey,#landKey,#reliefKey,#legend{z-index:3}
-#labels{position:relative;z-index:1}
-#labels button{display:block;max-width:min(78vw,26em)}
-#grid button{pointer-events:auto;min-height:33px;max-width:154px;white-space:normal;word-break:keep-all;line-height:1.22}
-#views a{display:flex;justify-content:center;align-items:center;padding:0 12px;text-decoration:none;color:inherit;pointer-events:auto;font-weight:650;font-size:14px;white-space:nowrap;letter-spacing:-.035em;min-height:38px;border-radius:24px}
-#views a:hover{background:#8aa79932}
-#card{position:fixed;top:205px;left:var(--pad);display:block;padding:16px;border-radius:16px;max-width:min(280px,70vw);max-height:36dvh;overflow:auto;word-break:keep-all;font-size:14px}
-#card button{float:right;padding:0 5px;min-height:24px}#card b{font-size:17px;display:block}#card a,dialog a{display:inline-block;text-decoration:underline;padding:4px}
-dialog input{font:inherit;color:inherit;padding:10px;width:100%;background:transparent;border:1px solid #98999d;border-radius:12px;margin:8px 0}
-#list button{display:block;text-align:left;white-space:normal;border-bottom:1px solid #8884;border-radius:0;width:100%;padding:10px 0}#list small{opacity:.8;margin-right:12px}
-body.night{background:radial-gradient(ellipse at 42% 72%,#283955,#0b1425)}
-#dayPlay:disabled{opacity:.55;cursor:default}
-#landKey{max-width:265px}#landKey small{display:block;max-width:200px}
-#legend{background:#203f43;color:#fff}
-#legend span:first-of-type i{color:#93d6d4!important}#legend span:nth-of-type(2) i{color:#ffaf49!important}#legend span:last-child i{color:#b7db76!important}
-.atlas #modelPanel{top:calc(var(--pad) + 162px);max-height:calc(100dvh - var(--pad) - 173px)}
-@media(max-width:1270px){.brand span{display:none}h1{font-size:32px}#views a{padding:0 7px;font-size:12px}}
-@media(max-width:1080px){#views :is(button,a){padding:0 6px;font-size:12px}#hint{display:none}}
-@media(max-width:940px){.brand h1,.detail .brand h1{font-size:25px}.brand,.detail .brand{padding:5px 6px}#card{top:auto;bottom:170px}}
-@media(max-width:800px){
- #views a{flex:1;min-height:34px}.brand h1,.detail .brand h1{font-size:22px}
- #landKey{max-width:none}#landKey small{display:none}
- #legend{max-width:96vw}
- #seasons{top:52px}
- #grid button{padding:5px 8px;gap:4px;font-size:11px;min-height:30px;max-width:27vw}
- #grid button span{font-size:13px}
- #landMode,#planeMode{min-height:35px}
- .rail{gap:6px}
-}
-@media(max-width:660px){
- .atlas #modelPanel{top:140px;max-height:calc(100dvh - 155px)}
- .more{margin-top:3px}
- #expandMap{position:static}
- #tour{margin-top:10px}
- .brand h1,.detail .brand h1{font-size:clamp(14px,4vw,22px);line-height:1.1}
- .brand,.detail .brand{height:38px;max-width:calc(100vw - 284px);padding:2px 5px;word-break:break-all;text-wrap:balance}
- #grid button{max-width:24vw;word-break:break-all;text-wrap:balance}
- #hint{display:none}
-}
-@media(max-width:570px){
- .brand h1,.detail .brand h1{font-size:clamp(17px,5.2vw,23px)}
- .brand.long h1{font-size:clamp(14px,4vw,21px)}
- #seasons{top:calc(max(10px,env(safe-area-inset-top)) + 47px)}
- #expandMap{position:fixed;top:101px}
- #views{grid-template-columns:repeat(3,minmax(0,1fr))}
- #views :is(a,button){padding:0 2px;font-size:12px}
- .brand,.detail .brand{max-width:calc(100vw - 183px - clamp(60px,22vw,125px))}
- #grid button{padding:5px;font-size:11px}
- #clock{gap:3px}
- #north svg{width:24px;height:24px}
-}
-@media(max-width:388px){
- #views :is(a,button){font-size:11px}
- #clock label{width:54px}#clock label b:nth-child(even){display:none}#clock output{font-size:12px}
- .brand,.detail .brand{max-width:calc(100vw - 222px)}
- .tools #roads svg{display:none}
-}
-@media(max-height:600px){
- #grid{display:none}
- #north svg{width:24px;height:24px}
- .tools,.transport{margin-bottom:0}
- #views{bottom:0}
- .rail{top:49%;bottom:auto;transform:translateY(-50%);gap:3px}
- .rail button,.rail div button{height:32px;width:35px;min-height:30px;font-size:12px}
- .rail div button{font-size:17px}
- .atlas #modelPanel{top:10px;max-height:calc(100dvh - 20px)}
- #hint{display:none}
- #landKey{top:60px;max-height:55dvh;overflow:auto}
- #card{top:auto;bottom:110px}
-}
-@media(min-width:941px){.brand,.detail .brand{height:clamp(46px,3.3vw + 6px,57px)}}
-@media(min-width:661px) and (max-width:940px){.brand,.detail .brand{height:38px}}
-@media(min-width:661px) and (max-height:600px) and (max-width:920px){
- .transport,.tools{margin-bottom:48px}
- .rail{right:75px;top:46%}
-}
-@media(max-height:600px) and (max-width:660px){
- .transport,.tools{margin-bottom:48px}
- #views{width:100%}
- .rail{right:90px;top:45%}
-}
-@media(max-height:460px) and (max-width:920px){
- .rail{top:50%;right:var(--pad);display:flex;flex-direction:row;align-items:center;gap:6px;transform:none}
- .rail .glass{flex-direction:row}
- .rail div button+button{border-top:none;border-left:1px solid #87969547}
-}
-@media(max-height:600px) and (max-width:570px){
- #views{grid-template-columns:repeat(3,minmax(0,1fr))}
- .transport,.tools{margin-bottom:86px}
-}
-</style><link rel="stylesheet" href="./clock.css?v=1"></head>
-<body class="atlas">
-<canvas id="scene" tabindex="0" aria-label="서울 3D 지도"></canvas>
-<canvas id="profilePoints" hidden></canvas>
-<div id="labels"></div><div id="grid" hidden></div>
-<div class="glass" id="card" hidden></div>
-<!-- map-controls -->
-<div id="loading" class="glass" role="status">서울의 지형을 불러오는 중</div>
-<dialog><button id="close" aria-label="닫기">×</button><div id="body"></div></dialog>
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>자치구 디오라마 · 서울 가상 투어</title><link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./clock.css"><style>
+*{box-sizing:border-box}
+body{margin:0;color:#163e3b;font:600 14px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 55%,#faf6ea,#c9dada);letter-spacing:-.03em;overflow:hidden;height:100dvh;--pad:clamp(12px,3vw,36px)}
+body.night{background:radial-gradient(ellipse at 50% 55%,#496475,#182532);color:#dce7ee}
+#scene{display:block;touch-action:none;cursor:grab;filter:drop-shadow(0 16px 17px #182d3838)}
+#scene:active{cursor:grabbing}
+header,nav,footer,#tools,details{position:absolute;display:flex;align-items:center;gap:8px}
+header{left:var(--pad);top:var(--pad)}
+small{display:block;font-size:10px;letter-spacing:.23em}
+h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.065em;line-height:1.2;margin:4px 0}
+nav{right:var(--pad);top:var(--pad)}
+button,a,select,#tools,details{border:0;border-radius:24px;background:#fffef9f5;color:#174441;box-shadow:0 4px 16px #2547431c;font:inherit;cursor:pointer;text-decoration:none;padding:11px 16px}
+#tools{bottom:calc(var(--pad) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px;gap:2px}
+#tools button,details a{background:transparent;box-shadow:none;padding:10px 14px}
+button:hover,a:hover,#tools button:hover,#tools button[aria-pressed=true]{background:#176660;color:white}
+footer{left:var(--pad);bottom:var(--pad);display:block;font-size:12px}
+#scale{border:1px solid;border-top:0;height:6px;margin:4px 0}
+#status{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#183e3be6;padding:10px 18px;color:white;border-radius:25px}
+details{display:block;bottom:var(--pad);right:var(--pad);font-size:12px;max-width:min(345px,92vw);border-radius:18px}
+details a{padding:0;text-decoration:underline}
+@media(max-width:730px){nav{gap:5px}nav a,select{font-size:12px;padding:10px}footer,details{bottom:86px}#tools button{padding:10px 11px}small{font-size:9px}details{padding:7px 12px}}
+[hidden]{display:none!important}
+#clock{position:absolute;top:calc(var(--pad) + 55px);right:var(--pad);display:flex;flex-direction:column;align-items:end;gap:6px}
+#clockButton{padding:9px 13px;display:flex;align-items:center;gap:3px;border-radius:18px}
+#clockSettings{background:#fffef9f5;color:#163e3b;border-radius:16px;box-shadow:0 4px 16px #2547431c;padding:14px;width:min(300px,93vw)}
+#timeTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+#time{width:100%;margin-top:6px}#seasons button,#dayPlay{padding:7px 10px}
+header{background:#fffef9d9;padding:9px 16px;border-radius:18px;color:#163e3b}
+@media(max-width:480px){header{padding:6px 9px}h1{font-size:19px}nav a,select{padding:8px 6px}nav{gap:3px}}
+</style></head><body>
+<canvas id="scene" tabindex="0" aria-label="자치구 3D 모형. 드래그로 회전, 우클릭 또는 스페이스 드래그로 이동"></canvas>
+<header><div><small>SEOUL · 3D</small><h1></h1></div></header>
+<nav><a id="city" href="./">서울 전체</a><a href="./seoul.html" id="table">구 선택</a><select id="gu" aria-label="자치구 변경"></select></nav>
+<div id="clock">
+<button id="clockButton" aria-controls="clockSettings" aria-expanded="false"><span id="clockDate"></span><output for="time">--:--</output></button>
+<section id="clockSettings" hidden></section>
+<div id="timeTools"><input id="time" aria-label="서울 시각" type="range" min="0" max="1439"><div id="seasons"></div><button id="dayPlay">재생</button></div>
+</div>
+<div id="status" role="status">지형을 준비하는 중…</div>
+<footer><span id="distance"></span><div id="scale"></div></footer>
+<div id="tools"><button id="home">전경</button><button id="top">위에서</button><button id="night" aria-pressed="false">야간</button><button id="layers" aria-pressed="true">건물</button><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">＋</button></div>
+<details><summary>지도 정보</summary>
+<p>드래그로 회전 · 휠로 확대 · 스페이스 또는 우클릭 드래그로 이동</p>
+<p>구 경계에 걸친 건물은 생략합니다. 확대하면 더 많은 건물과 수목을 볼 수 있습니다.</p>
+<p>경계는 <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> 공공누리 1유형 행정동 자료를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>에서 가공한 2026.10 자료입니다. 서울투어에서 구별로 병합했습니다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p>서울시 · AWS Terrain Tiles · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a></p></details>
 <!-- map-entry --></body></html>

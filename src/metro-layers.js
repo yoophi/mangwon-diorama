@@ -63,7 +63,7 @@ export function metroLayers($,layers,relief,toggleRelief,update){
  }
  // Drive the existing controls so keyboard shortcuts and tour state stay in sync.
  const pairs=[]
- for(const [id,name] of [['subway','지하철 노선·역'],['pins','장소 라벨'],['grid','구역선']]){
+ for(const [id,name] of [['subway','지하철 노선·역'],['pins','장소 라벨'],['grid','자치구 경계']]){
   const control=$('#'+id)
   const row=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.id='mark-'+id

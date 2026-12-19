@@ -1,3 +1,4 @@
+import {boroughs,boroughAt,boroughLink,boroughPose} from './boroughs.js'
 import {civicCategory,civicLabels,civicMatches,civicPoints} from './civic-sites.js'
 import {fireMatches,firePoints} from './fire-search.js'
 import {streetPose} from './street-facing.js'
@@ -21,7 +22,7 @@ import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
-import {dataVersion,at,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
+import {dataVersion,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
@@ -47,8 +48,6 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  $('#campusNext').onclick=()=>stepCampus(1)
  $('#campusReview').hidden=new URLSearchParams(location.search).get('campusReview')!=='1'
 
- const from=new URLSearchParams(location.search).get('from')
- const origin=regions.find(q=>q.id===from)
  const pan=spacePan(canvas,dialog,{
   tap:()=>$('#play')?.click(),
   change:held=>document.body.classList.toggle('panning',held)
@@ -131,8 +130,29 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   }
   frame=requestAnimationFrame(tick)
  }
+ let grid=false
+ $('#grid').onclick=e=>{
+  grid=!grid
+  e.currentTarget.setAttribute('aria-pressed',grid)
+  update()
+ }
+ function selectGu(q){
+  selected=q
+  $('#selection').hidden=!selected||!!results.current
+  if(!selected)return
+  $('#selected').textContent=q.name
+  $('#openTile').href=boroughLink(q)
+ }
  function focus(q,animate=true){
   if(results.current&&results.current!==q)results.clear()
+  if(q.rings&&q.code){
+   selectGu(q)
+   activeCampus=null
+   const pose=boroughPose(q,innerWidth,innerHeight)
+   if(animate)fly(pose)
+   else Object.assign(view,pose)
+   return
+  }
   if(q.lines)revealStation(q)
   selected=null;$('#selection').hidden=true
   const goal=q.course?coursePose(q.course,innerWidth,innerHeight,height):
@@ -204,7 +224,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  }
  $('#top').onclick=()=>align({e:1.5707})
  $('#north').onclick=()=>align({a:0})
- $('#fit').onclick=()=>focus(selected||at(view.x,view.z))
+ $('#fit').onclick=()=>{const q=selected||boroughAt(view.x,view.z);if(q)focus(q);else home()}
  function zoom(f,x=innerWidth/2,y=innerHeight/2){
   cancelFlight();gps.zoom()
   const span=clamp(view.span*f,55,Math.max(58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
@@ -233,12 +253,10 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   }
   const point=pick(x,y)
   if(!point){selected=null;$('#selection').hidden=true;update();return}
-  selected=at(point.x,point.z)
-  $('#selection').hidden=false;$('#selected').textContent=selected.name
-  $('#openTile').href='./atlas.html#'+selected.id
+  selectGu(boroughAt(point.x,point.z))
   update()
  }
- $('#go').onclick=()=>focus(selected)
+ $('#go').onclick=()=>{if(selected)focus(selected)}
  $('#cancel').onclick=()=>{if(treePlace)$('#treeClose').click();activeCampus=null;selected=null;$('#selection').hidden=true;update()}
  canvas.ondblclick=e=>{if(!walk?.editing&&!start?.moved&&!start?.pan&&!pan()&&!e.sourceCapabilities?.firesTouchEvents)center(e.clientX,e.clientY)}
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -340,7 +358,8 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   field.placeholder=civic?'기관명, 시·구 또는 도로명 주소 검색':category==='fire'?'소방서·센터명, 시·구 또는 주소 검색':category==='schools'?'학교명, 학교급 또는 시·구 검색':category==='commercial'?'건물명, 주소 또는 자치구 검색':category==='walks'?'코스명, 자치구, 테마 또는 출발·도착지 검색':
    category==='campuses'?'학교명, 약칭, 캠퍼스 또는 자치구 검색':allHint
   list.classList.toggle('campusList',campusOnly||schoolsOnly)
-  const byDistrict=term==='자치구25'||term==='자치구'
+  const districts=boroughs
+  const byDistrict=term==='구별명소',guOnly=['자치구','자치구25'].includes(term)
   const yeouidoOnly=term==='여의도고층'
   const bikesOnly=['자전거','자전거길','자전거도로','서울자전거길','서울자전거도로','한강자전거길','한강자전거도로'].includes(term)
   $('#findBikes').setAttribute('aria-pressed',String(bikesOnly))
@@ -351,17 +370,17 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const parksOnly=['공원·광장','공원시설','공원광장'].includes(term)
   $('#findParks').setAttribute('aria-pressed',String(parksOnly))
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':'서울 '+regions.length+'개 구역'
+  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':byDistrict?'구별 명소':'서울 25개 자치구'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',!!civic||fireOnly||commercialOnly||tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
   list.classList.toggle('districts',byDistrict)
-  $('#findDistricts').setAttribute('aria-pressed',String(byDistrict))
+  $('#findDistricts').setAttribute('aria-pressed',String(term==='구별명소'))
   const sitesOnly=term==='랜드마크',palaces=term==='고궁'||term==='5대궁'
   $('#findPalaces').setAttribute('aria-pressed',String(palaces))
   $('#findSites').setAttribute('aria-pressed',String(sitesOnly))
   const treesOnly=term==='보호수'
   $('#findTrees').setAttribute('aria-pressed',String(treesOnly))
-  let items=regions
+  let items=districts
   const count=$('#campusSummary')
   count.hidden=!civic&&!fireOnly&&!campusOnly&&!schoolsOnly
   const summary=$('#courseSummary')
@@ -414,6 +433,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   else if(palaces)items=places().filter(q=>q.site?.royal&&q.alias.includes('고궁'))
   else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.civic&&!q.site.commercial&&!q.site.large)
   else if(treesOnly)items=treePlaces
+  else if(guOnly)items=districts
   else if(term){
    const walks=courseMatches(query)
    const named=walks.filter(q=>q.name.replace(/\s/g,'').includes(term))
@@ -424,7 +444,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
    const hosts=new Set(visits.filter(q=>q.site.name.replace(/\s/g,'').toLowerCase()!==term||q.name===q.site.name).map(q=>q.site))
    const schools=schoolMatches(query)
    const listedSchools=new Set(schools.map(q=>q.id))
-   items=[...campusMatches(query),...schools,...named,...regions,...bikePlaces,...firePoints,...civicPoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)&&!listedSchools.has(q.site?.schoolId)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
+   items=[...districts,...campusMatches(query),...schools,...named,...regions,...bikePlaces,...firePoints,...civicPoints,...visits,...all.filter(q=>!duplicateCampus(q)&&!hosts.has(q.site)&&!listedSchools.has(q.site?.schoolId)),...walks.filter(q=>!named.includes(q)),...treePlaces,...flyovers,...(residences||[])]
    if(term.endsWith('경찰서')){
     const exact=items.findIndex(q=>(q.civic||q.site?.civic)==='police'&&q.name.endsWith(term))
     if(exact>0)items.unshift(...items.splice(exact,1))
@@ -443,7 +463,10 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const matches=[]
   function append(q,index){
    const b=q.course?courseRow(q.course,true):document.createElement('button')
-   b.onclick=()=>results.start(matches,index,reveal)
+   b.onclick=()=>{
+    if(q.rings&&q.code){dialog.close();focus(q);return}
+    results.start(matches,index,reveal)
+   }
    list.append(b)
    if(q.course)return
    if(q.lines)stationLabel(b,q)
@@ -499,7 +522,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   }
   for(const q of items){
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
-   if(q.grade==null&&!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
+   if(!guOnly&&q.grade==null&&!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
    matches.push(q)
   }
   // Keep the complete navigation sequence but mount only one page at a time.
@@ -539,7 +562,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   category=$(id).getAttribute('aria-pressed')==='true'?'':filter;fireFilter='all'
   field.value='';search();field.focus()
  }
- for(const [id,term] of [['#findDistricts','자치구 25'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findBikes','자전거길'],['#findTrees','보호수']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','구별 명소'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findBikes','자전거길'],['#findTrees','보호수']])$(id).onclick=()=>{
   category=''
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search()
@@ -567,7 +590,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
-  const q=regions.find(r=>r.id===location.hash.slice(1))
+  const q=boroughs.find(r=>r.id===location.hash.slice(1))||regions.find(r=>r.id===location.hash.slice(1))
   if(q)focus(q,false)
   else Object.assign(view,readPose(location.hash)||overview())
   activeCampus=polygonsById.get(campuses.find(c=>c.x===view.x&&c.z===view.z)?.osm)
@@ -594,15 +617,16 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  function sync(){
   gps.draw()
   if(treePlace)$('#treeEnable').hidden=treesVisible()
-  const q=at(view.x,view.z)
+  const q=boroughAt(view.x,view.z)
   const whole=view.span>=30000
   const campus=!whole&&campuses.find(c=>c.x===view.x&&c.z===view.z)
-  $('#areaName').textContent=whole?'서울':campus?.name||q.name
-  const region=selected||(whole&&origin&&view.x===cx&&view.z===cz?origin:q)
-  $('#focus').href='./atlas.html#'+region.id
-  $('#table').href='./seoul.html#'+region.id
-  $('#analysis strong').textContent=region.name+' 2 km'
-  for(const mode of ['plane','land','roads'])$('#'+mode).href='./atlas.html?mode='+mode+'#'+region.id
+  $('#areaName').textContent=whole?'서울':campus?.name||q?.name||'서울 외곽'
+  const region=selected||(!whole&&q)
+  $('#focus').href=$('#openGu').href=boroughLink(region)
+  $('#focus').textContent=region?region.name+' 디오라마 ↗':'구 디오라마 ↗'
+  $('#table').href='./seoul.html'+(region?'#'+region.code:'')
+  $('#analysis strong').textContent=region?.name||'서울'
+  $('#openGu').hidden=!region
   mini.hidden=whole
   if(whole||!$('#mapHelp').open||$('#mapMenu').hidden)return
   const ctx=mini.getContext('2d')
@@ -614,5 +638,5 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   ctx.closePath();ctx.fillStyle='#fff8';ctx.fill();ctx.strokeStyle='#783448';ctx.lineWidth=4;ctx.stroke()
   ctx.beginPath();ctx.arc((view.x-left)*mini.width/width,(view.z-north)*mini.height/depth,5,0,Math.PI*2);ctx.fillStyle='#783448';ctx.fill()
  }
- return {focus,sync,stop,refreshPlaces(){if(dialog.open)search()},settle:()=>finishFlight?.(),follow:gps.step,attachWalk(w){walk=w},get course(){return results.current?.course},get selected(){return selected},get campus(){return activeCampus}}
+ return {focus,sync,stop,get grid(){return grid},refreshPlaces(){if(dialog.open)search()},settle:()=>finishFlight?.(),follow:gps.step,attachWalk(w){walk=w},get course(){return results.current?.course},get selected(){return selected},get campus(){return activeCampus}}
 }

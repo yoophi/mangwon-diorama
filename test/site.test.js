@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,statSync} from 'node:fs'
+import {readFileSync,statSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {buildSync} from 'esbuild'
 import {parks} from '../src/parks.js'
@@ -27,21 +27,20 @@ test('좌표 범위와 주소별 건물 연결',()=>{
 })
 test('계절별 대체 화면',()=>{
  for(let i=0;i<4;i++)for(let j=0;j<3;j++)assert.ok(statSync('dist/shots/'+i+'-'+j+'.webp').size>10000)
- for(const file of ['ground.webp','mangwon.html'])assert.ok(statSync('dist/'+file).size>10000)
+ assert.ok(statSync('dist/ground.webp').size>10000)
+ for(const file of ['mangwon.html','viewer.js'])assert.ok(!existsSync('dist/'+file))
 })
 test('지도 HTML은 빌드된 진입점의 해시로 캐시를 갱신한다',()=>{
- for(const [page,entry] of [['mangwon','viewer'],['atlas','atlas'],['metro','metro']]){
+ for(const [page,entry] of [['seoul','seoul'],['atlas','atlas'],['metro','metro']]){
   const html=readFileSync('dist/'+page+'.html','utf8')
   const hash=createHash('sha256').update(readFileSync('dist/'+entry+'.js')).digest('hex').slice(0,16)
   assert.ok(html.includes('src="'+entry+'.js?v='+hash+'"'),page)
  }
 })
-test('세 지도에서 공유 청크를 불러오며 망원 3D는 동적으로 불러온다',()=>{
+test('서울 전체와 구 디오라마가 같은 3D 청크를 불러온다',()=>{
  // Resolve the emitted files again so a missing transitive import fails the test.
- const entries=['dist/viewer.js','dist/atlas.js','dist/metro.js']
+ const entries=['dist/atlas.js','dist/metro.js']
  const {metafile:{inputs}}=buildSync({entryPoints:entries,bundle:true,format:'esm',metafile:true,write:false,outdir:'check'})
- const main=inputs['dist/viewer.js'].imports.find(i=>i.kind==='dynamic-import')
- assert.ok(main?.path.startsWith('dist/chunks/'),'망원 3D 진입점 누락')
  function dependencies(file,seen=new Set()){
   if(seen.has(file))return seen
   seen.add(file)
@@ -49,7 +48,7 @@ test('세 지도에서 공유 청크를 불러오며 망원 3D는 동적으로 �
   for(const item of inputs[file].imports)dependencies(item.path,seen)
   return seen
  }
- const graphs=[main.path,...entries.slice(1)].map(file=>dependencies(file))
+ const graphs=entries.map(file=>dependencies(file))
  const shared=[...graphs[0]].filter(file=>file.startsWith('dist/chunks/')&&graphs.every(g=>g.has(file)))
  assert.ok(shared.reduce((sum,file)=>sum+inputs[file].bytes,0)>1e6,'공유 모델 번들 누락')
 })
@@ -73,5 +72,5 @@ test('시작 페이지와 기존 metro 주소가 서울 전체 지도를 직접 
  const home=readFileSync('dist/index.html','utf8')
  assert.equal(home,readFileSync('dist/metro.html','utf8'))
  assert.doesNotMatch(home,/src="viewer\.js/)
- assert.match(readFileSync('dist/atlas.js','utf8'),/mangwon\.html/)
+ assert.doesNotMatch(readFileSync('dist/atlas.js','utf8'),/mangwon\.html/)
 })

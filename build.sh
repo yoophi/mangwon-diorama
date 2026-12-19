@@ -3,8 +3,6 @@ mkdir -p dist
 node scripts/assets.js
 node scripts/terrain.js
 touch dist/.nojekyll
-./node_modules/.bin/esbuild src/seoul.js --format=esm --bundle --minify --outfile=dist/seoul.js
-cp src/seoul.html dist/seoul.html
 node scripts/metro.js
 cp src/bike-lines.json dist/bike-lines.json
 ./node_modules/.bin/esbuild src/walk-worker.js --format=esm --bundle --minify --outfile=dist/walk-worker.js

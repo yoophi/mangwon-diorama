@@ -1,3 +1,4 @@
+import {ownersFor} from '../src/metro-stream.js'
 import {replacements} from '../src/landmark-sites.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -118,25 +119,16 @@ test('서울 304개 구역에 저해상도 모델과 상세 4,864개 파일이 �
  for(const name of [...found,'서울월드컵경기장','남산서울타워'])assert.ok(names.includes(name))
 })
 
-test('중간 줌에서는 주요 구역부터 간격을 두고 추가하며 선택한 구역이 우선한다',()=>{
- const groups=[0,1.5,2,2.7,3].map(z=>labelRegions(z))
- for(let i=1;i<groups.length;i++){
-  const before=groups[i-1],after=groups[i]
-  assert.ok(before.length<after.length)
-  assert.deepEqual(after.slice(0,before.length),before)
- }
- const middle=groups[2]
- for(let i=groups[0].length;i<middle.length;i++){
-  const q=middle[i]
-  assert.ok(middle.slice(0,i).every(p=>Math.hypot(p.x-q.x,p.z-q.z)>=4000))
- }
- const hidden=regions.find(q=>!middle.includes(q))
- assert.equal(labelRegions(2,hidden)[0],hidden)
- assert.equal(new Set(labelRegions(2,middle[0])).size,middle.length)
- assert.deepEqual(new Set(groups.at(-1)),new Set(regions))
+test('서울 전경에는 25개 구 라벨을 제공하고 근접 화면에서는 선택한 구만 유지한다',()=>{
+ const areas=labelRegions(0)
+ assert.equal(areas.length,25)
+ assert.equal(new Set(areas.map(q=>q.code)).size,25)
+ assert.equal(labelRegions(2,areas[5])[0],areas[5])
+ assert.equal(labelRegions(2,areas[5]).length,25)
+ assert.deepEqual(labelRegions(3),[])
+ assert.deepEqual(labelRegions(4,areas[5]),[areas[5]])
 })
 
-import {ownersFor} from '../src/metro-stream.js'
 test('준비된 칸만 교체하고 지연·실패·역방향 이동 시 기존 소유자를 유지한다',()=>{
  const c={id:'c'},p={id:'c-0'},q={id:'c-1'}
  const coarse={mesh:{}},fine={mesh:{}}
