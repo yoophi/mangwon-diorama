@@ -22,7 +22,7 @@ import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
-import {dataVersion,fit,cx,cz,shift,clamp,minMapElevation,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
+import {dataVersion,fit,cx,cz,shift,clamp,minMapElevation,encodePose,readPose,cityOverview,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
@@ -236,7 +236,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
  $('#fit').onclick=()=>{if(!grid)return;const q=selected||boroughAt(view.x,view.z);if(q)focus(q);else home()}
  function zoom(f,x=innerWidth/2,y=innerHeight/2){
   cancelFlight();gps.zoom()
-  const span=clamp(view.span*f,55,Math.max(58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
+  const span=clamp(view.span*f,55,Math.max(view.span,58000,fit(innerWidth,innerHeight,view.a,view.e)*1.25))
   if(gps.active)view.span=span
   else Object.assign(view,shift(view,x-innerWidth/2,y-innerHeight/2,(view.span-span)/innerWidth),{span})
   changed()
@@ -599,6 +599,13 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   const tree=treePlaces.find(p=>p.hash===location.hash)
   if(tree){focus(tree,false);update();return}
   showTree()
+  const city=cityOverview(location.hash,innerWidth,innerHeight)
+  if(city){
+   Object.assign(view,city)
+   activeCampus=null
+   update()
+   return city
+  }
   const q=boroughs.find(r=>r.id===location.hash.slice(1))||regions.find(r=>r.id===location.hash.slice(1))
   // A diorama return link can position the camera without selecting the area.
   if(q?.rings&&!grid)Object.assign(view,boroughPose(q,innerWidth,innerHeight))
@@ -616,8 +623,9 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   changed()
  })
  window.addEventListener('popstate',restore)
- restore()
- gps.restore()
+ // An explicit return from a diorama takes priority over auto-follow.
+ const returningFromDistrict=restore()
+ if(!returningFromDistrict)gps.restore()
  const mini=$('#mini')
  mini.onclick=e=>{
   results.clear()

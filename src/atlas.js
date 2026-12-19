@@ -5,7 +5,7 @@ import {spacePan} from './space-pan.js'
 import {boroughs,boroughLink,boroughPose,boroughAt,boroughView,contains} from './boroughs.js'
 import {neighborMap} from './borough-neighbors.js'
 import {regions} from './regions.js'
-import {dataVersion,width,depth,left,north,cx,cz,clamp,minMapElevation} from './metro-grid.js'
+import {dataVersion,width,depth,left,north,cx,cz,clamp,minMapElevation,cityLink} from './metro-grid.js'
 import {boroughScene} from './borough-scene.js'
 import {streaming} from './metro-stream.js'
 import {waterSurface} from './metro-water.js'
@@ -36,7 +36,6 @@ async function start(){
  document.body.dataset.gu=gu.code
  $('h1').textContent=gu.name
  $('#table').href=boroughLink(null,current)+'#'+gu.code
- $('#city').href='./#'+gu.id
  for(const q of boroughs)$('#gu').add(new Option(q.name,q.code,false,q===gu))
  $('#gu').onchange=e=>location.assign(boroughLink(boroughs.find(q=>q.code===e.target.value),current))
  window.addEventListener('pageshow',()=>{$('#gu').value=gu.code})
@@ -105,6 +104,7 @@ async function start(){
    camera.updateMatrixWorld()
    const {x,y,z}=orbit.target,span=innerWidth/camera.zoom
    const view={x,y,z,span,zoom:camera.zoom,a:orbit.getAzimuthalAngle(),e:Math.PI/2-orbit.getPolarAngle()}
+   $('#city').href=cityLink(view)
    if(!current||view.a!==current.a||view.e!==current.e||view.zoom!==current.zoom){
     current=view
     $('#table').href=boroughLink(null,current)+'#'+gu.code

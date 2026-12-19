@@ -269,7 +269,10 @@ function update(){
 }
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight,false)
- if(view.span>=30000)view.span=fit(innerWidth,innerHeight,view.a,view.e)
+ if(view.span>=30000){
+  const pivot=location.hash.startsWith('#city=')?view:undefined
+  view.span=fit(innerWidth,innerHeight,view.a,view.e,pivot)
+ }
  update()
 }
 window.addEventListener('resize',resize)
