@@ -155,7 +155,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
  const intermediate=new URLSearchParams(location.search).get('mid')!=='0'&&source.some(t=>t.middle?.length)
  const failed=new Map()
  function createWorker(){
-  const worker=new Worker('./metro-worker.js'+dataVersion+'&facade=2',{type:'module'})
+  const worker=new Worker('./metro-worker.js'+dataVersion+'&facade=3',{type:'module'})
   workers.push(worker)
   worker.onmessage=({data:{id,token,data,error}})=>{
    if(worker.token===token)worker.token=null
@@ -196,7 +196,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   }
   if(borough&&!elevation)mapLevel=Math.max(1,mapLevel)
   level=view.walking?3:view.panorama?2:mapLevel
-  custom.sync(camera,view,layers,level,environment.dark,environment.quarter)
+  custom.sync(camera,view,layers,level,environment.dark,environment.quarter,environment.nightClock)
   // A wide, rotating skyline needs detailed meshes only near the observer.
   const maxCells=view.panorama?(mobile?6:12):mobile?20:44
   const maxPacks=view.panorama?maxCells:mobile?16:36
@@ -265,7 +265,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
     worker.token=++serial
     item={token:serial,t,worker}
     cache.set(t.id,item)
-    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts,middle:t.middle===true,
+    worker.postMessage({token:serial,id:t.id,origin:{x:t.q.x,z:t.q.z},coarse:!!t.parts,middle:t.middle===true,
      owners:borough?.owners[t.q.id],number:borough?.number,
      edges:borough&&(t.parts||t.middle)?borough.tileEdges(t.q):undefined})
    }

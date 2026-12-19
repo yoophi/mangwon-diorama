@@ -1,6 +1,7 @@
 import {clockControls} from './clock-ui.js'
 import {nextDayDuration,showPlayback} from './map-ui.js'
 import {Color,MathUtils} from 'three'
+import {nightClock} from './night-lights.js'
 import {solarPosition} from './seoul-clock.js'
 
 const $=s=>document.querySelector(s)
@@ -14,6 +15,7 @@ export function applyLighting(sun,sky,state){
  const smooth=MathUtils.smoothstep
  // Interpolate in linear light. Keep the window schedule independent of sun intensity.
  const twilight=smooth(y,-.105,.07),day=smooth(y,.03,.57)
+ state.nightClock=nightClock(state)
  state.dark=1-smooth(y,-.10,.15)
  sun.position.set(x,y,z)
  sun.color.lerpColors(amber,daySun,day)
@@ -23,6 +25,11 @@ export function applyLighting(sun,sky,state){
  sky.intensity=.43+1.09*twilight+.23*day
  // The same elevation occurs twice. Tint the existing lights around each horizon
  // crossing, with only the sky and ground contributing below the horizon.
+ // Keep a blue afterglow after the sun disappears instead of reaching
+ // the midnight sky at the end of civil twilight.
+ const blue=smooth(y,-.225,-.085)*(1-smooth(y,-.045,.03))
+ sky.intensity+=.24*blue
+ sky.groundColor.lerp(nightSky,.42*blue)
  const warmth=smooth(y,-.10,.018)*(1-smooth(y,.095,.345))
  if(warmth>0){
   const tint=state.minutes<state.solar.noon?sunrise:sunset

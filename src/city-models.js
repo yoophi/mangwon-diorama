@@ -1,11 +1,15 @@
 const {sin,cos,PI}=Math
 const pearl=0xe9e6dd,aluminium=0xbac7c9,glass=0x477586,slate=0x384752,bronze=0xb68c61
 
+export function officeGrid(s){
+ const base=s.kind==='samsung'?13:s.kind==='hotel'?8:4
+ return [base,(s.height-base)/(s.floors?s.floors-2:3),s.kind==='samsung'?s.height*(s.id==='seochoB'?.72:.63):s.height]
+}
 function office({box,near,fine,level},s){
- const {w,d,height:h,floors}=s
+ const {w,d,height:h}=s
  const tower=s.kind==='samsung',high=s.id==='seochoC',hotel=s.kind==='hotel'
  const depth=high?67:d
- const base=tower?13:hotel?8:4
+ const [base,pitch,split]=officeGrid(s)
  const z=high?16:0
  box(0,base/2-5,0,w,base+10,d,hotel?pearl:slate)
  box(0,base,0,w+.7,.8,d+.7,aluminium)
@@ -20,7 +24,6 @@ function office({box,near,fine,level},s){
    box(x,t-1,z+i*depth/2,b,2,.8,pearl)
   }
   if(!near)return
-  const pitch=(h-base)/(floors?floors-2:3)
   for(let a=y+pitch;a<t-1;a+=pitch)box(x,a,z,b+.32,.32,depth+.32,hotel?pearl:0x7f9ca8)
   for(const side of [-1,1]){
    for(let a=-b/2+2;a<b/2;a+=fine?2.1:5.2)box(x+a,(y+t-.12)/2,z+side*depth/2,.2,t-y-.12,.34,aluminium)
@@ -28,9 +31,8 @@ function office({box,near,fine,level},s){
   }
  }
  if(tower){
-  const cut=s.id==='seochoB'?.72:.63
-  block(0,base,z,w*.96,h*cut,depth*.96,0x578595)
-  block(w*.055,h*cut,z-depth*.04,w*.85,h,depth*.87,0x416e80)
+  block(0,base,z,w*.96,split,depth*.96,0x578595)
+  block(w*.055,split,z-depth*.04,w*.85,h,depth*.87,0x416e80)
   if(high)block(0,base,-35,w*.84,h*.38,34,0x698c98)
   if(near){
    box(w*.055,h-.18,z-depth*.04,w*.71,.12,depth*.73,0x899a9f)
@@ -39,8 +41,8 @@ function office({box,near,fine,level},s){
   if(level>1){
    for(const side of [-1,1]){
     box(w*side*.49,base*.5,0,1.1,base,d*.9,glass,true)
-    box(w*.25,h*cut/2+base/2,z+side*depth*.486,2,h*cut-base,.9,pearl)
-    box(w*.31,h*(1+cut)/2,z-depth*.04+side*depth*.44,1.3,h*(1-cut),.9,pearl)
+    box(w*.25,split/2+base/2,z+side*depth*.486,2,split-base,.9,pearl)
+    box(w*.31,(h+split)/2,z-depth*.04+side*depth*.44,1.3,h-split,.9,pearl)
    }
    box(0,base+1,d/2,w*.66,.8,7,pearl)
   }

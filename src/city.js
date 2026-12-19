@@ -8,7 +8,7 @@ import {meters} from './heights.js'
 import {frontage,facadeStyle} from './facades.js'
 import {fits} from './geography.js'
 const {round,hypot,sin,cos,min}=Math
-export function cityModel({D,h,mat,mesh,rand,pick,boxFor,skirt=true,custom=null,rim}){
+export function cityModel({D,h,mat,mesh,rand,pick,boxFor,skirt=true,custom=null,rim,shopLights}){
 const facing=frontage(D.roads)
 const color=new T.Color()
 let surface=0,styles=[];let pos=[],tint=[],uv=[],idx=[]
@@ -36,7 +36,7 @@ if(skirt)for(let j=0;j<4;j++)for(let i=-1000;i<1000;i+=7.8125){
  for(const [p,y] of [[a,-1],[a,h(...a)],[b,h(...b)],[b,-1]])vert(p[0],y,p[1],0xb39876)
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
-const night={value:0,clock:{value:870}},snow={value:0}
+const night={value:0,clock:{value:new T.Vector3()}},snow={value:0}
 const ends=[],firstFace=idx.length/3
 for(const [id,house] of D.buildings.entries()){
  if(house===custom||custom?.has?.(house)||house[5]==='서울월드컵경기장'){ends.push(idx.length/3);continue}
@@ -101,6 +101,10 @@ for(const [id,house] of D.buildings.entries()){
   surface=(family===4&&!shop?7:family)+style
   wall(u,v,y-.35,b,c,gym?0:f);wall(u,v,b,b+.32,0xe4dace,0,-1.25)
   const len=hypot(v[0]-u[0],v[1]-u[1])
+  if(shop&&shopLights&&len>3){
+   const offset=2.5/len
+   shopLights.push((u[0]+v[0])/2-(v[1]-u[1])*offset,(u[1]+v[1])/2+(v[0]-u[0])*offset)
+  }
   if(shop&&!signs?.some(s=>s.path)&&len>3.5&&style>.16){
    const dx=(v[0]-u[0])/len,dz=(v[1]-u[1])/len
    const shade=[0x8e543f,0x386560,0x495868,0xb78753,0x687963][Math.floor(style*5)]
@@ -183,15 +187,27 @@ return {city,ends,firstFace,night,snow}
 export function cityMaterial(mat,night,snow,rim,parapetLight={value:0}){
 const cityMat=mat({vertexColors:true,side:T.DoubleSide})
 cityMat.onBeforeCompile=s=>{
- Object.assign(s.uniforms,{night,snow,parapetLight,minutes:night.clock})
+ Object.assign(s.uniforms,{night,snow,parapetLight,lightClock:night.clock})
  s.uniforms.storeAtlas={value:storeAtlas()}
  s.uniforms.roofRim={value:rim}
  s.uniforms.roofFrame={value:new T.Vector3(...(rim?.userData?.frame||[-1000,-1000,2000]))}
  s.fragmentShader='uniform sampler2D storeAtlas,roofRim;uniform vec3 roofFrame;\n'+s.fragmentShader
- s.vertexShader='attribute float finish; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tile=uv;wp=position;wallID=finish;')
- s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; uniform float night,snow,minutes,parapetLight;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.vertexShader='attribute float finish; attribute vec3 lightPlan; uniform vec3 lightClock; flat varying vec4 vPlan; varying vec2 tile; varying vec3 wp; varying float wallID;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ tile=uv;wp=position;wallID=finish;
+ // All vertices of a building share its schedule. Interpolate neither
+ // identifiers nor the store's on/off level across a face.
+ vPlan=vec4(lightPlan.xy/255.,lightPlan.z,0.);
+ if(finish<-.5 || (finish>=4. && finish<5.)){
+  float start=vPlan.x*46.-21.-vPlan.y*10.;
+  float closing=1270.+vPlan.x*122.+vPlan.y*100.;
+  vPlan.w=smoothstep(start-18.,start-4.,lightClock.y)*smoothstep(-30.,5.,lightClock.z);
+  if(lightPlan.z!=1.)vPlan.w*=1.-smoothstep(closing-12.,closing+12.,lightClock.x);
+ }`)
+ s.fragmentShader='varying vec2 tile; varying vec3 wp; varying float wallID; flat varying vec4 vPlan; uniform vec3 lightClock; uniform float night,snow,parapetLight;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 f=fract(tile);
- float windowPane=0.,lightOn=0.;
+ float windowPane=0.,lightOn=0.,spill=0.;
+ vec3 lamp=vec3(1.,.56,.24);
+ float seed=vPlan.x,busy=vPlan.y,storeOn=vPlan.w;
  if(wallID<-.5){
    // The outer columns contain only the brand stripes. Never repeat the lettering.
    diffuseColor.rgb=texture2D(storeAtlas,vec2(clamp(tile.x,.125,.875),tile.y)).rgb;
@@ -234,15 +250,27 @@ cityMat.onBeforeCompile=s=>{
    float variation=fract(sin(dot(floor(tile)+style,vec2(44.1,38.3)))*253.2);
    // Whole offices, homes and individual storefronts keep stable occupants
    // as the camera moves. Stagger closing times to avoid a citywide switch.
-   float bays=office?3.+floor(style*3.):apartment?3.:shop?1.:2.;
-   float groupID=fract(sin(dot(vec2(floor((tile.x+style)/bays),floor(tile.y))+style,vec2(37.,52.)))*225.9);
-   float evening=minutes<720.?minutes+1440.:minutes;
-   float cutoff=(office?1160.:shop?1280.:1340.)+groupID*205.;
-   float late=1.-smoothstep(cutoff-40.,cutoff+35.,evening);
-   float early=smoothstep(1680.,1870.,evening);
-   float occupied=mix(.12,1.,max(late,early))*step(office?.4:.36,groupID);
-   lightOn=mix(.015,.6+.34*variation,occupied*step(.12,variation));
-   if(shop)lightOn=.035+.63*max(late,early);
+   if(shop){
+    lightOn=storeOn*(.52+.38*busy)*(.78+.22*variation);
+    lamp=mix(vec3(1.,.53,.21),vec3(.75,.91,1.),vPlan.z==1.?.89:seed*.56);
+    spill=lightOn*(1.-smoothstep(.0,.75,tile.y));
+   }else if(lightClock.y>-65. && lightClock.z>-60.){
+    float bays=office?3.+floor(style*3.):apartment?3.:2.;
+    float groupID=fract(sin(dot(vec2(floor((tile.x+style)/bays),floor(tile.y))+style,vec2(37.,52.)))*225.9);
+    bool school=vPlan.z==2.,hotel=vPlan.z==3.;
+    float evening=lightClock.x,switchTime=seed*46.-21.-busy*10.;
+    float unit=fract(groupID+seed*.73);
+    float start=switchTime+(unit-.5)*24.+(office||school?-14.:5.);
+    float on=smoothstep(start-6.,start+7.,lightClock.y)*smoothstep(-38.,8.,lightClock.z);
+    float cutoff=school?1110.+unit*108.:office?1130.+unit*198.:1320.+unit*205.;
+    float wake=school?1860.:office?1830.+seed*95.:1740.+seed*105.;
+    float occupied=max(1.-smoothstep(cutoff-10.,cutoff+12.,evening),smoothstep(wake,wake+25.,evening));
+    float rare=step(hotel?.75:(office||school)?.965:.92,fract(variation+unit*.73));
+    float lit=step(office?.32:school?.62:.43,groupID)*step(.14,variation);
+    lightOn=on*max(.68*rare,occupied*lit)*(.36+.44*variation)*(.78+.35*busy);
+    float cool=office||school?.73+.26*unit:.07+.33*unit+.43*step(.85,variation);
+    lamp=mix(vec3(1.,.45,.14),vec3(.55,.78,1.),cool);
+   }
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
    // Darken the glazing in daylight without tinting sills, blinds or lamps.
    vec3 filterRGB=office?vec3(.39,.53,.67):shop?vec3(.48,.59,.70):
@@ -305,9 +333,8 @@ cityMat.onBeforeCompile=s=>{
      reflectedLight.directDiffuse*=1.+vec3(.25,.16,.07)*parapetLight*coverage;
    }
  #endif
- `).replace('#include <opaque_fragment>',`vec3 lamp=mix(vec3(1.,.59,.26),vec3(.62,.76,.85),step(6.,wallID)*(1.-step(7.,wallID)));
- outgoingLight+=lamp*windowPane*night*lightOn;
- if(wallID<-.5)outgoingLight=mix(outgoingLight,diffuseColor.rgb,.55+.45*night);
+ `).replace('#include <opaque_fragment>',`outgoingLight+=lamp*(windowPane*lightOn+.13*spill*(1.-windowPane));
+ if(wallID<-.5)outgoingLight=mix(outgoingLight,diffuseColor.rgb,mix(.55*(1.-night),.86+.14*busy,storeOn));
  #include <opaque_fragment>`)
 }
  return cityMat

@@ -71,11 +71,25 @@ function entrance(k,p,h){
  }
 }
 
+function podiumHeight(s){
+ return s.base??Math.max(5.4,Math.min(10,s.height*.105))
+}
+function towerTop(h,base,style){
+ return h-Math.min((h-base)*.12,style==='fins'?6.4:style==='hotel'?4.5:3.3)
+}
+function towerFloors(floors,base){
+ return Math.max(1,floors-Math.round(base/4))
+}
+// Use the same dimensions for the glass lighting grid and the horizontal trim.
+// Multi-tower models share the primary tower's pitch.
+export function commercialGrid(s){
+ const base=podiumHeight(s)
+ return [base,(towerTop(s.height,base,s.profile)-base)/towerFloors(s.floors,base)]
+}
 function tower(k,t,base,multi){
  const {far,near,fine,wall,trim,roof,glass,solid,join,box,s}=k
  const h=t.height,style=s.profile
- const cap=Math.min((h-base)*.12,style==='fins'?6.4:style==='hotel'?4.5:3.3)
- const top=h-cap
+ const top=towerTop(h,base,style)
  const p=reduce(t.outline,far?(multi?8:12):near?(multi?26:fine?72:42):multi?12:22)
  if(far){
   solid(p,base,top,['loft','stone','hotel'].includes(style)?wall:glass,roof)
@@ -83,8 +97,8 @@ function tower(k,t,base,multi){
   return
  }
  const facadeStyle=s.id==='biz-34026510'&&h<s.height?'hotel':style
- facade(k,p,base,top,Math.max(1,t.floors-Math.round(base/4)),facadeStyle)
- const ledge=top+Math.min(.75,cap*.3)
+ facade(k,p,base,top,towerFloors(t.floors,base),facadeStyle)
+ const ledge=top+Math.min(.75,(h-top)*.3)
  solid(p,top,ledge,trim,roof)
  const [x,z,r]=t.plant
  const half=Math.min(9,r*.59)
@@ -104,7 +118,7 @@ export function commercialModel(kit,s){
  const k=shell(kit,s)
  const {near,fine,far,trim,solid,wall,roof}=k
  const p=reduce(s.outline,far?12:near?(fine?68:35):21)
- const base=s.base??Math.max(5.4,Math.min(10,s.height*.105))
+ const base=podiumHeight(s)
  if(far)solid(p,-s.depth,base,wall,roof)
  else{
   solid(p,-s.depth,.54,wall)

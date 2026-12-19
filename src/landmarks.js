@@ -1,3 +1,5 @@
+import {tourGrid} from './tour-towers.js'
+import {activity,landmarkLight,lightSeed,towerWindows} from './night-lights.js'
 import {tintSite} from './metro-tint.js'
 import {civicModel} from './civic-models.js'
 import {fireModel} from './fire-models.js'
@@ -7,7 +9,7 @@ import {roseGarden} from './rose-garden.js'
 import {largeModel} from './large-models.js'
 import {daelimPaint} from './daelim.js'
 import {localModel} from './local-models.js'
-import {commercialModel} from './commercial-models.js'
+import {commercialGrid,commercialModel} from './commercial-models.js'
 import {seochoGallery} from './seocho-gallery.js'
 import {kccAnnex} from './kcc-annex.js'
 import {samseong167} from './samseong-167.js'
@@ -27,7 +29,7 @@ import {yeouidoModel} from './yeouido-models.js'
 import {waterfrontModel} from './waterfront-models.js'
 import {tourModel} from './tour-models.js'
 import {crossing} from './bridge-models.js'
-import {cityModel} from './city-models.js'
+import {cityModel,officeGrid} from './city-models.js'
 import {parkModel} from './park-models.js'
 import {districtModel} from './district-models.js'
 import {palaceModel} from './palace-models.js'
@@ -90,6 +92,11 @@ export function makeLandmark(s,level){
  const group=kit.finish()
  group.position.set(s.x,s.ground,s.z)
  group.name=s.id
+ if(group.userData.lamp&&s.floors>2){
+  const grid=s.commercial?commercialGrid(s):['office','samsung','hotel'].includes(s.kind)?officeGrid(s):tourGrid(s)
+  const hotel=s.profile==='hotel'||s.kind==='hotel'||s.tour==='hotel'
+  if(grid)group.userData.windowTime=towerWindows(group.userData.lamp,grid,lightSeed(s.x,s.z),hotel)
+ }
  // Keep both playing surfaces legible under the night sky without a
  // per-pitch light, additional draw call or wider scene exposure change.
  if(s.id==='tour-jamsilmain'||s.id==='large-34161470')group.userData.floodlit=group.children[0].material
@@ -124,7 +131,7 @@ export function landmarkScene(scene,models=sites){
  const bounds=models.map(s=>new T.Box3(
   new T.Vector3(s.x-s.width/2,s.ground-40,s.z-s.width/2),
   new T.Vector3(s.x+s.width/2,s.ground+(s.hotelHeight||s.height),s.z+s.width/2)))
- function sync(camera,view,layers,level,dark,quarter){
+ function sync(camera,view,layers,level,dark,quarter,clock){
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   models.forEach((s,i)=>{
    const old=live.get(s)
@@ -138,10 +145,12 @@ export function landmarkScene(scene,models=sites){
    if(!lod)return
    if(!live.has(s)){
     const group=makeLandmark(s,lod)
-    scene.add(group);live.set(s,{level:lod,group})
+    scene.add(group);live.set(s,{level:lod,group,seed:lightSeed(s.x,s.z),busy:activity(s.x,s.z)})
    }
    const item=live.get(s)
-   lightLandmark(item.group,dark,quarter)
+   const windowTime=item.group.userData.windowTime
+   if(windowTime&&clock)windowTime.value=clock[0]
+   lightLandmark(item.group,clock?landmarkLight(clock,item.seed,item.busy):dark,quarter)
    if(item.theme!==layers.theme&&!s.structure&&Object.keys(s.rows).length){
     item.theme=layers.theme
     tintSite(item.group,layers.theme?.site(s))

@@ -2,10 +2,20 @@ import {rect,scale} from './tour-shell.js'
 
 // Tower setbacks, rooftop spaces and facade rhythms are deliberately simplified.
 // Keep the building register's elevation at the highest point of every profile.
+const shaped=new Set(['ripple','undulate','saw','sail','facet'])
+const podium=h=>Math.min(14,h*.17)
+export function tourGrid({tour,height,floors}){
+ const b=podium(height)
+ if(shaped.has(tour))return [b,(height-b)/floors]
+ if(['fins','grid','ribs','hotel','crown','media'].includes(tour)){
+  const shoulder=height*(tour==='crown'?.87:tour==='hotel'?.91:.972)
+  return [b,(shoulder-b)/(floors-2),shoulder]
+ }
+}
 export function tower(k){
  const {s,far,near,fine,outline,wall,glass,trim,roof,box,beam,oval,solid,curtain,cap,join,ring}=k
  const {w,d,height:h,floors:n,tour:type}=s
- const key=s.id.slice(5),b=Math.min(14,h*.17)
+ const key=s.id.slice(5),b=podium(h)
  function top(p,y,finish=wall){
   if(!near)return solid(p,y,h,finish,trim)
   const lip=Math.min(.42,(h-y)*.6)
@@ -57,7 +67,7 @@ export function tower(k){
   }
   return
  }
- if(['ripple','undulate','saw','sail','facet'].includes(type)){
+ if(shaped.has(type)){
   base()
   const count=far?3:fine?n:near?Math.min(29,n):8
   function section(t){

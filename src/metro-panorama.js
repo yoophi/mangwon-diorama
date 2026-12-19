@@ -14,6 +14,8 @@ export function panoramaTour({scene,stream,update,prepare,enabled,nav,height}){
  const hud=$('dalHud'),pad=$('dalPad'),alt=$('dalHeight'),tilt=$('dalTilt')
  const play=$('dalPlay'),rate=$('dalRate'),rotate=$('dalRotate'),outside=$('dalOutside')
  const orbit=birdPad(pad,tilt,update)
+ const dayFog=new T.Color(0xe5eced),nightFog=new T.Color(0x354664)
+ const daySky=new T.Color(0x68b9ef),nightSky=new T.Color(0x08112c),sky=new T.Color()
  const camera=new T.PerspectiveCamera(56,1,.09,4600)
  // Keep nearby geometry detailed, and stream the visible sector beyond it.
  const area=new T.OrthographicCamera(-220,220,220,-220,1,2400)
@@ -153,10 +155,10 @@ export function panoramaTour({scene,stream,update,prepare,enabled,nav,height}){
   }else{
    flightFrame(dt,heading,aspect,view,layers,env)
   }
-  const night=env.dark>.5
-  fog.color.set(night?0x354664:0xe5eced)
+  fog.color.lerpColors(dayFog,nightFog,env.dark)
+  sky.lerpColors(daySky,nightSky,env.dark)
   const horizon=50-50*Math.tan(-camera.rotation.x)/Math.tan(camera.fov*rad/2)
-  document.body.style.setProperty('--dal-sky','linear-gradient('+(night?'#08112c,#354664':'#68b9ef,#e5eced')+' '+Math.max(0,horizon)+'%)')
+  document.body.style.setProperty('--dal-sky','linear-gradient('+sky.getStyle()+','+fog.color.getStyle()+' '+Math.max(0,horizon)+'%)')
   $('dalBearing').textContent=['북','북동','동','남동','남','남서','서','북서'][(Math.round(heading/rad/45)%8+8)%8]
   rotate.setAttribute('aria-pressed',String(spin))
   if(ready&&(playing||spin))update()

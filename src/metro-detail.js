@@ -1,3 +1,4 @@
+import {groundLights} from './night-ground.js'
 import {tintRows,tintBlocks} from './metro-tint.js'
 import {streetFurniture} from './road-furniture.js'
 import {siteGround} from './site-ground.js'
@@ -237,10 +238,11 @@ export function detail(q,d){
  root.position.set(q.x,0,q.z);root.add(trees,extras)
  const h=(x,z)=>chunkHeight(d,x,z)
  const {floor,map,ctx,surface}=surfaceMesh(root,d,512)
+ const lights=groundLights(floor.material,d)
  const rim=roofMask(d);rim.needsUpdate=true
  rim.userData.frame=d.rimFrame
  const {boxes}=d.city
- const night={value:0,clock:{value:870}},snow={value:0}
+ const night={value:0,clock:{value:new T.Vector3()}},snow={value:0}
  const parapetLight={value:0}
  const filter=buildings(root,d,cityMaterial(mat,night,snow,rim,parapetLight))
  const trim={}
@@ -273,7 +275,7 @@ export function detail(q,d){
  function apply(l,view,grid,level,environment){
   const {quarter,dark,campus}=environment
   tintRows(filter.mesh,filter,d.buildingRows,q.id,l.theme)
-  night.value=dark;night.clock.value=environment.minutes;snow.value=quarter===3?.84:0
+  night.value=dark;night.clock.value.fromArray(environment.nightClock);snow.value=quarter===3?.84:0
   const scale=view.span/modelWidth(innerWidth)
   parapetLight.value=level===3&&!l.theme?(1-snow.value)*(1-T.MathUtils.smoothstep(scale,.32,.5)):0
   special.visible=d.lotte||d.golden?l.business:l.other
@@ -288,6 +290,7 @@ export function detail(q,d){
   const roads=creek?bank:lower
   stripes(level>=2&&l.roads,l.ground,view.span,dark,roads)
   const ngii=l.ngiiSource?.cell(q,d)
+  lights.apply(l,ngii?.roads||(l.roads?roads:null),environment)
   const visible=!!ngii?.crossings&&level>=2&&l.ground
   if(visible&&ngii!==source){
    source=ngii
@@ -316,7 +319,7 @@ export function detail(q,d){
   const clearance=scenery(view.course,l,quarter)||view.clearance?.(q)
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter,clearance)
  }
- return {root,apply,floor,roadCell:d,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>rim.dispose()}
+ return {root,apply,floor,roadCell:d,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:lights.bytes+Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>{lights.dispose();rim.dispose()}}
 }
 export function dispose(entry){
  if(!entry)return
