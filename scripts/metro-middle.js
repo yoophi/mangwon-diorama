@@ -100,6 +100,6 @@ export function middlePacks(parts,buildings,blocks,q){
   })
   const areas=p.areas.map(([path,k])=>[coords(path),k])
   return {i,tunnels:p.tunnels,passages:p.passages,joins:p.joins,siteCover:p.siteCover,schoolFields:p.schoolFields,campusCover:p.campusCover,...(p.namsan?{hanoks}:{}),x:p.x,z:p.z,terrain,houses,finishes:houses.map(([id])=>p.joins?.[id]?.finish??finishCode(buildings[id])),roads,areas,trees:[...trees.values()],
-   tower:p.guide.find(row=>row[1]==='남산서울타워'),lotte:p.lotte,golden:p.golden,arena:p.arena}
+   tower:p.guide.find(row=>row[1]==='남산서울타워'),specialRow:p.specialRow,lotte:p.lotte,golden:p.golden,arena:p.arena}
  }))
 }

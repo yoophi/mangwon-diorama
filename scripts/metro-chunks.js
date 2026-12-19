@@ -46,10 +46,10 @@ export function chunks(q,d){
   const p=join?.outline??row[0]
   const x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
   const part=owner(x,z),b=part.bounds
-  if(q.id==='x9z2'&&row[1]===123&&row[3]===555)part.lotte=row
+  if(q.id==='x9z2'&&row[1]===123&&row[3]===555){part.lotte=row;part.specialRow=id}
   else if(q.id==='x2z2'&&row[1]===60&&inside([-752.69,-75.99],p)){
-   part.golden=true;part.guide.push(['주요 명소','63빌딩',-752.69,-75.99]);b[4]+=250
-  }else if(row[5]==='서울월드컵경기장'){part.arena=row;b[4]+=50}
+   part.golden=true;part.specialRow=id;part.guide.push(['주요 명소','63빌딩',-752.69,-75.99]);b[4]+=250
+  }else if(row[5]==='서울월드컵경기장'){part.arena=row;part.specialRow=id;b[4]+=50}
   else{
    if(d.storeSigns?.[id]){
     part.storeSigns??={}

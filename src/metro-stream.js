@@ -61,11 +61,11 @@ export function candidates(index,camera,view,level,motion,limit){
  if(!level)return {visible:[],near:[]}
  const matrix=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  const current=new T.Frustum().setFromProjectionMatrix(matrix)
- const h=camera.top-camera.bottom,w=view.span
+ const h=(camera.top-camera.bottom)/camera.zoom,w=view.span
  const px=Math.min(w*.15,500),py=Math.min(h*.15,500)
  const speed=Math.hypot(motion.x,motion.z),f=speed?Math.min(.4,1000/speed):0
  const margin=camera.clone()
- margin.left-=px;margin.right+=px;margin.top+=py;margin.bottom-=py
+ margin.left-=px*camera.zoom;margin.right+=px*camera.zoom; margin.top+=py*camera.zoom;margin.bottom-=py*camera.zoom
  margin.updateProjectionMatrix()
  const buffered=new T.Frustum().setFromProjectionMatrix(matrix.multiplyMatrices(margin.projectionMatrix,camera.matrixWorldInverse))
  margin.position.x+=motion.x*f;margin.position.z+=motion.z*f; margin.updateMatrixWorld()
@@ -135,11 +135,11 @@ export function allocateCells(cells,level,mid,maxCells,maxPacks,cap){
  return {targets,reason}
 }
 
-export async function streaming(scene,ground,height,update,renderer){
+export async function streaming(scene,ground,height,update,renderer,borough){
  const source=await (await fetch('metro-data/index.json'+dataVersion)).json()
  const index=manifest(source)
  const anchors=Object.assign({},...source.map(q=>q.anchors))
- const models=sites.map(s=>grounded(s,anchors))
+ const models=sites.map(s=>grounded(s,anchors)).filter(s=>!borough||borough.site(s))
  const custom=landmarkScene(scene,models)
  const named=new Set([...siteNames,...campuses.map(c=>c.name)])
  const places=models.filter(s=>!s.unlisted).map(sitePlace).concat(source.flatMap(({places},i)=>places.map(([name,x,z])=>({name,x:x+index[i].q.x,z:z+index[i].q.z,poi:true,region:index[i].q.name}))).filter(p=>!named.has(p.name)))
@@ -188,18 +188,23 @@ export async function streaming(scene,ground,height,update,renderer){
    }
    previous={x:view.x,z:view.z,time:now}
   }
-  const forced=+document.querySelector('#forceLod').value
+  const forced=Number(document.querySelector('#forceLod')?.value)||0
   const scale=view.span/modelWidth(innerWidth)
   if(!view.walking&&!view.panorama){
    mapLevel=elevation||scale>9.2?0:forced||levelFor(scale,mapLevel,intermediate)
    if(mapLevel===1.5&&!intermediate)mapLevel=1
   }
+  if(borough&&!elevation)mapLevel=Math.max(1,mapLevel)
   level=view.walking?3:view.panorama?2:mapLevel
   custom.sync(camera,view,layers,level,environment.dark,environment.quarter)
   // A wide, rotating skyline needs detailed meshes only near the observer.
   const maxCells=view.panorama?(mobile?6:12):mobile?20:44
   const maxPacks=view.panorama?maxCells:mobile?16:36
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
+  if(borough){
+   cells.visible=cells.visible.filter(borough.intersects)
+   cells.near=cells.near.filter(borough.intersects)
+  }
   const mid=p=>intermediate&&p.midPack&&!failed.has(p.midPack.id)?p.midPack:p.coarse
   // Give existing detailed cells a 100 m advantage near a budget boundary.
   if(level>=2){
@@ -260,7 +265,9 @@ export async function streaming(scene,ground,height,update,renderer){
     worker.token=++serial
     item={token:serial,t,worker}
     cache.set(t.id,item)
-    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts,middle:t.middle===true})
+    worker.postMessage({token:serial,id:t.id,coarse:!!t.parts,middle:t.middle===true,
+     owners:borough?.owners[t.q.id],number:borough?.number,
+     edges:borough&&(t.parts||t.middle)?borough.tileEdges(t.q):undefined})
    }
    item.time=now
    if(!item.data)continue

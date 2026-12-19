@@ -1,3 +1,4 @@
+import {filterBorough} from './borough-filter.js'
 import {maskEdges} from './shadow-mask.js'
 import {middleGeometry} from './metro-middle.js'
 import {cityModel} from './city.js'
@@ -18,14 +19,15 @@ function build(d){
  return [...shadows,g.index.array.buffer,...Object.values(attributes).map(([a])=>a.buffer)]
 }
 const jobs=new Map()
-self.onmessage=async({data:{id,token,coarse,middle,cancel}})=>{
+self.onmessage=async({data:{id,token,coarse,middle,cancel,owners,number,edges}})=>{
  if(cancel){jobs.get(token)?.abort();return}
  const control=new AbortController()
  jobs.set(token,control)
  try{
   const r=await fetch('./metro-data/'+id+'.bin'+dataVersion,{signal:control.signal})
   if(!r.ok)throw Error(String(r.status))
-  const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  let data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  if(number)data=filterBorough(data,coarse,middle,owners,number,edges)
   const transfers=middle?data.flatMap(middleGeometry):coarse?[]:build(data)
   self.postMessage({id,token,data},transfers)
  }catch(error){self.postMessage({id,token,error:error.message})}

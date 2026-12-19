@@ -1,3 +1,4 @@
+import {assignment} from './borough-buildings.js'
 import {sites} from '../src/landmark-sites.js'
 import {rowCode,siteCode} from '../src/building-themes.js'
 import roadIds from './road-ids.json' with {type:'json'}
@@ -16,6 +17,7 @@ function sample(layer,code,x,z){
  const points=overview[layer][code]??=[]
  points.push(Math.round(x),Math.round(z))
 }
+const owners=assignment()
 const residences=[]
 const index=[],han=riverField(),water=overviewWater()
 const stride=width/125+1
@@ -34,6 +36,7 @@ for(const q of regions){
  index.push({...bake(q,d,blocks=>{
   for(const [x,z,,layer,,id] of blocks)sample(layer,rowCode(d.buildings[id]),q.x+x,q.z+z)
  }),anchors:d.anchors})
+ owners.collect(q,d)
  themes[q.id]=d.buildings.map(row=>String.fromCharCode(32+rowCode(row))).join('')
  if(q.id==='x8z1')prepareIlgamOverview(d)
  for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
@@ -43,6 +46,7 @@ for(const q of regions){
 }
 for(const s of sites)if(!s.structure&&Object.keys(s.rows).length)
  sample(s.layer,siteCode(s,(tile,id)=>themes[tile]?.charCodeAt(id)-32||0),s.x,s.z)
+fs.writeFileSync('dist/metro-data/boroughs.bin',gzipSync(JSON.stringify(owners.finish())))
 fs.writeFileSync('dist/metro-data/themes.bin',gzipSync(JSON.stringify({rows:themes,overview})))
 fs.writeFileSync('dist/metro-height.bin',heights)
 fs.writeFileSync('dist/metro-data/residences.json',JSON.stringify(residences))
