@@ -6,6 +6,8 @@ export const left=Math.min(...xs)-1000,right=Math.max(...xs)+1000
 export const north=Math.min(...zs)-1000,south=Math.max(...zs)+1000
 export const width=right-left,depth=south-north,cx=(right+left)/2,cz=(north+south)/2
 export const clamp=(x,l,h)=>Math.max(l,Math.min(h,x))
+// Angle above the horizon for both orthographic maps, in radians.
+export const minMapElevation=8*Math.PI/180
 const index=new Map(regions.map(q=>[q.x+','+q.z,q]))
 const center=v=>Math.floor((v+1000)/2000)*2000
 export const at=(x,z)=>index.get(center(clamp(x,left,right-.01))+','+center(clamp(z,north,south-.01)))
@@ -28,7 +30,7 @@ export function readPose(hash){
  const values=hash.replace(/^#v=/,'').split(',').map(Number)
  if(values.length!==6||!values.every(Number.isFinite))return
  const [x,y,z,a,e,span]=values
- if(x<left||x>right||z<north||z>south||e<.2||e>1.571||Math.abs(y)>1500||span<40||span>300000)return
+ if(x<left||x>right||z<north||z>south||e<minMapElevation||e>1.571||Math.abs(y)>1500||span<40||span>300000)return
  return {x,y,z,a,e,span}
 }
 export const encodePose=v=>'#v='+['x','y','z','a','e','span'].map(k=>+v[k].toFixed(5)).join(',')

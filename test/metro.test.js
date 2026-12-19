@@ -18,7 +18,14 @@ test('서울 전경은 304개 구역의 실제 표고를 공유하며 모든 화
   assert.ok(span>width&&span*h/w>depth*Math.sin(.79)+600)
  }
 })
-import {at,encodePose,readPose,shift} from '../src/metro-grid.js'
+import {at,encodePose,readPose,shift,minMapElevation} from '../src/metro-grid.js'
+test('지평선 기준 8° 시점은 공유 주소로 복원하고 그 아래 각도는 거부한다',()=>{
+ assert.equal(minMapElevation*180/Math.PI,8)
+ const view={x:11070,y:26.5,z:6535,a:0,e:minMapElevation,span:2000}
+ const restored=readPose(encodePose(view))
+ assert.ok(Math.abs(restored.e-view.e)<.000005)
+ assert.equal(readPose(encodePose({...view,e:7.99*Math.PI/180})),undefined)
+})
 test('연속 시야를 주소로 복원하고 망원에서 동쪽 경계를 넘는다',()=>{
  const v={x:950,z:0,a:0,e:.7,span:3000,y:12}
  assert.deepEqual(readPose(encodePose(v)),v)

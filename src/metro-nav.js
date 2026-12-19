@@ -22,7 +22,7 @@ import {locationControl} from './metro-location.js'
 import {treePlaces,treePose,treeDetails} from './protected-places.js'
 import {stationLabel} from './subway.js'
 import {regions} from './regions.js'
-import {dataVersion,fit,cx,cz,shift,clamp,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
+import {dataVersion,fit,cx,cz,shift,clamp,minMapElevation,encodePose,readPose,left,north,width,depth} from './metro-grid.js'
 import {spacePan} from './space-pan.js'
 import {mapKey} from './locations.js'
 const $=q=>document.querySelector(q)
@@ -295,7 +295,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   }else{
    // Hold this pivot until release, even if finer terrain loads mid-drag.
    if(!start.rotating&&!gps.active){anchorRotation();start.rotating=true}
-   view.a-=dx*.006;view.e=clamp(view.e+dy*.005,.24,1.5707)
+   view.a-=dx*.006;view.e=clamp(view.e+dy*.005,minMapElevation,1.5707)
   }
   changed()
  }

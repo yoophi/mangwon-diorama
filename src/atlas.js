@@ -5,7 +5,7 @@ import {spacePan} from './space-pan.js'
 import {boroughs,boroughLink,boroughPose,boroughAt,boroughView,contains} from './boroughs.js'
 import {neighborMap} from './borough-neighbors.js'
 import {regions} from './regions.js'
-import {dataVersion,width,depth,left,north,cx,cz,clamp} from './metro-grid.js'
+import {dataVersion,width,depth,left,north,cx,cz,clamp,minMapElevation} from './metro-grid.js'
 import {boroughScene} from './borough-scene.js'
 import {streaming} from './metro-stream.js'
 import {waterSurface} from './metro-water.js'
@@ -92,7 +92,7 @@ async function start(){
  const borough=boroughScene(gu,owners,scene,height)
  const stream=await streaming(scene,ground,height,update,renderer,borough)
  const orbit=new OrbitControls(camera,canvas)
- orbit.minPolarAngle=.0001;orbit.maxPolarAngle=1.26
+ orbit.minPolarAngle=.0001;orbit.maxPolarAngle=Math.PI/2-minMapElevation
  orbit.screenSpacePanning=false;orbit.zoomSpeed=1.3
  const panning=spacePan(canvas,{open:false},{change:held=>orbit.mouseButtons.LEFT=held?T.MOUSE.PAN:T.MOUSE.ROTATE})
  const neighbors=neighborMap(gu,canvas,$('#neighbors'),$('#neighborLinks'),panning,height)
